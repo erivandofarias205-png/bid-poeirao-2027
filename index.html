@@ -24000,12 +24000,18 @@ async function salvarEleicao() {
   carregarEleicoes();
 })();
 </script>
+
 <script>
 (function () {
   const painel = document.getElementById('tvfpVotacoesAbertas');
   const status = document.getElementById('tvfpStatusVoto');
 
-  if (!painel || !window.supabaseClient) return;
+  if (!painel) return;
+
+  if (typeof supabaseClient === 'undefined') {
+    painel.textContent = 'Erro: conexão com o Supabase não encontrada.';
+    return;
+  }
 
   const CHAVE_DISPOSITIVO = 'tvfp_identificador_aparelho';
 
@@ -24017,6 +24023,7 @@ async function salvarEleicao() {
   }
 
   function mensagem(texto, erro = false) {
+    if (!status) return;
     status.textContent = texto;
     status.style.color = erro ? '#ff7777' : '#c99b32';
   }
@@ -24027,7 +24034,7 @@ async function salvarEleicao() {
     try {
       const { data: eleicoes, error } = await supabaseClient
         .from('tvfp_eleicoes')
-        .select('id,titulo,descricao,tipo,status,data_abertura,data_encerramento')
+        .select('id,titulo,descricao,tipo,status,data_abertura,data_encerramento,created_at')
         .in('status', ['aberta', 'encerrada'])
         .order('created_at', { ascending: false });
 
@@ -24035,28 +24042,16 @@ async function salvarEleicao() {
 
       painel.replaceChildren();
 
-      const agora = Date.now();
-
-      const abertas = (eleicoes || []).filter(e => {
-        if (e.data_abertura &&
-            agora < new Date(e.data_abertura).getTime()) return false;
-
-        if (e.data_encerramento &&
-            agora >= new Date(e.data_encerramento).getTime()) return false;
-
-        return true;
-      });
-
-      if (!abertas.length) {
-        painel.textContent = 'Não existem votações abertas neste momento.';
+      if (!eleicoes || !eleicoes.length) {
+        painel.textContent = 'Não existem votações disponíveis no momento.';
         return;
       }
 
-      for (const eleicao of abertas) {
+      for (const eleicao of eleicoes) {
+
         const card = document.createElement('div');
         card.className = 'panel';
-        card.style.padding = '15px';
-        card.style.marginBottom = '15px';
+        card.style.cssText = 'padding:15px;margin-bottom:15px;';
 
         const titulo = document.createElement('h3');
         titulo.textContent = eleicao.titulo;
@@ -24064,20 +24059,16 @@ async function salvarEleicao() {
         const descricao = document.createElement('p');
         descricao.textContent = eleicao.descricao || eleicao.tipo || '';
 
-        card.append(titulo, descricao);
+        const situacao = document.createElement('strong');
+        situacao.textContent =
+          eleicao.status === 'encerrada'
+            ? '🏆 VOTAÇÃO ENCERRADA — RESULTADO OFICIAL'
+            : '🟢 VOTAÇÃO ABERTA';
 
-        const jaVotou = localStorage.getItem(
-          'tvfp_votou_' + eleicao.id
-        );
+        situacao.style.color =
+          eleicao.status === 'encerrada' ? '#d4af37' : '#36d17c';
 
-        if (jaVotou) {
-          const aviso = document.createElement('p');
-          aviso.textContent = '✅ SEU VOTO JÁ FOI REGISTRADO.';
-          aviso.style.color = '#c99b32';
-          card.appendChild(aviso);
-          painel.appendChild(card);
-          continue;
-        }
+        card.append(titulo, descricao, situacao);
 
         const { data: concorrentes, error: erroConcorrentes } =
           await supabaseClient
@@ -24088,45 +24079,135 @@ async function salvarEleicao() {
 
         if (erroConcorrentes) throw erroConcorrentes;
 
+        let resultados = [];
+
+        // ELEIÇÃO ENCERRADA: MOSTRAR PLACAR E HISTÓRICO
+        if (eleicao.status === 'encerrada') {
+
+          const { data, error: erroResultado } =
+            await supabaseClient.rpc(
+              'tvfp_resultado_publico',
+              { p_eleicao_id: eleicao.id }
+            );
+
+          if (erroResultado) throw erroResultado;
+
+          resultados = data || [];
+
+          const ordem = new Map(
+            resultados.map((r, i) => [r.concorrente_id, i + 1])
+          );
+
+          concorrentes.sort(
+            (a, b) =>
+              (ordem.get(a.id) || 999) -
+              (ordem.get(b.id) || 999)
+          );
+
+          for (const c of concorrentes || []) {
+            const item = document.createElement('div');
+
+            item.style.cssText =
+              'display:flex;align-items:center;gap:12px;' +
+              'padding:12px;margin:10px 0;' +
+              'border:1px solid #555;border-radius:10px;';
+
+            if (c.foto_url) {
+              const img = document.createElement('img');
+              img.src = c.foto_url;
+              img.alt = c.nome;
+              img.style.cssText =
+                'width:65px;height:65px;object-fit:cover;border-radius:50%;';
+              item.appendChild(img);
+            }
+
+            const info = document.createElement('div');
+            info.style.flex = '1';
+
+            const nome = document.createElement('strong');
+            nome.textContent =
+              (c.numero ? c.numero + ' - ' : '') + c.nome;
+
+            const equipe = document.createElement('div');
+            equipe.textContent = c.equipe || '';
+
+            info.append(nome, equipe);
+
+            const resultado = resultados.find(
+              r => r.concorrente_id === c.id
+            );
+
+            const placar = document.createElement('strong');
+            placar.style.cssText =
+              'color:#d4af37;text-align:right;white-space:nowrap;';
+
+            placar.textContent =
+              (resultados.findIndex(
+                r => r.concorrente_id === c.id
+              ) + 1) + 'º lugar · ' +
+              (resultado?.total_votos || 0) + ' votos';
+
+            item.append(info, placar);
+            card.appendChild(item);
+          }
+
+          painel.appendChild(card);
+          continue;
+        }
+
+        // ELEIÇÃO ABERTA: PERMITIR VOTAÇÃO
+        const jaVotou = localStorage.getItem(
+          'tvfp_votou_' + eleicao.id
+        );
+
+        if (jaVotou) {
+          const aviso = document.createElement('p');
+          aviso.textContent = '✅ SEU VOTO JÁ FOI REGISTRADO.';
+          aviso.style.color = '#d4af37';
+          card.appendChild(aviso);
+          painel.appendChild(card);
+          continue;
+        }
+
         if (!concorrentes || !concorrentes.length) {
           const aviso = document.createElement('p');
           aviso.textContent = 'Nenhum concorrente cadastrado.';
           card.appendChild(aviso);
+          painel.appendChild(card);
+          continue;
         }
 
-        for (const concorrente of (concorrentes || [])) {
-          const opcao = document.createElement('button');
-          opcao.type = 'button';
-          opcao.className = 'secondary';
+        for (const c of concorrentes) {
 
-          opcao.style.cssText =
+          const botao = document.createElement('button');
+          botao.type = 'button';
+          botao.className = 'secondary';
+
+          botao.style.cssText =
             'display:flex;width:100%;align-items:center;gap:12px;' +
             'margin:8px 0;padding:12px;text-align:left;';
 
-          if (concorrente.foto_url) {
-            const foto = document.createElement('img');
-            foto.src = concorrente.foto_url;
-            foto.alt = concorrente.nome;
-            foto.style.cssText =
+          if (c.foto_url) {
+            const img = document.createElement('img');
+            img.src = c.foto_url;
+            img.alt = c.nome;
+            img.style.cssText =
               'width:65px;height:65px;object-fit:cover;border-radius:50%;';
-            opcao.appendChild(foto);
+            botao.appendChild(img);
           }
 
           const identificacao = document.createElement('span');
           identificacao.textContent =
-            (concorrente.numero ? concorrente.numero + ' - ' : '') +
-            concorrente.nome + ' | ' + concorrente.equipe;
+            (c.numero ? c.numero + ' - ' : '') +
+            c.nome + ' | ' + (c.equipe || '');
 
-          opcao.appendChild(identificacao);
+          botao.appendChild(identificacao);
 
-          opcao.addEventListener('click', async () => {
-            if (!confirm(
-              'Confirma seu voto em ' + concorrente.nome + '?'
-            )) return;
+          botao.addEventListener('click', async () => {
 
-            const botoes = card.querySelectorAll('button');
-            botoes.forEach(b => b.disabled = true);
+            if (!confirm('Confirma seu voto em ' + c.nome + '?')) return;
 
+            botao.disabled = true;
             mensagem('Registrando seu voto...');
 
             try {
@@ -24134,17 +24215,14 @@ async function salvarEleicao() {
                 .from('tvfp_votos')
                 .insert({
                   eleicao_id: eleicao.id,
-                  concorrente_id: concorrente.id,
+                  concorrente_id: c.id,
                   identificador_aparelho: aparelho
                 });
 
               if (erroVoto) {
                 if (erroVoto.code === '23505') {
-                  throw new Error(
-                    'Este aparelho já votou nesta eleição.'
-                  );
+                  throw new Error('Este aparelho já votou nesta eleição.');
                 }
-
                 throw erroVoto;
               }
 
@@ -24160,11 +24238,11 @@ async function salvarEleicao() {
             } catch (erro) {
               console.error('Erro ao registrar voto:', erro);
               mensagem(erro.message, true);
-              botoes.forEach(b => b.disabled = false);
+              botao.disabled = false;
             }
           });
 
-          card.appendChild(opcao);
+          card.appendChild(botao);
         }
 
         painel.appendChild(card);
@@ -24177,186 +24255,10 @@ async function salvarEleicao() {
   }
 
   carregarVotacoesPublicas();
+
 })();
 </script>
 
-(function () {
-  const area = document.getElementById('tvfpVotacoesPublicas');
-
-  if (!area) return;
-
-  async function carregarVotacoesPublicas() {
-    area.textContent = 'Carregando votações...';
-
-    try {
-      const { data: eleicoes, error } = await supabaseClient
-        .from('tvfp_eleicoes')
-        .select('id,titulo,descricao,tipo')
-        .eq('status', 'aberta')
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-
-      area.replaceChildren();
-
-      if (!eleicoes || !eleicoes.length) {
-        area.textContent = 'Não existem votações abertas no momento.';
-        return;
-      }
-
-      for (const eleicao of eleicoes) {
-        const card = document.createElement('div');
-        card.className = 'panel';
-        card.style.padding = '15px';
-        card.style.marginBottom = '18px';
-
-        const titulo = document.createElement('h3');
-        titulo.textContent = eleicao.titulo;
-
-        const descricao = document.createElement('p');
-        descricao.textContent = eleicao.descricao || '';
-
-        card.append(titulo, descricao);
-
-        const { data: concorrentes, error: erroConcorrentes } =
-          await supabaseClient
-            .from('tvfp_concorrentes')
-            .select('id,numero,nome,equipe,foto_url')
-            .eq('eleicao_id', eleicao.id)
-            .order('numero');
-
-        if (erroConcorrentes) throw erroConcorrentes;
-
-let resultados = [];
-
-if (eleicao.status === 'encerrada') {
-  const { data, error } = await supabaseClient.rpc(
-    'tvfp_resultado_publico',
-    { p_eleicao_id: eleicao.id }
-  );
-
-  if (error) throw error;
-
-  resultados = data || [];
-
-  const ordem = new Map(
-    resultados.map((r, i) => [r.concorrente_id, i + 1])
-  );
-
-  concorrentes.sort(
-    (a, b) =>
-      (ordem.get(a.id) || 999) -
-      (ordem.get(b.id) || 999)
-  );
-}
-
-
-        for (const c of concorrentes || []) {
-          const item = document.createElement('div');
-          item.style.cssText =
-            'display:flex;align-items:center;gap:12px;' +
-            'padding:12px;margin:10px 0;' +
-            'border:1px solid #555;border-radius:10px;';
-
-          if (c.foto_url) {
-            const img = document.createElement('img');
-            img.src = c.foto_url;
-            img.alt = c.nome;
-            img.style.cssText =
-              'width:65px;height:65px;object-fit:cover;border-radius:50%;';
-            item.appendChild(img);
-          }
-
-          const info = document.createElement('div');
-          info.style.flex = '1';
-
-          const nome = document.createElement('strong');
-          nome.textContent =
-            (c.numero ? c.numero + ' - ' : '') + c.nome;
-
-          const equipe = document.createElement('div');
-          equipe.textContent = c.equipe || '';
-
-          info.append(nome, equipe);
-if (eleicao.status === 'encerrada') {
-  const resultado = resultados.find(
-    r => r.concorrente_id === c.id
-  );
-
-  const placar = document.createElement('strong');
-
-  placar.style.cssText =
-    'color:#d4af37;white-space:nowrap;text-align:right;';
-
-  placar.textContent =
-    (resultados.findIndex(
-      r => r.concorrente_id === c.id
-    ) + 1) + 'º lugar · ' +
-    (resultado?.total_votos || 0) + ' votos';
-
-  item.append(info, placar);
-  card.appendChild(item);
-  continue;
-}
-          const votar = document.createElement('button');
-          votar.type = 'button';
-          votar.className = 'gold';
-          votar.textContent = 'VOTAR';
-
-          votar.addEventListener('click', async () => {
-            if (!confirm('Confirma seu voto em ' + c.nome + '?')) return;
-
-            votar.disabled = true;
-
-            try {
-              let aparelho = localStorage.getItem('tvfp_aparelho_id');
-
-              if (!aparelho) {
-                aparelho = crypto.randomUUID();
-                localStorage.setItem('tvfp_aparelho_id', aparelho);
-              }
-
-              const { error: erroVoto } = await supabaseClient
-                .from('tvfp_votos')
-                .insert({
-                  eleicao_id: eleicao.id,
-                  concorrente_id: c.id,
-                  identificador_aparelho: aparelho
-                });
-
-              if (erroVoto) {
-                if (erroVoto.code === '23505') {
-                  alert('Este aparelho já votou nesta eleição!');
-                } else {
-                  throw erroVoto;
-                }
-              } else {
-                alert('VOTO REGISTRADO COM SUCESSO!');
-              }
-
-            } catch (erro) {
-              console.error('Erro ao votar:', erro);
-              alert('Não foi possível registrar o voto: ' + erro.message);
-            } finally {
-              votar.disabled = false;
-            }
-          });
-
-          item.append(info, votar);
-          card.appendChild(item);
-        }
-
-        area.appendChild(card);
-      }
-
-    } catch (erro) {
-      console.error('Erro nas votações públicas:', erro);
-      area.textContent = 'Erro ao carregar votações: ' + erro.message;
-    }
-  }
-
-  carregarVotacoesPublicas();
-})();
 
 </body>
 </html>
