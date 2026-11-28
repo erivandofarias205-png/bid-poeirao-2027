@@ -24138,32 +24138,23 @@ const mapaVotos = new Map(
   ])
 );
         // ELEIÇÃO ABERTA: PERMITIR VOTAÇÃO
-        const jaVotou = localStorage.getItem(
-          'tvfp_votou_' + eleicao.id
-        );
-
-        if (jaVotou) {
-          const aviso = document.createElement('p');
-          aviso.textContent = '✅ SEU VOTO JÁ FOI REGISTRADO.';
-          aviso.style.color = '#d4af37';
-          card.appendChild(aviso);
-          painel.appendChild(card);
-          continue;
-        }
-
-        if (!concorrentes || !concorrentes.length) {
+                if (!concorrentes || !concorrentes.length) {
           const aviso = document.createElement('p');
           aviso.textContent = 'Nenhum concorrente cadastrado.';
           card.appendChild(aviso);
           painel.appendChild(card);
           continue;
         }
+const jaVotou = localStorage.getItem(
+  'tvfp_votou_' + eleicao.id
+);
 
         for (const c of concorrentes) {
 
           const botao = document.createElement('button');
           botao.type = 'button';
           botao.className = 'secondary';
+          botao.disabled = Boolean(jaVotou);
 
           botao.style.cssText =
             'display:flex;width:100%;align-items:center;gap:12px;' +
@@ -24241,7 +24232,13 @@ placarPublico.textContent =
 card.appendChild(placarPublico);
 
         }
-
+if (jaVotou) {
+  const aviso = document.createElement('p');
+  aviso.textContent = '✅ SEU VOTO JÁ FOI REGISTRADO.';
+  aviso.style.cssText =
+    'color:#d4af37;font-weight:900;padding:10px 0;';
+  card.appendChild(aviso);
+}
         painel.appendChild(card);
       }
 
