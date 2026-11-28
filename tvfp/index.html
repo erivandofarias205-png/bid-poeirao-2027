@@ -416,12 +416,38 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       img.src = url;
     });
   }
+function desenharSimbolo(ctx, imagem, x, y, largura, altura, transparencia = 1) {
+  if (!imagem) return;
 
+  const escala = Math.min(
+    largura / imagem.width,
+    altura / imagem.height
+  );
+
+  const w = imagem.width * escala;
+  const h = imagem.height * escala;
+
+  ctx.save();
+  ctx.globalAlpha = transparencia;
+
+  ctx.drawImage(
+    imagem,
+    x + (largura - w) / 2,
+    y + (altura - h) / 2,
+    w,
+    h
+  );
+
+  ctx.restore();
+}
   btnGerar.addEventListener('click', async function () {
     const jogadores = [...document.querySelectorAll('.jogador-tvfp')];
 
     const tipo = document.getElementById('escTipoImagem').value;
     const arquivoUnico = document.getElementById('escImagemUnica').files[0];
+    const arquivoSimboloEquipe = document.getElementById('escSimboloEquipe').files[0];
+const arquivoSimboloTVFP = document.getElementById('escSimboloTVFP').files[0];
+const arquivoSimboloCompeticao = document.getElementById('escSimboloCompeticao').files[0];
 
     const dados = jogadores.map(bloco => ({
       numero: bloco.querySelector('.jogador-numero').value,
@@ -483,12 +509,18 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       ].filter(Boolean).join('  |  '),
       960, 205
     );
-    // CAMPO
+    // CAMPO// ESCUDO DA EQUIPE — LADO ESQUERDO
+desenharSimbolo(ctx, simboloEquipe, 190, 90, 130, 130);
+
+// SÍMBOLO DA COMPETIÇÃO — LADO DIREITO
+desenharSimbolo(ctx, simboloCompeticao, 1600, 90, 130, 130);
     const campo = { x: 330, y: 260, w: 1260, h: 720 };
 
     ctx.fillStyle = '#14552f';
     ctx.fillRect(campo.x, campo.y, campo.w, campo.h);
-
+// MARCA-D'ÁGUA DA TVFP SPORTS NO GRAMADO
+desenharSimbolo(ctx, simboloTVFP, 790, 470, 340, 260, 0.18);
+    
     ctx.strokeStyle = 'rgba(255,255,255,.75)';
     ctx.lineWidth = 4;
     ctx.strokeRect(campo.x + 12, campo.y + 12, campo.w - 24, campo.h - 24);
@@ -542,7 +574,10 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
     const imagens = await Promise.all(
       dados.map(j => carregarImagem(tipo === 'individual' ? j.arquivo : null))
     );
-
+const simboloEquipe = await carregarImagem(arquivoSimboloEquipe);
+const simboloTVFP = await carregarImagem(arquivoSimboloTVFP);
+const simboloCompeticao = await carregarImagem(arquivoSimboloCompeticao);
+    
     // JOGADORES
     for (let i = 0; i < dados.length; i++) {
       const jogador = dados[i];
