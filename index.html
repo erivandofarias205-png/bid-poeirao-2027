@@ -2383,11 +2383,6 @@ margin: 0;
 
 <button class="tab" type="button" data-tab="tvfp"
   style="background:#c99b32;color:#111;font-weight:900;">
-  <img
-    src="/logos/tvfp-sports.png"
-    alt="TVFP SPORTS"
-    style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px;"
-  >
   TVFP SPORTS
 </button>
 
@@ -4128,7 +4123,7 @@ function voltarAoBIDPublico() {
         Participe das eleições oficiais da TVFP SPORTS.
       </p>
 
-      <div id="tvfpEleicoesPublicas">
+      <div id="tvfpEleicoesPublicasDentroGames">
         <div class="empty">
           Nenhuma votação disponível no momento.
         </div>
@@ -23809,181 +23804,121 @@ async function renderPreferenciasMeuFutebolAdmin() {
     }
   }
 
-  async function salvarEleicao() {
-    salvar.disabled = true;
-    mensagem('Verificando acesso administrativo...');
+async function salvarEleicao() {
+  salvar.disabled = true;
+  mensagem('Verificando acesso administrativo...');
 
-    const arquivosEnviados = [];
+  try {
+    const { data: sessao, error: erroSessao } =
+      await supabaseClient.auth.getSession();
 
-    try {
-      const { data: sessao, error: erroSessao } =
-        await supabaseClient.auth.getSession();
-
-      if (erroSessao) throw erroSessao;
-      if (!sessao?.session) {
-        throw new Error('Entre com o login de administrador.');
-      }
-
-      const { data: admin, error: erroAdmin } =
-        await supabaseClient.rpc('is_admin');
-
-      if (erroAdmin) throw erroAdmin;
-      if (admin !== true) {
-        throw new Error('Acesso permitido somente ao administrador.');
-      }
-
-      const titulo = document.getElementById('tvfpNovoTitulo').value.trim();
-      const descricao = document.getElementById('tvfpNovaDescricao').value.trim();
-      const tipo = document.getElementById('tvfpNovoTipo').value;
-      const competencia = document.getElementById('tvfpNovaCompeticao').value;
-      const partida = document.getElementById('tvfpNovaPartida').value;
-
-      const abertura =
-        document.getElementById('tvfpDataAbertura').value;
-      const encerramento =
-        document.getElementById('tvfpDataEncerramento').value;
-
-      const cards = [...lista.querySelectorAll('.tvfp-concorrente')];
-
-      if (!titulo) throw new Error('Informe o nome da votação.');
-      if (cards.length < 2) {
-        throw new Error('Cadastre pelo menos dois concorrentes.');
-      }
-
-      if (abertura && encerramento &&
-          new Date(encerramento) <= new Date(abertura)) {
-        throw new Error('O encerramento precisa ser posterior à abertura.');
-      }
-
-      const concorrentes = cards.map(card => ({
-        numero: card.querySelector('[data-campo="numero"]').value,
-        nome: card.querySelector('[data-campo="nome"]').value.trim(),
-        equipe: card.querySelector('[data-campo="equipe"]').value.trim(),
-        foto: card.querySelector('[data-campo="foto"]').files[0] || null
-      }));
-
-      for (const c of concorrentes) {
-        if (!c.nome || !c.equipe) {
-          throw new Error('Preencha nome e equipe de todos os concorrentes.');
-        }
-
-        if (c.foto) {
-          if (!c.foto.type.startsWith('image/')) {
-            throw new Error('Selecione somente arquivos de imagem.');
-          }
-          if (c.foto.size > 5 * 1024 * 1024) {
-            throw new Error('Cada foto deve ter no máximo 5 MB.');
-          }
-        }
-      }
-
-      mensagem('Criando votação...');
-
-      const { data: eleicao, error: erroEleicao } =
-        await supabaseClient
-          .from('tvfp_eleicoes')
-          .insert({
-            titulo,
-            descricao,
-            tipo,
-            competencia: competencia || null,
-            partida: partida || null,
-            data_abertura: abertura
-              ? new Date(abertura).toISOString() : null,
-            data_encerramento: encerramento
-              ? new Date(encerramento).toISOString() : null,
-            status: 'rascunho'
-          })
-          .select()
-          .single();
-
-      if (erroEleicao) throw erroEleicao;
-
-      const registros = [];
-
-      for (let i = 0; i < concorrentes.length; i++) {
-        const c = concorrentes[i];
-        let fotoUrl = null;
-
-        if (c.foto) {
-          mensagem('Enviando foto ' + (i + 1) + ' de ' + concorrentes.length + '...');
-
-          const extensao =
-            (c.foto.name.split('.').pop() || 'jpg')
-              .replace(/[^a-z0-9]/gi, '')
-              .toLowerCase() || 'jpg';
-
-          const caminho =
-            'tvfp-eleicoes/' + eleicao.id + '/' +
-            crypto.randomUUID() + '.' + extensao;
-
-          const { error: erroUpload } =
-            await supabaseClient.storage
-              .from('bid-fotos')
-              .upload(caminho, c.foto, {
-                upsert: false,
-                contentType: c.foto.type
-              });
-
-          if (erroUpload) throw erroUpload;
-
-          arquivosEnviados.push(caminho);
-
-          const { data: urlPublica } =
-            supabaseClient.storage
-              .from('bid-fotos')
-              .getPublicUrl(caminho);
-
-          fotoUrl = urlPublica.publicUrl;
-        }
-
-        registros.push({
-          eleicao_id: eleicao.id,
-          numero: c.numero ? Number(c.numero) : null,
-          nome: c.nome,
-          equipe: c.equipe,
-          foto_url: fotoUrl
-        });
-      }
-
-      mensagem('Salvando concorrentes...');
-
-      const { error: erroConcorrentes } =
-        await supabaseClient
-          .from('tvfp_concorrentes')
-          .insert(registros);
-
-      if (erroConcorrentes) throw erroConcorrentes;
-
-      mensagem('Votação cadastrada com sucesso!');
-
-      document.getElementById('tvfpNovoTitulo').value = '';
-      document.getElementById('tvfpNovaDescricao').value = '';
-      document.getElementById('tvfpDataAbertura').value = '';
-      document.getElementById('tvfpDataEncerramento').value = '';
-
-      lista.replaceChildren();
-      contador = 0;
-      adicionarConcorrente();
-      adicionarConcorrente();
-
-      await carregarEleicoes();
-
-    } catch (erro) {
-      console.error('Erro TVFP:', erro);
-
-      // Limpa arquivos enviados nesta tentativa, se houver falha.
-      if (arquivosEnviados.length) {
-        await supabaseClient.storage
-          .from('bid-fotos')
-          .remove(arquivosEnviados);
-      }
-
-      mensagem('Não foi possível salvar: ' + erro.message, true);
-    } finally {
-      salvar.disabled = false;
+    if (erroSessao) throw erroSessao;
+    if (!sessao?.session) {
+      throw new Error('Entre com o login de administrador.');
     }
+
+    const { data: admin, error: erroAdmin } =
+      await supabaseClient.rpc('is_admin');
+
+    if (erroAdmin) throw erroAdmin;
+    if (admin !== true) {
+      throw new Error('Acesso permitido somente ao administrador.');
+    }
+
+    const titulo = document.getElementById('tvfpNovoTitulo').value.trim();
+    const descricao = document.getElementById('tvfpNovaDescricao').value.trim();
+    const tipo = document.getElementById('tvfpNovoTipo').value;
+    const competencia = document.getElementById('tvfpNovaCompeticao').value;
+    const partida = document.getElementById('tvfpNovaPartida').value;
+
+    const abertura = document.getElementById('tvfpDataAbertura').value;
+    const encerramento = document.getElementById('tvfpDataEncerramento').value;
+
+    const cards = [...lista.querySelectorAll('.tvfp-concorrente')];
+
+    if (!titulo) throw new Error('Informe o nome da votação.');
+
+    if (cards.length < 2) {
+      throw new Error('Cadastre pelo menos dois concorrentes.');
+    }
+
+    if (abertura && encerramento &&
+        new Date(encerramento) <= new Date(abertura)) {
+      throw new Error('O encerramento precisa ser posterior à abertura.');
+    }
+
+    const concorrentes = cards.map(card => ({
+      numero: card.querySelector('[data-campo="numero"]').value,
+      nome: card.querySelector('[data-campo="nome"]').value.trim(),
+      equipe: card.querySelector('[data-campo="equipe"]').value.trim()
+    }));
+
+    for (const c of concorrentes) {
+      if (!c.nome || !c.equipe) {
+        throw new Error('Preencha nome e equipe de todos os concorrentes.');
+      }
+    }
+
+    mensagem('Criando votação...');
+
+    const { data: eleicao, error: erroEleicao } =
+      await supabaseClient
+        .from('tvfp_eleicoes')
+        .insert({
+          titulo,
+          descricao,
+          tipo,
+          competencia: competencia || null,
+          partida: partida || null,
+          data_abertura: abertura
+            ? new Date(abertura).toISOString() : null,
+          data_encerramento: encerramento
+            ? new Date(encerramento).toISOString() : null,
+          status: 'rascunho'
+        })
+        .select()
+        .single();
+
+    if (erroEleicao) throw erroEleicao;
+
+    const registros = concorrentes.map(c => ({
+      eleicao_id: eleicao.id,
+      numero: c.numero ? Number(c.numero) : null,
+      nome: c.nome,
+      equipe: c.equipe
+    }));
+
+    mensagem('Salvando concorrentes...');
+
+    const { error: erroConcorrentes } =
+      await supabaseClient
+        .from('tvfp_concorrentes')
+        .insert(registros);
+
+    if (erroConcorrentes) throw erroConcorrentes;
+
+    mensagem('Votação cadastrada com sucesso!');
+
+    document.getElementById('tvfpNovoTitulo').value = '';
+    document.getElementById('tvfpNovaDescricao').value = '';
+    document.getElementById('tvfpDataAbertura').value = '';
+    document.getElementById('tvfpDataEncerramento').value = '';
+
+    lista.replaceChildren();
+    contador = 0;
+    adicionarConcorrente();
+    adicionarConcorrente();
+
+    await carregarEleicoes();
+
+  } catch (erro) {
+    console.error('Erro TVFP:', erro);
+    mensagem('Não foi possível salvar: ' + erro.message, true);
+  } finally {
+    salvar.disabled = false;
   }
+}
+
 
   salvar.addEventListener('click', salvarEleicao);
 
