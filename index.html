@@ -23893,20 +23893,6 @@ async function salvarEleicao() {
       equipe: card.querySelector('[data-campo="equipe"]').value.trim()
     }));
 
-const { data: contagens, error: erroContagem } =
-  await supabaseClient.rpc(
-    'tvfp_contagem_publica',
-    { p_eleicao_id: String(eleicao.id) }
-  );
-
-if (erroContagem) throw erroContagem;
-
-const mapaVotos = new Map(
-  (contagens || []).map(r => [
-    String(r.concorrente_id),
-    Number(r.total_votos)
-  ])
-);
 
     for (const c of concorrentes) {
       if (!c.nome || !c.equipe) {
@@ -24137,7 +24123,20 @@ const mapaVotos = new Map(
           painel.appendChild(card);
           continue;
         }
+const { data: contagens, error: erroContagem } =
+  await supabaseClient.rpc(
+    'tvfp_contagem_publica',
+    { p_eleicao_id: String(eleicao.id) }
+  );
 
+if (erroContagem) throw erroContagem;
+
+const mapaVotos = new Map(
+  (contagens || []).map(r => [
+    String(r.concorrente_id),
+    Number(r.total_votos)
+  ])
+);
         // ELEIÇÃO ABERTA: PERMITIR VOTAÇÃO
         const jaVotou = localStorage.getItem(
           'tvfp_votou_' + eleicao.id
