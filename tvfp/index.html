@@ -230,8 +230,9 @@
     const individual = tipo.value === 'individual';
     const simbolo = tipo.value === 'simbolo';
 
-    imagemUnica.parentElement.style.display = simbolo ? 'block' : 'none';
-
+    imagemUnica.previousElementSibling.style.display = simbolo ? 'block' : 'none';
+imagemUnica.style.display = simbolo ? 'block' : 'none';
+    
     lista.querySelectorAll('.jogador-foto').forEach(campo => {
       campo.style.display = individual ? 'block' : 'none';
     });
