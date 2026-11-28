@@ -13542,9 +13542,9 @@ $('eventNote').value = '';
     return teamBelongsToActiveCompetition(t||{});
   });
 
-  $('eventTotal').textContent=visibleEvents.length+' evento(s)';
+  if ($('eventTotal')) $('eventTotal').textContent=visibleEvents.length+' evento(s)';
 
-  $('eventList').innerHTML=visibleEvents.map(e=>`
+ if ($('eventList')) $('eventList').innerHTML=visibleEvents.map(e=>`
     <div class="event">
       <span>${esc(e.icon||'📋')}</span>
       <div style="flex:1;min-width:0">
@@ -13560,7 +13560,7 @@ $('eventNote').value = '';
     </div>
   `).join('');
 
-  $('emptyEvents').classList.toggle('hidden',visibleEvents.length>0);
+ if ($('emptyEvents')) $('emptyEvents').classList.toggle('hidden',visibleEvents.length>0);
 
   document.querySelectorAll('[data-delete-event]').forEach(b=>{
     b.onclick=()=>deleteMatchEvent(b.dataset.deleteEvent);
