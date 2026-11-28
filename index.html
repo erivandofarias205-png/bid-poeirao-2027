@@ -23837,6 +23837,70 @@ botaoStatus.addEventListener('click', async () => {
 });
 
 card.appendChild(botaoStatus);
+
+// BOTÃO EXCLUIR VOTAÇÃO
+const botaoExcluir = document.createElement('button');
+
+botaoExcluir.type = 'button';
+botaoExcluir.textContent = '🗑️ EXCLUIR VOTAÇÃO';
+
+botaoExcluir.style.cssText =
+  'background:#8b1e1e;color:white;' +
+  'border:1px solid #d44;padding:10px 16px;' +
+  'border-radius:9px;font-weight:900;' +
+  'margin:8px;cursor:pointer;';
+
+botaoExcluir.addEventListener('click', async () => {
+  const confirmar = confirm(
+    'ATENÇÃO! Deseja excluir definitivamente esta votação?\n\n' +
+    'A votação, os concorrentes e todos os votos serão apagados.\n' +
+    'Essa ação não poderá ser desfeita.'
+  );
+
+  if (!confirmar) return;
+
+  botaoExcluir.disabled = true;
+  botaoExcluir.textContent = 'EXCLUINDO...';
+
+  try {
+    const { data: sessao, error: erroSessao } =
+      await supabaseClient.auth.getSession();
+
+    if (erroSessao) throw erroSessao;
+
+    if (!sessao?.session) {
+      throw new Error('Entre com o login de administrador.');
+    }
+
+    const { data: admin, error: erroAdmin } =
+      await supabaseClient.rpc('is_admin');
+
+    if (erroAdmin) throw erroAdmin;
+
+    if (admin !== true) {
+      throw new Error('Somente o administrador pode excluir.');
+    }
+
+    const { error } = await supabaseClient.rpc(
+      'tvfp_excluir_eleicao',
+      { p_eleicao_id: eleicao.id }
+    );
+
+    if (error) throw error;
+
+    alert('Votação excluída com sucesso!');
+
+    await carregarEleicoes();
+
+  } catch (erro) {
+    console.error('Erro ao excluir votação:', erro);
+    alert('Não foi possível excluir: ' + erro.message);
+    botaoExcluir.disabled = false;
+    botaoExcluir.textContent = '🗑️ EXCLUIR VOTAÇÃO';
+  }
+});
+
+card.appendChild(botaoExcluir);
 painel.appendChild(card);
       });
     } catch (erro) {
