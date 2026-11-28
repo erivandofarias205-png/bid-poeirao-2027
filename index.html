@@ -24028,7 +24028,7 @@ async function salvarEleicao() {
       const { data: eleicoes, error } = await supabaseClient
         .from('tvfp_eleicoes')
         .select('id,titulo,descricao,tipo,status,data_abertura,data_encerramento')
-        .eq('status', 'aberta')
+        .in('status', ['aberta', 'encerrada'])
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -24227,6 +24227,30 @@ async function salvarEleicao() {
 
         if (erroConcorrentes) throw erroConcorrentes;
 
+let resultados = [];
+
+if (eleicao.status === 'encerrada') {
+  const { data, error } = await supabaseClient.rpc(
+    'tvfp_resultado_publico',
+    { p_eleicao_id: eleicao.id }
+  );
+
+  if (error) throw error;
+
+  resultados = data || [];
+
+  const ordem = new Map(
+    resultados.map((r, i) => [r.concorrente_id, i + 1])
+  );
+
+  concorrentes.sort(
+    (a, b) =>
+      (ordem.get(a.id) || 999) -
+      (ordem.get(b.id) || 999)
+  );
+}
+
+
         for (const c of concorrentes || []) {
           const item = document.createElement('div');
           item.style.cssText =
@@ -24254,7 +24278,26 @@ async function salvarEleicao() {
           equipe.textContent = c.equipe || '';
 
           info.append(nome, equipe);
+if (eleicao.status === 'encerrada') {
+  const resultado = resultados.find(
+    r => r.concorrente_id === c.id
+  );
 
+  const placar = document.createElement('strong');
+
+  placar.style.cssText =
+    'color:#d4af37;white-space:nowrap;text-align:right;';
+
+  placar.textContent =
+    (resultados.findIndex(
+      r => r.concorrente_id === c.id
+    ) + 1) + 'º lugar · ' +
+    (resultado?.total_votos || 0) + ' votos';
+
+  item.append(info, placar);
+  card.appendChild(item);
+  continue;
+}
           const votar = document.createElement('button');
           votar.type = 'button';
           votar.className = 'gold';
