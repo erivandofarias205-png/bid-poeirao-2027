@@ -13718,8 +13718,8 @@ const missingPhaseMatches = phaseMatches.filter(p => {
     (a.date || '9999').localeCompare(b.date || '9999')
   );
 
- $('matchRows').innerHTML=sorted.map(m=>`<tr><td>${dateBR(m.date)}${m.time?' · '+esc(m.time):''}</td><td>${esc(m.round||'—')}</td><td><b>${esc(m.homeName)} × ${esc(m.awayName)}</b></td><td><b>${m.homeScore===null||m.homeScore===undefined?'—':m.homeScore} : ${m.awayScore===null||m.awayScore===undefined?'—':m.awayScore}</b></td><td>${esc(m.venue||'—')}</td><td><span class="status ${m.status==='Finalizado'?'ok':'info'}">${esc(m.status)}</span></td><td><button class="secondary" data-edit-match="${m.id}">Editar</button> <button class="gold" data-match-events="${m.id}">Gols/cartões</button> <button class="danger" data-delete-match="${m.id}">Excluir</button></td></tr>`).join('');
- $('noMatches').classList.toggle('hidden',sorted.length>0);
+ if ($('matchRows')) $('matchRows').innerHTML=sorted.map(m=>`<tr><td>${dateBR(m.date)}${m.time?' · '+esc(m.time):''}</td><td>${esc(m.round||'—')}</td><td><b>${esc(m.homeName)} × ${esc(m.awayName)}</b></td><td><b>${m.homeScore===null||m.homeScore===undefined?'—':m.homeScore} : ${m.awayScore===null||m.awayScore===undefined?'—':m.awayScore}</b></td><td>${esc(m.venue||'—')}</td><td><span class="status ${m.status==='Finalizado'?'ok':'info'}">${esc(m.status)}</span></td><td><button class="secondary" data-edit-match="${m.id}">Editar</button> <button class="gold" data-match-events="${m.id}">Gols/cartões</button> <button class="danger" data-delete-match="${m.id}">Excluir</button></td></tr>`).join('');
+if ($('noMatches')) $('noMatches').classList.toggle('hidden',sorted.length>0);
  document.querySelectorAll('[data-delete-match]').forEach(b=>b.onclick=async()=>{
    if(window.__BID_ADMIN_VERIFIED!==true){alert('Somente o administrador autenticado pode excluir partidas. Entre pela área Administração.');return}
    const match=(db.matches||[]).find(m=>String(m.id)===String(b.dataset.deleteMatch));
