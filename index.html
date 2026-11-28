@@ -23955,11 +23955,11 @@ async function salvarEleicao() {
     }
 
     const concorrentes = cards.map(card => ({
-      numero: card.querySelector('[data-campo="numero"]').value,
-      nome: card.querySelector('[data-campo="nome"]').value.trim(),
-      equipe: card.querySelector('[data-campo="equipe"]').value.trim()
-    }));
-
+  numero: card.querySelector('[data-campo="numero"]').value,
+  nome: card.querySelector('[data-campo="nome"]').value.trim(),
+  equipe: card.querySelector('[data-campo="equipe"]').value.trim(),
+  foto: card.querySelector('[data-campo="foto"]').files[0] || null
+}));
 
     for (const c of concorrentes) {
       if (!c.nome || !c.equipe) {
@@ -23989,21 +23989,59 @@ async function salvarEleicao() {
 
     if (erroEleicao) throw erroEleicao;
 
-    const registros = concorrentes.map(c => ({
-      eleicao_id: eleicao.id,
-      numero: c.numero ? Number(c.numero) : null,
-      nome: c.nome,
-      equipe: c.equipe
-    }));
+    const registros = [];
 
-    mensagem('Salvando concorrentes...');
+for (let i = 0; i < concorrentes.length; i++) {
+  const c = concorrentes[i];
+  let fotoUrl = null;
 
-    const { error: erroConcorrentes } =
-      await supabaseClient
-        .from('tvfp_concorrentes')
-        .insert(registros);
+  if (c.foto) {
+    mensagem('Enviando foto ' + (i + 1) + '...');
 
-    if (erroConcorrentes) throw erroConcorrentes;
+    const extensao =
+      (c.foto.name.split('.').pop() || 'jpg')
+        .replace(/[^a-z0-9]/gi, '')
+        .toLowerCase() || 'jpg';
+
+    const caminho =
+      'tvfp-eleicoes/' + eleicao.id + '/' +
+      crypto.randomUUID() + '.' + extensao;
+
+    const { error: erroUpload } =
+      await supabaseClient.storage
+        .from('bid-fotos')
+        .upload(caminho, c.foto, {
+          upsert: false,
+          contentType: c.foto.type
+        });
+
+    if (erroUpload) throw erroUpload;
+
+    const { data: urlPublica } =
+      supabaseClient.storage
+        .from('bid-fotos')
+        .getPublicUrl(caminho);
+
+    fotoUrl = urlPublica.publicUrl;
+  }
+
+  registros.push({
+    eleicao_id: eleicao.id,
+    numero: c.numero ? Number(c.numero) : null,
+    nome: c.nome,
+    equipe: c.equipe,
+    foto_url: fotoUrl
+  });
+}
+
+mensagem('Salvando concorrentes...');
+
+const { error: erroConcorrentes } =
+  await supabaseClient
+    .from('tvfp_concorrentes')
+    .insert(registros);
+
+if (erroConcorrentes) throw erroConcorrentes;
 
     mensagem('Votação cadastrada com sucesso!');
 
