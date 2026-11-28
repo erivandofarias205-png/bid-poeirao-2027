@@ -23893,6 +23893,21 @@ async function salvarEleicao() {
       equipe: card.querySelector('[data-campo="equipe"]').value.trim()
     }));
 
+const { data: contagens, error: erroContagem } =
+  await supabaseClient.rpc(
+    'tvfp_contagem_publica',
+    { p_eleicao_id: String(eleicao.id) }
+  );
+
+if (erroContagem) throw erroContagem;
+
+const mapaVotos = new Map(
+  (contagens || []).map(r => [
+    String(r.concorrente_id),
+    Number(r.total_votos)
+  ])
+);
+
     for (const c of concorrentes) {
       if (!c.nome || !c.equipe) {
         throw new Error('Preencha nome e equipe de todos os concorrentes.');
@@ -24211,6 +24226,21 @@ async function salvarEleicao() {
           });
 
           card.appendChild(botao);
+
+const totalVotos = mapaVotos.get(String(c.id)) || 0;
+
+const placarPublico = document.createElement('div');
+
+placarPublico.style.cssText =
+  'color:#d4af37;font-weight:900;' +
+  'padding:5px 12px 12px 15px;';
+
+placarPublico.textContent =
+  '🗳️ ' + totalVotos +
+  (totalVotos === 1 ? ' VOTO' : ' VOTOS');
+
+card.appendChild(placarPublico);
+
         }
 
         painel.appendChild(card);
@@ -24222,9 +24252,26 @@ async function salvarEleicao() {
     }
   }
 
-  carregarVotacoesPublicas();
+ 
+carregarVotacoesPublicas();
+
+supabaseClient
+  .channel('tvfp-votos-publicos')
+  .on(
+    'postgres_changes',
+    {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'tvfp_votos'
+    },
+    () => {
+      carregarVotacoesPublicas();
+    }
+  )
+  .subscribe();
 
 })();
+
 </script>
 
 
