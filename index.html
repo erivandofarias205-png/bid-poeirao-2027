@@ -22700,8 +22700,13 @@ document.addEventListener('DOMContentLoaded', function () {
     ], 'site');
     var t9 = step(9, 'Salvar e cópia de segurança', [saveBar], 'site');
 
-    [t1, t2, t3, t4, t5, t6, t7, t8, t9].forEach(function (s) { b2.appendChild(s); });
-    p2.appendChild(b2);
+var t10 = step(10, 'TVFP SPORTS — Gerenciamento de votações', [
+  $('adminTVFPPanel')
+], 'site');
+
+[t1, t2, t3, t4, t5, t6, t7, t8, t9, t10].forEach(function (s) {
+  b2.appendChild(s);
+});
 
     [p1, p2].forEach(function (p) {
       p.addEventListener('toggle', function () {
