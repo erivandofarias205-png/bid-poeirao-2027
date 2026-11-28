@@ -2387,7 +2387,7 @@ margin: 0;
     src="/logos/tvfp-sports.png"
     alt="TVFP SPORTS"
     style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px;"
-  />
+  >
   TVFP SPORTS
 </button>
 
@@ -17520,8 +17520,11 @@ remoteTeams.push({
     }
     saveDb();
   } catch (error) {
-    console.error('Não foi possível carregar equipes/vínculos do Supabase:', error);
-    alert('Não foi possível carregar equipes e vínculos da competição. Detalhe: ' + (error?.message || error));
+    console.error('ERRO COMPLETO AO CARREGAR EQUIPES:', error);
+    alert(
+      'ERRO AO CARREGAR EQUIPES:\n' +
+      (error?.stack || error?.message || error)
+    );
   }
 }
 (async function setupAdminLogin(){
