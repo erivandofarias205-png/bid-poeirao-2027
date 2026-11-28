@@ -22709,16 +22709,10 @@ document.addEventListener('DOMContentLoaded', function () {
 ], 'site');
     var t9 = step(9, 'Salvar e cópia de segurança', [saveBar], 'site');
 
-var painelTVFP = $('adminTVFPPanel');
+var t10 = step(10, 'TVFP SPORTS — Gerenciamento de votações', [
+  $('adminTVFPPanel')
+], 'site');
 
-var t10 = step(10, 'TVFP SPORTS — Gerenciamento de votações', [], 'site');
-
-if (painelTVFP) {
-  t10.querySelector('.admv2-step-body').appendChild(painelTVFP);
-} else {
-  t10.querySelector('.admv2-step-body').textContent =
-    'Painel TVFP não encontrado no HTML.';
-}
 [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10].forEach(function (s) {
   b2.appendChild(s);
 });
