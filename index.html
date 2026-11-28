@@ -23890,7 +23890,10 @@ botaoExcluir.addEventListener('click', async () => {
 
     alert('Votação excluída com sucesso!');
 
-    await carregarEleicoes();
+await carregarEleicoes();
+
+// Atualiza também a área pública da TVFP SPORTS
+window.location.reload();
 
   } catch (erro) {
     console.error('Erro ao excluir votação:', erro);
