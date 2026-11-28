@@ -2380,7 +2380,14 @@ margin: 0;
   style="background:#c99b32;color:#111;font-weight:900;">
   ⚽ FAÇA SEU SORTEIO
 </button>
-</div>
+
+<button class="tab" type="button" data-tab="tvfp"
+  style="background:#c99b32;color:#111;font-weight:900;">
+  <img src="/logos/tvfp-sports.png"
+       alt="TVFP SPORTS"
+       style="width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px;">
+  TVFP SPORTS
+</button>
 
 <div class="panel next-match-panel" id="centralSorteios" hidden>
 
@@ -4098,6 +4105,38 @@ function voltarAoBIDPublico() {
 </section>
 
   <section class="hidden" id="gamesView">
+
+<!-- ÁREA PÚBLICA TVFP SPORTS -->
+<section class="hidden" id="tvfpView">
+
+  <div class="panel" style="border:2px solid #c99b32;">
+    <div class="ph" style="display:flex;align-items:center;justify-content:center;gap:12px;">
+      <img src="/logos/tvfp-sports.png"
+           alt="TVFP SPORTS"
+           style="width:65px;height:65px;object-fit:contain;">
+      <div>
+        <h2 style="color:#c99b32;margin:0;">TVFP SPORTS</h2>
+        <small>ELEIÇÕES E VOTAÇÕES OFICIAIS</small>
+      </div>
+    </div>
+
+    <div class="pad">
+      <h3 style="text-align:center;">ESCOLHA SUA VOTAÇÃO</h3>
+      <p style="text-align:center;">
+        Participe das eleições oficiais da TVFP SPORTS.
+      </p>
+
+      <div id="tvfpEleicoesPublicas">
+        <div class="empty">
+          Nenhuma votação disponível no momento.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+<!-- FIM DA ÁREA PÚBLICA TVFP SPORTS -->
+
 <div class="panel"><div class="ph"><h3>Tabela oficial de jogos</h3><span class="pill">Calendário e resultados</span></div>
 <div class="pad"><div class="formgrid">
 <label>Data do jogo<input id="matchDate" type="date"/></label>
@@ -8341,6 +8380,22 @@ async function buscarJogosEquipeProfissional() {
   </div>
 
 </section>
+<section class="hidden" id="tvfpView">
+  <div class="panel" style="border:2px solid #d6ad36">
+    <div class="ph" style="display:flex;align-items:center;justify-content:center;gap:12px">
+      <img src="/public/logos/tvfp-sports.png"
+           alt="TVFP SPORTS"
+           style="width:75px;height:75px;object-fit:contain">
+      <h2>TVFP SPORTS</h2>
+    </div>
+    <div class="pad">
+      <h3>ELEIÇÕES E DESTAQUES DO JOGO</h3>
+      <div id="tvfpEleicoesPublicas">
+        <div class="empty">Carregando eleições disponíveis...</div>
+      </div>
+    </div>
+  </div>
+</section>
   <section class="hidden" id="adminView">
 <div class="panel" id="adminLoginPanel">
 <div class="ph"><h3>Login do administrador</h3><span class="pill">Acesso protegido</span></div>
@@ -8971,6 +9026,115 @@ async function buscarJogosEquipeProfissional() {
   </summary>
   <div class="pad">
   <!-- CONTROLE DE COMPETIÇÕES -->
+  <!-- GERENCIAMENTO TVFP SPORTS -->
+<div class="panel" id="adminTVFPPanel"
+     style="border:2px solid #c99b32;margin:20px 0;">
+
+  <div class="ph">
+    <h3 style="color:#c99b32;">TVFP SPORTS — GERENCIAMENTO DE VOTAÇÕES</h3>
+    <span class="pill">Área administrativa</span>
+  </div>
+
+  <div class="pad">
+
+    <h4>CRIAR NOVA VOTAÇÃO</h4>
+
+    <div class="formgrid">
+
+      <label class="wide">
+        Nome da votação
+        <input id="tvfpNovoTitulo"
+               placeholder="Ex.: Craque do Jogo">
+      </label>
+
+      <label class="wide">
+        Descrição
+        <input id="tvfpNovaDescricao"
+               placeholder="Ex.: Escolha o melhor jogador da partida">
+      </label>
+
+      <label>
+        Tipo de votação
+        <select id="tvfpNovoTipo">
+          <option value="Craque do Jogo">Craque do Jogo</option>
+          <option value="Destaque da Partida">Destaque da Partida</option>
+          <option value="Melhor Goleiro">Melhor Goleiro</option>
+          <option value="Personalizada">Personalizada</option>
+        </select>
+      </label>
+
+      <label>
+        Competição
+        <select id="tvfpNovaCompeticao">
+          <option value="">Selecione a competição</option>
+        </select>
+      </label>
+
+      <label class="wide">
+        Partida relacionada
+        <select id="tvfpNovaPartida">
+          <option value="">Selecione a partida (opcional)</option>
+        </select>
+      </label>
+
+      <label>
+        Data e hora de abertura
+        <input type="datetime-local" id="tvfpDataAbertura">
+      </label>
+
+      <label>
+        Data e hora de encerramento
+        <input type="datetime-local" id="tvfpDataEncerramento">
+      </label>
+
+    </div>
+
+    <hr style="border-color:#444;margin:20px 0;">
+
+    <h4>CONCORRENTES DA VOTAÇÃO</h4>
+
+    <p class="small">
+      Cadastre quantos concorrentes desejar. Cada um poderá ter foto,
+      número, nome e equipe.
+    </p>
+
+    <div id="tvfpListaConcorrentes"></div>
+
+    <div class="actions">
+      <button type="button" class="secondary"
+              id="tvfpAdicionarConcorrente">
+        + ADICIONAR CONCORRENTE
+      </button>
+    </div>
+
+    <hr style="border-color:#444;margin:20px 0;">
+
+    <div class="actions">
+      <button type="button" class="gold"
+              id="tvfpSalvarEleicao">
+        SALVAR VOTAÇÃO
+      </button>
+    </div>
+
+    <div id="tvfpStatusAdmin" class="small"
+         aria-live="polite">
+      Preencha os dados para cadastrar uma votação.
+    </div>
+
+    <hr style="border-color:#444;margin:20px 0;">
+
+    <h4>VOTAÇÕES CADASTRADAS</h4>
+
+    <div id="tvfpListaEleicoesAdmin">
+      <div class="empty">
+        As votações cadastradas aparecerão aqui.
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- FIM DO GERENCIAMENTO TVFP SPORTS -->
+
 <div class="admin-only" style="margin:20px 0;padding:15px;background:#101827;border:1px solid #d4af37;border-radius:10px">
 
   <button
@@ -9595,7 +9759,7 @@ if(!comp)return !(db.competitions||[]).length;
   }
   function transfer(p){if(p.transferAllowed===true)return 'Pode transferir';if(p.transferAllowed===false)return 'Não pode transferir';return p.played?'Bloqueado após atuar':'Pode transferir'}
   function showTab(name){
-   const views=['public','admin','games','game','profile','classification','teams','photos','highlights','profissional'];
+   const views=['public','admin','games','game','profile','classification','teams','photos','highlights','profissional','tvfp'];
 
    views.forEach(x=>{
      const el=$(x+'View');
@@ -23503,6 +23667,315 @@ async function renderPreferenciasMeuFutebolAdmin() {
       esc(erro.message) + '</p>';
   }
 }
+</script>
+
+
+<script>
+(function () {
+  const lista = document.getElementById('tvfpListaConcorrentes');
+  const botao = document.getElementById('tvfpAdicionarConcorrente');
+  const salvar = document.getElementById('tvfpSalvarEleicao');
+  const status = document.getElementById('tvfpStatusAdmin');
+  const painel = document.getElementById('tvfpListaEleicoesAdmin');
+
+  if (!lista || !botao || !salvar || !painel) return;
+  if (salvar.dataset.iniciado) return;
+  salvar.dataset.iniciado = '1';
+
+  let contador = 0;
+
+  function mensagem(texto, erro = false) {
+    status.textContent = texto;
+    status.style.color = erro ? '#ff7777' : '#c99b32';
+  }
+
+  function adicionarConcorrente() {
+    contador++;
+
+    const card = document.createElement('div');
+    card.className = 'panel tvfp-concorrente';
+    card.style.cssText =
+      'padding:14px;margin:12px 0;border:1px solid #c99b32;';
+
+    const titulo = document.createElement('h4');
+    titulo.textContent = 'CONCORRENTE ' + contador;
+    titulo.style.color = '#c99b32';
+
+    const campos = document.createElement('div');
+    campos.className = 'formgrid';
+
+    function campo(texto, tipo, placeholder, atributo) {
+      const label = document.createElement('label');
+      label.textContent = texto;
+
+      const input = document.createElement('input');
+      input.type = tipo;
+      input.placeholder = placeholder || '';
+      input.dataset.campo = atributo;
+
+      if (tipo === 'number') input.min = '0';
+
+      label.appendChild(input);
+      campos.appendChild(label);
+      return input;
+    }
+
+    campo('Número', 'number', 'Ex.: 10', 'numero');
+    campo('Nome do atleta', 'text', 'Nome completo', 'nome');
+    campo('Equipe', 'text', 'Nome da equipe', 'equipe');
+
+    const fotoLabel = document.createElement('label');
+    fotoLabel.textContent = 'Foto do concorrente';
+
+    const foto = document.createElement('input');
+    foto.type = 'file';
+    foto.accept = 'image/jpeg,image/png,image/webp';
+    foto.dataset.campo = 'foto';
+
+    fotoLabel.appendChild(foto);
+    campos.appendChild(fotoLabel);
+
+    const remover = document.createElement('button');
+    remover.type = 'button';
+    remover.className = 'secondary';
+    remover.textContent = 'REMOVER CONCORRENTE';
+    remover.style.marginTop = '12px';
+    remover.addEventListener('click', () => card.remove());
+
+    card.appendChild(titulo);
+    card.appendChild(campos);
+    card.appendChild(remover);
+    lista.appendChild(card);
+  }
+
+  botao.addEventListener('click', adicionarConcorrente);
+
+  async function carregarEleicoes() {
+    painel.textContent = 'Carregando votações...';
+
+    try {
+      const { data, error } = await supabaseClient
+        .from('tvfp_eleicoes')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      painel.replaceChildren();
+
+      if (!data || !data.length) {
+        painel.textContent = 'Nenhuma votação cadastrada.';
+        return;
+      }
+
+      data.forEach(eleicao => {
+        const card = document.createElement('div');
+        card.className = 'panel';
+        card.style.cssText =
+          'padding:12px;margin:10px 0;border:1px solid #c99b32;';
+
+        const titulo = document.createElement('strong');
+        titulo.textContent = eleicao.titulo;
+
+        const detalhes = document.createElement('p');
+        detalhes.textContent =
+          'Tipo: ' + (eleicao.tipo || '-') +
+          ' | Status: ' + (eleicao.status || 'rascunho');
+
+        const descricao = document.createElement('p');
+        descricao.textContent = eleicao.descricao || '';
+
+        card.append(titulo, detalhes, descricao);
+        painel.appendChild(card);
+      });
+    } catch (erro) {
+      painel.textContent = 'Erro ao carregar: ' + erro.message;
+    }
+  }
+
+  async function salvarEleicao() {
+    salvar.disabled = true;
+    mensagem('Verificando acesso administrativo...');
+
+    const arquivosEnviados = [];
+
+    try {
+      const { data: sessao, error: erroSessao } =
+        await supabaseClient.auth.getSession();
+
+      if (erroSessao) throw erroSessao;
+      if (!sessao?.session) {
+        throw new Error('Entre com o login de administrador.');
+      }
+
+      const { data: admin, error: erroAdmin } =
+        await supabaseClient.rpc('is_admin');
+
+      if (erroAdmin) throw erroAdmin;
+      if (admin !== true) {
+        throw new Error('Acesso permitido somente ao administrador.');
+      }
+
+      const titulo = document.getElementById('tvfpNovoTitulo').value.trim();
+      const descricao = document.getElementById('tvfpNovaDescricao').value.trim();
+      const tipo = document.getElementById('tvfpNovoTipo').value;
+      const competencia = document.getElementById('tvfpNovaCompeticao').value;
+      const partida = document.getElementById('tvfpNovaPartida').value;
+
+      const abertura =
+        document.getElementById('tvfpDataAbertura').value;
+      const encerramento =
+        document.getElementById('tvfpDataEncerramento').value;
+
+      const cards = [...lista.querySelectorAll('.tvfp-concorrente')];
+
+      if (!titulo) throw new Error('Informe o nome da votação.');
+      if (cards.length < 2) {
+        throw new Error('Cadastre pelo menos dois concorrentes.');
+      }
+
+      if (abertura && encerramento &&
+          new Date(encerramento) <= new Date(abertura)) {
+        throw new Error('O encerramento precisa ser posterior à abertura.');
+      }
+
+      const concorrentes = cards.map(card => ({
+        numero: card.querySelector('[data-campo="numero"]').value,
+        nome: card.querySelector('[data-campo="nome"]').value.trim(),
+        equipe: card.querySelector('[data-campo="equipe"]').value.trim(),
+        foto: card.querySelector('[data-campo="foto"]').files[0] || null
+      }));
+
+      for (const c of concorrentes) {
+        if (!c.nome || !c.equipe) {
+          throw new Error('Preencha nome e equipe de todos os concorrentes.');
+        }
+
+        if (c.foto) {
+          if (!c.foto.type.startsWith('image/')) {
+            throw new Error('Selecione somente arquivos de imagem.');
+          }
+          if (c.foto.size > 5 * 1024 * 1024) {
+            throw new Error('Cada foto deve ter no máximo 5 MB.');
+          }
+        }
+      }
+
+      mensagem('Criando votação...');
+
+      const { data: eleicao, error: erroEleicao } =
+        await supabaseClient
+          .from('tvfp_eleicoes')
+          .insert({
+            titulo,
+            descricao,
+            tipo,
+            competencia: competencia || null,
+            partida: partida || null,
+            data_abertura: abertura
+              ? new Date(abertura).toISOString() : null,
+            data_encerramento: encerramento
+              ? new Date(encerramento).toISOString() : null,
+            status: 'rascunho'
+          })
+          .select()
+          .single();
+
+      if (erroEleicao) throw erroEleicao;
+
+      const registros = [];
+
+      for (let i = 0; i < concorrentes.length; i++) {
+        const c = concorrentes[i];
+        let fotoUrl = null;
+
+        if (c.foto) {
+          mensagem('Enviando foto ' + (i + 1) + ' de ' + concorrentes.length + '...');
+
+          const extensao =
+            (c.foto.name.split('.').pop() || 'jpg')
+              .replace(/[^a-z0-9]/gi, '')
+              .toLowerCase() || 'jpg';
+
+          const caminho =
+            'tvfp-eleicoes/' + eleicao.id + '/' +
+            crypto.randomUUID() + '.' + extensao;
+
+          const { error: erroUpload } =
+            await supabaseClient.storage
+              .from('bid-fotos')
+              .upload(caminho, c.foto, {
+                upsert: false,
+                contentType: c.foto.type
+              });
+
+          if (erroUpload) throw erroUpload;
+
+          arquivosEnviados.push(caminho);
+
+          const { data: urlPublica } =
+            supabaseClient.storage
+              .from('bid-fotos')
+              .getPublicUrl(caminho);
+
+          fotoUrl = urlPublica.publicUrl;
+        }
+
+        registros.push({
+          eleicao_id: eleicao.id,
+          numero: c.numero ? Number(c.numero) : null,
+          nome: c.nome,
+          equipe: c.equipe,
+          foto_url: fotoUrl
+        });
+      }
+
+      mensagem('Salvando concorrentes...');
+
+      const { error: erroConcorrentes } =
+        await supabaseClient
+          .from('tvfp_concorrentes')
+          .insert(registros);
+
+      if (erroConcorrentes) throw erroConcorrentes;
+
+      mensagem('Votação cadastrada com sucesso!');
+
+      document.getElementById('tvfpNovoTitulo').value = '';
+      document.getElementById('tvfpNovaDescricao').value = '';
+      document.getElementById('tvfpDataAbertura').value = '';
+      document.getElementById('tvfpDataEncerramento').value = '';
+
+      lista.replaceChildren();
+      contador = 0;
+      adicionarConcorrente();
+      adicionarConcorrente();
+
+      await carregarEleicoes();
+
+    } catch (erro) {
+      console.error('Erro TVFP:', erro);
+
+      // Limpa arquivos enviados nesta tentativa, se houver falha.
+      if (arquivosEnviados.length) {
+        await supabaseClient.storage
+          .from('bid-fotos')
+          .remove(arquivosEnviados);
+      }
+
+      mensagem('Não foi possível salvar: ' + erro.message, true);
+    } finally {
+      salvar.disabled = false;
+    }
+  }
+
+  salvar.addEventListener('click', salvarEleicao);
+
+  adicionarConcorrente();
+  adicionarConcorrente();
+
+  carregarEleicoes();
+})();
 </script>
 
 </body>
