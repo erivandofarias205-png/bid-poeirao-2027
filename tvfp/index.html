@@ -80,6 +80,13 @@
     <input id="escCompeticao" type="text" placeholder="Nome da competição">
 
     <label>FORMAÇÃO TÁTICA</label>
+        <label>TREINADOR</label>
+    <input
+      id="escTreinador"
+      type="text"
+      placeholder="Nome do treinador"
+      style="width:100%;padding:11px;margin:6px 0 12px"
+    >
     <select id="escFormacao">
       <option value="4-4-2">4-4-2</option>
       <option value="4-3-3">4-3-3</option>
@@ -99,7 +106,48 @@
       <option value="simbolo">Um único símbolo para todos</option>
       <option value="camisa">Camisa com número</option>
     </select>
+<label style="display:block;margin-top:12px">COR DA CAMISA</label>
 
+<input
+  type="color"
+  id="escCorCamisa"
+  value="#d7b96c"
+  style="width:100%;height:48px;padding:4px;margin:6px 0 12px;cursor:pointer"
+>
+    <label style="display:block;margin-top:12px">POSIÇÃO DO CAMPO</label>
+
+<select id="escOrientacaoCampo"
+  style="width:100%;padding:11px;margin:6px 0 12px">
+  <option value="normal">Goleiro na parte de baixo</option>
+  <option value="invertido">Goleiro na parte de cima</option>
+</select>
+    <hr>
+
+<h3 style="color:#d7b96c">IDENTIDADE VISUAL DA ESCALAÇÃO</h3>
+
+<label>ESCUDO DA EQUIPE</label>
+<input
+  id="escSimboloEquipe"
+  type="file"
+  accept="image/*"
+  style="width:100%;margin:8px 0 15px"
+>
+
+<label>SÍMBOLO DA TVFP SPORTS</label>
+<input
+  id="escSimboloTVFP"
+  type="file"
+  accept="image/*"
+  style="width:100%;margin:8px 0 15px"
+>
+
+<label>SÍMBOLO DA COMPETIÇÃO (OPCIONAL)</label>
+<input
+  id="escSimboloCompeticao"
+  type="file"
+  accept="image/*"
+  style="width:100%;margin:8px 0 15px"
+>
     <label>FOTO OU SÍMBOLO ÚNICO</label>
     <input id="escImagemUnica" type="file" accept="image/*">
 
@@ -110,8 +158,18 @@
 
     <div id="listaJogadoresTVFP"></div>
 
-    <button type="button" class="btn" id="btnAdicionarJogador">
+        <button type="button" class="btn" id="btnAdicionarJogador">
       + ADICIONAR JOGADOR
+    </button>
+
+    <hr>
+
+    <h3 style="color:#d7b96c">BANCO DE RESERVAS</h3>
+
+    <div id="listaReservasTVFP"></div>
+
+    <button type="button" class="btn" id="btnAdicionarReserva">
+      + ADICIONAR RESERVA
     </button>
 
     <hr>
@@ -282,6 +340,46 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
   }
 
   btnAdicionar.addEventListener('click', adicionarJogador);
+    const listaReservas = document.getElementById('listaReservasTVFP');
+  const btnAdicionarReserva = document.getElementById('btnAdicionarReserva');
+
+  let contadorReservas = 0;
+
+  btnAdicionarReserva.addEventListener('click', function () {
+    contadorReservas++;
+
+    const bloco = document.createElement('div');
+    bloco.className = 'reserva-tvfp';
+    bloco.style.cssText =
+      'background:#111;padding:12px;margin:10px 0;border:1px solid #555;border-radius:8px';
+
+    bloco.innerHTML = `
+      <h4 style="color:#d7b96c;margin-top:0">
+        RESERVA ${contadorReservas}
+      </h4>
+
+      <label>NÚMERO DA CAMISA</label>
+      <input class="reserva-numero" type="number" min="1" max="99"
+        placeholder="Ex.: 12"
+        style="width:100%;padding:11px;margin:6px 0 12px">
+
+      <label>NOME DO JOGADOR</label>
+      <input class="reserva-nome" type="text"
+        placeholder="Nome do reserva"
+        style="width:100%;padding:11px;margin:6px 0 12px">
+
+      <button type="button" class="remover-reserva"
+        style="background:#8b2020;color:white;border:0;padding:8px 12px;border-radius:5px;cursor:pointer">
+        REMOVER RESERVA
+      </button>
+    `;
+
+    bloco.querySelector('.remover-reserva').addEventListener('click', function () {
+      bloco.remove();
+    });
+
+    listaReservas.appendChild(bloco);
+  });
   tipo.addEventListener('change', atualizarModoImagem);
 
   for (let i = 0; i < 11; i++) {
@@ -330,7 +428,13 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       nome: bloco.querySelector('.jogador-nome').value,
       arquivo: bloco.querySelector('.jogador-arquivo')?.files[0] || null
     })).filter(j => j.nome.trim());
-
+    const reservas = [...document.querySelectorAll('.reserva-tvfp')]
+      .map(bloco => ({
+        numero: bloco.querySelector('.reserva-numero').value,
+        nome: bloco.querySelector('.reserva-nome').value
+      }))
+      .filter(j => j.nome.trim());
+    
     if (!dados.length) {
       alert('Cadastre pelo menos um jogador com nome.');
       return;
@@ -369,11 +473,16 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
 
     ctx.fillStyle = '#cccccc';
     ctx.font = '26px Arial';
-    ctx.fillText(
-      [competicao, adversario ? 'x ' + adversario : ''].filter(Boolean).join('  |  '),
+        ctx.fillText(
+      [
+        competicao,
+        adversario ? 'x ' + adversario : '',
+        document.getElementById('escTreinador').value
+          ? 'TÉCNICO: ' + document.getElementById('escTreinador').value
+          : ''
+      ].filter(Boolean).join('  |  '),
       960, 205
     );
-
     // CAMPO
     const campo = { x: 330, y: 260, w: 1260, h: 720 };
 
@@ -417,7 +526,15 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
         posicoes.push({ x, y });
       }
     }
+    // INVERTER O LADO DO CAMPO
+    const orientacao = document.getElementById('escOrientacaoCampo').value;
 
+    if (orientacao === 'invertido') {
+      posicoes.forEach(pos => {
+        pos.y = 1240 - pos.y;
+      });
+    }
+    
     const simbolo = tipo === 'simbolo'
       ? await carregarImagem(arquivoUnico)
       : null;
@@ -439,7 +556,7 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       const foto = tipo === 'individual' ? imagens[i] : simbolo;
 
       if (tipo === 'camisa') {
-        ctx.fillStyle = '#d7b96c';
+         ctx.fillStyle = document.getElementById('escCorCamisa').value;
         ctx.beginPath();
         ctx.moveTo(x - 30, y - 30);
         ctx.lineTo(x - 55, y - 10);
@@ -454,8 +571,13 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = '#111111';
-        ctx.font = 'bold 30px Arial';
+                ctx.font = 'bold 30px Arial';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#000000';
+        ctx.strokeText(jogador.numero || '-', x, y + 15);
+
+        ctx.fillStyle = '#ffffff';
         ctx.fillText(jogador.numero || '-', x, y + 15);
       } else {
         ctx.save();
@@ -481,8 +603,12 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
         ctx.restore();
       }
 
+           ctx.font = 'bold 21px Arial';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#000000';
+      ctx.strokeText(jogador.nome.toUpperCase(), x, y + 72);
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 21px Arial';
       ctx.fillText(jogador.nome.toUpperCase(), x, y + 72);
 
       if (jogador.numero) {
@@ -492,6 +618,24 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       }
     }
 
+        // BANCO DE RESERVAS
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#d7b96c';
+    ctx.font = 'bold 25px Arial';
+    ctx.fillText('RESERVAS', 1620, 300);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 19px Arial';
+
+    reservas.forEach((jogador, i) => {
+      const texto = (jogador.numero ? jogador.numero + ' - ' : '') +
+        jogador.nome.toUpperCase();
+
+      ctx.fillText(texto, 1620, 345 + (i * 35), 280);
+    });
+
+    ctx.textAlign = 'center';
+    
     // FORMAÇÃO E RODAPÉ
     ctx.fillStyle = '#d7b96c';
     ctx.font = 'bold 25px Arial';
