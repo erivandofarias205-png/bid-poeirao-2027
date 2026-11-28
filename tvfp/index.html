@@ -34,7 +34,14 @@
       <h1>TVFP SPORTS</h1>
       <p>Transmissões, jogos completos, gols, pênaltis e os grandes momentos do futebol de poeira. Acompanhe a nossa cobertura esportiva.</p>
       <a class="btn" href="https://www.youtube.com/@tvfpsports_futpoeira" target="_blank" rel="noopener">INSCREVA-SE NO CANAL</a>
-      <a class="btn secondary" href="https://bidgeralfutebolamador.vercel.app/">ACESSAR O BID</a>
+
+<a class="btn secondary" href="https://bidgeralfutebolamador.vercel.app/">
+  ACESSAR O BID
+</a>
+
+<a class="btn secondary" href="#admin-tvfp">
+  🔐 ADMINISTRAÇÃO TVFP
+</a>
     </section>
     <section class="wrap" id="ao-vivo">
       <div class="section-head"><div><h2>TVFP AO VIVO / REPLAYS</h2><div class="goldline"></div><p>Player do canal com acesso às transmissões e aos vídeos publicados.</p></div></div>
@@ -49,8 +56,128 @@
       <div class="categories"><div class="cat"><span>🏆</span>CAMPEONATOS</div><div class="cat"><span>⚽</span>JOGOS COMPLETOS</div><div class="cat"><span>🎯</span>PÊNALTIS E GOLS</div><div class="cat"><span>🎥</span>MELHORES MOMENTOS</div></div>
     </section>
     <section class="wrap" id="sobre"><div class="section-head"><div><h2>SOBRE A TVFP</h2><div class="goldline"></div></div></div><div class="about"><strong>TVFP SPORTS — Equipe Esportiva Futebol de Poeira.</strong><br>Valorizando o futebol amador, os atletas, as equipes e as competições da nossa região. Acompanhe as transmissões e fique por dentro de cada emoção dentro de campo.<br><br><a href="https://www.youtube.com/@tvfpsports_futpoeira" target="_blank" rel="noopener">Acesse o canal oficial no YouTube →</a></div></section>
+    
+<!-- CENTRAL DE ESCALAÇÕES TVFP -->
+<section id="painelEscalacoesTVFP" class="wrap" style="display:none">
+  <div class="section-head">
+    <div>
+      <h2>⚽ CENTRAL DE ESCALAÇÕES</h2>
+      <div class="goldline"></div>
+      <p>Criação e geração de escalações para as transmissões TVFP SPORTS.</p>
+    </div>
+  </div>
+
+  <div class="about">
+    <h3 style="color:#d7b96c">DADOS DA PARTIDA</h3>
+
+    <label>TIME</label>
+    <input id="escTime" type="text" placeholder="Nome da equipe">
+
+    <label>ADVERSÁRIO</label>
+    <input id="escAdversario" type="text" placeholder="Nome do adversário">
+
+    <label>COMPETIÇÃO</label>
+    <input id="escCompeticao" type="text" placeholder="Nome da competição">
+
+    <label>FORMAÇÃO TÁTICA</label>
+    <select id="escFormacao">
+      <option value="4-4-2">4-4-2</option>
+      <option value="4-3-3">4-3-3</option>
+      <option value="3-5-2">3-5-2</option>
+      <option value="4-2-3-1">4-2-3-1</option>
+      <option value="3-4-3">3-4-3</option>
+      <option value="5-3-2">5-3-2</option>
+    </select>
+
+    <hr>
+
+    <h3 style="color:#d7b96c">APRESENTAÇÃO DOS JOGADORES</h3>
+
+    <label>TIPO DE IMAGEM</label>
+    <select id="escTipoImagem">
+      <option value="individual">Foto individual de cada jogador</option>
+      <option value="simbolo">Um único símbolo para todos</option>
+      <option value="camisa">Camisa com número</option>
+    </select>
+
+    <label>FOTO OU SÍMBOLO ÚNICO</label>
+    <input id="escImagemUnica" type="file" accept="image/*">
+
+    <p style="color:#aaa;font-size:13px">
+      No modo individual, cada atleta terá sua própria foto.
+      No modo símbolo único, a mesma imagem será utilizada para todos.
+    </p>
+
+    <div id="listaJogadoresTVFP"></div>
+
+    <button type="button" class="btn" id="btnAdicionarJogador">
+      + ADICIONAR JOGADOR
+    </button>
+
+    <hr>
+
+    <button type="button" class="btn" id="btnGerarEscalacao">
+      GERAR ESCALAÇÃO
+    </button>
+
+    <button type="button" class="btn secondary" id="btnBaixarEscalacao">
+      SALVAR IMAGEM PNG
+    </button>
+
+    <div id="visualizacaoEscalacaoTVFP" style="margin-top:20px">
+    </div>
+  </div>
+</section>
+<!-- FIM CENTRAL DE ESCALAÇÕES TVFP -->
+
   </main>
   <footer class="footer"><div class="wrap">© <span id="year"></span> TVFP SPORTS · FUTEBOL DE POEIRA · <a href="https://bidgeralfutebolamador.vercel.app/">BID GERAL FUTEBOL AMADOR</a></div></footer>
+  <section class="wrap" id="admin-tvfp">
+  <div class="section-head">
+    <div>
+      <h2>🔐 ADMINISTRAÇÃO TVFP</h2>
+      <div class="goldline"></div>
+      <p>Acesso restrito à equipe administrativa.</p>
+    </div>
+  </div>
+
+  <div class="about" style="max-width:500px;margin:auto">
+    <h3 style="text-align:center;color:#d7b96c">
+      PAINEL ADMINISTRATIVO
+    </h3>
+
+    <label for="tvfpEmail">E-MAIL</label>
+    <input
+      id="tvfpEmail"
+      type="email"
+      placeholder="Digite seu e-mail"
+      autocomplete="username"
+      style="width:100%;padding:13px;margin:8px 0 16px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
+    >
+
+    <label for="tvfpSenha">SENHA</label>
+    <input
+      id="tvfpSenha"
+      type="password"
+      placeholder="Digite sua senha"
+      autocomplete="current-password"
+      style="width:100%;padding:13px;margin:8px 0 18px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
+    >
+
+    <button
+      type="button"
+      id="btnEntrarTVFP"
+      class="btn"
+      style="width:100%;border:0;cursor:pointer"
+    >
+      ENTRAR NO PAINEL
+    </button>
+
+    <p style="text-align:center;color:#999;font-size:12px;margin-top:15px">
+      Acesso administrativo TVFP SPORTS
+    </p>
+  </div>
+</section>
   <script>
     const CHANNEL_ID = 'UCQNahqcqXTnqt74EekvRQow';
     const UPLOADS_PLAYLIST = 'UUQNahqcqXTnqt74EekvRQow';
@@ -79,6 +206,315 @@
     }
     loadVideos();
   </script>
+  
+<script>
+(function () {
+  const lista = document.getElementById('listaJogadoresTVFP');
+  const tipo = document.getElementById('escTipoImagem');
+  const imagemUnica = document.getElementById('escImagemUnica');
+  const btnAdicionar = document.getElementById('btnAdicionarJogador');
+
+  if (!lista || !tipo || !btnAdicionar) return;
+
+  let contador = 0;
+
+  function atualizarModoImagem() {
+    const individual = tipo.value === 'individual';
+    const simbolo = tipo.value === 'simbolo';
+
+    imagemUnica.parentElement.style.display = simbolo ? 'block' : 'none';
+
+    lista.querySelectorAll('.jogador-foto').forEach(campo => {
+      campo.style.display = individual ? 'block' : 'none';
+    });
+  }
+
+  function adicionarJogador() {
+    contador++;
+
+    const bloco = document.createElement('div');
+    bloco.className = 'jogador-tvfp';
+    bloco.style.cssText =
+      'background:#111;padding:15px;margin:12px 0;border:1px solid #55451e;border-radius:8px';
+
+    bloco.innerHTML = `
+      <h4 style="color:#d7b96c;margin-top:0">
+        JOGADOR ${contador}
+      </h4>
+
+      <label>NÚMERO DA CAMISA</label>
+      <input class="jogador-numero" type="number"
+        min="1" max="99" placeholder="Ex.: 20"
+        style="width:100%;padding:11px;margin:6px 0 12px">
+
+      <label>NOME DO JOGADOR</label>
+      <input class="jogador-nome" type="text"
+        placeholder="Nome do atleta"
+        style="width:100%;padding:11px;margin:6px 0 12px">
+
+      <div class="jogador-foto">
+        <label>FOTO INDIVIDUAL</label>
+        <input class="jogador-arquivo" type="file" accept="image/*"
+          style="width:100%;margin:8px 0">
+      </div>
+
+      <button type="button" class="remover-jogador"
+        style="background:#8b2020;color:white;border:0;padding:8px 12px;border-radius:5px;cursor:pointer">
+        REMOVER JOGADOR
+      </button>
+    `;
+
+    bloco.querySelector('.remover-jogador').addEventListener('click', function () {
+      bloco.remove();
+    });
+
+    lista.appendChild(bloco);
+    atualizarModoImagem();
+  }
+
+  btnAdicionar.addEventListener('click', adicionarJogador);
+  tipo.addEventListener('change', atualizarModoImagem);
+
+  for (let i = 0; i < 11; i++) {
+    adicionarJogador();
+  }
+
+  atualizarModoImagem();
+})();
+</script>
+
+<script>
+(function () {
+  const btnGerar = document.getElementById('btnGerarEscalacao');
+  const btnBaixar = document.getElementById('btnBaixarEscalacao');
+  const area = document.getElementById('visualizacaoEscalacaoTVFP');
+
+  if (!btnGerar || !btnBaixar || !area) return;
+
+  let imagemGerada = null;
+
+  function carregarImagem(arquivo) {
+    return new Promise(resolve => {
+      if (!arquivo) return resolve(null);
+      const url = URL.createObjectURL(arquivo);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      };
+      img.src = url;
+    });
+  }
+
+  btnGerar.addEventListener('click', async function () {
+    const jogadores = [...document.querySelectorAll('.jogador-tvfp')];
+
+    const tipo = document.getElementById('escTipoImagem').value;
+    const arquivoUnico = document.getElementById('escImagemUnica').files[0];
+
+    const dados = jogadores.map(bloco => ({
+      numero: bloco.querySelector('.jogador-numero').value,
+      nome: bloco.querySelector('.jogador-nome').value,
+      arquivo: bloco.querySelector('.jogador-arquivo')?.files[0] || null
+    })).filter(j => j.nome.trim());
+
+    if (!dados.length) {
+      alert('Cadastre pelo menos um jogador com nome.');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1920;
+    canvas.height = 1080;
+
+    const ctx = canvas.getContext('2d');
+
+    // FUNDO
+    const fundo = ctx.createLinearGradient(0, 0, 1920, 1080);
+    fundo.addColorStop(0, '#080808');
+    fundo.addColorStop(1, '#202020');
+    ctx.fillStyle = fundo;
+    ctx.fillRect(0, 0, 1920, 1080);
+
+    // CABEÇALHO
+    ctx.fillStyle = '#d7b96c';
+    ctx.fillRect(0, 0, 1920, 9);
+
+    const time = document.getElementById('escTime').value || 'EQUIPE';
+    const adversario = document.getElementById('escAdversario').value || '';
+    const competicao = document.getElementById('escCompeticao').value || '';
+    const formacao = document.getElementById('escFormacao').value;
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d7b96c';
+    ctx.font = 'bold 48px Arial';
+    ctx.fillText('ESCALAÇÃO OFICIAL', 960, 85);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 58px Arial';
+    ctx.fillText(time.toUpperCase(), 960, 160);
+
+    ctx.fillStyle = '#cccccc';
+    ctx.font = '26px Arial';
+    ctx.fillText(
+      [competicao, adversario ? 'x ' + adversario : ''].filter(Boolean).join('  |  '),
+      960, 205
+    );
+
+    // CAMPO
+    const campo = { x: 330, y: 260, w: 1260, h: 720 };
+
+    ctx.fillStyle = '#14552f';
+    ctx.fillRect(campo.x, campo.y, campo.w, campo.h);
+
+    ctx.strokeStyle = 'rgba(255,255,255,.75)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(campo.x + 12, campo.y + 12, campo.w - 24, campo.h - 24);
+
+    ctx.beginPath();
+    ctx.moveTo(960, campo.y + 12);
+    ctx.lineTo(960, campo.y + campo.h - 12);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(960, 620, 105, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeRect(330, 470, 170, 300);
+    ctx.strokeRect(1420, 470, 170, 300);
+
+    // POSIÇÕES TÁTICAS SIMPLIFICADAS
+    const partes = formacao.split('-').map(Number);
+    const linhas = [1, ...partes];
+    const posicoes = [];
+
+    const goleiro = 1;
+    posicoes.push({ x: 960, y: 915 });
+
+    const espacoY = 590 / Math.max(1, linhas.length - 1);
+
+    for (let linha = 1; linha < linhas.length; linha++) {
+      const quantidade = linhas[linha];
+      const y = 850 - (linha - 1) * espacoY;
+
+      for (let i = 0; i < quantidade; i++) {
+        const x = 960 + (i - (quantidade - 1) / 2) *
+          Math.min(230, 850 / Math.max(1, quantidade));
+
+        posicoes.push({ x, y });
+      }
+    }
+
+    const simbolo = tipo === 'simbolo'
+      ? await carregarImagem(arquivoUnico)
+      : null;
+
+    const imagens = await Promise.all(
+      dados.map(j => carregarImagem(tipo === 'individual' ? j.arquivo : null))
+    );
+
+    // JOGADORES
+    for (let i = 0; i < dados.length; i++) {
+      const jogador = dados[i];
+      const pos = posicoes[i] || {
+        x: 400 + (i % 7) * 180,
+        y: 900 - Math.floor(i / 7) * 120
+      };
+
+      const x = pos.x;
+      const y = pos.y;
+      const foto = tipo === 'individual' ? imagens[i] : simbolo;
+
+      if (tipo === 'camisa') {
+        ctx.fillStyle = '#d7b96c';
+        ctx.beginPath();
+        ctx.moveTo(x - 30, y - 30);
+        ctx.lineTo(x - 55, y - 10);
+        ctx.lineTo(x - 40, y + 10);
+        ctx.lineTo(x - 30, y + 5);
+        ctx.lineTo(x - 25, y + 38);
+        ctx.lineTo(x + 25, y + 38);
+        ctx.lineTo(x + 30, y + 5);
+        ctx.lineTo(x + 40, y + 10);
+        ctx.lineTo(x + 55, y - 10);
+        ctx.lineTo(x + 30, y - 30);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#111111';
+        ctx.font = 'bold 30px Arial';
+        ctx.fillText(jogador.numero || '-', x, y + 15);
+      } else {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 43, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.clip();
+
+        if (foto) {
+          const proporcao = Math.max(86 / foto.width, 86 / foto.height);
+          const w = foto.width * proporcao;
+          const h = foto.height * proporcao;
+          ctx.drawImage(foto, x - w / 2, y - h / 2, w, h);
+        } else {
+          ctx.fillStyle = '#d7b96c';
+          ctx.fillRect(x - 43, y - 43, 86, 86);
+          ctx.fillStyle = '#111111';
+          ctx.font = 'bold 30px Arial';
+          ctx.fillText(jogador.numero || '-', x, y + 10);
+        }
+
+        ctx.restore();
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 21px Arial';
+      ctx.fillText(jogador.nome.toUpperCase(), x, y + 72);
+
+      if (jogador.numero) {
+        ctx.fillStyle = '#d7b96c';
+        ctx.font = 'bold 19px Arial';
+        ctx.fillText('CAMISA ' + jogador.numero, x, y + 96);
+      }
+    }
+
+    // FORMAÇÃO E RODAPÉ
+    ctx.fillStyle = '#d7b96c';
+    ctx.font = 'bold 25px Arial';
+    ctx.fillText('FORMAÇÃO ' + formacao, 960, 1035);
+
+    ctx.fillStyle = '#aaaaaa';
+    ctx.font = '18px Arial';
+    ctx.fillText('TVFP SPORTS', 1780, 1050);
+
+    imagemGerada = canvas;
+
+    area.innerHTML = '';
+    canvas.style.width = '100%';
+    canvas.style.height = 'auto';
+    canvas.style.border = '2px solid #d7b96c';
+    area.appendChild(canvas);
+  });
+
+  btnBaixar.addEventListener('click', function () {
+    if (!imagemGerada) {
+      alert('Primeiro clique em GERAR ESCALAÇÃO.');
+      return;
+    }
+
+    const link = document.createElement('a');
+    link.download = 'escalacao-tvfp.png';
+    link.href = imagemGerada.toDataURL('image/png');
+    link.click();
+  });
+})();
+</script>
+
 </body>
 </html>
 
