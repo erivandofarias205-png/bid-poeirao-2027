@@ -141,7 +141,7 @@
     </div>
   </div>
 
-  <div class="about" style="max-width:500px;margin:auto">
+  <div class="about" id="tvfpLoginBox" style="max-width:500px;margin:auto">
     <h3 style="text-align:center;color:#d7b96c">
       PAINEL ADMINISTRATIVO
     </h3>
@@ -163,7 +163,8 @@
       autocomplete="current-password"
       style="width:100%;padding:13px;margin:8px 0 18px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
     >
-
+<p id="tvfpLoginMensagem" style="text-align:center;margin-top:10px;color:#d4af37"></p>
+    
     <button
       type="button"
       id="btnEntrarTVFP"
@@ -178,6 +179,13 @@
     </p>
   </div>
 </section>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  const tvfpSupabase = window.supabase.createClient(
+    "https://lsenoxeiqzceodvzmbnl.supabase.co",
+    "sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN"
+  );
+</script>
   <script>
     const CHANNEL_ID = 'UCQNahqcqXTnqt74EekvRQow';
     const UPLOADS_PLAYLIST = 'UUQNahqcqXTnqt74EekvRQow';
