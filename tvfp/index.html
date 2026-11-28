@@ -522,7 +522,50 @@
   });
 })();
 </script>
+<script>
+document.getElementById('btnEntrarTVFP').addEventListener('click', async function () {
+  const email = document.getElementById('tvfpEmail').value.trim();
+  const senha = document.getElementById('tvfpSenha').value;
+  const mensagem = document.getElementById('tvfpLoginMensagem');
+  const botao = this;
 
+  if (!email || !senha) {
+    mensagem.textContent = 'Digite seu e-mail e sua senha.';
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = 'VERIFICANDO...';
+  mensagem.textContent = '';
+
+  try {
+    const { error: loginError } =
+      await tvfpSupabase.auth.signInWithPassword({
+        email: email,
+        password: senha
+      });
+
+    if (loginError) throw loginError;
+
+    const { data, error } = await tvfpSupabase.rpc('is_admin');
+
+    if (error || data !== true) {
+      await tvfpSupabase.auth.signOut();
+      throw new Error('Esta conta não possui permissão de administrador.');
+    }
+
+    document.getElementById('tvfpLoginBox').style.display = 'none';
+    document.getElementById('painelEscalacoesTVFP').style.display = 'block';
+
+    mensagem.textContent = 'Acesso autorizado!';
+  } catch (erro) {
+    mensagem.textContent = erro.message || 'Erro ao entrar.';
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'ENTRAR NO PAINEL';
+  }
+});
+</script>
 </body>
 </html>
 
