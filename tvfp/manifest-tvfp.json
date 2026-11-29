@@ -1,0 +1,22 @@
+{
+  "id": "/tvfp/",
+  "name": "Central de Escalações TVFP SPORTS",
+  "short_name": "TVFP Escalações",
+  "description": "Aplicativo oficial de escalações da TVFP SPORTS.",
+  "lang": "pt-BR",
+  "start_url": "/tvfp/",
+  "scope": "/tvfp/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/tvfp/logo-tvfp.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
