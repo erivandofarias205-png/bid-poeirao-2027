@@ -174,9 +174,9 @@
 
     <hr>
 
-    <button type="button" class="btn" id="btnGerarEscalacao">
-      GERAR ESCALAÇÃO
-    </button>
+    <button type="button" class="btn" id="btnAnimarEscalacao">
+  ▶ ANIMAR ESCALAÇÃO
+</button>
 
     <button type="button" class="btn secondary" id="btnBaixarEscalacao">
       SALVAR IMAGEM PNG
@@ -305,19 +305,44 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       'background:#111;padding:15px;margin:12px 0;border:1px solid #55451e;border-radius:8px';
 
     bloco.innerHTML = `
-      <h4 style="color:#d7b96c;margin-top:0">
-        JOGADOR ${contador}
-      </h4>
+      <label style="color:#d7b96c;font-weight:bold">
+  POSIÇÃO DO JOGADOR
+</label>
 
-      <label>NÚMERO DA CAMISA</label>
-      <input class="jogador-numero" type="number"
-        min="1" max="99" placeholder="Ex.: 20"
-        style="width:100%;padding:11px;margin:6px 0 12px">
+<select class="jogador-posicao"
+  style="width:100%;padding:11px;margin:6px 0 14px;background:#222;color:white;border:1px solid #806321;border-radius:5px">
 
-      <label>NOME DO JOGADOR</label>
-      <input class="jogador-nome" type="text"
-        placeholder="Nome do atleta"
-        style="width:100%;padding:11px;margin:6px 0 12px">
+  <option value="">Selecione a posição</option>
+  <option value="Goleiro">Goleiro</option>
+  <option value="Lateral Direito">Lateral Direito</option>
+  <option value="Zagueiro">Zagueiro</option>
+  <option value="Lateral Esquerdo">Lateral Esquerdo</option>
+  <option value="Volante">Volante</option>
+  <option value="Meia">Meia</option>
+  <option value="Ponta Direita">Ponta Direita</option>
+  <option value="Ponta Esquerda">Ponta Esquerda</option>
+  <option value="Atacante">Atacante</option>
+  <option value="Centroavante">Centroavante</option>
+
+</select>
+
+            <div style="display:flex;gap:10px;align-items:end;margin:10px 0 14px">
+
+        <div style="width:90px;flex-shrink:0">
+          <label>NÚMERO</label>
+          <input class="jogador-numero" type="number"
+            min="1" max="99" placeholder="10"
+            style="width:100%;padding:11px;margin-top:6px">
+        </div>
+
+        <div style="flex:1;min-width:0">
+          <label>NOME DO JOGADOR</label>
+          <input class="jogador-nome" type="text"
+            placeholder="Nome do atleta"
+            style="width:100%;padding:11px;margin-top:6px">
+        </div>
+
+      </div>
 
       <div class="jogador-foto">
         <label>FOTO INDIVIDUAL</label>
@@ -449,11 +474,12 @@ function desenharSimbolo(ctx, imagem, x, y, largura, altura, transparencia = 1) 
 const arquivoSimboloTVFP = document.getElementById('escSimboloTVFP').files[0];
 const arquivoSimboloCompeticao = document.getElementById('escSimboloCompeticao').files[0];
 
-    const dados = jogadores.map(bloco => ({
-      numero: bloco.querySelector('.jogador-numero').value,
-      nome: bloco.querySelector('.jogador-nome').value,
-      arquivo: bloco.querySelector('.jogador-arquivo')?.files[0] || null
-    })).filter(j => j.nome.trim());
+const dados = jogadores.map(bloco => ({
+  numero: bloco.querySelector('.jogador-numero').value,
+  nome: bloco.querySelector('.jogador-nome').value,
+  posicao: bloco.querySelector('.jogador-posicao').value,
+  arquivo: bloco.querySelector('.jogador-arquivo')?.files[0] || null
+})).filter(j => j.nome.trim());
     const reservas = [...document.querySelectorAll('.reserva-tvfp')]
       .map(bloco => ({
         numero: bloco.querySelector('.reserva-numero').value,
@@ -465,7 +491,27 @@ const arquivoSimboloCompeticao = document.getElementById('escSimboloCompeticao')
       alert('Cadastre pelo menos um jogador com nome.');
       return;
     }
+if (dados.some(j => !j.posicao)) {
+  alert('Selecione a posição de todos os titulares.');
+  return;
+}
+    // ORDENAR JOGADORES POR SETOR DO CAMPO
+const ordemPosicao = {
+  'Goleiro': 0,
+  'Lateral Direito': 1,
+  'Zagueiro': 1,
+  'Lateral Esquerdo': 1,
+  'Volante': 2,
+  'Meia': 2,
+  'Ponta Direita': 3,
+  'Ponta Esquerda': 3,
+  'Atacante': 3,
+  'Centroavante': 3
+};
 
+dados.sort((a, b) =>
+  ordemPosicao[a.posicao] - ordemPosicao[b.posicao]
+);
     const canvas = document.createElement('canvas');
     canvas.width = 1920;
     canvas.height = 1080;
@@ -537,35 +583,65 @@ desenharSimbolo(ctx, simboloTVFP, 790, 470, 340, 260, 0.18);
     ctx.strokeRect(330, 470, 170, 300);
     ctx.strokeRect(1420, 470, 170, 300);
 
-    // POSIÇÕES TÁTICAS SIMPLIFICADAS
-    const partes = formacao.split('-').map(Number);
-    const linhas = [1, ...partes];
-    const posicoes = [];
+ // CAMPO VERTICAL — PADRÃO TVFP SPORTS
+const campo = { x: 150, y: 245, w: 620, h: 760 };
 
-    const goleiro = 1;
-    posicoes.push({ x: 960, y: 915 });
+ctx.fillStyle = '#14552f';
+ctx.fillRect(campo.x, campo.y, campo.w, campo.h);
 
-    const espacoY = 590 / Math.max(1, linhas.length - 1);
+// CONTORNO DO CAMPO
+ctx.strokeStyle = 'rgba(255,255,255,.85)';
+ctx.lineWidth = 4;
+ctx.strokeRect(campo.x + 12, campo.y + 12, campo.w - 24, campo.h - 24);
 
-    for (let linha = 1; linha < linhas.length; linha++) {
-      const quantidade = linhas[linha];
-      const y = 850 - (linha - 1) * espacoY;
+// LINHA DO MEIO
+ctx.beginPath();
+ctx.moveTo(campo.x + 12, campo.y + campo.h / 2);
+ctx.lineTo(campo.x + campo.w - 12, campo.y + campo.h / 2);
+ctx.stroke();
 
-      for (let i = 0; i < quantidade; i++) {
-        const x = 960 + (i - (quantidade - 1) / 2) *
-          Math.min(230, 850 / Math.max(1, quantidade));
+// CÍRCULO CENTRAL
+ctx.beginPath();
+ctx.arc(530, 625, 95, 0, Math.PI * 2);
+ctx.stroke();
 
-        posicoes.push({ x, y });
-      }
-    }
-    // INVERTER O LADO DO CAMPO
-    const orientacao = document.getElementById('escOrientacaoCampo').value;
+// ÁREA SUPERIOR
+ctx.strokeRect(335, 257, 390, 145);
+ctx.strokeRect(435, 257, 190, 65);
 
-    if (orientacao === 'invertido') {
-      posicoes.forEach(pos => {
-        pos.y = 1240 - pos.y;
-      });
-    }
+// ÁREA INFERIOR
+ctx.strokeRect(335, 860, 390, 145);
+ctx.strokeRect(435, 940, 190, 65);
+
+// POSIÇÕES DOS JOGADORES
+const partes = formacao.split('-').map(Number);
+const linhas = [1, ...partes];
+const posicoes = [];
+
+posicoes.push({ x: 530, y: 930 });
+
+const espacoY = 560 / Math.max(1, linhas.length - 1);
+
+for (let linha = 1; linha < linhas.length; linha++) {
+  const quantidade = linhas[linha];
+  const y = 825 - (linha - 1) * espacoY;
+
+  for (let i = 0; i < quantidade; i++) {
+    const x = 530 + (i - (quantidade - 1) / 2) *
+      Math.min(125, 560 / Math.max(1, quantidade));
+
+    posicoes.push({ x, y });
+  }
+}
+
+// INVERTER A ORIENTAÇÃO DO CAMPO
+const orientacao = document.getElementById('escOrientacaoCampo').value;
+
+if (orientacao === 'invertido') {
+  posicoes.forEach(pos => {
+    pos.y = 1250 - pos.y;
+  });
+}
     
     const simbolo = tipo === 'simbolo'
       ? await carregarImagem(arquivoUnico)
@@ -670,7 +746,19 @@ const simboloCompeticao = await carregarImagem(arquivoSimboloCompeticao);
     });
 
     ctx.textAlign = 'center';
-    
+    // ASSINATURA BID FUTEBOL AMADOR
+const bidX = campo.x + campo.w - 18;
+const bidY = campo.y + campo.h - 22;
+
+ctx.save();
+ctx.textAlign = 'right';
+ctx.fillStyle = 'rgba(0,0,0,0.72)';
+ctx.fillRect(bidX - 300, bidY - 32, 300, 42);
+
+ctx.fillStyle = '#d7b96c';
+ctx.font = 'bold 19px Arial';
+ctx.fillText('BID FUTEBOL AMADOR', bidX - 12, bidY - 5);
+ctx.restore();
     // FORMAÇÃO E RODAPÉ
     ctx.fillStyle = '#d7b96c';
     ctx.font = 'bold 25px Arial';
