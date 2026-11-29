@@ -1271,6 +1271,56 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
   }
 });
 </script>
+<script>
+(function () {
+  const botao = document.getElementById('btnInstalarTVFP');
+
+  if (!botao) return;
+
+  let instalacaoDisponivel = null;
+
+  // Registrar o Service Worker já existente no BID
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service-worker.js', {
+      scope: '/'
+    }).catch(erro => {
+      console.error('Erro ao registrar Service Worker:', erro);
+    });
+  }
+
+  // Detectar quando o navegador permite instalar
+  window.addEventListener('beforeinstallprompt', evento => {
+    evento.preventDefault();
+
+    instalacaoDisponivel = evento;
+    botao.style.display = 'inline-block';
+  });
+
+  // Abrir a instalação
+  botao.addEventListener('click', async () => {
+    if (!instalacaoDisponivel) {
+      alert('A instalação ainda não está disponível neste navegador.');
+      return;
+    }
+
+    instalacaoDisponivel.prompt();
+
+    const resultado = await instalacaoDisponivel.userChoice;
+
+    if (resultado.outcome === 'accepted') {
+      botao.textContent = 'APP INSTALADO';
+    }
+
+    instalacaoDisponivel = null;
+    botao.style.display = 'none';
+  });
+
+  // Ocultar o botão quando o aplicativo for instalado
+  window.addEventListener('appinstalled', () => {
+    botao.style.display = 'none';
+  });
+})();
+</script>
 </body>
 </html>
 
