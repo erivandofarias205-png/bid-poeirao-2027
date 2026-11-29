@@ -7335,19 +7335,41 @@ if (ehSerieB) {
           item => item.chave === 'brasileirao-b'
         ) || retorno;
 
-        const playoffs = (serieB.jogos || [])
+ 
+const placaresOficiais = {
+  'cbf-382': { home: 1, away: 0 },
+  'cbf-381': { home: 1, away: 1 },
+  'cbf-383': { home: 2, away: 0 },
+  'cbf-384': { home: 2, away: 0 }
+};
+
+const playoffs = (serieB.jogos || [])
   .filter(jogo => {
     const fase = String(
       jogo.fase ||
       jogo.etapa ||
+      jogo.round?.name ||
+      jogo.round?.label ||
       jogo.round ||
       jogo.stage ||
       ''
     ).toUpperCase();
 
     return fase.includes('PLAYOFF');
+  })
+  .map(jogo => {
+    const resultado = placaresOficiais[String(jogo.id)];
+
+    if (!resultado) return jogo;
+
+    return {
+      ...jogo,
+      score: resultado,
+      status: 'finished'
+    };
   });
-  
+
+
         console.log('[PLAYOFFS NO SITE]', playoffs);
 
         if (!playoffs.length) {
