@@ -649,9 +649,7 @@ const dados = jogadores.map(bloco => ({
       alert('Cadastre pelo menos um jogador com nome.');
       return;
     }
-dados.sort((a, b) =>
-  ordemPosicao[a.posicao] - ordemPosicao[b.posicao]
-);
+
     const canvas = document.createElement('canvas');
     canvas.width = 1920;
     canvas.height = 1080;
