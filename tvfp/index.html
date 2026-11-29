@@ -12,20 +12,206 @@
   <meta property="og:description" content="Acompanhe as transmissões e os vídeos do futebol amador na TVFP SPORTS.">
   <meta property="og:type" content="website">
   <style>
-    :root{--bg:#080808;--panel:#141414;--panel2:#1c1c1c;--silver:#d7d7d7;--muted:#a6a6a6;--gold:#c9a85b;--line:#303030}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#343434 0,#111 38%,var(--bg) 72%);color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
-    a{color:inherit;text-decoration:none}.wrap{width:min(1180px,92%);margin:auto}.top{border-bottom:1px solid #343434;background:#090909eF}.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0}.brand{display:flex;align-items:center;gap:13px}.brand img{width:58px;height:58px;object-fit:contain;border-radius:50%}.brand strong{display:block;letter-spacing:2px;font-size:19px}.brand small{color:var(--muted);letter-spacing:2px}.links{display:flex;gap:22px;flex-wrap:wrap;color:#ddd;font-size:14px}.links a:hover{color:var(--gold)}
-    .hero{padding:48px 0 38px;text-align:center}.hero img{width:min(260px,60vw);height:auto;filter:drop-shadow(0 12px 22px #000)}.eyebrow{color:var(--gold);font-weight:bold;letter-spacing:4px;font-size:12px;margin:20px 0 8px}.hero h1{font-size:clamp(30px,5vw,54px);margin:0;text-transform:uppercase;letter-spacing:2px}.hero p{color:#c7c7c7;max-width:650px;margin:12px auto 22px;line-height:1.6}.btn{display:inline-block;background:linear-gradient(135deg,#e5e5e5,#9c9c9c);color:#111;padding:12px 20px;border-radius:4px;font-weight:bold;letter-spacing:.5px}.btn.secondary{background:#202020;color:#eee;border:1px solid #555;margin-left:8px}
-    section{padding:28px 0 42px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}.section-head h2{font-size:25px;margin:0;text-transform:uppercase;letter-spacing:1px}.section-head p{color:var(--muted);margin:7px 0 0;font-size:14px}.goldline{height:3px;width:65px;background:var(--gold);margin-top:12px}.livebox{background:#111;border:1px solid #424242;border-radius:10px;padding:12px;box-shadow:0 18px 45px #0008}.ratio{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}.ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.live-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 2px;color:#ddd}.live-caption strong{letter-spacing:1px}.live-caption span{color:var(--muted);font-size:13px}
-    .videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.video{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:.2s}.video:hover{transform:translateY(-3px);border-color:#777}.thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#222}.vinfo{padding:12px}.vinfo h3{font-size:15px;line-height:1.4;margin:0 0 8px}.vinfo small{color:var(--muted)}.play{color:var(--gold);font-size:12px;font-weight:bold;letter-spacing:1px;margin-top:10px;display:inline-block}.status{color:var(--muted);background:#141414;border:1px solid var(--line);border-radius:8px;padding:20px;line-height:1.6}.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.cat{padding:22px 14px;text-align:center;background:linear-gradient(145deg,#202020,#111);border:1px solid #383838;border-radius:8px;font-weight:bold;letter-spacing:1px}.cat span{display:block;font-size:25px;margin-bottom:10px}.about{background:linear-gradient(120deg,#171717,#0b0b0b);border:1px solid #333;border-radius:10px;padding:25px;line-height:1.7;color:#ccc}.about strong{color:#fff}.footer{border-top:1px solid #333;padding:25px 0;color:#999;text-align:center;font-size:13px}.footer a{color:#ddd}
-    @media(max-width:800px){.videos{grid-template-columns:repeat(2,minmax(0,1fr))}.categories{grid-template-columns:repeat(2,1fr)}.links{gap:12px;font-size:12px}}
-    @media(max-width:520px){.nav{align-items:flex-start}.brand img{width:48px;height:48px}.brand strong{font-size:16px}.links{justify-content:flex-end;max-width:150px}.videos{grid-template-columns:1fr}.hero{padding-top:30px}.section-head{display:block}.live-caption{display:block}.live-caption span{display:block;margin-top:5px}.btn.secondary{margin:10px 0 0}}
+  
+:root{
+  --bg:#06152f;
+  --panel:#0b2347;
+  --panel2:#123361;
+  --silver:#f2f5fa;
+  --muted:#b8c8df;
+  --gold:#f2c14e;
+  --line:#24466f;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% 0%,#17477c 0,#0a2345 42%,#06152f 100%);
+  color:#f5f7fc;
+  font-family:Arial,Helvetica,sans-serif
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,92%);margin:auto}
+.top{
+  border-bottom:1px solid #31547d;
+  background:linear-gradient(110deg,#041027,#0b2b55,#041027);
+  box-shadow:0 5px 25px #0008;
+  position:relative;
+  z-index:10
+}
+.nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  padding:12px 0
+}
+.brand{display:flex;align-items:center;gap:13px}
+.brand img{
+  width:58px;height:58px;object-fit:contain;
+  border-radius:50%;
+  filter:drop-shadow(0 0 8px #f2c14e66)
+}
+.brand strong{display:block;letter-spacing:2px;font-size:19px}
+.brand small{color:#c5d5eb;letter-spacing:2px}
+.links{
+  display:flex;align-items:center;gap:22px;
+  flex-wrap:wrap;color:#e8f1ff;font-size:14px
+}
+.links a:hover{color:var(--gold)}
+.links .admin-link{
+  color:#07172e;
+  background:linear-gradient(135deg,#ffe18a,#d69b22);
+  padding:7px 12px;border-radius:20px;
+  font-size:11px;font-weight:bold;letter-spacing:1px;
+  box-shadow:0 2px 10px #0005
+}
+.hero{
+  padding:48px 20px 42px;
+  text-align:center;
+  margin-top:22px;
+  border:1px solid #ffffff24;
+  border-radius:16px;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg,#06152f55,#06152fdd),
+    repeating-linear-gradient(90deg,transparent 0 48px,#ffffff0a 49px 50px),
+    repeating-linear-gradient(0deg,#176b35 0 35px,#1b783c 36px 70px);
+  box-shadow:0 18px 50px #0007
+}
+.hero img{
+  width:min(260px,60vw);height:auto;
+  filter:drop-shadow(0 12px 22px #000)
+}
+.eyebrow{
+  color:var(--gold);font-weight:bold;
+  letter-spacing:4px;font-size:12px;margin:20px 0 8px
+}
+.hero h1{
+  font-size:clamp(30px,5vw,54px);
+  margin:0;text-transform:uppercase;letter-spacing:2px;
+  text-shadow:0 4px 15px #000
+}
+.hero p{
+  color:#e1eaf7;max-width:650px;
+  margin:12px auto 22px;line-height:1.6
+}
+.btn{
+  display:inline-block;
+  background:linear-gradient(135deg,#ffe18a,#d69b22);
+  color:#07172e;padding:12px 20px;border-radius:5px;
+  font-weight:bold;letter-spacing:.5px;
+  box-shadow:0 5px 15px #0005
+}
+.btn.secondary{
+  background:linear-gradient(135deg,#17477c,#0b2850);
+  color:#fff;border:1px solid #6c91bd;margin-left:8px
+}
+section{padding:28px 0 42px}
+.section-head{
+  display:flex;align-items:end;justify-content:space-between;
+  gap:16px;margin-bottom:18px
+}
+.section-head h2{
+  font-size:25px;margin:0;text-transform:uppercase;letter-spacing:1px
+}
+.section-head p{color:var(--muted);margin:7px 0 0;font-size:14px}
+.goldline{
+  height:3px;width:65px;
+  background:linear-gradient(90deg,#ffe18a,#d69b22);
+  margin-top:12px
+}
+.livebox{
+  background:#0a2040;border:1px solid #31547d;
+  border-radius:10px;padding:12px;
+  box-shadow:0 18px 45px #0008
+}
+.ratio{
+  position:relative;width:100%;aspect-ratio:16/9;
+  background:#000;border-radius:6px;overflow:hidden
+}
+.ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.live-caption{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px 4px 2px;color:#ddd
+}
+.live-caption strong{letter-spacing:1px}
+.live-caption span{color:var(--muted);font-size:13px}
+.videos{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px
+}
+.video{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;overflow:hidden;transition:.2s
+}
+.video:hover{transform:translateY(-3px);border-color:var(--gold)}
+.thumb{
+  display:block;width:100%;aspect-ratio:16/9;
+  object-fit:cover;background:#12294a
+}
+.vinfo{padding:12px}
+.vinfo h3{font-size:15px;line-height:1.4;margin:0 0 8px}
+.vinfo small{color:var(--muted)}
+.play{
+  color:var(--gold);font-size:12px;font-weight:bold;
+  letter-spacing:1px;margin-top:10px;display:inline-block
+}
+.status{
+  color:var(--muted);background:var(--panel);
+  border:1px solid var(--line);border-radius:8px;
+  padding:20px;line-height:1.6
+}
+.categories{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px
+}
+.cat{
+  padding:22px 14px;text-align:center;
+  background:linear-gradient(145deg,#174477,#0a2040);
+  border:1px solid #31547d;border-radius:8px;
+  font-weight:bold;letter-spacing:1px
+}
+.cat span{display:block;font-size:25px;margin-bottom:10px}
+.about{
+  background:linear-gradient(120deg,#123361,#081b37);
+  border:1px solid #31547d;border-radius:10px;
+  padding:25px;line-height:1.7;color:#d8e5f5
+}
+.about strong{color:#fff}
+.footer{
+  border-top:1px solid #31547d;padding:25px 0;
+  color:#b8c8df;text-align:center;font-size:13px
+}
+.footer a{color:#ffe18a}
+@media(max-width:800px){
+  .videos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .categories{grid-template-columns:repeat(2,1fr)}
+  .links{gap:12px;font-size:12px}
+}
+@media(max-width:520px){
+  .nav{align-items:center}
+  .brand img{width:48px;height:48px}
+  .brand strong{font-size:16px}
+  .links{justify-content:flex-end;max-width:190px;gap:9px}
+  .videos{grid-template-columns:1fr}
+  .hero{padding-top:30px}
+  .section-head{display:block}
+  .live-caption{display:block}
+  .live-caption span{display:block;margin-top:5px}
+  .btn.secondary{margin:10px 0 0}
+}
+
   </style>
 </head>
 <body>
   <header class="top"><div class="wrap nav">
     <a class="brand" href="#inicio"><img src="logo-tvfp.png" alt="Logo oficial TVFP SPORTS"><span><strong>TVFP SPORTS</strong><small>FUTEBOL DE POEIRA</small></span></a>
-    <nav class="links"><a href="#ao-vivo">AO VIVO</a><a href="#videos">VÍDEOS</a><a href="#categorias">CONTEÚDO</a><a href="#sobre">SOBRE</a></nav>
+   <nav class="links">
+  <a href="#ao-vivo">AO VIVO</a>
+  <a href="#videos">VÍDEOS</a>
+  <a href="#categorias">CONTEÚDO</a>
+  <a href="#sobre">SOBRE</a>
+  <a href="#admin-tvfp" class="admin-link">ADMIN</a>
+</nav>
   </div></header>
   <main>
     <section class="hero wrap" id="inicio">
