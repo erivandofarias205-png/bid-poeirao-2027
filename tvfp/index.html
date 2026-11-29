@@ -74,9 +74,15 @@ a{color:inherit;text-decoration:none}
   border-radius:16px;
   overflow:hidden;
   background:
-    linear-gradient(180deg,#06152f55,#06152fdd),
-    repeating-linear-gradient(90deg,transparent 0 48px,#ffffff0a 49px 50px),
-    repeating-linear-gradient(0deg,#176b35 0 35px,#1b783c 36px 70px);
+  linear-gradient(
+    to bottom,
+    #176b35 0%,
+    #12552e 34%,
+    #ffffff 34%,
+    #ffffff 34.5%,
+    #123361 34.5%,
+    #06152f 100%
+  );
   box-shadow:0 18px 50px #0007
 }
 .hero img{
@@ -225,9 +231,6 @@ section{padding:28px 0 42px}
   ACESSAR O BID
 </a>
 
-<a class="btn secondary" href="#admin-tvfp">
-  🔐 ADMINISTRAÇÃO TVFP
-</a>
     </section>
     <section class="wrap" id="ao-vivo">
       <div class="section-head"><div><h2>TVFP AO VIVO / REPLAYS</h2><div class="goldline"></div><p>Player do canal com acesso às transmissões e aos vídeos publicados.</p></div></div>
@@ -314,14 +317,6 @@ section{padding:28px 0 42px}
 <label>ESCUDO DA EQUIPE</label>
 <input
   id="escSimboloEquipe"
-  type="file"
-  accept="image/*"
-  style="width:100%;margin:8px 0 15px"
->
-
-<label>SÍMBOLO DA TVFP SPORTS</label>
-<input
-  id="escSimboloTVFP"
   type="file"
   accept="image/*"
   style="width:100%;margin:8px 0 15px"
@@ -627,6 +622,14 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       img.src = url;
     });
   }
+  function carregarImagemURL(url) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
 function desenharSimbolo(ctx, imagem, x, y, largura, altura, transparencia = 1) {
   if (!imagem) return;
 
@@ -657,7 +660,6 @@ function desenharSimbolo(ctx, imagem, x, y, largura, altura, transparencia = 1) 
     const tipo = document.getElementById('escTipoImagem').value;
     const arquivoUnico = document.getElementById('escImagemUnica').files[0];
     const arquivoSimboloEquipe = document.getElementById('escSimboloEquipe').files[0];
-const arquivoSimboloTVFP = document.getElementById('escSimboloTVFP').files[0];
 const arquivoSimboloCompeticao = document.getElementById('escSimboloCompeticao').files[0];
 
 const dados = jogadores.map(bloco => ({
@@ -799,33 +801,54 @@ ctx.strokeRect(435, 257, 190, 65);
 ctx.strokeRect(335, 860, 390, 145);
 ctx.strokeRect(435, 940, 190, 65);
 
-// POSIÇÕES DOS JOGADORES
-const partes = formacao.split('-').map(Number);
-const linhas = [1, ...partes];
+
+// POSIÇÕES FIXAS DOS JOGADORES
 const posicoes = [];
+const centroX = 530;
 
-posicoes.push({ x: 530, y: 930 });
+const linhasTaticas = {
+  'Goleiro': { y: 930, x: centroX },
+  'Lateral Direito': { y: 825, x: 780 },
+  'Zagueiro': { y: 825, x: centroX },
+  'Lateral Esquerdo': { y: 825, x: 280 },
+  'Volante': { y: 685, x: centroX },
+  'Meia': { y: 545, x: centroX },
+  'Ponta Direita': { y: 405, x: 780 },
+  'Ponta Esquerda': { y: 405, x: 280 },
+  'Atacante': { y: 405, x: centroX },
+  'Centroavante': { y: 265, x: centroX }
+};
 
-const espacoY = 560 / Math.max(1, linhas.length - 1);
+// Agrupar jogadores pela posição escolhida
+const gruposPosicao = {};
 
-for (let linha = 1; linha < linhas.length; linha++) {
-  const quantidade = linhas[linha];
-  const y = 825 - (linha - 1) * espacoY;
+dados.forEach((jogador, indice) => {
+  const posicao = jogador.posicao;
+  if (!gruposPosicao[posicao]) gruposPosicao[posicao] = [];
+  gruposPosicao[posicao].push(indice);
+});
 
-  for (let i = 0; i < quantidade; i++) {
-    const x = 530 + (i - (quantidade - 1) / 2) *
-      Math.min(125, 560 / Math.max(1, quantidade));
+// Distribuir cada grupo sem sobrepor jogadores
+Object.entries(gruposPosicao).forEach(([posicao, indices]) => {
+  const base = linhasTaticas[posicao];
+  if (!base) return;
 
-    posicoes.push({ x, y });
-  }
-}
+  indices.forEach((indice, i) => {
+    const deslocamento = (i - (indices.length - 1) / 2) * 115;
+
+    posicoes[indice] = {
+      x: base.x + deslocamento,
+      y: base.y
+    };
+  });
+});
 
 // INVERTER A ORIENTAÇÃO DO CAMPO
 const orientacao = document.getElementById('escOrientacaoCampo').value;
 
 if (orientacao === 'invertido') {
   posicoes.forEach(pos => {
-    pos.y = 1250 - pos.y;
+    if (pos) pos.y = 1250 - pos.y;
   });
 }
     
@@ -837,7 +860,7 @@ if (orientacao === 'invertido') {
       dados.map(j => carregarImagem(tipo === 'individual' ? j.arquivo : null))
     );
 const simboloEquipe = await carregarImagem(arquivoSimboloEquipe);
-const simboloTVFP = await carregarImagem(arquivoSimboloTVFP);
+const simboloTVFP = await carregarImagemURL('/logos/tvfp-sports.png');
 const simboloCompeticao = await carregarImagem(arquivoSimboloCompeticao);
     
     // JOGADORES
