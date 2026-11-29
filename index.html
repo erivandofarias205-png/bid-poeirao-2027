@@ -9892,7 +9892,7 @@ if(!comp)return !(db.competitions||[]).length;
   function transfer(p){if(p.transferAllowed===true)return 'Pode transferir';if(p.transferAllowed===false)return 'Não pode transferir';return p.played?'Bloqueado após atuar':'Pode transferir'}
   function showTab(name){
    const views=['public','admin','games','game','profile','classification','teams','photos','highlights','profissional','tvfp','ngn'];
-   
+
    views.forEach(x=>{
      const el=$(x+'View');
      if(el)el.classList.toggle('hidden',x!==name);
@@ -24917,6 +24917,304 @@ supabaseClient
   adicionarConcorrente();
 
   carregarEleicoes();
+})();
+</script>
+
+<script>
+(function () {
+  const painel = document.getElementById('ngnVotacoesAbertas');
+  const status = document.getElementById('ngnStatusVoto');
+
+  if (!painel) return;
+  if (painel.dataset.iniciado) return;
+  painel.dataset.iniciado = '1';
+
+  if (typeof supabaseClient === 'undefined') {
+    painel.textContent = 'Erro: conexão com o Supabase não encontrada.';
+    return;
+  }
+
+  const CHAVE_DISPOSITIVO = 'ngn_identificador_aparelho';
+
+  let aparelho = localStorage.getItem(CHAVE_DISPOSITIVO);
+
+  if (!aparelho) {
+    aparelho = crypto.randomUUID();
+    localStorage.setItem(CHAVE_DISPOSITIVO, aparelho);
+  }
+
+  function mensagem(texto, erro = false) {
+    if (!status) return;
+    status.textContent = texto;
+    status.style.color = erro ? '#ff7777' : '#c99b32';
+  }
+
+  async function carregarVotacoesPublicas() {
+    painel.textContent = 'Carregando votações NGN SPORTS...';
+
+    try {
+      const { data: eleicoes, error } = await supabaseClient
+        .from('ngn_eleicoes')
+        .select('id,titulo,descricao,tipo,status,data_abertura,data_encerramento,created_at')
+        .in('status', ['aberta', 'encerrada'])
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      painel.replaceChildren();
+
+      if (!eleicoes || !eleicoes.length) {
+        painel.textContent =
+          'Não existem votações disponíveis no NGN SPORTS no momento.';
+        return;
+      }
+
+      for (const eleicao of eleicoes) {
+        const card = document.createElement('div');
+        card.className = 'panel';
+        card.style.cssText = 'padding:15px;margin-bottom:15px;';
+
+        const titulo = document.createElement('h3');
+        titulo.textContent = eleicao.titulo;
+
+        const descricao = document.createElement('p');
+        descricao.textContent = eleicao.descricao || eleicao.tipo || '';
+
+        const situacao = document.createElement('strong');
+        situacao.textContent =
+          eleicao.status === 'encerrada'
+            ? '🏆 VOTAÇÃO ENCERRADA — RESULTADO OFICIAL'
+            : '🟢 VOTAÇÃO ABERTA';
+
+        situacao.style.color =
+          eleicao.status === 'encerrada' ? '#d4af37' : '#36d17c';
+
+        card.append(titulo, descricao, situacao);
+
+        const { data: concorrentes, error: erroConcorrentes } =
+          await supabaseClient
+            .from('ngn_concorrentes')
+            .select('id,numero,nome,equipe,foto_url')
+            .eq('eleicao_id', eleicao.id)
+            .order('numero', { ascending: true });
+
+        if (erroConcorrentes) throw erroConcorrentes;
+
+        if (!concorrentes || !concorrentes.length) {
+          const aviso = document.createElement('p');
+          aviso.textContent = 'Nenhum concorrente cadastrado.';
+          card.appendChild(aviso);
+          painel.appendChild(card);
+          continue;
+        }
+
+        // VOTAÇÃO ENCERRADA: MOSTRAR RESULTADO
+        if (eleicao.status === 'encerrada') {
+          const { data: resultados, error: erroResultado } =
+            await supabaseClient.rpc(
+              'ngn_resultado_publico',
+              { p_eleicao_id: eleicao.id }
+            );
+
+          if (erroResultado) throw erroResultado;
+
+          const ordem = new Map(
+            (resultados || []).map((r, i) => [
+              String(r.concorrente_id),
+              i + 1
+            ])
+          );
+
+          concorrentes.sort((a, b) =>
+            (ordem.get(String(a.id)) || 999) -
+            (ordem.get(String(b.id)) || 999)
+          );
+
+          for (const c of concorrentes) {
+            const item = document.createElement('div');
+
+            item.style.cssText =
+              'display:flex;align-items:center;gap:12px;' +
+              'padding:12px;margin:10px 0;' +
+              'border:1px solid #555;border-radius:10px;';
+
+            if (c.foto_url) {
+              const img = document.createElement('img');
+              img.src = c.foto_url;
+              img.alt = c.nome;
+              img.style.cssText =
+                'width:65px;height:65px;object-fit:cover;border-radius:50%;';
+              item.appendChild(img);
+            }
+
+            const info = document.createElement('div');
+            info.style.flex = '1';
+
+            const nome = document.createElement('strong');
+            nome.textContent =
+              (c.numero ? c.numero + ' - ' : '') + c.nome;
+
+            const equipe = document.createElement('div');
+            equipe.textContent = c.equipe || '';
+
+            info.append(nome, equipe);
+
+            const resultado = (resultados || []).find(
+              r => String(r.concorrente_id) === String(c.id)
+            );
+
+            const placar = document.createElement('strong');
+            placar.style.cssText =
+              'color:#d4af37;text-align:right;white-space:nowrap;';
+
+            placar.textContent =
+              (ordem.get(String(c.id)) || '-') + 'º lugar · ' +
+              (resultado?.total_votos || 0) + ' votos';
+
+            item.append(info, placar);
+            card.appendChild(item);
+          }
+
+          painel.appendChild(card);
+          continue;
+        }
+
+        // VOTAÇÃO ABERTA: CONSULTAR CONTAGEM
+        const { data: contagens, error: erroContagem } =
+          await supabaseClient.rpc(
+            'ngn_contagem_publica',
+            { p_eleicao_id: String(eleicao.id) }
+          );
+
+        if (erroContagem) throw erroContagem;
+
+        const mapaVotos = new Map(
+          (contagens || []).map(r => [
+            String(r.concorrente_id),
+            Number(r.total_votos)
+          ])
+        );
+
+        const jaVotou = localStorage.getItem(
+          'ngn_votou_' + eleicao.id
+        );
+
+        for (const c of concorrentes) {
+          const botao = document.createElement('button');
+          botao.type = 'button';
+          botao.className = 'secondary';
+          botao.disabled = Boolean(jaVotou);
+
+          botao.style.cssText =
+            'display:flex;width:100%;align-items:center;gap:12px;' +
+            'margin:8px 0;padding:12px;text-align:left;';
+
+          if (c.foto_url) {
+            const img = document.createElement('img');
+            img.src = c.foto_url;
+            img.alt = c.nome;
+            img.style.cssText =
+              'width:65px;height:65px;object-fit:cover;border-radius:50%;';
+            botao.appendChild(img);
+          }
+
+          const identificacao = document.createElement('span');
+          identificacao.textContent =
+            (c.numero ? c.numero + ' - ' : '') +
+            c.nome + ' | ' + (c.equipe || '');
+
+          botao.appendChild(identificacao);
+
+          botao.addEventListener('click', async () => {
+            if (!confirm('Confirma seu voto em ' + c.nome + '?')) return;
+
+            botao.disabled = true;
+            mensagem('Registrando seu voto no NGN SPORTS...');
+
+            try {
+              const { error: erroVoto } = await supabaseClient
+                .from('ngn_votos')
+                .insert({
+                  eleicao_id: eleicao.id,
+                  concorrente_id: c.id,
+                  identificador_aparelho: aparelho
+                });
+
+              if (erroVoto) {
+                if (erroVoto.code === '23505') {
+                  throw new Error(
+                    'Este aparelho já votou nesta eleição.'
+                  );
+                }
+                throw erroVoto;
+              }
+
+              localStorage.setItem(
+                'ngn_votou_' + eleicao.id,
+                '1'
+              );
+
+              mensagem('✅ VOTO REGISTRADO COM SUCESSO NO NGN SPORTS!');
+
+              await carregarVotacoesPublicas();
+
+            } catch (erro) {
+              console.error('Erro ao registrar voto NGN:', erro);
+              mensagem(erro.message, true);
+              botao.disabled = false;
+            }
+          });
+
+          card.appendChild(botao);
+
+          const totalVotos = mapaVotos.get(String(c.id)) || 0;
+
+          const placarPublico = document.createElement('div');
+          placarPublico.style.cssText =
+            'color:#d4af37;font-weight:900;padding:5px 12px 12px 15px;';
+
+          placarPublico.textContent =
+            '🗳️ ' + totalVotos +
+            (totalVotos === 1 ? ' VOTO' : ' VOTOS');
+
+          card.appendChild(placarPublico);
+        }
+
+        if (jaVotou) {
+          const aviso = document.createElement('p');
+          aviso.textContent = '✅ SEU VOTO JÁ FOI REGISTRADO.';
+          aviso.style.cssText =
+            'color:#d4af37;font-weight:900;padding:10px 0;';
+          card.appendChild(aviso);
+        }
+
+        painel.appendChild(card);
+      }
+
+    } catch (erro) {
+      console.error('Erro nas votações públicas NGN:', erro);
+      painel.textContent =
+        'Erro ao carregar votações NGN: ' + erro.message;
+    }
+  }
+
+  carregarVotacoesPublicas();
+
+  supabaseClient
+    .channel('ngn-votos-publicos')
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'ngn_votos'
+      },
+      () => {
+        carregarVotacoesPublicas();
+      }
+    )
+    .subscribe();
+
 })();
 </script>
 
