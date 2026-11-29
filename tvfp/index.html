@@ -818,9 +818,18 @@ desenharSimbolo(ctx, simboloCompeticao, 535, 55, 120, 120);
       numeros.some(n => !Number.isInteger(n) || n < 1 || n > 11) ||
       new Set(numeros).size !== 11
     ) {
-      alert('Use números de camisa de 1 a 11, sem repetir.');
-      return;
-    }
+      // NUMERAÇÃO LIVRE DOS JOGADORES
+dados.sort((a, b) => Number(a.numero) - Number(b.numero));
+
+const numeros = dados.map(j => Number(j.numero));
+
+if (
+  dados.some(j => String(j.numero).trim() === '') ||
+  numeros.some(n => !Number.isInteger(n) || n < 0)
+) {
+  alert('Informe números de camisa válidos.');
+  return;
+}
 
     // DISTRIBUIÇÃO CONFORME A FORMAÇÃO
     const partesFormacao = formacao.split('-').map(Number);
@@ -844,24 +853,25 @@ posicoes[0] = {
 
 let indice = 1;
 
-// DISTRIBUIÇÃO TÁTICA DAS LINHAS
+
+// DISTRIBUIÇÃO TÁTICA DAS LINHAS — 4-3-3 E 3-4-3
 for (let linha = 0; linha < partesFormacao.length; linha++) {
   const quantidade = partesFormacao[linha];
 
   let fatoresX = [];
   let ajustesY = [];
 
-  // PRIMEIRA LINHA: DEFESA
+  // DEFESA — LINHA MAIS PRÓXIMA DO GOLEIRO
   if (linha === 0) {
 
     if (quantidade === 4) {
-      // Lateral direito, zagueiro, zagueiro, lateral esquerdo
-      fatoresX = [0.10, 0.38, 0.62, 0.90];
-      ajustesY = [-5, 15, 15, -5];
+      // 4-3-3: laterais bem abertos e zagueiros separados
+      fatoresX = [0.10, 0.37, 0.63, 0.90];
+      ajustesY = [0, 12, 12, 0];
 
     } else if (quantidade === 3) {
-      // Três zagueiros bem distribuídos
-      fatoresX = [0.22, 0.50, 0.78];
+      // 3-4-3: três zagueiros ocupando a defesa
+      fatoresX = [0.18, 0.50, 0.82];
       ajustesY = [0, 12, 0];
 
     } else {
@@ -872,27 +882,19 @@ for (let linha = 0; linha < partesFormacao.length; linha++) {
       ajustesY = Array(quantidade).fill(0);
     }
 
-  // LINHAS DO MEIO-CAMPO
+  // MEIO-CAMPO
   } else if (linha < partesFormacao.length - 1) {
 
     if (quantidade === 4) {
-      // Meias mais adiantados nas pontas;
-      // volantes separados e mais recuados
-      fatoresX = [0.12, 0.36, 0.64, 0.88];
-      ajustesY = [-48, 25, 25, -48];
-
-    } else if (quantidade === 5) {
-      // Alas abertos e três jogadores centrais escalonados
-      fatoresX = [0.08, 0.30, 0.50, 0.70, 0.92];
-      ajustesY = [-35, 18, -12, 18, -35];
+      // 3-4-3: dois jogadores abertos e dois pelo meio,
+      // com distância para não sobrepor os nomes
+      fatoresX = [0.10, 0.38, 0.62, 0.90];
+      ajustesY = [-8, 18, 18, -8];
 
     } else if (quantidade === 3) {
-      fatoresX = [0.20, 0.50, 0.80];
-      ajustesY = [-25, 20, -25];
-
-    } else if (quantidade === 2) {
-      fatoresX = [0.32, 0.68];
-      ajustesY = [15, 15];
+      // 4-3-3: meio-campo distribuído em três setores
+      fatoresX = [0.18, 0.50, 0.82];
+      ajustesY = [0, 18, 0];
 
     } else {
       fatoresX = Array.from(
@@ -902,16 +904,17 @@ for (let linha = 0; linha < partesFormacao.length; linha++) {
       ajustesY = Array(quantidade).fill(0);
     }
 
-  // ÚLTIMA LINHA: ATAQUE
+  // ATAQUE — LINHA MAIS PRÓXIMA DA ÁREA ADVERSÁRIA
   } else {
 
     if (quantidade === 3) {
-      fatoresX = [0.20, 0.50, 0.80];
-      ajustesY = [-25, 18, -25];
+      // Pontas bem abertos e centroavante centralizado
+      fatoresX = [0.17, 0.50, 0.83];
+      ajustesY = [0, -12, 0];
 
     } else if (quantidade === 2) {
       fatoresX = [0.34, 0.66];
-      ajustesY = [-12, -12];
+      ajustesY = [0, 0];
 
     } else {
       fatoresX = Array.from(
@@ -922,31 +925,12 @@ for (let linha = 0; linha < partesFormacao.length; linha++) {
     }
   }
 
-  // POSICIONAMENTO ESPECIAL DO 4-4-2
-let baseY;
-
-if (
-  partesFormacao.length === 3 &&
-  partesFormacao.join('-') === '4-4-2'
-) {
-  if (linha === 0) {
-    // Defesa: zagueiros recuados, laterais mais à frente
-    baseY = campo.y + campo.h - 285;
-  } else if (linha === 1) {
-    // Meio: volantes recuados e meias avançados
-    baseY = campo.y + campo.h - 440;
-  } else {
-    // Ataque: dupla próxima da grande área adversária
-    baseY = campo.y + 205;
-  }
-} else {
-  // Mantém o posicionamento das outras formações
+  // DISTÂNCIA VERTICAL ENTRE AS LINHAS
   const distanciaY = (linha + 1) /
     (partesFormacao.length + 1);
 
-  baseY = campo.y + campo.h - 245 -
-    distanciaY * (campo.h - 420);
-}
+  const baseY = campo.y + campo.h - 145 -
+    distanciaY * (campo.h - 300);
 
   fatoresX.forEach((fator, i) => {
     posicoes[indice] = {
@@ -957,6 +941,7 @@ if (
     indice++;
   });
 }
+
 
     // INVERTER ORIENTAÇÃO SE SELECIONADO
     const orientacao =
