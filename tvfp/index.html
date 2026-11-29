@@ -263,32 +263,12 @@ section{padding:28px 0 42px}
   <a href="#sobre">SOBRE</a>
   <a href="#admin-tvfp" class="admin-link">ADMINISTRADOR</a>
   <button
-type="button"
-id="btnInstalarTVFP"
-botao.addEventListener('click', async () => {
-  if (!instalacaoDisponivel) {
-    alert(
-      'A instalação ainda não foi liberada pelo Chrome. ' +
-      'Abra o menu dos três pontinhos e procure "Instalar aplicativo".'
-    );
-    return;
-  }
-
-  instalacaoDisponivel.prompt();
-
-  const resultado = await instalacaoDisponivel.userChoice;
-
-  if (resultado.outcome === 'accepted') {
-    botao.textContent = 'APP INSTALADO';
-  }
-
-  instalacaoDisponivel = null;
-  botao.style.display = 'none';
-});
-class="admin-link"
-style="display:inline-block; cursor:pointer;"
+  type="button"
+  id="btnInstalarTVFP"
+  class="admin-link"
+  style="display:inline-block; cursor:pointer;"
 >
-⬇ INSTALAR APP
+  ↓ INSTALAR APP
 </button>
 </nav>
   </div></header>
@@ -1332,8 +1312,6 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
 });
 </script>
 <script>
-
-<script>
 (function () {
   const botao = document.getElementById('btnInstalarTVFP');
 
@@ -1341,7 +1319,6 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
 
   let instalacaoDisponivel = null;
 
-  // Registrar o Service Worker existente
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/service-worker.js', {
       scope: '/'
@@ -1350,52 +1327,43 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
     });
   }
 
-  // Detectar quando o Chrome libera a instalação
   window.addEventListener('beforeinstallprompt', evento => {
     evento.preventDefault();
     instalacaoDisponivel = evento;
     botao.style.display = 'inline-block';
   });
 
-  // Ação do botão INSTALAR APP
   botao.addEventListener('click', async () => {
-
     if (!instalacaoDisponivel) {
       alert(
-        'Para instalar a TVFP SPORTS:\n\n' +
-        '1. Abra o menu dos três pontinhos do Chrome.\n' +
-        '2. Escolha "Instalar aplicativo" ou "Adicionar à tela inicial".\n' +
-        '3. Confirme a instalação.'
+        'A instalação ainda não foi liberada pelo Chrome.\n\n' +
+        'Abra os três pontinhos e procure "Instalar aplicativo".'
       );
       return;
     }
 
     try {
-      instalacaoDisponivel.prompt();
+      await instalacaoDisponivel.prompt();
 
       const resultado = await instalacaoDisponivel.userChoice;
 
       if (resultado.outcome === 'accepted') {
         botao.textContent = 'APP INSTALADO';
       }
-
     } catch (erro) {
       console.error('Erro ao instalar aplicativo:', erro);
-      alert('Não foi possível iniciar a instalação. Tente pelo menu do Chrome.');
+      alert('Não foi possível iniciar a instalação.');
     }
 
     instalacaoDisponivel = null;
   });
 
-  // Detectar instalação concluída
   window.addEventListener('appinstalled', () => {
     botao.textContent = 'APP INSTALADO';
-    botao.style.display = 'none';
+    botao.style.display = 'inline-block';
   });
-
 })();
 </script>
-
 </body>
 </html>
 
