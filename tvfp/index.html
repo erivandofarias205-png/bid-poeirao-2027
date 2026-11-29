@@ -708,19 +708,19 @@ const dados = jogadores.map(bloco => ({
     ctx.textAlign = 'center';
     ctx.fillStyle = '#d7b96c';
     ctx.font = 'bold 42px Arial';
-    ctx.fillText('ESCALAÇÃO OFICIAL', 620, 255);
+  ctx.fillText('ESCALAÇÃO OFICIAL', 620, 205);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 49px Arial';
-    ctx.fillText(time.toUpperCase(), 620, 320, 850);
+    ctx.fillText(time.toUpperCase(), 620, 265, 850);
 
     ctx.fillStyle = '#c9a85b';
     ctx.font = 'bold 25px Arial';
-    ctx.fillText(competicao.toUpperCase(), 620, 365, 850);
+    ctx.fillText(competicao.toUpperCase(), 620, 310, 850);
 
     ctx.fillStyle = '#aaaaaa';
     ctx.font = '22px Arial';
-    ctx.fillText('FORMAÇÃO ' + formacao, 620, 405);
+    ctx.fillText('FORMAÇÃO ' + formacao, 620, 345);
 
     // CAMPO VERTICAL
     const campo = {
@@ -832,9 +832,11 @@ const dados = jogadores.map(bloco => ({
       return;
     }
 
+
+
 const posicoes = [];
 
-// 1º JOGADOR: GOLEIRO, SEMPRE CENTRALIZADO
+// GOLEIRO
 posicoes[0] = {
   x: centroX,
   y: campo.y + campo.h - 105
@@ -844,71 +846,90 @@ let indice = 1;
 
 // DISTRIBUIÇÃO TÁTICA DAS LINHAS
 for (let linha = 0; linha < partesFormacao.length; linha++) {
-
   const quantidade = partesFormacao[linha];
 
   let fatoresX = [];
   let ajustesY = [];
 
-  // DEFESA COM 4 JOGADORES
-  if (quantidade === 4 && linha === 0) {
+  // PRIMEIRA LINHA: DEFESA
+  if (linha === 0) {
 
-    // 2º lateral direito, 3º e 4º zagueiros, 5º lateral esquerdo
-    fatoresX = [0.88, 0.40, 0.60, 0.12];
-    ajustesY = [-18, 18, 18, -18];
+    if (quantidade === 4) {
+      // Lateral direito, zagueiro, zagueiro, lateral esquerdo
+      fatoresX = [0.10, 0.38, 0.62, 0.90];
+      ajustesY = [-5, 15, 15, -5];
 
-  // LINHA DE 4 NO MEIO-CAMPO
-  } else if (quantidade === 4) {
+    } else if (quantidade === 3) {
+      // Três zagueiros bem distribuídos
+      fatoresX = [0.22, 0.50, 0.78];
+      ajustesY = [0, 12, 0];
 
-    // Dois volantes fechados e dois meias abertos
-    fatoresX = [0.40, 0.60, 0.12, 0.88];
-    ajustesY = [15, 15, -28, -28];
-
-  // LINHA DE 3 JOGADORES
-  } else if (quantidade === 3) {
-
-    fatoresX = [0.20, 0.50, 0.80];
-
-    if (linha === 0) {
-      // Três zagueiros alinhados
-      ajustesY = [0, 0, 0];
     } else {
-      // Pontas mais avançados e jogador central recuado
-      ajustesY = [-18, 18, -18];
+      fatoresX = Array.from(
+        { length: quantidade },
+        (_, i) => (i + 1) / (quantidade + 1)
+      );
+      ajustesY = Array(quantidade).fill(0);
     }
 
-  // LINHA DE 2 JOGADORES
-  } else if (quantidade === 2) {
+  // LINHAS DO MEIO-CAMPO
+  } else if (linha < partesFormacao.length - 1) {
 
-    fatoresX = [0.38, 0.62];
-    ajustesY = [-12, 12];
+    if (quantidade === 4) {
+      // Meias mais adiantados nas pontas;
+      // volantes separados e mais recuados
+      fatoresX = [0.12, 0.36, 0.64, 0.88];
+      ajustesY = [-48, 25, 25, -48];
 
-  // LINHA DE 1 JOGADOR
-  } else if (quantidade === 1) {
+    } else if (quantidade === 5) {
+      // Alas abertos e três jogadores centrais escalonados
+      fatoresX = [0.08, 0.30, 0.50, 0.70, 0.92];
+      ajustesY = [-35, 18, -12, 18, -35];
 
-    fatoresX = [0.50];
-    ajustesY = [0];
+    } else if (quantidade === 3) {
+      fatoresX = [0.20, 0.50, 0.80];
+      ajustesY = [-25, 20, -25];
 
+    } else if (quantidade === 2) {
+      fatoresX = [0.32, 0.68];
+      ajustesY = [15, 15];
+
+    } else {
+      fatoresX = Array.from(
+        { length: quantidade },
+        (_, i) => (i + 1) / (quantidade + 1)
+      );
+      ajustesY = Array(quantidade).fill(0);
+    }
+
+  // ÚLTIMA LINHA: ATAQUE
   } else {
 
-    fatoresX = Array.from(
-      { length: quantidade },
-      (_, i) => (i + 1) / (quantidade + 1)
-    );
+    if (quantidade === 3) {
+      fatoresX = [0.20, 0.50, 0.80];
+      ajustesY = [-25, 18, -25];
 
-    ajustesY = Array(quantidade).fill(0);
+    } else if (quantidade === 2) {
+      fatoresX = [0.34, 0.66];
+      ajustesY = [-12, -12];
+
+    } else {
+      fatoresX = Array.from(
+        { length: quantidade },
+        (_, i) => (i + 1) / (quantidade + 1)
+      );
+      ajustesY = Array(quantidade).fill(0);
+    }
   }
 
-  // PROFUNDIDADE DAS LINHAS
+  // DISTÂNCIA ENTRE OS SETORES
   const distanciaY = (linha + 1) /
     (partesFormacao.length + 1);
 
   const baseY = campo.y + campo.h - 245 -
     distanciaY * (campo.h - 420);
 
-  // POSICIONAR CADA JOGADOR
   fatoresX.forEach((fator, i) => {
-
     posicoes[indice] = {
       x: campo.x + campo.w * fator,
       y: baseY + (ajustesY[i] || 0)
