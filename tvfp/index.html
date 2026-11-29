@@ -500,8 +500,49 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       'background:#111;padding:15px;margin:12px 0;border:1px solid #55451e;border-radius:8px';
 
     bloco.innerHTML = `
-     
   <div style="display:flex;gap:10px;align-items:end;margin:10px 0 14px">
+
+    <div style="width:85px;flex-shrink:0">
+      <label>NÚMERO</label>
+      <input class="jogador-numero" type="number"
+        min="1" max="99" placeholder="10"
+        style="width:100%;padding:11px;margin-top:6px">
+    </div>
+
+    <div style="flex:1;min-width:0">
+      <label>NOME DO JOGADOR</label>
+      <input class="jogador-nome" type="text"
+        placeholder="Nome do atleta"
+        style="width:100%;padding:11px;margin-top:6px">
+    </div>
+
+  </div>
+
+  <label>POSIÇÃO EM CAMPO</label>
+  <select class="jogador-posicao"
+    style="width:100%;padding:11px;margin:6px 0 12px">
+
+    <option value="">Selecione a posição</option>
+    <option value="Goleiro">Goleiro</option>
+    <option value="Lateral Direito">Lateral direito</option>
+    <option value="Zagueiro">Zagueiro</option>
+    <option value="Lateral Esquerdo">Lateral esquerdo</option>
+    <option value="Volante">Volante</option>
+    <option value="Meia">Meia</option>
+    <option value="Ponta Direita">Ponta direita</option>
+    <option value="Ponta Esquerda">Ponta esquerda</option>
+    <option value="Atacante">Atacante</option>
+    <option value="Centroavante">Centroavante</option>
+
+  </select>
+
+  <div class="jogador-foto">
+    <label>FOTO INDIVIDUAL</label>
+    <input class="jogador-arquivo" type="file"
+      accept="image/*"
+      style="width:100%;margin:8px 0">
+  </div>
+`;
 
         <div style="width:90px;flex-shrink:0">
           <label>NÚMERO</label>
@@ -651,6 +692,7 @@ const arquivoSimboloCompeticao = document.getElementById('escSimboloCompeticao')
 const dados = jogadores.map(bloco => ({
   numero: bloco.querySelector('.jogador-numero').value,
   nome: bloco.querySelector('.jogador-nome').value.trim(),
+  posicao: bloco.querySelector('.jogador-posicao').value,
   arquivo: bloco.querySelector('.jogador-arquivo')?.files[0] || null
 })).filter(j => j.nome);
     const reservas = [...document.querySelectorAll('.reserva-tvfp')]
@@ -665,6 +707,10 @@ const dados = jogadores.map(bloco => ({
       return;
     }
 
+if (dados.some(j => !j.posicao)) {
+  alert('Selecione a posição de todos os titulares.');
+  return;
+}
     
     // ==========================================
     // ESCALAÇÃO TVFP — A4 VERTICAL PREMIUM
@@ -856,53 +902,92 @@ const dados = jogadores.map(bloco => ({
       return;
     }
 
-    const posicoes = [];
+const posicoes = [];
 
-    // GOLEIRO SEMPRE EMBAIXO
-    posicoes[0] = {
-      x: centroX,
-      y: campo.y + campo.h - 105
+// GOLEIRO SEMPRE CENTRALIZADO E PRÓXIMO DO GOL
+posicoes[0] = {
+  x: centroX,
+  y: campo.y + campo.h - 105
+};
+
+let indice = 1;
+
+// DISTRIBUIÇÃO TÁTICA DAS LINHAS
+for (let linha = 0; linha < partesFormacao.length; linha++) {
+
+  const quantidade = partesFormacao[linha];
+
+  let fatoresX = [];
+  let ajustesY = [];
+
+  // LINHA COM 4 JOGADORES
+  if (quantidade === 4) {
+
+    fatoresX = [0.12, 0.40, 0.60, 0.88];
+
+    if (linha === 0) {
+      // Laterais mais abertos e zagueiros mais próximos do goleiro
+      ajustesY = [-18, 18, 18, -18];
+    } else {
+      // Meias abertos e volantes mais fechados
+      ajustesY = [-28, 15, 15, -28];
+    }
+
+  // LINHA COM 3 JOGADORES
+  } else if (quantidade === 3) {
+
+    fatoresX = [0.20, 0.50, 0.80];
+
+    if (linha === 0) {
+      // Três zagueiros alinhados
+      ajustesY = [0, 0, 0];
+    } else {
+      // Distribuição triangular
+      ajustesY = [-18, 18, -18];
+    }
+
+  // LINHA COM 2 JOGADORES
+  } else if (quantidade === 2) {
+
+    fatoresX = [0.38, 0.62];
+
+    // Jogadores próximos, mas sem ficarem perfeitamente alinhados
+    ajustesY = [-12, 12];
+
+  // LINHA COM 1 JOGADOR
+  } else if (quantidade === 1) {
+
+    fatoresX = [0.50];
+    ajustesY = [0];
+
+  } else {
+
+    fatoresX = Array.from(
+      { length: quantidade },
+      (_, i) => (i + 1) / (quantidade + 1)
+    );
+
+    ajustesY = Array(quantidade).fill(0);
+  }
+
+  // PROFUNDIDADE DE CADA SETOR
+  const distanciaY = (linha + 1) /
+    (partesFormacao.length + 1);
+
+  const baseY = campo.y + campo.h - 245 -
+    distanciaY * (campo.h - 420);
+
+  // POSICIONAMENTO INDIVIDUAL
+  fatoresX.forEach((fator, i) => {
+
+    posicoes[indice] = {
+      x: campo.x + campo.w * fator,
+      y: baseY + (ajustesY[i] || 0)
     };
 
-    let indice = 1;
-
-    // Primeira linha da formação = defesa
-    for (let linha = 0; linha < partesFormacao.length; linha++) {
-      const quantidade = partesFormacao[linha];
-
-      // Distribuição mais aberta nas pontas
-      let fatoresX;
-
-      if (quantidade === 4) {
-        fatoresX = [0.14, 0.40, 0.60, 0.86];
-      } else if (quantidade === 3) {
-        fatoresX = [0.20, 0.50, 0.80];
-      } else if (quantidade === 2) {
-        fatoresX = [0.37, 0.63];
-      } else if (quantidade === 1) {
-        fatoresX = [0.50];
-      } else {
-        fatoresX = Array.from(
-          { length: quantidade },
-          (_, i) => (i + 1) / (quantidade + 1)
-        );
-      }
-
-      // Defesa próxima do goleiro; ataque mais distante
-      const distanciaY = (linha + 1) /
-        (partesFormacao.length + 1);
-
-      const y = campo.y + campo.h - 245 -
-        distanciaY * (campo.h - 420);
-
-      fatoresX.forEach(fator => {
-        posicoes[indice] = {
-          x: campo.x + campo.w * fator,
-          y
-        };
-        indice++;
-      });
-    }
+    indice++;
+  });
+}
 
     // INVERTER ORIENTAÇÃO SE SELECIONADO
     const orientacao =
@@ -1008,35 +1093,20 @@ const dados = jogadores.map(bloco => ({
         ctx.stroke();
       }
 
-      // NOME DO JOGADOR
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 19px Arial';
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#000000';
-      ctx.strokeText(
-        jogador.nome.toUpperCase(),
-        x,
-        y + 68
-      );
+      
+// IDENTIFICAÇÃO DO JOGADOR
+ctx.textAlign = 'center';
+ctx.font = 'bold 21px Arial';
+ctx.lineWidth = 4;
+ctx.strokeStyle = '#000000';
 
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(
-        jogador.nome.toUpperCase(),
-        x,
-        y + 68
-      );
+const identificacao = jogador.numero + ' - ' + jogador.nome.toUpperCase();
 
-      // NÚMERO ABAIXO DO NOME NOS MODOS FOTO E SÍMBOLO
-      if (tipo !== 'camisa') {
-        ctx.fillStyle = '#d7b96c';
-        ctx.font = 'bold 18px Arial';
-        ctx.fillText(
-          'CAMISA ' + jogador.numero,
-          x,
-          y + 91
-        );
-      }
-    }
+ctx.strokeText(identificacao, x, y + 72);
+
+ctx.fillStyle = '#ffffff';
+ctx.fillText(identificacao, x, y + 72);
+
 
     // PAINEL DE RESERVAS NA LATERAL
     const painelX = 840;
