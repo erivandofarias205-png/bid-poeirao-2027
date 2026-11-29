@@ -1319,13 +1319,14 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
 
   let instalacaoDisponivel = null;
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/service-worker.js', {
-      scope: '/'
-    }).catch(erro => {
-      console.error('Erro ao registrar Service Worker:', erro);
-    });
-  }
+ // Registrar o Service Worker exclusivo da TVFP
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/tvfp/service-worker.js', {
+    scope: '/tvfp/'
+  }).catch(erro => {
+    console.error('Erro ao registrar Service Worker da TVFP:', erro);
+  });
+}
 
   window.addEventListener('beforeinstallprompt', evento => {
     evento.preventDefault();
