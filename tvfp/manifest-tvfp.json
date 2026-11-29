@@ -1,0 +1,28 @@
+{
+  "id": "/tvfp/",
+  "name": "TVFP SPORTS - Central de Escalações",
+  "short_name": "TVFP SPORTS",
+  "description": "Central oficial de escalações da TVFP SPORTS.",
+  "lang": "pt-BR",
+  "start_url": "/tvfp/",
+  "scope": "/tvfp/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/logos/tvfp-sports.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logos/tvfp-sports.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
