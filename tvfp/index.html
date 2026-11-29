@@ -483,11 +483,7 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
       'background:#111;padding:15px;margin:12px 0;border:1px solid #55451e;border-radius:8px';
 
     bloco.innerHTML = `
-      <label style="color:#d7b96c;font-weight:bold">
-  POSIÇÃO DO JOGADOR
-</label>
-
-<select class="jogador-posicao"
+     
   style="width:100%;padding:11px;margin:6px 0 14px;background:#222;color:white;border:1px solid #806321;border-radius:5px">
 
   <option value="">Selecione a posição</option>
@@ -661,10 +657,9 @@ const arquivoSimboloCompeticao = document.getElementById('escSimboloCompeticao')
 
 const dados = jogadores.map(bloco => ({
   numero: bloco.querySelector('.jogador-numero').value,
-  nome: bloco.querySelector('.jogador-nome').value,
-  posicao: bloco.querySelector('.jogador-posicao').value,
+  nome: bloco.querySelector('.jogador-nome').value.trim(),
   arquivo: bloco.querySelector('.jogador-arquivo')?.files[0] || null
-})).filter(j => j.nome.trim());
+})).filter(j => j.nome);
     const reservas = [...document.querySelectorAll('.reserva-tvfp')]
       .map(bloco => ({
         numero: bloco.querySelector('.reserva-numero').value,
@@ -676,24 +671,6 @@ const dados = jogadores.map(bloco => ({
       alert('Cadastre pelo menos um jogador com nome.');
       return;
     }
-if (dados.some(j => !j.posicao)) {
-  alert('Selecione a posição de todos os titulares.');
-  return;
-}
-    // ORDENAR JOGADORES POR SETOR DO CAMPO
-const ordemPosicao = {
-  'Goleiro': 0,
-  'Lateral Direito': 1,
-  'Zagueiro': 1,
-  'Lateral Esquerdo': 1,
-  'Volante': 2,
-  'Meia': 2,
-  'Ponta Direita': 3,
-  'Ponta Esquerda': 3,
-  'Atacante': 3,
-  'Centroavante': 3
-};
-
 dados.sort((a, b) =>
   ordemPosicao[a.posicao] - ordemPosicao[b.posicao]
 );
@@ -730,16 +707,19 @@ dados.sort((a, b) =>
     ctx.fillStyle = '#cccccc';
     ctx.font = '26px Arial';
         ctx.fillText(
-      [
-        competicao,
-        adversario ? 'x ' + adversario : '',
-        document.getElementById('escTreinador').value
-          ? 'TÉCNICO: ' + document.getElementById('escTreinador').value
-          : ''
-      ].filter(Boolean).join('  |  '),
-      960, 205
-    );
-    // IDENTIDADE VISUAL — ESCUDOS
+  [
+    competicao,
+    document.getElementById('escTreinador').value
+      ? 'TÉCNICO: ' + document.getElementById('escTreinador').value
+      : ''
+  ].filter(Boolean).join('  |  '),
+  960, 205
+);
+    // CARREGAR E DESENHAR OS ESCUDOS
+const simboloEquipe = await carregarImagem(arquivoSimboloEquipe);
+const simboloCompeticao = await carregarImagem(arquivoSimboloCompeticao);
+const simboloTVFP = await carregarImagemURL('/logos/tvfp-sports.png');
+
 desenharSimbolo(ctx, simboloEquipe, 190, 90, 130, 130);
 desenharSimbolo(ctx, simboloCompeticao, 1600, 90, 130, 130);
 
@@ -807,56 +787,82 @@ desenharSimbolo(
   0.16
 );
 
-// POSIÇÕES FIXAS DOS JOGADORES
-const posicoes = [];
-const centroX = 530;
+// POSICIONAMENTO AUTOMÁTICO CONFORME A FORMAÇÃO
 
-const linhasTaticas = {
-  'Goleiro': { y: 930, x: centroX },
-  'Lateral Direito': { y: 825, x: 780 },
-  'Zagueiro': { y: 825, x: centroX },
-  'Lateral Esquerdo': { y: 825, x: 280 },
-  'Volante': { y: 685, x: centroX },
-  'Meia': { y: 545, x: centroX },
-  'Ponta Direita': { y: 405, x: 780 },
-  'Ponta Esquerda': { y: 405, x: 280 },
-  'Atacante': { y: 405, x: centroX },
-  'Centroavante': { y: 265, x: centroX }
+if (dados.length !== 11) {
+  alert('Cadastre exatamente 11 titulares para gerar a escalação.');
+  return;
+}
+
+// Ordenar pelo número da camisa
+dados.sort((a, b) => Number(a.numero) - Number(b.numero));
+
+// Conferir numeração de 1 a 11, sem repetição
+const numeros = dados.map(j => Number(j.numero));
+
+if (
+  numeros.some(n => !Number.isInteger(n) || n < 1 || n > 11) ||
+  new Set(numeros).size !== 11
+) {
+  alert('Use números de camisa de 1 a 11, sem repetir.');
+  return;
+}
+
+const partesFormacao = formacao.split('-').map(Number);
+const posicoes = [];
+
+// Centro do campo
+const centroX = campo.x + campo.w / 2;
+
+// Goleiro: camisa 1
+posicoes[0] = {
+  x: centroX,
+  y: campo.y + campo.h - 75
 };
 
-// Agrupar jogadores pela posição escolhida
-const gruposPosicao = {};
+// Linhas: defesa, meio-campo e ataque,
+// conforme a formação selecionada
+const totalLinhas = partesFormacao.length;
+const espacoY = totalLinhas > 1
+  ? 420 / (totalLinhas - 1)
+  : 0;
 
-dados.forEach((jogador, indice) => {
-  const posicao = jogador.posicao;
-  if (!gruposPosicao[posicao]) gruposPosicao[posicao] = [];
-  gruposPosicao[posicao].push(indice);
-});
+let indiceJogador = 1;
 
-// Distribuir cada grupo sem sobrepor jogadores
-Object.entries(gruposPosicao).forEach(([posicao, indices]) => {
-  const base = linhasTaticas[posicao];
-  if (!base) return;
+for (let linha = 0; linha < totalLinhas; linha++) {
+  const quantidade = partesFormacao[linha];
 
-  indices.forEach((indice, i) => {
-    const deslocamento = (i - (indices.length - 1) / 2) * 115;
+  const y = campo.y + campo.h - 205 - (linha * espacoY);
 
-    posicoes[indice] = {
-      x: base.x + deslocamento,
-      y: base.y
-    };
-  });
-});
+  const larguraDisponivel = Math.min(
+    480,
+    quantidade > 1 ? 480 : 0
+  );
 
-// INVERTER A ORIENTAÇÃO DO CAMPO
+  const distancia = quantidade > 1
+    ? larguraDisponivel / (quantidade - 1)
+    : 0;
+
+  for (let i = 0; i < quantidade; i++) {
+    const x = quantidade === 1
+      ? centroX
+      : centroX - larguraDisponivel / 2 + i * distancia;
+
+    posicoes[indiceJogador] = { x, y };
+    indiceJogador++;
+  }
+}
+
+// Inverter orientação do campo, se selecionado
 const orientacao = document.getElementById('escOrientacaoCampo').value;
 
 if (orientacao === 'invertido') {
   posicoes.forEach(pos => {
-    if (pos) pos.y = 1250 - pos.y;
+    if (pos) {
+      pos.y = campo.y + campo.h - (pos.y - campo.y);
+    }
   });
-}
-    
+}   
     const simbolo = tipo === 'simbolo'
       ? await carregarImagem(arquivoUnico)
       : null;
@@ -864,9 +870,6 @@ if (orientacao === 'invertido') {
     const imagens = await Promise.all(
       dados.map(j => carregarImagem(tipo === 'individual' ? j.arquivo : null))
     );
-const simboloEquipe = await carregarImagem(arquivoSimboloEquipe);
-const simboloTVFP = await carregarImagemURL('/logos/tvfp-sports.png');
-const simboloCompeticao = await carregarImagem(arquivoSimboloCompeticao);
     
     // JOGADORES
     for (let i = 0; i < dados.length; i++) {
