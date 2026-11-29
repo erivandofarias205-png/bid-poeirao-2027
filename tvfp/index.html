@@ -700,10 +700,10 @@ const dados = jogadores.map(bloco => ({
     const arquivoTVFP = document.getElementById('escSimboloTVFP')?.files[0];
     const simboloTVFP = await carregarImagem(arquivoTVFP);
 
-    // CABEÇALHO
-    desenharSimbolo(ctx, simboloEquipe, 105, 75, 145, 145);
-    desenharSimbolo(ctx, simboloCompeticao, 990, 75, 145, 145);
-    desenharSimbolo(ctx, simboloTVFP, 535, 55, 170, 170);
+    // CABEÇALHO — ESCUDOS NAS LATERAIS
+desenharSimbolo(ctx, simboloEquipe, 105, 75, 145, 145);
+desenharSimbolo(ctx, simboloTVFP, 990, 75, 145, 145);
+desenharSimbolo(ctx, simboloCompeticao, 535, 55, 120, 120);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#d7b96c';
@@ -922,12 +922,31 @@ for (let linha = 0; linha < partesFormacao.length; linha++) {
     }
   }
 
-  // DISTÂNCIA ENTRE OS SETORES
+  // POSICIONAMENTO ESPECIAL DO 4-4-2
+let baseY;
+
+if (
+  partesFormacao.length === 3 &&
+  partesFormacao.join('-') === '4-4-2'
+) {
+  if (linha === 0) {
+    // Defesa: zagueiros recuados, laterais mais à frente
+    baseY = campo.y + campo.h - 285;
+  } else if (linha === 1) {
+    // Meio: volantes recuados e meias avançados
+    baseY = campo.y + campo.h - 440;
+  } else {
+    // Ataque: dupla próxima da grande área adversária
+    baseY = campo.y + 205;
+  }
+} else {
+  // Mantém o posicionamento das outras formações
   const distanciaY = (linha + 1) /
     (partesFormacao.length + 1);
 
-  const baseY = campo.y + campo.h - 245 -
+  baseY = campo.y + campo.h - 245 -
     distanciaY * (campo.h - 420);
+}
 
   fatoresX.forEach((fator, i) => {
     posicoes[indice] = {
