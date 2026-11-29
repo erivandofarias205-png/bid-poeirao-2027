@@ -9531,6 +9531,27 @@ async function buscarJogosEquipeProfissional() {
       Envie uma ou várias artes promocionais. Elas serão exibidas no mural público em sequência e podem ser removidas depois que o jogo passar. Use imagens horizontais na proporção 7 × 4.
     </p>
 
+<div class="panel" style="padding:15px;margin-bottom:18px;border:1px solid #c99b32;">
+  <h4 style="color:#c99b32;">CONTROLE DE EXIBIÇÃO NO SITE</h4>
+  <p class="small">
+    Controle se a seção DIVULGAÇÃO DE JOGOS aparece para os visitantes.
+  </p>
+
+  <div class="actions">
+    <button type="button" class="danger" id="btnOcultarDivulgacao">
+      OCULTAR DIVULGAÇÃO NO SITE
+    </button>
+
+    <button type="button" class="gold" id="btnMostrarDivulgacao">
+      MOSTRAR DIVULGAÇÃO NO SITE
+    </button>
+  </div>
+
+  <p class="small" id="statusVisibilidadeDivulgacao">
+    Consultando configuração...
+  </p>
+</div>
+
     <div class="formgrid">
       <label class="wide">
         Selecionar artes dos jogos
@@ -25213,6 +25234,108 @@ supabaseClient
     )
     .subscribe();
 
+})();
+</script>
+
+<script id="controle-visibilidade-divulgacao">
+(function () {
+  const painel = document.getElementById('game-promo-panel');
+  const ocultar = document.getElementById('btnOcultarDivulgacao');
+  const mostrar = document.getElementById('btnMostrarDivulgacao');
+  const status = document.getElementById('statusVisibilidadeDivulgacao');
+
+  if (!painel) return;
+
+  const tabela = 'bid_configuracoes_site';
+  const identificador = 'divulgacao_jogos';
+
+  function aplicarVisibilidade(visivel) {
+    painel.style.display = visivel ? '' : 'none';
+
+    if (status) {
+      status.textContent = visivel
+        ? '🟢 DIVULGAÇÃO VISÍVEL NO SITE.'
+        : '🔴 DIVULGAÇÃO OCULTA NO SITE.';
+    }
+  }
+
+  async function carregarConfiguracao() {
+    try {
+      const { data, error } = await supabaseClient
+        .from(tabela)
+        .select('visivel')
+        .eq('id', identificador)
+        .single();
+
+      if (error) throw error;
+
+      aplicarVisibilidade(data.visivel === true);
+    } catch (erro) {
+      console.error('Erro ao consultar divulgação:', erro);
+      if (status) {
+        status.textContent = 'Não foi possível consultar a configuração.';
+      }
+    }
+  }
+
+  async function alterarVisibilidade(visivel) {
+    const botao = visivel ? mostrar : ocultar;
+
+    if (botao) botao.disabled = true;
+
+    try {
+      const { data: sessao, error: erroSessao } =
+        await supabaseClient.auth.getSession();
+
+      if (erroSessao) throw erroSessao;
+
+      if (!sessao.session) {
+        throw new Error('Entre com o login de administrador.');
+      }
+
+      const { data: admin, error: erroAdmin } =
+        await supabaseClient.rpc('is_admin');
+
+      if (erroAdmin) throw erroAdmin;
+
+      if (admin !== true) {
+        throw new Error('Apenas o administrador pode alterar essa opção.');
+      }
+
+      const { error } = await supabaseClient
+        .from(tabela)
+        .update({
+          visivel: visivel,
+          atualizado_em: new Date().toISOString()
+        })
+        .eq('id', identificador);
+
+      if (error) throw error;
+
+      aplicarVisibilidade(visivel);
+
+    } catch (erro) {
+      console.error('Erro ao alterar divulgação:', erro);
+      if (status) status.textContent = 'Erro: ' + erro.message;
+      alert('Não foi possível alterar a divulgação: ' + erro.message);
+    } finally {
+      if (botao) botao.disabled = false;
+    }
+  }
+
+  if (ocultar) {
+    ocultar.addEventListener('click', function () {
+      alterarVisibilidade(false);
+    });
+  }
+
+  if (mostrar) {
+    mostrar.addEventListener('click', function () {
+      alterarVisibilidade(true);
+    });
+  }
+
+  carregarConfiguracao();
 })();
 </script>
 
