@@ -519,24 +519,7 @@ section{padding:28px 0 42px}
 
       </div>
 
-      <div style="margin-top:10px">
-        <label>POSIÇÃO</label>
-        <select class="jogador-posicao" style="width:100%;padding:11px">
-          <option value="">Selecione a posição</option>
-          <option value="Goleiro">Goleiro</option>
-          <option value="Lateral Direito">Lateral Direito</option>
-          <option value="Zagueiro">Zagueiro</option>
-          <option value="Lateral Esquerdo">Lateral Esquerdo</option>
-          <option value="Volante">Volante</option>
-          <option value="Meia">Meia</option>
-          <option value="Ponta Direita">Ponta Direita</option>
-          <option value="Ponta Esquerda">Ponta Esquerda</option>
-          <option value="Atacante">Atacante</option>
-          <option value="Centroavante">Centroavante</option>
-        </select>
-      </div>
-
-      <div class="jogador-foto" style="margin-top:10px">
+         <div class="jogador-foto" style="margin-top:10px">
         <label>FOTO INDIVIDUAL</label>
         <input class="jogador-arquivo" type="file" accept="image/*">
       </div>
@@ -645,7 +628,6 @@ const arquivoSimboloCompeticao = document.getElementById('escSimboloCompeticao')
 const dados = jogadores.map(bloco => ({
   numero: bloco.querySelector('.jogador-numero').value,
   nome: bloco.querySelector('.jogador-nome').value.trim(),
-  posicao: bloco.querySelector('.jogador-posicao').value,
   arquivo: bloco.querySelector('.jogador-arquivo')?.files[0] || null
 })).filter(j => j.nome);
     const reservas = [...document.querySelectorAll('.reserva-tvfp')]
@@ -660,11 +642,6 @@ const dados = jogadores.map(bloco => ({
       return;
     }
 
-if (dados.some(j => !j.posicao)) {
-  alert('Selecione a posição de todos os titulares.');
-  return;
-}
-    
     // ==========================================
     // ESCALAÇÃO TVFP — A4 VERTICAL PREMIUM
     // ==========================================
@@ -857,7 +834,7 @@ if (dados.some(j => !j.posicao)) {
 
 const posicoes = [];
 
-// GOLEIRO SEMPRE CENTRALIZADO E PRÓXIMO DO GOL
+// 1º JOGADOR: GOLEIRO, SEMPRE CENTRALIZADO
 posicoes[0] = {
   x: centroX,
   y: campo.y + campo.h - 105
@@ -873,20 +850,21 @@ for (let linha = 0; linha < partesFormacao.length; linha++) {
   let fatoresX = [];
   let ajustesY = [];
 
-  // LINHA COM 4 JOGADORES
-  if (quantidade === 4) {
+  // DEFESA COM 4 JOGADORES
+  if (quantidade === 4 && linha === 0) {
 
-    fatoresX = [0.12, 0.40, 0.60, 0.88];
+    // 2º lateral direito, 3º e 4º zagueiros, 5º lateral esquerdo
+    fatoresX = [0.88, 0.40, 0.60, 0.12];
+    ajustesY = [-18, 18, 18, -18];
 
-    if (linha === 0) {
-      // Laterais mais abertos e zagueiros mais próximos do goleiro
-      ajustesY = [-18, 18, 18, -18];
-    } else {
-      // Meias abertos e volantes mais fechados
-      ajustesY = [-28, 15, 15, -28];
-    }
+  // LINHA DE 4 NO MEIO-CAMPO
+  } else if (quantidade === 4) {
 
-  // LINHA COM 3 JOGADORES
+    // Dois volantes fechados e dois meias abertos
+    fatoresX = [0.40, 0.60, 0.12, 0.88];
+    ajustesY = [15, 15, -28, -28];
+
+  // LINHA DE 3 JOGADORES
   } else if (quantidade === 3) {
 
     fatoresX = [0.20, 0.50, 0.80];
@@ -895,19 +873,17 @@ for (let linha = 0; linha < partesFormacao.length; linha++) {
       // Três zagueiros alinhados
       ajustesY = [0, 0, 0];
     } else {
-      // Distribuição triangular
+      // Pontas mais avançados e jogador central recuado
       ajustesY = [-18, 18, -18];
     }
 
-  // LINHA COM 2 JOGADORES
+  // LINHA DE 2 JOGADORES
   } else if (quantidade === 2) {
 
     fatoresX = [0.38, 0.62];
-
-    // Jogadores próximos, mas sem ficarem perfeitamente alinhados
     ajustesY = [-12, 12];
 
-  // LINHA COM 1 JOGADOR
+  // LINHA DE 1 JOGADOR
   } else if (quantidade === 1) {
 
     fatoresX = [0.50];
@@ -923,14 +899,14 @@ for (let linha = 0; linha < partesFormacao.length; linha++) {
     ajustesY = Array(quantidade).fill(0);
   }
 
-  // PROFUNDIDADE DE CADA SETOR
+  // PROFUNDIDADE DAS LINHAS
   const distanciaY = (linha + 1) /
     (partesFormacao.length + 1);
 
   const baseY = campo.y + campo.h - 245 -
     distanciaY * (campo.h - 420);
 
-  // POSICIONAMENTO INDIVIDUAL
+  // POSICIONAR CADA JOGADOR
   fatoresX.forEach((fator, i) => {
 
     posicoes[indice] = {
