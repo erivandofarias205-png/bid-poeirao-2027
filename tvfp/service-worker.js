@@ -1,11 +1,13 @@
 
-const CACHE_NAME = 'tvfp-escalacoes-v1';
+const CACHE_NAME = 'tvfp-escalacoes-v2';
 
 const APP_SHELL = [
   '/tvfp/',
   '/tvfp/index.html',
-  '/tvfp/manifest-tvfp.json',
-  '/tvfp/logo-tvfp.png'
+  '/tvfp/manifest-tfvp.json',
+  '/tvfp/logo-tvfp.png',
+  '/tvfp/icons/icon-192.png',
+  '/tvfp/icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
