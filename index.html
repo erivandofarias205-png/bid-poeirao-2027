@@ -9118,6 +9118,24 @@ async function buscarJogosEquipeProfissional() {
   </div>
 </div>
 <!-- FIM DO GERENCIAMENTO TVFP SPORTS -->
+<!-- GERENCIAMENTO NGN SPORTS -->
+<div class="panel" id="adminNGNPanel"
+     style="border:2px solid #c99b32;margin:20px 0;">
+
+  <div class="ph">
+    <h3 style="color:#c99b32;">NGN SPORTS — GERENCIAMENTO DE VOTAÇÕES</h3>
+    <span class="pill">Área administrativa</span>
+  </div>
+
+  <div class="pad">
+    <h4>PAINEL NGN SPORTS</h4>
+
+    <p>
+      Área exclusiva para criar e administrar votações do NGN SPORTS.
+    </p>
+  </div>
+</div>
+<!-- FIM DO GERENCIAMENTO NGN SPORTS -->
 
 <!-- VOTAÇÃO PÚBLICA TVFP -->
 <section class="panel" id="tvfpVotacaoPublica">
@@ -22710,7 +22728,11 @@ var t10 = step(10, 'TVFP SPORTS — Gerenciamento de votações', [
   $('adminTVFPPanel')
 ], 'site');
 
-[t1, t2, t3, t4, t5, t6, t7, t8, t9, t10].forEach(function (s) {
+var t11 = step(11, 'NGN SPORTS — Gerenciamento de votações', [
+  $('adminNGNPanel')
+], 'site');
+
+[t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11].forEach(function (s) {
   b2.appendChild(s);
 });
 
