@@ -473,153 +473,106 @@ section{padding:28px 0 42px}
   const lista = document.getElementById('listaJogadoresTVFP');
   const tipo = document.getElementById('escTipoImagem');
   const imagemUnica = document.getElementById('escImagemUnica');
-  const btnAdicionar = document.getElementById('btnAdicionarJogador');
 
-  if (!lista || !tipo || !btnAdicionar) return;
+  const listaReservas = document.getElementById('listaReservasTVFP');
 
-  let contador = 0;
+  if (!lista || !tipo || !imagemUnica || !listaReservas) return;
 
   function atualizarModoImagem() {
     const individual = tipo.value === 'individual';
     const simbolo = tipo.value === 'simbolo';
 
     imagemUnica.previousElementSibling.style.display = simbolo ? 'block' : 'none';
-imagemUnica.style.display = simbolo ? 'block' : 'none';
-    
+    imagemUnica.style.display = simbolo ? 'block' : 'none';
+
     lista.querySelectorAll('.jogador-foto').forEach(campo => {
       campo.style.display = individual ? 'block' : 'none';
     });
   }
 
-  function adicionarJogador() {
-    contador++;
-
+  // CRIAR OS 11 TITULARES AUTOMATICAMENTE
+  for (let i = 0; i < 11; i++) {
     const bloco = document.createElement('div');
+
     bloco.className = 'jogador-tvfp';
     bloco.style.cssText =
-      'background:#111;padding:15px;margin:12px 0;border:1px solid #55451e;border-radius:8px';
+      'background:#111;padding:12px;margin:10px 0;border:1px solid #55451e;border-radius:8px';
 
     bloco.innerHTML = `
-  <div style="display:flex;gap:10px;align-items:end;margin:10px 0 14px">
+      <strong style="color:#d7b96c">TITULAR ${i + 1}</strong>
 
-    <div style="width:85px;flex-shrink:0">
-      <label>NÚMERO</label>
-      <input class="jogador-numero" type="number"
-        min="1" max="99" placeholder="10"
-        style="width:100%;padding:11px;margin-top:6px">
-    </div>
+      <div style="display:flex;gap:10px;margin-top:10px;align-items:end">
 
-    <div style="flex:1;min-width:0">
-      <label>NOME DO JOGADOR</label>
-      <input class="jogador-nome" type="text"
-        placeholder="Nome do atleta"
-        style="width:100%;padding:11px;margin-top:6px">
-    </div>
-
-  </div>
-
-  <label>POSIÇÃO EM CAMPO</label>
-  <select class="jogador-posicao"
-    style="width:100%;padding:11px;margin:6px 0 12px">
-
-    <option value="">Selecione a posição</option>
-    <option value="Goleiro">Goleiro</option>
-    <option value="Lateral Direito">Lateral direito</option>
-    <option value="Zagueiro">Zagueiro</option>
-    <option value="Lateral Esquerdo">Lateral esquerdo</option>
-    <option value="Volante">Volante</option>
-    <option value="Meia">Meia</option>
-    <option value="Ponta Direita">Ponta direita</option>
-    <option value="Ponta Esquerda">Ponta esquerda</option>
-    <option value="Atacante">Atacante</option>
-    <option value="Centroavante">Centroavante</option>
-
-  </select>
-
-  <div class="jogador-foto">
-    <label>FOTO INDIVIDUAL</label>
-    <input class="jogador-arquivo" type="file"
-      accept="image/*"
-      style="width:100%;margin:8px 0">
-  </div>
-`;
-
-        <div style="width:90px;flex-shrink:0">
+        <div style="width:85px;flex-shrink:0">
           <label>NÚMERO</label>
           <input class="jogador-numero" type="number"
-            min="1" max="99" placeholder="10"
-            style="width:100%;padding:11px;margin-top:6px">
+            min="1" max="99" placeholder="${i + 1}"
+            style="width:100%;padding:11px">
         </div>
 
         <div style="flex:1;min-width:0">
-          <label>NOME DO JOGADOR</label>
+          <label>NOME DO ATLETA</label>
           <input class="jogador-nome" type="text"
-            placeholder="Nome do atleta"
-            style="width:100%;padding:11px;margin-top:6px">
+            placeholder="Nome do jogador"
+            style="width:100%;padding:11px">
         </div>
 
       </div>
 
-      <div class="jogador-foto">
-        <label>FOTO INDIVIDUAL</label>
-        <input class="jogador-arquivo" type="file" accept="image/*"
-          style="width:100%;margin:8px 0">
+      <div style="margin-top:10px">
+        <label>POSIÇÃO</label>
+        <select class="jogador-posicao" style="width:100%;padding:11px">
+          <option value="">Selecione a posição</option>
+          <option value="Goleiro">Goleiro</option>
+          <option value="Lateral Direito">Lateral Direito</option>
+          <option value="Zagueiro">Zagueiro</option>
+          <option value="Lateral Esquerdo">Lateral Esquerdo</option>
+          <option value="Volante">Volante</option>
+          <option value="Meia">Meia</option>
+          <option value="Ponta Direita">Ponta Direita</option>
+          <option value="Ponta Esquerda">Ponta Esquerda</option>
+          <option value="Atacante">Atacante</option>
+          <option value="Centroavante">Centroavante</option>
+        </select>
       </div>
-`;
 
-          lista.appendChild(bloco);
-    atualizarModoImagem();
-  }
-
-  btnAdicionar.addEventListener('click', adicionarJogador);
-    const listaReservas = document.getElementById('listaReservasTVFP');
-  const btnAdicionarReserva = document.getElementById('btnAdicionarReserva');
-
-  let contadorReservas = 0;
-
-  btnAdicionarReserva.addEventListener('click', function () {
-    contadorReservas++;
-
-    const bloco = document.createElement('div');
-    bloco.className = 'reserva-tvfp';
-    bloco.style.cssText =
-      'background:#111;padding:12px;margin:10px 0;border:1px solid #555;border-radius:8px';
-
-    bloco.innerHTML = `
-      <h4 style="color:#d7b96c;margin-top:0">
-        RESERVA ${contadorReservas}
-      </h4>
-
-      <label>NÚMERO DA CAMISA</label>
-      <input class="reserva-numero" type="number" min="1" max="99"
-        placeholder="Ex.: 12"
-        style="width:100%;padding:11px;margin:6px 0 12px">
-
-      <label>NOME DO JOGADOR</label>
-      <input class="reserva-nome" type="text"
-        placeholder="Nome do reserva"
-        style="width:100%;padding:11px;margin:6px 0 12px">
-
-      <button type="button" class="remover-reserva"
-        style="background:#8b2020;color:white;border:0;padding:8px 12px;border-radius:5px;cursor:pointer">
-        REMOVER RESERVA
-      </button>
+      <div class="jogador-foto" style="margin-top:10px">
+        <label>FOTO INDIVIDUAL</label>
+        <input class="jogador-arquivo" type="file" accept="image/*">
+      </div>
     `;
 
-    bloco.querySelector('.remover-reserva').addEventListener('click', function () {
-      bloco.remove();
-    });
+    lista.appendChild(bloco);
+  }
+
+  // CRIAR AS 10 RESERVAS AUTOMATICAMENTE
+  for (let i = 0; i < 10; i++) {
+    const bloco = document.createElement('div');
+
+    bloco.className = 'reserva-tvfp';
+    bloco.style.cssText =
+      'display:flex;gap:10px;align-items:center;margin:8px 0;padding:8px;background:#111;border:1px solid #55451e;border-radius:6px';
+
+    bloco.innerHTML = `
+      <strong style="color:#d7b96c;width:25px">${i + 1}.</strong>
+
+      <input class="reserva-numero" type="number"
+        min="1" max="99" placeholder="Nº"
+        style="width:85px;padding:11px">
+
+      <input class="reserva-nome" type="text"
+        placeholder="Nome do reserva"
+        style="flex:1;min-width:0;padding:11px">
+    `;
 
     listaReservas.appendChild(bloco);
-  });
-  tipo.addEventListener('change', atualizarModoImagem);
-
-  for (let i = 0; i < 11; i++) {
-    adicionarJogador();
   }
+
+  tipo.addEventListener('change', atualizarModoImagem);
 
   atualizarModoImagem();
 })();
+
 </script>
 
 <script>
