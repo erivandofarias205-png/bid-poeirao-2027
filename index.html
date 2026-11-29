@@ -24472,5 +24472,411 @@ supabaseClient
 </script>
 
 
+<script>
+(function () {
+  const lista = document.getElementById('ngnListaConcorrentes');
+  const botao = document.getElementById('ngnAdicionarConcorrente');
+  const salvar = document.getElementById('ngnSalvarEleicao');
+  const status = document.getElementById('ngnStatusAdmin');
+  const painel = document.getElementById('ngnListaEleicoesAdmin');
+
+  if (!lista || !botao || !salvar || !status || !painel) return;
+  if (salvar.dataset.iniciado) return;
+  salvar.dataset.iniciado = '1';
+
+  let contador = 0;
+
+  function mensagem(texto, erro = false) {
+    status.textContent = texto;
+    status.style.color = erro ? '#ff7777' : '#c99b32';
+  }
+
+  function adicionarConcorrente() {
+    contador++;
+
+    const card = document.createElement('div');
+    card.className = 'panel ngn-concorrente';
+    card.style.cssText =
+      'padding:14px;margin:12px 0;border:1px solid #c99b32;';
+
+    const titulo = document.createElement('h4');
+    titulo.textContent = 'CONCORRENTE ' + contador;
+    titulo.style.color = '#c99b32';
+
+    const campos = document.createElement('div');
+    campos.className = 'formgrid';
+
+    function campo(texto, tipo, placeholder, atributo) {
+      const label = document.createElement('label');
+      label.textContent = texto;
+
+      const input = document.createElement('input');
+      input.type = tipo;
+      input.placeholder = placeholder || '';
+      input.dataset.campo = atributo;
+
+      if (tipo === 'number') input.min = '0';
+
+      label.appendChild(input);
+      campos.appendChild(label);
+      return input;
+    }
+
+    campo('Número', 'number', 'Ex.: 10', 'numero');
+    campo('Nome do atleta', 'text', 'Nome completo', 'nome');
+    campo('Equipe', 'text', 'Nome da equipe', 'equipe');
+
+    const fotoLabel = document.createElement('label');
+    fotoLabel.textContent = 'Foto do concorrente';
+
+    const foto = document.createElement('input');
+    foto.type = 'file';
+    foto.accept = 'image/jpeg,image/png,image/webp';
+    foto.dataset.campo = 'foto';
+
+    fotoLabel.appendChild(foto);
+    campos.appendChild(fotoLabel);
+
+    const remover = document.createElement('button');
+    remover.type = 'button';
+    remover.className = 'secondary';
+    remover.textContent = 'REMOVER CONCORRENTE';
+    remover.style.marginTop = '12px';
+    remover.addEventListener('click', () => card.remove());
+
+    card.append(titulo, campos, remover);
+    lista.appendChild(card);
+  }
+
+  botao.addEventListener('click', adicionarConcorrente);
+
+  async function verificarAdmin() {
+    const { data: sessao, error: erroSessao } =
+      await supabaseClient.auth.getSession();
+
+    if (erroSessao) throw erroSessao;
+
+    if (!sessao || !sessao.session) {
+      throw new Error('Entre com o login de administrador.');
+    }
+
+    const { data: admin, error } =
+      await supabaseClient.rpc('is_admin');
+
+    if (error) throw error;
+
+    if (admin !== true) {
+      throw new Error('Acesso permitido somente ao administrador.');
+    }
+  }
+
+  async function carregarEleicoes() {
+    painel.textContent = 'Carregando votações NGN...';
+
+    try {
+      const { data, error } = await supabaseClient
+        .from('ngn_eleicoes')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      painel.replaceChildren();
+
+      if (!data || !data.length) {
+        painel.textContent = 'Nenhuma votação cadastrada no NGN SPORTS.';
+        return;
+      }
+
+      data.forEach(eleicao => {
+        const card = document.createElement('div');
+        card.className = 'panel';
+        card.style.cssText =
+          'padding:14px;margin:12px 0;border:1px solid #c99b32;';
+
+        const titulo = document.createElement('strong');
+        titulo.textContent = eleicao.titulo;
+
+        const detalhes = document.createElement('p');
+        detalhes.textContent =
+          'Tipo: ' + (eleicao.tipo || '-') +
+          ' | Status: ' + (eleicao.status || 'rascunho');
+
+        const descricao = document.createElement('p');
+        descricao.textContent = eleicao.descricao || '';
+
+        const acoes = document.createElement('div');
+        acoes.className = 'actions';
+
+        const mudarStatus = document.createElement('button');
+        mudarStatus.type = 'button';
+        mudarStatus.className = 'gold';
+
+        mudarStatus.textContent =
+          eleicao.status === 'aberta'
+            ? 'ENCERRAR VOTAÇÃO'
+            : 'ABRIR VOTAÇÃO';
+
+        mudarStatus.addEventListener('click', async () => {
+          mudarStatus.disabled = true;
+
+          try {
+            await verificarAdmin();
+
+            const novoStatus =
+              eleicao.status === 'aberta' ? 'encerrada' : 'aberta';
+
+            const { error } = await supabaseClient
+              .from('ngn_eleicoes')
+              .update({ status: novoStatus })
+              .eq('id', eleicao.id);
+
+            if (error) throw error;
+
+            mensagem('Status da votação atualizado!');
+            await carregarEleicoes();
+
+          } catch (erro) {
+            mensagem('Erro: ' + erro.message, true);
+            mudarStatus.disabled = false;
+          }
+        });
+
+        const excluir = document.createElement('button');
+        excluir.type = 'button';
+        excluir.className = 'danger';
+        excluir.textContent = 'EXCLUIR VOTAÇÃO';
+
+        excluir.addEventListener('click', async () => {
+          if (!confirm(
+            'Deseja realmente excluir esta votação NGN e todos os seus concorrentes e votos?'
+          )) return;
+
+          excluir.disabled = true;
+
+          try {
+            await verificarAdmin();
+
+            const { error } = await supabaseClient
+              .from('ngn_eleicoes')
+              .delete()
+              .eq('id', eleicao.id);
+
+            if (error) throw error;
+
+            mensagem('Votação excluída com sucesso!');
+            await carregarEleicoes();
+
+          } catch (erro) {
+            mensagem('Erro ao excluir: ' + erro.message, true);
+            excluir.disabled = false;
+          }
+        });
+
+        acoes.append(mudarStatus, excluir);
+        card.append(titulo, detalhes, descricao, acoes);
+        painel.appendChild(card);
+      });
+
+    } catch (erro) {
+      painel.textContent = 'Erro ao carregar: ' + erro.message;
+    }
+  }
+
+  async function salvarEleicao() {
+    salvar.disabled = true;
+    const arquivosEnviados = [];
+    let eleicaoCriada = null;
+
+    try {
+      mensagem('Verificando acesso administrativo...');
+      await verificarAdmin();
+
+      const titulo =
+        document.getElementById('ngnNovoTitulo').value.trim();
+
+      const descricao =
+        document.getElementById('ngnNovaDescricao').value.trim();
+
+      const tipo =
+        document.getElementById('ngnNovoTipo').value;
+
+      const abertura =
+        document.getElementById('ngnDataAbertura').value;
+
+      const encerramento =
+        document.getElementById('ngnDataEncerramento').value;
+
+      const cards = [
+        ...lista.querySelectorAll('.ngn-concorrente')
+      ];
+
+      if (!titulo) {
+        throw new Error('Informe o nome da votação.');
+      }
+
+      if (cards.length < 2) {
+        throw new Error('Cadastre pelo menos dois concorrentes.');
+      }
+
+      if (abertura && encerramento &&
+          new Date(encerramento) <= new Date(abertura)) {
+        throw new Error(
+          'O encerramento precisa ser posterior à abertura.'
+        );
+      }
+
+      const concorrentes = cards.map(card => ({
+        numero: card.querySelector('[data-campo="numero"]').value,
+        nome: card.querySelector('[data-campo="nome"]').value.trim(),
+        equipe: card.querySelector('[data-campo="equipe"]').value.trim(),
+        foto: card.querySelector('[data-campo="foto"]').files[0] || null
+      }));
+
+      for (const c of concorrentes) {
+        if (!c.nome || !c.equipe) {
+          throw new Error(
+            'Preencha nome e equipe de todos os concorrentes.'
+          );
+        }
+
+        if (c.foto) {
+          if (!c.foto.type.startsWith('image/')) {
+            throw new Error('Selecione somente arquivos de imagem.');
+          }
+
+          if (c.foto.size > 5 * 1024 * 1024) {
+            throw new Error('Cada foto deve ter no máximo 5 MB.');
+          }
+        }
+      }
+
+      mensagem('Criando votação NGN...');
+
+      const { data: eleicao, error: erroEleicao } =
+        await supabaseClient
+          .from('ngn_eleicoes')
+          .insert({
+            titulo,
+            descricao,
+            tipo,
+            data_abertura: abertura
+              ? new Date(abertura).toISOString() : null,
+            data_encerramento: encerramento
+              ? new Date(encerramento).toISOString() : null,
+            status: 'rascunho'
+          })
+          .select()
+          .single();
+
+      if (erroEleicao) throw erroEleicao;
+
+      eleicaoCriada = eleicao;
+
+      const registros = [];
+
+      for (let i = 0; i < concorrentes.length; i++) {
+        const c = concorrentes[i];
+        let fotoUrl = null;
+
+        if (c.foto) {
+          mensagem(
+            'Enviando foto ' + (i + 1) +
+            ' de ' + concorrentes.length + '...'
+          );
+
+          const extensao =
+            (c.foto.name.split('.').pop() || 'jpg')
+              .replace(/[^a-z0-9]/gi, '')
+              .toLowerCase() || 'jpg';
+
+          const caminho =
+            'ngn-eleicoes/' + eleicao.id + '/' +
+            crypto.randomUUID() + '.' + extensao;
+
+          const { error: erroUpload } =
+            await supabaseClient.storage
+              .from('bid-fotos')
+              .upload(caminho, c.foto, {
+                upsert: false,
+                contentType: c.foto.type
+              });
+
+          if (erroUpload) throw erroUpload;
+
+          arquivosEnviados.push(caminho);
+
+          const { data: urlPublica } =
+            supabaseClient.storage
+              .from('bid-fotos')
+              .getPublicUrl(caminho);
+
+          fotoUrl = urlPublica.publicUrl;
+        }
+
+        registros.push({
+          eleicao_id: eleicao.id,
+          numero: c.numero || null,
+          nome: c.nome,
+          equipe: c.equipe,
+          foto_url: fotoUrl
+        });
+      }
+
+      mensagem('Salvando concorrentes NGN...');
+
+      const { error: erroConcorrentes } =
+        await supabaseClient
+          .from('ngn_concorrentes')
+          .insert(registros);
+
+      if (erroConcorrentes) throw erroConcorrentes;
+
+      mensagem('Votação NGN cadastrada com sucesso!');
+
+      document.getElementById('ngnNovoTitulo').value = '';
+      document.getElementById('ngnNovaDescricao').value = '';
+      document.getElementById('ngnDataAbertura').value = '';
+      document.getElementById('ngnDataEncerramento').value = '';
+
+      lista.replaceChildren();
+      contador = 0;
+      adicionarConcorrente();
+      adicionarConcorrente();
+
+      await carregarEleicoes();
+
+    } catch (erro) {
+      console.error('Erro NGN SPORTS:', erro);
+
+      if (eleicaoCriada) {
+        await supabaseClient
+          .from('ngn_eleicoes')
+          .delete()
+          .eq('id', eleicaoCriada.id);
+      }
+
+      if (arquivosEnviados.length) {
+        await supabaseClient.storage
+          .from('bid-fotos')
+          .remove(arquivosEnviados);
+      }
+
+      mensagem('Não foi possível salvar: ' + erro.message, true);
+
+    } finally {
+      salvar.disabled = false;
+    }
+  }
+
+  salvar.addEventListener('click', salvarEleicao);
+
+  adicionarConcorrente();
+  adicionarConcorrente();
+
+  carregarEleicoes();
+})();
+</script>
+
 </body>
 </html>
