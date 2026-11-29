@@ -326,6 +326,14 @@ section{padding:28px 0 42px}
   accept="image/*"
   style="width:100%;margin:8px 0 15px"
 >
+<label>SÍMBOLO OFICIAL TVFP SPORTS</label>
+<input
+  id="escSimboloTVFP"
+  type="file"
+  accept="image/*"
+  style="width:100%;margin:8px 0 15px"
+>
+
     <label>FOTO OU SÍMBOLO ÚNICO</label>
     <input id="escImagemUnica" type="file" accept="image/*">
 
@@ -351,16 +359,22 @@ section{padding:28px 0 42px}
     </button>
 
     <hr>
+
 <button type="button" class="btn" id="btnGerarEscalacao">
   ⚽ GERAR ESCALAÇÃO
 </button>
 
-    <button type="button" class="btn" id="btnAnimarEscalacao">
+<button type="button" class="btn" id="btnAnimarEscalacao">
   ▶ ANIMAR ESCALAÇÃO
 </button>
 
-    <button type="button" class="btn secondary" id="btnBaixarEscalacao" style="display:none">
-  ⬇ BAIXAR ESCALAÇÃO PNG
+<button
+  type="button"
+  class="btn secondary"
+  id="btnBaixarEscalacao"
+  style="display:none"
+>
+  SALVAR IMAGEM PNG
 </button>
 
     <div id="visualizacaoEscalacaoTVFP" style="margin-top:20px">
@@ -575,7 +589,7 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
   if (!btnGerar || !btnBaixar || !area) return;
 
   btnBaixar.style.display = 'none';
-  
+
   let imagemGerada = null;
 
   function carregarImagem(arquivo) {
@@ -651,354 +665,481 @@ const dados = jogadores.map(bloco => ({
       return;
     }
 
+    
+    // ==========================================
+    // ESCALAÇÃO TVFP — A4 VERTICAL PREMIUM
+    // ==========================================
+
     const canvas = document.createElement('canvas');
-    canvas.width = 1920;
-    canvas.height = 1080;
+    canvas.width = 1240;
+    canvas.height = 1754;
 
     const ctx = canvas.getContext('2d');
 
-    // FUNDO
-    const fundo = ctx.createLinearGradient(0, 0, 1920, 1080);
+    // FUNDO PRETO COM TEXTURA DOURADA
+    const fundo = ctx.createLinearGradient(0, 0, 1240, 1754);
     fundo.addColorStop(0, '#080808');
-    fundo.addColorStop(1, '#202020');
-    ctx.fillStyle = fundo;
-    ctx.fillRect(0, 0, 1920, 1080);
+    fundo.addColorStop(0.5, '#171512');
+    fundo.addColorStop(1, '#080808');
 
-    // CABEÇALHO
-    ctx.fillStyle = '#d7b96c';
-    ctx.fillRect(0, 0, 1920, 9);
+    ctx.fillStyle = fundo;
+    ctx.fillRect(0, 0, 1240, 1754);
+
+    // MOLDURA EXTERNA
+    ctx.strokeStyle = '#c9a85b';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(24, 24, 1192, 1706);
+
+    ctx.strokeStyle = 'rgba(215,185,108,0.25)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(39, 39, 1162, 1676);
+
+    // TEXTURA DECORATIVA DO FUNDO
+    ctx.save();
+    ctx.globalAlpha = 0.10;
+    ctx.strokeStyle = '#d7b96c';
+    ctx.lineWidth = 2;
+
+    for (let i = 0; i < 1240; i += 55) {
+      ctx.beginPath();
+      ctx.moveTo(i, 40);
+      ctx.lineTo(i + 180, 240);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(i, 1500);
+      ctx.lineTo(i + 180, 1710);
+      ctx.stroke();
+    }
+    ctx.restore();
 
     const time = document.getElementById('escTime').value || 'EQUIPE';
-       const competicao = document.getElementById('escCompeticao').value || '';
+    const competicao = document.getElementById('escCompeticao').value || '';
     const formacao = document.getElementById('escFormacao').value;
+    const treinador = document.getElementById('escTreinador').value.trim();
+
+    // CARREGAR ESCUDOS
+    const simboloEquipe = await carregarImagem(arquivoSimboloEquipe);
+    const simboloCompeticao = await carregarImagem(arquivoSimboloCompeticao);
+    const arquivoTVFP = document.getElementById('escSimboloTVFP')?.files[0];
+    const simboloTVFP = await carregarImagem(arquivoTVFP);
+
+    // CABEÇALHO
+    desenharSimbolo(ctx, simboloEquipe, 105, 75, 145, 145);
+    desenharSimbolo(ctx, simboloCompeticao, 990, 75, 145, 145);
+    desenharSimbolo(ctx, simboloTVFP, 535, 55, 170, 170);
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#d7b96c';
-    ctx.font = 'bold 48px Arial';
-    ctx.fillText('ESCALAÇÃO OFICIAL', 960, 85);
+    ctx.font = 'bold 42px Arial';
+    ctx.fillText('ESCALAÇÃO OFICIAL', 620, 255);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 58px Arial';
-    ctx.fillText(time.toUpperCase(), 960, 160);
+    ctx.font = 'bold 49px Arial';
+    ctx.fillText(time.toUpperCase(), 620, 320, 850);
 
-    ctx.fillStyle = '#cccccc';
-    ctx.font = '26px Arial';
-        ctx.fillText(
-  [
-    competicao,
-    document.getElementById('escTreinador').value
-      ? 'TÉCNICO: ' + document.getElementById('escTreinador').value
-      : ''
-  ].filter(Boolean).join('  |  '),
-  960, 205
-);
-    // CARREGAR E DESENHAR OS ESCUDOS
-const simboloEquipe = await carregarImagem(arquivoSimboloEquipe);
-const simboloCompeticao = await carregarImagem(arquivoSimboloCompeticao);
-const simboloTVFP = await carregarImagemURL('/logos/tvfp-sports.png');
+    ctx.fillStyle = '#c9a85b';
+    ctx.font = 'bold 25px Arial';
+    ctx.fillText(competicao.toUpperCase(), 620, 365, 850);
 
-desenharSimbolo(ctx, simboloEquipe, 190, 90, 130, 130);
-desenharSimbolo(ctx, simboloCompeticao, 1600, 90, 130, 130);
+    ctx.fillStyle = '#aaaaaa';
+    ctx.font = '22px Arial';
+    ctx.fillText('FORMAÇÃO ' + formacao, 620, 405);
 
-// CAMPO VERTICAL — LAYOUT TVFP
-const campo = {
-  x: 150,
-  y: 245,
-  w: 620,
-  h: 760
-};
+    // CAMPO VERTICAL
+    const campo = {
+      x: 65,
+      y: 465,
+      w: 745,
+      h: 1090
+    };
 
-// GRAMADO
-const gramado = ctx.createLinearGradient(
-  campo.x, campo.y, campo.x + campo.w, campo.y + campo.h
-);
-gramado.addColorStop(0, '#176b35');
-gramado.addColorStop(1, '#0b4828');
+    // FUNDO DO CAMPO PRETO
+    ctx.fillStyle = '#090b0a';
+    ctx.fillRect(campo.x, campo.y, campo.w, campo.h);
 
-ctx.fillStyle = gramado;
-ctx.fillRect(campo.x, campo.y, campo.w, campo.h);
+    // FAIXAS DISCRETAS NO GRAMADO
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 === 0
+        ? 'rgba(215,185,108,0.045)'
+        : 'rgba(255,255,255,0.018)';
 
-// CONTORNO
-ctx.strokeStyle = '#ffffff';
-ctx.lineWidth = 4;
-ctx.strokeRect(
-  campo.x + 12,
-  campo.y + 12,
-  campo.w - 24,
-  campo.h - 24
-);
-
-// LINHA CENTRAL
-ctx.beginPath();
-ctx.moveTo(campo.x + 12, campo.y + campo.h / 2);
-ctx.lineTo(campo.x + campo.w - 12, campo.y + campo.h / 2);
-ctx.stroke();
-
-// CÍRCULO CENTRAL
-ctx.beginPath();
-ctx.arc(
-  campo.x + campo.w / 2,
-  campo.y + campo.h / 2,
-  95,
-  0,
-  Math.PI * 2
-);
-ctx.stroke();
-
-// ÁREA SUPERIOR
-ctx.strokeRect(campo.x + 185, campo.y + 12, 250, 145);
-ctx.strokeRect(campo.x + 245, campo.y + 12, 130, 65);
-
-// ÁREA INFERIOR
-ctx.strokeRect(campo.x + 185, campo.y + campo.h - 157, 250, 145);
-ctx.strokeRect(campo.x + 245, campo.y + campo.h - 77, 130, 65);
-
-// MARCA D'ÁGUA TVFP
-desenharSimbolo(
-  ctx,
-  simboloTVFP,
-  campo.x + 145,
-  campo.y + 280,
-  330,
-  200,
-  0.16
-);
-
-// POSICIONAMENTO AUTOMÁTICO CONFORME A FORMAÇÃO
-
-if (dados.length !== 11) {
-  alert('Cadastre exatamente 11 titulares para gerar a escalação.');
-  return;
-}
-
-// Ordenar pelo número da camisa
-dados.sort((a, b) => Number(a.numero) - Number(b.numero));
-
-// Conferir numeração de 1 a 11, sem repetição
-const numeros = dados.map(j => Number(j.numero));
-
-if (
-  numeros.some(n => !Number.isInteger(n) || n < 1 || n > 11) ||
-  new Set(numeros).size !== 11
-) {
-  alert('Use números de camisa de 1 a 11, sem repetir.');
-  return;
-}
-
-const partesFormacao = formacao.split('-').map(Number);
-const posicoes = [];
-
-// Centro do campo
-const centroX = campo.x + campo.w / 2;
-
-// Goleiro: camisa 1
-posicoes[0] = {
-  x: centroX,
-  y: campo.y + campo.h - 75
-};
-
-// Linhas: defesa, meio-campo e ataque,
-// conforme a formação selecionada
-const totalLinhas = partesFormacao.length;
-const espacoY = totalLinhas > 1
-  ? 420 / (totalLinhas - 1)
-  : 0;
-
-let indiceJogador = 1;
-
-for (let linha = 0; linha < totalLinhas; linha++) {
-  const quantidade = partesFormacao[linha];
-
-  const y = campo.y + campo.h - 205 - (linha * espacoY);
-
-  const larguraDisponivel = Math.min(
-    480,
-    quantidade > 1 ? 480 : 0
-  );
-
-  const distancia = quantidade > 1
-    ? larguraDisponivel / (quantidade - 1)
-    : 0;
-
-  for (let i = 0; i < quantidade; i++) {
-    const x = quantidade === 1
-      ? centroX
-      : centroX - larguraDisponivel / 2 + i * distancia;
-
-    posicoes[indiceJogador] = { x, y };
-    indiceJogador++;
-  }
-}
-
-// Inverter orientação do campo, se selecionado
-const orientacao = document.getElementById('escOrientacaoCampo').value;
-
-if (orientacao === 'invertido') {
-  posicoes.forEach(pos => {
-    if (pos) {
-      pos.y = campo.y + campo.h - (pos.y - campo.y);
+      ctx.fillRect(
+        campo.x + 8,
+        campo.y + 8 + i * ((campo.h - 16) / 8),
+        campo.w - 16,
+        (campo.h - 16) / 8
+      );
     }
-  });
-}   
+
+    // LINHAS DOURADAS DO CAMPO
+    ctx.strokeStyle = '#d7b96c';
+    ctx.lineWidth = 4;
+
+    ctx.strokeRect(
+      campo.x + 22,
+      campo.y + 22,
+      campo.w - 44,
+      campo.h - 44
+    );
+
+    const centroX = campo.x + campo.w / 2;
+    const meioY = campo.y + campo.h / 2;
+
+    // LINHA CENTRAL
+    ctx.beginPath();
+    ctx.moveTo(campo.x + 22, meioY);
+    ctx.lineTo(campo.x + campo.w - 22, meioY);
+    ctx.stroke();
+
+    // CÍRCULO CENTRAL
+    ctx.beginPath();
+    ctx.arc(centroX, meioY, 105, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // ÁREA SUPERIOR
+    ctx.strokeRect(centroX - 175, campo.y + 22, 350, 150);
+    ctx.strokeRect(centroX - 90, campo.y + 22, 180, 80);
+
+    // ÁREA INFERIOR
+    ctx.strokeRect(
+      centroX - 175,
+      campo.y + campo.h - 172,
+      350,
+      150
+    );
+
+    ctx.strokeRect(
+      centroX - 90,
+      campo.y + campo.h - 102,
+      180,
+      80
+    );
+
+    // MARCA D'ÁGUA TVFP NO CAMPO
+    desenharSimbolo(
+      ctx,
+      simboloTVFP,
+      campo.x + 205,
+      campo.y + 440,
+      335,
+      210,
+      0.10
+    );
+
+    // CONFERÊNCIA DOS TITULARES
+    if (dados.length !== 11) {
+      alert('Cadastre exatamente 11 titulares para gerar a escalação.');
+      return;
+    }
+
+    // NUMERAÇÃO DE 1 A 11
+    dados.sort((a, b) => Number(a.numero) - Number(b.numero));
+
+    const numeros = dados.map(j => Number(j.numero));
+
+    if (
+      numeros.some(n => !Number.isInteger(n) || n < 1 || n > 11) ||
+      new Set(numeros).size !== 11
+    ) {
+      alert('Use números de camisa de 1 a 11, sem repetir.');
+      return;
+    }
+
+    // DISTRIBUIÇÃO CONFORME A FORMAÇÃO
+    const partesFormacao = formacao.split('-').map(Number);
+
+    if (
+      partesFormacao.reduce((soma, n) => soma + n, 0) !== 10
+    ) {
+      alert('Confira a formação selecionada. Ela deve ter 10 jogadores de linha.');
+      return;
+    }
+
+    const posicoes = [];
+
+    // GOLEIRO SEMPRE EMBAIXO
+    posicoes[0] = {
+      x: centroX,
+      y: campo.y + campo.h - 105
+    };
+
+    let indice = 1;
+
+    // Primeira linha da formação = defesa
+    for (let linha = 0; linha < partesFormacao.length; linha++) {
+      const quantidade = partesFormacao[linha];
+
+      // Distribuição mais aberta nas pontas
+      let fatoresX;
+
+      if (quantidade === 4) {
+        fatoresX = [0.14, 0.40, 0.60, 0.86];
+      } else if (quantidade === 3) {
+        fatoresX = [0.20, 0.50, 0.80];
+      } else if (quantidade === 2) {
+        fatoresX = [0.37, 0.63];
+      } else if (quantidade === 1) {
+        fatoresX = [0.50];
+      } else {
+        fatoresX = Array.from(
+          { length: quantidade },
+          (_, i) => (i + 1) / (quantidade + 1)
+        );
+      }
+
+      // Defesa próxima do goleiro; ataque mais distante
+      const distanciaY = (linha + 1) /
+        (partesFormacao.length + 1);
+
+      const y = campo.y + campo.h - 245 -
+        distanciaY * (campo.h - 420);
+
+      fatoresX.forEach(fator => {
+        posicoes[indice] = {
+          x: campo.x + campo.w * fator,
+          y
+        };
+        indice++;
+      });
+    }
+
+    // INVERTER ORIENTAÇÃO SE SELECIONADO
+    const orientacao =
+      document.getElementById('escOrientacaoCampo').value;
+
+    if (orientacao === 'invertido') {
+      posicoes.forEach(pos => {
+        if (pos) {
+          pos.y = campo.y + campo.h - (pos.y - campo.y);
+        }
+      });
+    }
+
+    // CARREGAR IMAGENS DOS JOGADORES
     const simbolo = tipo === 'simbolo'
       ? await carregarImagem(arquivoUnico)
       : null;
 
     const imagens = await Promise.all(
-      dados.map(j => carregarImagem(tipo === 'individual' ? j.arquivo : null))
+      dados.map(j =>
+        carregarImagem(tipo === 'individual' ? j.arquivo : null)
+      )
     );
-    
-    // JOGADORES
+
+    // DESENHAR TITULARES
     for (let i = 0; i < dados.length; i++) {
       const jogador = dados[i];
-      const pos = posicoes[i] || {
-        x: 400 + (i % 7) * 180,
-        y: 900 - Math.floor(i / 7) * 120
-      };
+      const pos = posicoes[i];
 
       const x = pos.x;
       const y = pos.y;
       const foto = tipo === 'individual' ? imagens[i] : simbolo;
 
       if (tipo === 'camisa') {
-         ctx.fillStyle = document.getElementById('escCorCamisa').value;
+        // CAMISA
+        ctx.save();
+        ctx.fillStyle =
+          document.getElementById('escCorCamisa').value;
+
         ctx.beginPath();
-        ctx.moveTo(x - 30, y - 30);
-        ctx.lineTo(x - 55, y - 10);
-        ctx.lineTo(x - 40, y + 10);
-        ctx.lineTo(x - 30, y + 5);
-        ctx.lineTo(x - 25, y + 38);
-        ctx.lineTo(x + 25, y + 38);
-        ctx.lineTo(x + 30, y + 5);
-        ctx.lineTo(x + 40, y + 10);
-        ctx.lineTo(x + 55, y - 10);
-        ctx.lineTo(x + 30, y - 30);
+        ctx.moveTo(x - 27, y - 30);
+        ctx.lineTo(x - 57, y - 12);
+        ctx.lineTo(x - 43, y + 25);
+        ctx.lineTo(x - 29, y + 16);
+        ctx.lineTo(x - 25, y + 42);
+        ctx.lineTo(x + 25, y + 42);
+        ctx.lineTo(x + 29, y + 16);
+        ctx.lineTo(x + 43, y + 25);
+        ctx.lineTo(x + 57, y - 12);
+        ctx.lineTo(x + 27, y - 30);
         ctx.closePath();
         ctx.fill();
 
-                ctx.font = 'bold 30px Arial';
-        ctx.textAlign = 'center';
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = '#000000';
-        ctx.strokeText(jogador.numero || '-', x, y + 15);
+        ctx.strokeStyle = '#d7b96c';
+        ctx.lineWidth = 3;
+        ctx.stroke();
 
         ctx.fillStyle = '#ffffff';
-        ctx.fillText(jogador.numero || '-', x, y + 15);
+        ctx.font = 'bold 31px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(jogador.numero, x, y + 12);
+        ctx.restore();
+
       } else {
+        // FOTO OU SÍMBOLO
         ctx.save();
         ctx.beginPath();
         ctx.arc(x, y, 43, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
         ctx.clip();
 
         if (foto) {
-          const proporcao = Math.max(86 / foto.width, 86 / foto.height);
+          const proporcao = Math.max(
+            86 / foto.width,
+            86 / foto.height
+          );
+
           const w = foto.width * proporcao;
           const h = foto.height * proporcao;
-          ctx.drawImage(foto, x - w / 2, y - h / 2, w, h);
+
+          ctx.drawImage(
+            foto,
+            x - w / 2,
+            y - h / 2,
+            w,
+            h
+          );
         } else {
-          ctx.fillStyle = '#d7b96c';
+          ctx.fillStyle = '#c9a85b';
           ctx.fillRect(x - 43, y - 43, 86, 86);
+
           ctx.fillStyle = '#111111';
           ctx.font = 'bold 30px Arial';
-          ctx.fillText(jogador.numero || '-', x, y + 10);
+          ctx.textAlign = 'center';
+          ctx.fillText(jogador.numero, x, y + 10);
         }
 
         ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 43, 0, Math.PI * 2);
+        ctx.strokeStyle = '#d7b96c';
+        ctx.lineWidth = 4;
+        ctx.stroke();
       }
 
-           ctx.font = 'bold 21px Arial';
+      // NOME DO JOGADOR
       ctx.textAlign = 'center';
+      ctx.font = 'bold 19px Arial';
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#000000';
-      ctx.strokeText(jogador.nome.toUpperCase(), x, y + 72);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(jogador.nome.toUpperCase(), x, y + 72);
+      ctx.strokeText(
+        jogador.nome.toUpperCase(),
+        x,
+        y + 68
+      );
 
-      if (jogador.numero) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(
+        jogador.nome.toUpperCase(),
+        x,
+        y + 68
+      );
+
+      // NÚMERO ABAIXO DO NOME NOS MODOS FOTO E SÍMBOLO
+      if (tipo !== 'camisa') {
         ctx.fillStyle = '#d7b96c';
-        ctx.font = 'bold 19px Arial';
-        ctx.fillText('CAMISA ' + jogador.numero, x, y + 96);
+        ctx.font = 'bold 18px Arial';
+        ctx.fillText(
+          'CAMISA ' + jogador.numero,
+          x,
+          y + 91
+        );
       }
     }
 
-     // PAINEL DOS RESERVAS — LADO DIREITO
-const painelX = 850;
-const painelY = 260;
-const painelW = 950;
+    // PAINEL DE RESERVAS NA LATERAL
+    const painelX = 840;
+    const painelY = 465;
+    const painelW = 335;
+    const painelH = 1090;
 
-ctx.fillStyle = '#111827';
-ctx.fillRect(painelX, painelY, painelW, 720);
+    ctx.fillStyle = 'rgba(25,25,25,0.94)';
+    ctx.fillRect(painelX, painelY, painelW, painelH);
 
-ctx.strokeStyle = '#c9a85b';
-ctx.lineWidth = 3;
-ctx.strokeRect(painelX, painelY, painelW, 720);
+    ctx.strokeStyle = '#c9a85b';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(painelX, painelY, painelW, painelH);
 
-// TÍTULO
-ctx.textAlign = 'left';
-ctx.fillStyle = '#d7b96c';
-ctx.font = 'bold 42px Arial';
-ctx.fillText('RESERVAS', painelX + 55, painelY + 75);
-
-// LINHA DECORATIVA
-ctx.fillStyle = '#c9a85b';
-ctx.fillRect(painelX + 55, painelY + 105, 180, 5);
-
-// NOMES DOS RESERVAS
-reservas.forEach((jogador, i) => {
-  const coluna = i < 11 ? 0 : 1;
-  const linha = i < 11 ? i : i - 11;
-
-  const x = painelX + 55 + coluna * 440;
-  const y = painelY + 165 + linha * 48;
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 25px Arial';
-
-  const texto =
-    (jogador.numero ? jogador.numero + '  -  ' : '') +
-    jogador.nome.toUpperCase();
-
-  ctx.fillText(texto, x, y, 400);
-});
-
-// TREINADOR
-const treinador = document.getElementById('escTreinador').value.trim();
-
-if (treinador) {
-  ctx.fillStyle = '#d7b96c';
-  ctx.font = 'bold 25px Arial';
-  ctx.fillText('COMISSÃO TÉCNICA', painelX + 55, painelY + 650);
-
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '23px Arial';
-  ctx.fillText('TREINADOR: ' + treinador.toUpperCase(),
-    painelX + 55, painelY + 690, 800);
-}
-
-    // ASSINATURA BID FUTEBOL AMADOR
-const bidX = campo.x + campo.w - 18;
-const bidY = campo.y + campo.h - 22;
-
-ctx.save();
-ctx.textAlign = 'right';
-ctx.fillStyle = 'rgba(0,0,0,0.72)';
-ctx.fillRect(bidX - 300, bidY - 32, 300, 42);
-
-ctx.fillStyle = '#d7b96c';
-ctx.font = 'bold 19px Arial';
-ctx.fillText('BID FUTEBOL AMADOR', bidX - 12, bidY - 5);
-ctx.restore();
-    // FORMAÇÃO E RODAPÉ
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#d7b96c';
-    ctx.font = 'bold 25px Arial';
-    ctx.fillText('FORMAÇÃO ' + formacao, 960, 1035);
+    ctx.font = 'bold 34px Arial';
+    ctx.fillText('RESERVAS', painelX + painelW / 2, painelY + 65);
+
+    ctx.fillRect(painelX + 65, painelY + 85, 205, 4);
+
+    reservas.forEach((jogador, i) => {
+      const y = painelY + 145 + i * 58;
+
+      if (y > painelY + painelH - 180) return;
+
+      ctx.fillStyle = '#d7b96c';
+      ctx.font = 'bold 21px Arial';
+      ctx.textAlign = 'left';
+
+      ctx.fillText(
+        jogador.numero ? jogador.numero + '  -' : '',
+        painelX + 22,
+        y
+      );
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 19px Arial';
+
+      ctx.fillText(
+        jogador.nome.toUpperCase(),
+        painelX + 95,
+        y,
+        painelW - 110
+      );
+    });
+
+    // COMISSÃO TÉCNICA
+    ctx.fillStyle = '#d7b96c';
+    ctx.font = 'bold 23px Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText(
+      'COMISSÃO TÉCNICA',
+      painelX + 22,
+      painelY + painelH - 110
+    );
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '20px Arial';
+    ctx.fillText(
+      'TREINADOR:',
+      painelX + 22,
+      painelY + painelH - 72
+    );
+
+    ctx.font = 'bold 21px Arial';
+    ctx.fillText(
+      treinador.toUpperCase() || 'NÃO INFORMADO',
+      painelX + 22,
+      painelY + painelH - 38,
+      painelW - 44
+    );
+
+    // RODAPÉ BID
+    ctx.strokeStyle = '#c9a85b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(75, 1600);
+    ctx.lineTo(1165, 1600);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d7b96c';
+    ctx.font = 'bold 26px Arial';
+    ctx.fillText('BID FUTEBOL AMADOR', 620, 1650);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '20px Arial';
+    ctx.fillText(
+      'TVFP SPORTS  •  FUTEBOL DE POEIRA',
+      620,
+      1685
+    );
 
     ctx.fillStyle = '#aaaaaa';
-    ctx.font = '18px Arial';
-    ctx.fillText('TVFP SPORTS', 1780, 1050);
+    ctx.font = '17px Arial';
+    ctx.fillText(
+      'bidgeralfutebolamador.vercel.app',
+      620,
+      1710
+    );
 
+    // IMAGEM PRONTA
     imagemGerada = canvas;
 
     area.innerHTML = '';
