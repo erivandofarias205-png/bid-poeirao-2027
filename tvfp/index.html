@@ -265,7 +265,26 @@ section{padding:28px 0 42px}
   <button
 type="button"
 id="btnInstalarTVFP"
-onclick="alert('BOTÃO TVFP FUNCIONANDO!')"
+botao.addEventListener('click', async () => {
+  if (!instalacaoDisponivel) {
+    alert(
+      'A instalação ainda não foi liberada pelo Chrome. ' +
+      'Abra o menu dos três pontinhos e procure "Instalar aplicativo".'
+    );
+    return;
+  }
+
+  instalacaoDisponivel.prompt();
+
+  const resultado = await instalacaoDisponivel.userChoice;
+
+  if (resultado.outcome === 'accepted') {
+    botao.textContent = 'APP INSTALADO';
+  }
+
+  instalacaoDisponivel = null;
+  botao.style.display = 'none';
+});
 class="admin-link"
 style="display:inline-block; cursor:pointer;"
 >
