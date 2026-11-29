@@ -9118,24 +9118,98 @@ async function buscarJogosEquipeProfissional() {
   </div>
 </div>
 <!-- FIM DO GERENCIAMENTO TVFP SPORTS -->
+
 <!-- GERENCIAMENTO NGN SPORTS -->
 <div class="panel" id="adminNGNPanel"
      style="border:2px solid #c99b32;margin:20px 0;">
 
   <div class="ph">
     <h3 style="color:#c99b32;">NGN SPORTS — GERENCIAMENTO DE VOTAÇÕES</h3>
-    <span class="pill">Área administrativa</span>
+    <span class="pill">Área administrativa exclusiva</span>
   </div>
 
   <div class="pad">
-    <h4>PAINEL NGN SPORTS</h4>
 
-    <p>
-      Área exclusiva para criar e administrar votações do NGN SPORTS.
+    <h4>CRIAR NOVA VOTAÇÃO</h4>
+
+    <div class="formgrid">
+
+      <label class="wide">
+        Nome da votação
+        <input id="ngnNovoTitulo" placeholder="Ex.: Craque do Jogo">
+      </label>
+
+      <label class="wide">
+        Descrição
+        <input id="ngnNovaDescricao" placeholder="Escolha seu favorito">
+      </label>
+
+      <label>
+        Tipo de votação
+        <select id="ngnNovoTipo">
+          <option value="Craque do Jogo">Craque do Jogo</option>
+          <option value="Destaque da Partida">Destaque da Partida</option>
+          <option value="Melhor Goleiro">Melhor Goleiro</option>
+          <option value="Personalizada">Personalizada</option>
+        </select>
+      </label>
+
+      <label>
+        Data e hora de abertura
+        <input type="datetime-local" id="ngnDataAbertura">
+      </label>
+
+      <label>
+        Data e hora de encerramento
+        <input type="datetime-local" id="ngnDataEncerramento">
+      </label>
+
+    </div>
+
+    <hr style="border-color:#444;margin:20px 0;">
+
+    <h4>CONCORRENTES DA VOTAÇÃO</h4>
+
+    <p class="small">
+      Cadastre os concorrentes com número, nome, equipe e foto.
     </p>
+
+    <div id="ngnListaConcorrentes"></div>
+
+    <div class="actions">
+      <button type="button" class="secondary"
+              id="ngnAdicionarConcorrente">
+        + ADICIONAR CONCORRENTE
+      </button>
+    </div>
+
+    <hr style="border-color:#444;margin:20px 0;">
+
+    <div class="actions">
+      <button type="button" class="gold"
+              id="ngnSalvarEleicao">
+        SALVAR VOTAÇÃO NGN SPORTS
+      </button>
+    </div>
+
+    <div id="ngnStatusAdmin" class="small" aria-live="polite">
+      Preencha os dados para cadastrar uma votação.
+    </div>
+
+    <hr style="border-color:#444;margin:20px 0;">
+
+    <h4>VOTAÇÕES CADASTRADAS — NGN SPORTS</h4>
+
+    <div id="ngnListaEleicoesAdmin">
+      <div class="empty">
+        As votações do NGN SPORTS aparecerão aqui.
+      </div>
+    </div>
+
   </div>
 </div>
 <!-- FIM DO GERENCIAMENTO NGN SPORTS -->
+
 
 <!-- VOTAÇÃO PÚBLICA TVFP -->
 <section class="panel" id="tvfpVotacaoPublica">
