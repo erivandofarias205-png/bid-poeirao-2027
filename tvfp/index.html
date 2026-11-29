@@ -359,9 +359,9 @@ section{padding:28px 0 42px}
   ▶ ANIMAR ESCALAÇÃO
 </button>
 
-    <button type="button" class="btn secondary" id="btnBaixarEscalacao">
-      SALVAR IMAGEM PNG
-    </button>
+    <button type="button" class="btn secondary" id="btnBaixarEscalacao" style="display:none">
+  ⬇ BAIXAR ESCALAÇÃO PNG
+</button>
 
     <div id="visualizacaoEscalacaoTVFP" style="margin-top:20px">
     </div>
@@ -569,12 +569,13 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
 
 <script>
 (function () {
- const btnGerar = document.getElementById('btnAnimarEscalacao');
+ const btnGerar = document.getElementById('btnGerarEscalacao');
   const btnBaixar = document.getElementById('btnBaixarEscalacao');
   const area = document.getElementById('visualizacaoEscalacaoTVFP');
-
   if (!btnGerar || !btnBaixar || !area) return;
 
+  btnBaixar.style.display = 'none';
+  
   let imagemGerada = null;
 
   function carregarImagem(arquivo) {
@@ -1005,6 +1006,7 @@ ctx.restore();
     canvas.style.height = 'auto';
     canvas.style.border = '2px solid #d7b96c';
     area.appendChild(canvas);
+    btnBaixar.style.display = 'inline-block';
   });
 
   btnBaixar.addEventListener('click', function () {
