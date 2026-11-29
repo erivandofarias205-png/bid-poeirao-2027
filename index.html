@@ -8381,6 +8381,43 @@ async function buscarJogosEquipeProfissional() {
   </div>
 </div>
 <!-- FIM DA VOTAÇÃO PÚBLICA -->
+
+
+<!-- ÁREA PÚBLICA NGN SPORTS -->
+<section class="hidden" id="ngnView">
+  <div class="panel" style="border:2px solid #c99b32;">
+    <div class="ph" style="display:flex;align-items:center;justify-content:center;gap:12px;">
+      <div>
+        <h2 style="color:#c99b32;margin:0;">NGN SPORTS</h2>
+        <small>ELEIÇÕES E VOTAÇÕES OFICIAIS</small>
+      </div>
+    </div>
+
+    <div class="pad">
+      <h3>ELEIÇÕES E DESTAQUES DO JOGO</h3>
+
+      <div class="panel" id="ngnVotacaoPublica">
+        <div class="ph">
+          <h3>🏆 VOTAÇÃO NGN SPORTS</h3>
+        </div>
+
+        <div class="pad">
+          <p>Escolha seu candidato e registre seu voto.</p>
+
+          <div id="ngnVotacoesAbertas">
+            <div class="empty">Carregando votações...</div>
+          </div>
+
+          <div id="ngnStatusVoto"
+               class="small"
+               aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- FIM DA ÁREA PÚBLICA NGN SPORTS -->
+
       </div>
     </div>
   </div>
@@ -9854,8 +9891,8 @@ if(!comp)return !(db.competitions||[]).length;
   }
   function transfer(p){if(p.transferAllowed===true)return 'Pode transferir';if(p.transferAllowed===false)return 'Não pode transferir';return p.played?'Bloqueado após atuar':'Pode transferir'}
   function showTab(name){
-   const views=['public','admin','games','game','profile','classification','teams','photos','highlights','profissional','tvfp'];
-
+   const views=['public','admin','games','game','profile','classification','teams','photos','highlights','profissional','tvfp','ngn'];
+   
    views.forEach(x=>{
      const el=$(x+'View');
      if(el)el.classList.toggle('hidden',x!==name);
