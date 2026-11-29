@@ -1312,6 +1312,8 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
 });
 </script>
 <script>
+
+<script>
 (function () {
   const botao = document.getElementById('btnInstalarTVFP');
 
@@ -1319,7 +1321,7 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
 
   let instalacaoDisponivel = null;
 
-  // Registrar o Service Worker já existente no BID
+  // Registrar o Service Worker existente
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/service-worker.js', {
       scope: '/'
@@ -1328,42 +1330,52 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
     });
   }
 
-  // Detectar quando o navegador permite instalar
+  // Detectar quando o Chrome libera a instalação
   window.addEventListener('beforeinstallprompt', evento => {
     evento.preventDefault();
-
     instalacaoDisponivel = evento;
     botao.style.display = 'inline-block';
   });
 
-  if (!instalacaoDisponivel) {
-  alert(
-    'Para instalar a TVFP SPORTS:\n\n' +
-    '1. Abra o menu dos três pontinhos do Chrome.\n' +
-    '2. Toque em "Instalar aplicativo" ou "Adicionar à tela inicial".\n' +
-    '3. Confirme a instalação.'
-  );
-  return;
-}
+  // Ação do botão INSTALAR APP
+  botao.addEventListener('click', async () => {
 
-    instalacaoDisponivel.prompt();
+    if (!instalacaoDisponivel) {
+      alert(
+        'Para instalar a TVFP SPORTS:\n\n' +
+        '1. Abra o menu dos três pontinhos do Chrome.\n' +
+        '2. Escolha "Instalar aplicativo" ou "Adicionar à tela inicial".\n' +
+        '3. Confirme a instalação.'
+      );
+      return;
+    }
 
-    const resultado = await instalacaoDisponivel.userChoice;
+    try {
+      instalacaoDisponivel.prompt();
 
-    if (resultado.outcome === 'accepted') {
-      botao.textContent = 'APP INSTALADO';
+      const resultado = await instalacaoDisponivel.userChoice;
+
+      if (resultado.outcome === 'accepted') {
+        botao.textContent = 'APP INSTALADO';
+      }
+
+    } catch (erro) {
+      console.error('Erro ao instalar aplicativo:', erro);
+      alert('Não foi possível iniciar a instalação. Tente pelo menu do Chrome.');
     }
 
     instalacaoDisponivel = null;
+  });
+
+  // Detectar instalação concluída
+  window.addEventListener('appinstalled', () => {
+    botao.textContent = 'APP INSTALADO';
     botao.style.display = 'none';
   });
 
-  // Ocultar o botão quando o aplicativo for instalado
-  window.addEventListener('appinstalled', () => {
-    botao.style.display = 'none';
-  });
 })();
 </script>
+
 </body>
 </html>
 
