@@ -263,12 +263,12 @@ section{padding:28px 0 42px}
   <a href="#sobre">SOBRE</a>
   <a href="#admin-tvfp" class="admin-link">ADMINISTRADOR</a>
   <button
-  type="button"
-  id="btnInstalarTVFP"
-  class="admin-link"
-  style="display:none; cursor:pointer;"
+type="button"
+id="btnInstalarTVFP"
+class="admin-link"
+style="display:inline-block; cursor:pointer;"
 >
-  INSTALAR APP
+⬇ INSTALAR APP
 </button>
 </nav>
   </div></header>
@@ -1336,12 +1336,15 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
     botao.style.display = 'inline-block';
   });
 
-  // Abrir a instalação
-  botao.addEventListener('click', async () => {
-    if (!instalacaoDisponivel) {
-      alert('A instalação ainda não está disponível neste navegador.');
-      return;
-    }
+  if (!instalacaoDisponivel) {
+  alert(
+    'Para instalar a TVFP SPORTS:\n\n' +
+    '1. Abra o menu dos três pontinhos do Chrome.\n' +
+    '2. Toque em "Instalar aplicativo" ou "Adicionar à tela inicial".\n' +
+    '3. Confirme a instalação.'
+  );
+  return;
+}
 
     instalacaoDisponivel.prompt();
 
