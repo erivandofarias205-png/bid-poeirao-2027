@@ -484,23 +484,7 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
 
     bloco.innerHTML = `
      
-  style="width:100%;padding:11px;margin:6px 0 14px;background:#222;color:white;border:1px solid #806321;border-radius:5px">
-
-  <option value="">Selecione a posição</option>
-  <option value="Goleiro">Goleiro</option>
-  <option value="Lateral Direito">Lateral Direito</option>
-  <option value="Zagueiro">Zagueiro</option>
-  <option value="Lateral Esquerdo">Lateral Esquerdo</option>
-  <option value="Volante">Volante</option>
-  <option value="Meia">Meia</option>
-  <option value="Ponta Direita">Ponta Direita</option>
-  <option value="Ponta Esquerda">Ponta Esquerda</option>
-  <option value="Atacante">Atacante</option>
-  <option value="Centroavante">Centroavante</option>
-
-</select>
-
-            <div style="display:flex;gap:10px;align-items:end;margin:10px 0 14px">
+  <div style="display:flex;gap:10px;align-items:end;margin:10px 0 14px">
 
         <div style="width:90px;flex-shrink:0">
           <label>NÚMERO</label>
@@ -523,18 +507,9 @@ imagemUnica.style.display = simbolo ? 'block' : 'none';
         <input class="jogador-arquivo" type="file" accept="image/*"
           style="width:100%;margin:8px 0">
       </div>
+`;
 
-      <button type="button" class="remover-jogador"
-        style="background:#8b2020;color:white;border:0;padding:8px 12px;border-radius:5px;cursor:pointer">
-        REMOVER JOGADOR
-      </button>
-    `;
-
-    bloco.querySelector('.remover-jogador').addEventListener('click', function () {
-      bloco.remove();
-    });
-
-    lista.appendChild(bloco);
+          lista.appendChild(bloco);
     atualizarModoImagem();
   }
 
