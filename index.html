@@ -7085,9 +7085,17 @@ const ehSerieB = /série\s*b/i.test(
   dados.competition?.name || ''
 );
 const idVisualizacao = 'visualizacao-serie-b-' + Date.now();
-const jogosPlayoff = (dados.matches || []).filter(jogo =>
-  String(jogo.fase || '').toUpperCase().includes('PLAYOFF')
-);
+const jogosPlayoff = (dados.matches || []).filter(jogo => {
+  const identificacaoFase = String(
+    jogo.fase ||
+    jogo.etapa ||
+    jogo.round ||
+    jogo.stage ||
+    ''
+  ).toUpperCase();
+
+  return identificacaoFase.includes('PLAYOFF');
+});
 
 area.innerHTML = `
   <div style="margin-bottom:20px">
@@ -7328,10 +7336,18 @@ if (ehSerieB) {
         ) || retorno;
 
         const playoffs = (serieB.jogos || [])
-          .filter(jogo =>
-            String(jogo.fase || '').toUpperCase().includes('PLAYOFF')
-          );
+  .filter(jogo => {
+    const fase = String(
+      jogo.fase ||
+      jogo.etapa ||
+      jogo.round ||
+      jogo.stage ||
+      ''
+    ).toUpperCase();
 
+    return fase.includes('PLAYOFF');
+  });
+  
         console.log('[PLAYOFFS NO SITE]', playoffs);
 
         if (!playoffs.length) {
