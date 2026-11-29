@@ -262,10 +262,7 @@ section{padding:28px 0 42px}
     <label>TIME</label>
     <input id="escTime" type="text" placeholder="Nome da equipe">
 
-    <label>ADVERSÁRIO</label>
-    <input id="escAdversario" type="text" placeholder="Nome do adversário">
-
-    <label>COMPETIÇÃO</label>
+        <label>COMPETIÇÃO</label>
     <input id="escCompeticao" type="text" placeholder="Nome da competição">
 
     <label>FORMAÇÃO TÁTICA</label>
@@ -718,8 +715,7 @@ dados.sort((a, b) =>
     ctx.fillRect(0, 0, 1920, 9);
 
     const time = document.getElementById('escTime').value || 'EQUIPE';
-    const adversario = document.getElementById('escAdversario').value || '';
-    const competicao = document.getElementById('escCompeticao').value || '';
+       const competicao = document.getElementById('escCompeticao').value || '';
     const formacao = document.getElementById('escFormacao').value;
 
     ctx.textAlign = 'center';
@@ -743,46 +739,39 @@ dados.sort((a, b) =>
       ].filter(Boolean).join('  |  '),
       960, 205
     );
-    // CAMPO// ESCUDO DA EQUIPE — LADO ESQUERDO
+    // IDENTIDADE VISUAL — ESCUDOS
 desenharSimbolo(ctx, simboloEquipe, 190, 90, 130, 130);
-
-// SÍMBOLO DA COMPETIÇÃO — LADO DIREITO
 desenharSimbolo(ctx, simboloCompeticao, 1600, 90, 130, 130);
-    const campo = { x: 330, y: 260, w: 1260, h: 720 };
 
-    ctx.fillStyle = '#14552f';
-    ctx.fillRect(campo.x, campo.y, campo.w, campo.h);
-// MARCA-D'ÁGUA DA TVFP SPORTS NO GRAMADO
-desenharSimbolo(ctx, simboloTVFP, 790, 470, 340, 260, 0.18);
-    
-    ctx.strokeStyle = 'rgba(255,255,255,.75)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(campo.x + 12, campo.y + 12, campo.w - 24, campo.h - 24);
+// CAMPO VERTICAL — LAYOUT TVFP
+const campo = {
+  x: 150,
+  y: 245,
+  w: 620,
+  h: 760
+};
 
-    ctx.beginPath();
-    ctx.moveTo(960, campo.y + 12);
-    ctx.lineTo(960, campo.y + campo.h - 12);
-    ctx.stroke();
+// GRAMADO
+const gramado = ctx.createLinearGradient(
+  campo.x, campo.y, campo.x + campo.w, campo.y + campo.h
+);
+gramado.addColorStop(0, '#176b35');
+gramado.addColorStop(1, '#0b4828');
 
-    ctx.beginPath();
-    ctx.arc(960, 620, 105, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeRect(330, 470, 170, 300);
-    ctx.strokeRect(1420, 470, 170, 300);
-
- // CAMPO VERTICAL — PADRÃO TVFP SPORTS
-const campo = { x: 150, y: 245, w: 620, h: 760 };
-
-ctx.fillStyle = '#14552f';
+ctx.fillStyle = gramado;
 ctx.fillRect(campo.x, campo.y, campo.w, campo.h);
 
-// CONTORNO DO CAMPO
-ctx.strokeStyle = 'rgba(255,255,255,.85)';
+// CONTORNO
+ctx.strokeStyle = '#ffffff';
 ctx.lineWidth = 4;
-ctx.strokeRect(campo.x + 12, campo.y + 12, campo.w - 24, campo.h - 24);
+ctx.strokeRect(
+  campo.x + 12,
+  campo.y + 12,
+  campo.w - 24,
+  campo.h - 24
+);
 
-// LINHA DO MEIO
+// LINHA CENTRAL
 ctx.beginPath();
 ctx.moveTo(campo.x + 12, campo.y + campo.h / 2);
 ctx.lineTo(campo.x + campo.w - 12, campo.y + campo.h / 2);
@@ -790,17 +779,33 @@ ctx.stroke();
 
 // CÍRCULO CENTRAL
 ctx.beginPath();
-ctx.arc(530, 625, 95, 0, Math.PI * 2);
+ctx.arc(
+  campo.x + campo.w / 2,
+  campo.y + campo.h / 2,
+  95,
+  0,
+  Math.PI * 2
+);
 ctx.stroke();
 
 // ÁREA SUPERIOR
-ctx.strokeRect(335, 257, 390, 145);
-ctx.strokeRect(435, 257, 190, 65);
+ctx.strokeRect(campo.x + 185, campo.y + 12, 250, 145);
+ctx.strokeRect(campo.x + 245, campo.y + 12, 130, 65);
 
 // ÁREA INFERIOR
-ctx.strokeRect(335, 860, 390, 145);
-ctx.strokeRect(435, 940, 190, 65);
+ctx.strokeRect(campo.x + 185, campo.y + campo.h - 157, 250, 145);
+ctx.strokeRect(campo.x + 245, campo.y + campo.h - 77, 130, 65);
 
+// MARCA D'ÁGUA TVFP
+desenharSimbolo(
+  ctx,
+  simboloTVFP,
+  campo.x + 145,
+  campo.y + 280,
+  330,
+  200,
+  0.16
+);
 
 // POSIÇÕES FIXAS DOS JOGADORES
 const posicoes = [];
@@ -938,23 +943,60 @@ const simboloCompeticao = await carregarImagem(arquivoSimboloCompeticao);
       }
     }
 
-        // BANCO DE RESERVAS
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#d7b96c';
-    ctx.font = 'bold 25px Arial';
-    ctx.fillText('RESERVAS', 1620, 300);
+     // PAINEL DOS RESERVAS — LADO DIREITO
+const painelX = 850;
+const painelY = 260;
+const painelW = 950;
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 19px Arial';
+ctx.fillStyle = '#111827';
+ctx.fillRect(painelX, painelY, painelW, 720);
 
-    reservas.forEach((jogador, i) => {
-      const texto = (jogador.numero ? jogador.numero + ' - ' : '') +
-        jogador.nome.toUpperCase();
+ctx.strokeStyle = '#c9a85b';
+ctx.lineWidth = 3;
+ctx.strokeRect(painelX, painelY, painelW, 720);
 
-      ctx.fillText(texto, 1620, 345 + (i * 35), 280);
-    });
+// TÍTULO
+ctx.textAlign = 'left';
+ctx.fillStyle = '#d7b96c';
+ctx.font = 'bold 42px Arial';
+ctx.fillText('RESERVAS', painelX + 55, painelY + 75);
 
-    ctx.textAlign = 'center';
+// LINHA DECORATIVA
+ctx.fillStyle = '#c9a85b';
+ctx.fillRect(painelX + 55, painelY + 105, 180, 5);
+
+// NOMES DOS RESERVAS
+reservas.forEach((jogador, i) => {
+  const coluna = i < 11 ? 0 : 1;
+  const linha = i < 11 ? i : i - 11;
+
+  const x = painelX + 55 + coluna * 440;
+  const y = painelY + 165 + linha * 48;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 25px Arial';
+
+  const texto =
+    (jogador.numero ? jogador.numero + '  -  ' : '') +
+    jogador.nome.toUpperCase();
+
+  ctx.fillText(texto, x, y, 400);
+});
+
+// TREINADOR
+const treinador = document.getElementById('escTreinador').value.trim();
+
+if (treinador) {
+  ctx.fillStyle = '#d7b96c';
+  ctx.font = 'bold 25px Arial';
+  ctx.fillText('COMISSÃO TÉCNICA', painelX + 55, painelY + 650);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '23px Arial';
+  ctx.fillText('TREINADOR: ' + treinador.toUpperCase(),
+    painelX + 55, painelY + 690, 800);
+}
+
     // ASSINATURA BID FUTEBOL AMADOR
 const bidX = campo.x + campo.w - 18;
 const bidY = campo.y + campo.h - 22;
