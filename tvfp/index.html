@@ -889,6 +889,50 @@ body {
   color: #FFFFFF;
   text-align: center;
 }
+/* TRANSMISSÕES — IMAGENS GRANDES */
+#faixaProximasTransmissoesTVFP {
+  width: 100%;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 6px;
+  min-height: 220px;
+}
+
+#trilhoProximasTransmissoesTVFP {
+  display: flex;
+  width: max-content;
+  gap: 0;
+  animation: tvfpRolagemTransmissoes 25s linear infinite;
+}
+
+#trilhoProximasTransmissoesTVFP img {
+  display: block;
+  width: 760px;
+  height: 220px;
+  object-fit: contain;
+  background: #fff;
+  flex: 0 0 760px;
+}
+/* TVFP AO VIVO — VOLTAR AO TÍTULO ORIGINAL */
+#ao-vivo .section-head {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+#ao-vivo .section-head h2 {
+  color: #fff !important;
+  text-align: left !important;
+}
+
+#ao-vivo .section-head .goldline {
+  display: block !important;
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -986,20 +1030,6 @@ body {
   </div>
 </section>
 
-<!-- FAIXA PÚBLICA — PATROCINADORES -->
-<section class="wrap" id="painelPatrocinadoresTVFP">
-  <div class="tvfp-faixa-titulo">
-    NOSSOS COLABORADORES
-  </div>
-  <div id="faixaPatrocinadoresTVFP">
-    <div
-      class="tvfp-faixa-trilho"
-      id="trilhoPatrocinadoresTVFP">
-    </div>
-  </div>
-</section>
-
-
  <!-- PLAYER PRINCIPAL TVFP -->
 <section class="wrap" id="ao-vivo">
 
@@ -1074,6 +1104,18 @@ body {
 
 </section>
 
+<!-- FAIXA PÚBLICA — PATROCINADORES -->
+<section class="wrap" id="painelPatrocinadoresTVFP">
+  <div class="tvfp-faixa-titulo">
+    NOSSOS COLABORADORES
+  </div>
+  <div id="faixaPatrocinadoresTVFP">
+    <div
+      class="tvfp-faixa-trilho"
+      id="trilhoPatrocinadoresTVFP">
+    </div>
+  </div>
+</section>
 
   </main>
   <footer class="footer"><div class="wrap">© <span id="year"></span> TVFP SPORTS · FUTEBOL DE POEIRA · <a href="https://bidgeralfutebolamador.vercel.app/">BID GERAL FUTEBOL AMADOR</a></div></footer>
