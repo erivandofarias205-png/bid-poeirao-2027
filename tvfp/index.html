@@ -2631,158 +2631,7 @@ body {
   }
 }
 
-/* APRESENTAÇÃO PRINCIPAL TVFP */
-.tvfp-apresentacao {
-  width: 100%;
-  max-width: 1100px;
-  min-height: 430px;
-  margin: 0 auto 20px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  justify-items: center;
-  gap: 25px;
-  padding: 25px 35px;
-  box-sizing: border-box;
-}
 
-/* LADO DO SÍMBOLO */
-.tvfp-marca-principal {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.tvfp-marca-principal > img {
-  width: 100%;
-  max-width: 390px;
-  height: 310px;
-  object-fit: contain;
-}
-
-.tvfp-marca-texto {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-  color: #fff;
-}
-
-.tvfp-marca-texto span {
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: 2px;
-}
-
-.tvfp-marca-texto strong {
-  font-size: 42px;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.tvfp-marca-texto small {
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 3px;
-}
-
-/* LADO DO BENA */
-.tvfp-bene {
-  width: 100%;
-  min-height: 390px;
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.tvfp-bene > img {
-  width: 100%;
-  max-width: 430px;
-  height: 410px;
-  object-fit: contain;
-  object-position: center bottom;
-}
-
-/* WHATSAPP NA BASE DA BARRIGA */
-.tvfp-whatsapp-bene {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px 20px;
-  border-radius: 35px;
-  background: #00bd45;
-  border: 2px solid #baffc9;
-  color: #fff;
-  text-decoration: none;
-  font-weight: 900;
-  white-space: nowrap;
-  box-shadow: 0 0 18px #00d64f;
-}
-
-.tvfp-whatsapp-bene span {
-  font-size: 15px;
-}
-
-.tvfp-whatsapp-bene strong {
-  font-size: 19px;
-}
-
-/* CELULAR */
-@media (max-width: 700px) {
-  .tvfp-apresentacao {
-    grid-template-columns: 1fr 1fr;
-    gap: 5px;
-    padding: 15px 8px;
-    min-height: 300px;
-  }
-
-  .tvfp-marca-principal > img {
-    height: 190px;
-  }
-
-  .tvfp-marca-texto span {
-    font-size: 11px;
-  }
-
-  .tvfp-marca-texto strong {
-    font-size: 22px;
-  }
-
-  .tvfp-marca-texto small {
-    font-size: 10px;
-  }
-
-  .tvfp-bene {
-    min-height: 230px;
-  }
-
-  .tvfp-bene > img {
-    height: 250px;
-  }
-
-  .tvfp-whatsapp-bene {
-    bottom: 0;
-    padding: 7px 9px;
-    gap: 4px;
-  }
-
-  .tvfp-whatsapp-bene span {
-    font-size: 10px;
-  }
-
-  .tvfp-whatsapp-bene strong {
-    font-size: 11px;
-  }
-}
 
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
@@ -2853,7 +2702,13 @@ body {
       alt="Equipe Esportiva TV Futebol de Poeira"
     >
 
-   
+    <div class="tvfp-marca-texto">
+      <span>A CASA DO FUTEBOL AMADOR</span>
+      <strong>TVFP SPORTS</strong>
+      <small>FUTEBOL DE POEIRA</small>
+    </div>
+  </div>
+
   <div class="tvfp-bene">
     <img
       src="../public/logos/foto-bene.png"
