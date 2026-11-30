@@ -2891,6 +2891,172 @@ body {
 }
 
 
+/* =====================================
+   TVFP — PNG TRANSPARENTE E SEM QUADRADOS
+===================================== */
+
+.tvfp-apresentacao {
+  width: 100% !important;
+  max-width: 900px !important;
+  margin: 0 auto 12px !important;
+
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  align-items: end !important;
+  justify-items: center !important;
+  gap: 12px !important;
+}
+
+/* RETIRAR FUNDO E MOLDURA DA LOGOMARCA */
+.tvfp-marca-principal {
+  width: 100% !important;
+  height: 390px !important;
+  min-height: 0 !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* LOGOMARCA MAIOR */
+.tvfp-marca-principal > img {
+  width: 100% !important;
+  height: 300px !important;
+  object-fit: contain !important;
+  background: transparent !important;
+}
+
+/* TEXTO DA LOGOMARCA */
+.tvfp-marca-texto {
+  margin-top: 0 !important;
+  color: #fff !important;
+  text-align: center !important;
+}
+
+/* RETIRAR QUADRADO ATRÁS DO BENA */
+.tvfp-bene {
+  width: 100% !important;
+  height: 390px !important;
+  min-height: 0 !important;
+
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* BENA MAIOR */
+.tvfp-bene > img {
+  width: 100% !important;
+  height: 390px !important;
+
+  object-fit: contain !important;
+  object-position: center bottom !important;
+
+  padding: 0 0 52px !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+}
+
+/* WHATSAPP — NÚMERO COMPLETO */
+.tvfp-whatsapp-bene {
+  position: absolute !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  transform: none !important;
+
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 7px 3px !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  gap: 5px !important;
+  box-sizing: border-box !important;
+
+  background: #00c853 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  color: white !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+
+  font-size: clamp(10px, 1.5vw, 17px) !important;
+  font-weight: 900 !important;
+}
+
+.tvfp-whatsapp-bene span,
+.tvfp-whatsapp-bene strong {
+  color: #fff !important;
+  font-size: inherit !important;
+  white-space: nowrap !important;
+}
+
+/* DESCRIÇÃO SEM TÍTULO REPETIDO */
+.hero#inicio > .eyebrow,
+.hero#inicio > h1 {
+  display: none !important;
+}
+
+/* CELULAR */
+@media (max-width: 600px) {
+  .tvfp-apresentacao {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 5px !important;
+  }
+
+  .tvfp-marca-principal,
+  .tvfp-bene {
+    height: 260px !important;
+  }
+
+  .tvfp-marca-principal > img {
+    height: 195px !important;
+  }
+
+  .tvfp-bene > img {
+    height: 260px !important;
+    padding-bottom: 43px !important;
+  }
+
+  .tvfp-marca-texto span {
+    font-size: 8px !important;
+  }
+
+  .tvfp-marca-texto strong {
+    font-size: 16px !important;
+  }
+
+  .tvfp-marca-texto small {
+    font-size: 9px !important;
+  }
+
+  .tvfp-whatsapp-bene {
+    min-height: 40px !important;
+    padding: 5px 1px !important;
+    gap: 2px !important;
+    font-size: clamp(8px, 2.3vw, 11px) !important;
+  }
+}
+
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -2986,8 +3152,6 @@ body {
 
 </div>
 
-      <div class="eyebrow">A CASA DO FUTEBOL AMADOR</div>
-      <h1>TVFP SPORTS</h1>
       <p>Transmissões, jogos completos, gols, pênaltis e os grandes momentos do futebol de poeira. Acompanhe a nossa cobertura esportiva.</p>
  <div class="hero-actions">
 
