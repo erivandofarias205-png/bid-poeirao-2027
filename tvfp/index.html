@@ -2631,177 +2631,157 @@ body {
   }
 }
 
-.tvfp-hero {
+/* APRESENTAÇÃO PRINCIPAL TVFP */
+.tvfp-apresentacao {
+  width: 100%;
   max-width: 1100px;
-  margin: 0 auto;
-  padding: 40px 28px 32px;
-  border-radius: 18px;
-  color: #fff;
-  background:
-    linear-gradient(180deg, rgba(3,10,30,.55), rgba(3,10,30,.85)),
-    url("../public/fundo-estadio.jpg") center / cover no-repeat;
-  border: 1px solid rgba(255,255,255,.12);
-  box-shadow: 0 20px 50px rgba(0,0,0,.45);
-}
-
-.tvfp-hero-topo {
+  min-height: 430px;
+  margin: 0 auto 20px;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  align-items: end;
-  gap: 24px;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 25px;
+  padding: 25px 35px;
+  box-sizing: border-box;
 }
 
-/* ---------- ESQUERDA ---------- */
+/* LADO DO SÍMBOLO */
 .tvfp-marca-principal {
+  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-}
-
-.tvfp-logo {
-  width: min(300px, 70%);
-  height: auto;
-  filter: drop-shadow(0 0 22px rgba(255,190,0,.55));
-}
-
-.tvfp-eyebrow {
-  display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 14px;
-  font-size: clamp(.8rem, 1.6vw, 1.1rem);
-  font-weight: 800;
-  letter-spacing: .5px;
-}
-.tvfp-eyebrow::before {
-  content: "";
-  width: 46px;
-  height: 3px;
-  background: #f5b800;
+  justify-content: center;
+  text-align: center;
 }
 
-.tvfp-titulo {
-  display: block;
-  font-size: clamp(2.4rem, 7vw, 4.8rem);
-  font-weight: 900;
-  font-style: italic;
-  line-height: 1;
+.tvfp-marca-principal > img {
+  width: 100%;
+  max-width: 390px;
+  height: 310px;
+  object-fit: contain;
+}
+
+.tvfp-marca-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
   color: #fff;
-  text-shadow: 0 4px 12px rgba(0,0,0,.6);
-  padding-bottom: 12px;
-  border-bottom: 4px solid #f5b800;
-  border-radius: 0 0 60% 0;
-}
-.tvfp-titulo em {
-  color: #f5b800;
-  font-style: italic;
 }
 
-/* ---------- DIREITA ---------- */
+.tvfp-marca-texto span {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.tvfp-marca-texto strong {
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.tvfp-marca-texto small {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+/* LADO DO BENA */
 .tvfp-bene {
+  width: 100%;
+  min-height: 390px;
   position: relative;
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
-.tvfp-bene-foto {
-  width: min(360px, 100%);
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 10px 25px rgba(0,0,0,.6));
+.tvfp-bene > img {
+  width: 100%;
+  max-width: 430px;
+  height: 410px;
+  object-fit: contain;
+  object-position: center bottom;
 }
 
+/* WHATSAPP NA BASE DA BARRIGA */
 .tvfp-whatsapp-bene {
   position: absolute;
+  bottom: 12px;
   left: 50%;
-  bottom: 6%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 22px;
-  white-space: nowrap;
-  text-decoration: none;
-  color: #fff;
-  background: linear-gradient(180deg, #0d6b2c, #0a4d1f);
-  border: 2px solid #22e55c;
-  border-radius: 18px;
-  box-shadow: 0 0 18px rgba(34,229,92,.6);
-  transition: transform .2s, box-shadow .2s;
-}
-.tvfp-whatsapp-bene:hover {
-  transform: translateX(-50%) scale(1.04);
-  box-shadow: 0 0 28px rgba(34,229,92,.9);
-}
-.tvfp-whatsapp-bene svg {
-  width: 38px;
-  height: 38px;
-  color: #fff;
-  flex-shrink: 0;
-}
-.tvfp-wpp-texto { display: flex; flex-direction: column; line-height: 1.1; }
-.tvfp-wpp-texto small {
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: .5px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid rgba(255,255,255,.4);
-}
-.tvfp-wpp-texto strong {
-  font-size: clamp(1.2rem, 2.6vw, 1.8rem);
-  font-weight: 800;
-  padding-top: 3px;
-}
-
-/* ---------- DESCRIÇÃO ---------- */
-.tvfp-descricao {
-  text-align: center;
-  margin: 28px auto 20px;
-  max-width: 850px;
-  font-size: clamp(.9rem, 1.8vw, 1.15rem);
-  line-height: 1.5;
-  text-shadow: 0 2px 6px rgba(0,0,0,.7);
-}
-
-/* ---------- BOTÕES ---------- */
-.tvfp-botoes {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-}
-
-.tvfp-btn {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 14px 10px;
-  border-radius: 8px;
-  font-weight: 800;
-  font-size: .9rem;
-  text-decoration: none;
-  text-align: center;
-  transition: transform .2s, filter .2s;
-}
-.tvfp-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
-
-.tvfp-btn-claro {
-  color: #111;
-  background: linear-gradient(180deg, #fff, #dcdcdc);
-  box-shadow: 0 4px 10px rgba(0,0,0,.4);
-}
-.tvfp-btn-escuro {
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 35px;
+  background: #00bd45;
+  border: 2px solid #baffc9;
   color: #fff;
-  background: rgba(10,18,35,.9);
-  border: 2px solid #fff;
+  text-decoration: none;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 0 18px #00d64f;
 }
 
-/* ---------- CELULAR ---------- */
-@media (max-width: 760px) {
-  .tvfp-hero-topo { grid-template-columns: 1fr; justify-items: center; }
-  .tvfp-marca-principal { align-items: center; text-align: center; }
-  .tvfp-eyebrow { justify-content: center; }
-  .tvfp-botoes { grid-template-columns: 1fr 1fr; }
+.tvfp-whatsapp-bene span {
+  font-size: 15px;
+}
+
+.tvfp-whatsapp-bene strong {
+  font-size: 19px;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  .tvfp-apresentacao {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 15px 8px;
+    min-height: 300px;
+  }
+
+  .tvfp-marca-principal > img {
+    height: 190px;
+  }
+
+  .tvfp-marca-texto span {
+    font-size: 11px;
+  }
+
+  .tvfp-marca-texto strong {
+    font-size: 22px;
+  }
+
+  .tvfp-marca-texto small {
+    font-size: 10px;
+  }
+
+  .tvfp-bene {
+    min-height: 230px;
+  }
+
+  .tvfp-bene > img {
+    height: 250px;
+  }
+
+  .tvfp-whatsapp-bene {
+    bottom: 0;
+    padding: 7px 9px;
+    gap: 4px;
+  }
+
+  .tvfp-whatsapp-bene span {
+    font-size: 10px;
+  }
+
+  .tvfp-whatsapp-bene strong {
+    font-size: 11px;
+  }
 }
 
   </style>
@@ -2865,64 +2845,39 @@ body {
   <main>
     <section class="hero wrap" id="inicio">
  
-<section class="tvfp-hero">
+<div class="tvfp-apresentacao">
 
-  <div class="tvfp-hero-topo">
+  <div class="tvfp-marca-principal">
+    <img
+      src="../public/logos/tvfp-sports.png"
+      alt="Equipe Esportiva TV Futebol de Poeira"
+    >
 
-    <!-- ESQUERDA: logo + marca -->
-    <div class="tvfp-marca-principal">
-      <img
-        class="tvfp-logo"
-        src="../public/logos/tvfp-sports.png"
-        alt="Equipe Esportiva TV Futebol de Poeira"
-      >
-
-      <div class="tvfp-marca-texto">
-        <span class="tvfp-eyebrow">A CASA DO FUTEBOL AMADOR</span>
-        <strong class="tvfp-titulo">TVFP <em>SPORTS</em></strong>
-      </div>
+    <div class="tvfp-marca-texto">
+      <span>A CASA DO FUTEBOL AMADOR</span>
+      <strong>TVFP SPORTS</strong>
+      <small>FUTEBOL DE POEIRA</small>
     </div>
-
-    <!-- DIREITA: foto + botão WhatsApp -->
-    <div class="tvfp-bene">
-      <img
-        class="tvfp-bene-foto"
-        src="../public/logos/foto-bene.png"
-        alt="Benates - TVFP Sports"
-      >
-
-      <a
-        href="https://wa.me/5588999827774"
-        target="_blank"
-        rel="noopener"
-        class="tvfp-whatsapp-bene"
-      >
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path fill="currentColor" d="M16 3C9 3 3.3 8.6 3.3 15.5c0 2.4.7 4.6 1.9 6.5L3 29l7.2-2.1c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.6 12.7-12.5S23 3 16 3zm0 22.8c-1.8 0-3.6-.5-5.100-1.400l-.4-.2-4.200 1.200 1.300-4-.3-.4a10 10 0 0 1-1.600-5.500C5.700 10 10.300 5.500 16 5.500S26.300 10 26.300 15.500 21.700 25.800 16 25.800zm5.700-7.500c-.3-.2-1.800-.9-2.100-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100a8.400 8.400 0 0 1-4.200-3.700c-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400s-1.200 1.200-1.200 2.800 1.200 3.300 1.400 3.500 2.400 3.700 5.800 5.100c2.100.9 2.900.9 3.900.8.600-.1 1.800-.7 2-1.500.3-.7.300-1.300.2-1.500s-.3-.2-.6-.4z"/>
-        </svg>
-
-        <span class="tvfp-wpp-texto">
-          <small>WHATSAPP DO BENATES</small>
-          <strong>(88) 99982-7774</strong>
-        </span>
-      </a>
-    </div>
-
   </div>
 
-  <p class="tvfp-descricao">
-    Transmissões, jogos completos, gols, pênaltis e os grandes momentos do futebol de poeira.<br>
-    Acompanhe a nossa cobertura esportiva.
-  </p>
+  <div class="tvfp-bene">
+    <img
+      src="../public/logos/foto-bene.png"
+      alt="Bena - TVFP Sports"
+    >
 
-  <div class="tvfp-botoes">
-    <a href="LINK_DO_CANAL" target="_blank" rel="noopener" class="tvfp-btn tvfp-btn-claro">▶ INSCREVA-SE NO CANAL</a>
-    <a href="#bid" class="tvfp-btn tvfp-btn-escuro">🖥 ACESSAR O BID</a>
-    <a href="#futebol-profissional" class="tvfp-btn tvfp-btn-claro">⚽ FUTEBOL PROFISSIONAL</a>
-    <a href="#tvfp-sports" class="tvfp-btn tvfp-btn-claro">📺 TVFP SPORTS</a>
+    <a
+      href="https://wa.me/5588999827774"
+      target="_blank"
+      rel="noopener"
+      class="tvfp-whatsapp-bene"
+    >
+      <span>🟢 WhatsApp</span>
+      <strong>(88) 99982-7774</strong>
+    </a>
   </div>
 
-</section>
+</div>
 
       <div class="eyebrow">A CASA DO FUTEBOL AMADOR</div>
       <h1>TVFP SPORTS</h1>
