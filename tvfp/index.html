@@ -619,6 +619,38 @@ body {
   }
 }
 
+/* AJUSTE DO TAMANHO DOS VÍDEOS TVFP */
+#ao-vivo .livebox {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+#ao-vivo .ratio {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+#ao-vivo .ratio iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+#videos .videos {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+@media (max-width: 700px) {
+  #ao-vivo .livebox,
+  #videos .videos {
+    max-width: 100%;
+  }
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -712,14 +744,62 @@ body {
   </div>
 </section>
 
-  <section class="wrap" id="ao-vivo"></section>
-      <div class="section-head"><div><h2>TVFP AO VIVO / REPLAYS</h2><div class="goldline"></div><p>Player do canal com acesso às transmissões e aos vídeos publicados.</p></div></div>
-      <div class="livebox"><div class="ratio"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUQNahqcqXTnqt74EekvRQow" title="Vídeos da TVFP SPORTS no YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="live-caption"><strong>CANAL TVFP SPORTS</strong><span>Selecione um vídeo na lista do player para assistir.</span></div></div>
-    </section>
-    <section class="wrap" id="videos">
-      <div class="section-head"><div><h2>ÚLTIMOS 10 VÍDEOS</h2><div class="goldline"></div><p>Atualização automática a partir das publicações do canal.</p></div><a class="btn" href="https://www.youtube.com/@tvfpsports_futpoeira/videos" target="_blank" rel="noopener">VER TODOS</a></div>
-      <div id="videoGrid" class="videos"><div class="status">Carregando os vídeos mais recentes da TVFP SPORTS…</div></div>
-    </section>
+ <!-- PLAYER PRINCIPAL TVFP -->
+<section class="wrap" id="ao-vivo">
+
+  <div class="section-head">
+    <div>
+      <h2>TVFP AO VIVO / REPLAYS</h2>
+      <div class="goldline"></div>
+      <p>Player do canal com acesso às transmissões e aos vídeos publicados.</p>
+    </div>
+  </div>
+
+  <div class="livebox">
+    <div class="ratio">
+      <iframe
+        src="https://www.youtube-nocookie.com/embed/videoseries?list=UUQNahqcqXTnqt74EekvRQow"
+        title="Vídeos da TVFP SPORTS no YouTube"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="live-caption">
+      <strong>CANAL TVFP SPORTS</strong>
+      <span>Selecione um vídeo na lista do player para assistir.</span>
+    </div>
+  </div>
+
+</section>
+
+<!-- ÚLTIMOS 10 VÍDEOS -->
+<section class="wrap" id="videos">
+
+  <div class="section-head">
+    <div>
+      <h2>ÚLTIMOS 10 VÍDEOS</h2>
+      <div class="goldline"></div>
+      <p>Atualização automática a partir das publicações do canal.</p>
+    </div>
+
+    <a
+      class="btn"
+      href="https://www.youtube.com/@tvfpsports_futpoeira/videos"
+      target="_blank"
+      rel="noopener">
+      VER TODOS
+    </a>
+  </div>
+
+  <div id="videoGrid" class="videos">
+    <div class="status">
+      Carregando os vídeos mais recentes da TVFP SPORTS…
+    </div>
+  </div>
+
+</section>
     <section class="wrap" id="categorias">
       <div class="section-head"><div><h2>NOSSA COBERTURA</h2><div class="goldline"></div></div></div>
       <div class="categories"><div class="cat"><span>🏆</span>CAMPEONATOS</div><div class="cat"><span>⚽</span>JOGOS COMPLETOS</div><div class="cat"><span>🎯</span>PÊNALTIS E GOLS</div><div class="cat"><span>🎥</span>MELHORES MOMENTOS</div></div>
