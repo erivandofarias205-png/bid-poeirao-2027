@@ -2291,6 +2291,124 @@ body {
     font-size: 10px;
   }
 }
+/* =====================================
+   APRESENTAÇÃO TVFP — AJUSTE DEFINITIVO
+   ===================================== */
+
+.tvfp-apresentacao {
+  width: 100%;
+  max-width: 900px;
+  min-height: 330px;
+  margin: 0 auto 15px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 35px;
+  padding: 10px 15px 0;
+  box-sizing: border-box;
+}
+
+.tvfp-marca,
+.tvfp-bene {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 320px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+}
+
+.tvfp-logo-principal {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 310px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 5px 12px #000);
+}
+
+.tvfp-foto-bene {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: 320px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 5px 12px #000);
+}
+
+/* WHATSAPP NA BASE DA BARRIGA */
+.tvfp-whatsapp-bene {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  width: max-content;
+  max-width: 95%;
+  padding: 10px 15px;
+
+  background: #087d38;
+  border: 2px solid #ffffff;
+  border-radius: 30px;
+
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 14px #000;
+}
+
+.tvfp-whatsapp-bene strong {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+/* CELULAR — OS DOIS LADO A LADO */
+@media (max-width: 600px) {
+  .tvfp-apresentacao {
+    max-width: 100%;
+    min-height: 230px;
+    gap: 8px;
+    padding: 5px 4px 0;
+  }
+
+  .tvfp-marca,
+  .tvfp-bene {
+    height: 225px;
+  }
+
+  .tvfp-logo-principal {
+    max-width: 100%;
+    height: 220px;
+  }
+
+  .tvfp-foto-bene {
+    max-width: 100%;
+    height: 225px;
+  }
+
+  .tvfp-whatsapp-bene {
+    bottom: 7px;
+    gap: 4px;
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  .tvfp-whatsapp-bene strong {
+    font-size: 10px;
+  }
+}
 
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
@@ -2353,38 +2471,34 @@ body {
   <main>
     <section class="hero wrap" id="inicio">
  
-<div class="tvfp-apresentacao tvfp-apresentacao-grande">
+<div class="tvfp-apresentacao">
 
-  <!-- LADO ESQUERDO: TVFP -->
-  <div class="tvfp-marca-grande">
+  <!-- SÍMBOLO TVFP -->
+  <div class="tvfp-marca">
     <img
       src="../public/logos/tvfp-sports.png"
       alt="TVFP Sports"
+      class="tvfp-logo-principal"
     >
-
-    <div class="tvfp-frase-marca">
-      A CASA DO FUTEBOL AMADOR
-    </div>
-
-    <h2>TVFP SPORTS</h2>
-    <span>FUTEBOL DE POEIRA</span>
   </div>
 
-  <!-- LADO DIREITO: BENATES -->
-  <div class="tvfp-bene-grande">
+  <!-- FOTO DO BENATES E WHATSAPP -->
+  <div class="tvfp-bene">
     <img
       src="../public/logos/foto-bene.png"
-      alt="Benates"
+      alt="Benates - TVFP Sports"
+      class="tvfp-foto-bene"
     >
 
     <a
-      href="https://wa.me/5588999827774"
+      href="https://wa.me/558999827774"
+      class="tvfp-whatsapp-bene"
       target="_blank"
       rel="noopener"
-      class="tvfp-whatsapp-grande"
+      aria-label="Conversar com Benates pelo WhatsApp"
     >
-      <span>🟢 WHATSAPP DO BENATES</span>
-      <strong>📞 (88) 99982-7774</strong>
+      <span>🟢 WhatsApp</span>
+      <strong>(88) 99982-7774</strong>
     </a>
   </div>
 
