@@ -11,7 +11,8 @@
   <meta property="og:title" content="TVFP SPORTS | Futebol de Poeira">
   <meta property="og:description" content="Acompanhe as transmissões e os vídeos do futebol amador na TVFP SPORTS.">
   <meta property="og:type" content="website">
-  
+</style>
+
   /* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
 #trilhoProximasTransmissoesTVFP,
 #trilhoPatrocinadoresTVFP {
@@ -62,9 +63,65 @@
   background: transparent;
   overflow: hidden;
 }
-  <style>
-  
-:root{
+/* PADRÃO FINAL DAS FAIXAS TVFP */
+
+/* APROXIMAR PRÓXIMAS TRANSMISSÕES DO TOPO */
+#painelProximasTransmissoesTVFP {
+  margin-top: 8px !important;
+  margin-bottom: 12px !important;
+}
+
+/* TÍTULOS VERDES NO MESMO PADRÃO */
+#painelProximasTransmissoesTVFP .tvfp-faixa-titulo,
+#painelPatrocinadoresTVFP .tvfp-faixa-titulo {
+  background: #087a35 !important;
+  color: #fff !important;
+  border: 1px solid #20b85a !important;
+  border-radius: 6px !important;
+  padding: 8px 12px !important;
+  margin: 0 0 4px 0 !important;
+  text-align: center !important;
+  font-weight: 800 !important;
+}
+
+/* IMAGENS SEM CORTES — FORMATO 7:4 */
+#faixaProximasTransmissoesTVFP img,
+#faixaPatrocinadoresTVFP img {
+  width: 280px !important;
+  height: 160px !important;
+  aspect-ratio: 7 / 4 !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  flex: 0 0 280px !important;
+  display: block !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+}
+
+/* IMAGENS PRÓXIMAS UMA DA OUTRA */
+#trilhoProximasTransmissoesTVFP,
+#trilhoPatrocinadoresTVFP {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+/* FAIXAS SEM QUADRADO BRANCO */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  background: transparent !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+/* COLABORADORES COM O MESMO ESPAÇAMENTO */
+#painelPatrocinadoresTVFP {
+  margin-top: 12px !important;
+  margin-bottom: 12px !important;
+}
+
+  :root{
   --bg:#06152f;
   --panel:#0b2347;
   --panel2:#123361;
