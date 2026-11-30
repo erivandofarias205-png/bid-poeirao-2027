@@ -12,6 +12,49 @@
   <meta property="og:description" content="Acompanhe as transmissões e os vídeos do futebol amador na TVFP SPORTS.">
   <meta property="og:type" content="website">
 
+  /* FAIXAS TVFP — LARGURA MAIOR */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  width: 96vw !important;
+  max-width: 1200px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box;
+}
+
+/* ÁREA DE ROLAGEM */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+/* IMAGENS MAIORES, SEM CORTAR */
+#trilhoProximasTransmissoesTVFP img,
+#trilhoPatrocinadoresTVFP img {
+  width: 320px !important;
+  height: 183px !important;
+  flex: 0 0 320px !important;
+  aspect-ratio: 7 / 4 !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP,
+  #painelPatrocinadoresTVFP {
+    width: 96vw !important;
+  }
+
+  #trilhoProximasTransmissoesTVFP img,
+  #trilhoPatrocinadoresTVFP img {
+    width: 260px !important;
+    height: 149px !important;
+    flex-basis: 260px !important;
+  }
+}
+
 <style>
 /* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
 #trilhoProximasTransmissoesTVFP,
@@ -1278,6 +1321,20 @@ body {
     height: 140px !important;
     flex-basis: 245px;
   }
+}
+/* FUNDO DO QUADRO PRINCIPAL TVFP */
+.hero#inicio {
+  background-image:
+    linear-gradient(
+      rgba(5, 12, 25, 0.48),
+      rgba(5, 12, 25, 0.62)
+    ),
+    url("../public/logos/estadio-tvfp.jpg") !important;
+
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  border: 1px solid rgba(255,255,255,0.35);
 }
 
   </style>
