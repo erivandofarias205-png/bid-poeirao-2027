@@ -505,6 +505,94 @@ body {
   border-top: 1px solid #B58B24;
 }
 
+/* FAIXA DE PRÓXIMAS TRANSMISSÕES TVFP */
+.tvfp-publico-painel {
+  background: #101820;
+  border: 1px solid #AEB5BC;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tvfp-publico-painel > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 16px 20px;
+  background: linear-gradient(110deg, #252B31, #454C54);
+  color: #E1E5E9;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tvfp-publico-painel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tvfp-publico-painel > summary::after {
+  content: "+";
+  font-size: 22px;
+}
+
+.tvfp-publico-painel[open] > summary::after {
+  content: "−";
+}
+
+.tvfp-publico-conteudo {
+  padding: 12px;
+  overflow: hidden;
+}
+
+#faixaProximasTransmissoesTVFP {
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+  min-height: 100px;
+}
+
+#faixaProximasTransmissoesTVFP img {
+  width: 280px;
+  aspect-ratio: 7 / 4;
+  object-fit: cover;
+  flex: 0 0 auto;
+  border: 1px solid #AEB5BC;
+  border-radius: 9px;
+}
+
+/* ANIMAÇÃO CONTÍNUA DAS PRÓXIMAS TRANSMISSÕES */
+#faixaProximasTransmissoesTVFP {
+  width: 100%;
+  overflow: hidden;
+}
+
+.tvfp-faixa-trilho {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+  animation: tvfpRolagemTransmissoes 30s linear infinite;
+}
+
+.tvfp-faixa-trilho:hover {
+  animation-play-state: paused;
+}
+
+.tvfp-faixa-trilho img {
+  display: block;
+  width: 280px;
+  aspect-ratio: 7 / 4;
+  object-fit: cover;
+  flex: 0 0 280px;
+}
+
+@keyframes tvfpRolagemTransmissoes {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -615,6 +703,22 @@ body {
       <div id="conteudoModuloTVFP"></div>
 
     </section>
+
+<!-- PAINEL ROLANTE — PRÓXIMAS TRANSMISSÕES -->
+<section class="wrap" id="painelProximasTransmissoesTVFP">
+  <details class="tvfp-publico-painel" open>
+    <summary>📺 PRÓXIMAS TRANSMISSÕES</summary>
+    <div class="tvfp-publico-conteudo">
+      
+<div id="faixaProximasTransmissoesTVFP">
+  <div
+    class="tvfp-faixa-trilho"
+    id="trilhoProximasTransmissoesTVFP">
+  </div>
+</div>
+    </div>
+  </details>
+</section>
 
     <section class="wrap" id="ao-vivo">
       <div class="section-head"><div><h2>TVFP AO VIVO / REPLAYS</h2><div class="goldline"></div><p>Player do canal com acesso às transmissões e aos vídeos publicados.</p></div></div>
