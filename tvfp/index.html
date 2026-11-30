@@ -12,197 +12,114 @@
   <meta property="og:description" content="Acompanhe as transmissões e os vídeos do futebol amador na TVFP SPORTS.">
   <meta property="og:type" content="website">
 
-  
-/* LARGURA DAS FAIXAS TVFP */
+/* =====================================
+   TVFP — FAIXAS DE TRANSMISSÕES E COLABORADORES
+   ===================================== */
 
-/* PRÓXIMAS TRANSMISSÕES — MANTER */
-#painelProximasTransmissoesTVFP {
-  width: 96vw !important;
-  max-width: 1200px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  box-sizing: border-box;
-}
-
-/* PATROCINADORES — QUASE TODA A LARGURA DA PÁGINA */
+/* CENTRALIZAÇÃO E LARGURA */
+#painelProximasTransmissoesTVFP,
 #painelPatrocinadoresTVFP {
-  width: 98vw !important;
-  max-width: none !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  box-sizing: border-box;
+  display: block !important;
+  width: 96% !important;
+  max-width: 1200px !important;
+  margin: 24px auto !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  left: auto !important;
+  transform: none !important;
 }
 
+/* TÍTULOS DAS FAIXAS */
+#painelProximasTransmissoesTVFP::before,
+#painelPatrocinadoresTVFP::before {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  margin-bottom: 5px;
+  text-align: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, #087b38, #075b2c);
+  border: 1px solid #20d66a;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.25);
+}
 
-/* ÁREA DE ROLAGEM */
+#painelProximasTransmissoesTVFP::before {
+  content: "📺  PRÓXIMAS TRANSMISSÕES";
+}
+
+#painelPatrocinadoresTVFP::before {
+  content: "🤝  NOSSOS COLABORADORES";
+}
+
+/* ÁREA BRANCA DAS IMAGENS */
 #faixaProximasTransmissoesTVFP,
 #faixaPatrocinadoresTVFP {
   width: 100% !important;
+  min-height: 155px;
+  padding: 7px !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1px solid #d5dce5;
+  border-radius: 12px;
   overflow: hidden !important;
 }
 
-/* IMAGENS MAIORES, SEM CORTAR */
+/* TRILHOS ANIMADOS */
+#trilhoProximasTransmissoesTVFP,
+#trilhoPatrocinadoresTVFP {
+  display: flex !important;
+  align-items: center;
+  gap: 10px !important;
+  width: max-content !important;
+  animation: tvfpRolagemTransmissoes 30s linear infinite;
+}
+
+#trilhoProximasTransmissoesTVFP:hover,
+#trilhoPatrocinadoresTVFP:hover {
+  animation-play-state: paused;
+}
+
+/* IMAGENS */
 #trilhoProximasTransmissoesTVFP img,
 #trilhoPatrocinadoresTVFP img {
-  width: 320px !important;
-  height: 183px !important;
-  flex: 0 0 320px !important;
-  aspect-ratio: 7 / 4 !important;
+  display: block;
+  width: 280px !important;
+  height: 160px !important;
+  flex: 0 0 280px !important;
   object-fit: contain !important;
-  object-position: center !important;
+  object-position: center;
+  border-radius: 8px;
+  background: #ffffff;
 }
 
 /* CELULAR */
 @media (max-width: 700px) {
   #painelProximasTransmissoesTVFP,
   #painelPatrocinadoresTVFP {
-    width: 96vw !important;
+    width: 96% !important;
+    margin: 18px auto !important;
+  }
+
+  #faixaProximasTransmissoesTVFP,
+  #faixaPatrocinadoresTVFP {
+    min-height: 125px;
   }
 
   #trilhoProximasTransmissoesTVFP img,
   #trilhoPatrocinadoresTVFP img {
-    width: 260px !important;
-    height: 149px !important;
-    flex-basis: 260px !important;
-  }
-}
-/* FAIXAS TVFP — LARGURA QUASE TOTAL DA PÁGINA */
-#painelProximasTransmissoesTVFP,
-#painelPatrocinadoresTVFP {
-  width: 96vw !important;
-  max-width: 1600px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  box-sizing: border-box !important;
-}
-
-/* ÁREA DAS IMAGENS */
-#faixaProximasTransmissoesTVFP,
-#faixaPatrocinadoresTVFP {
-  width: 100% !important;
-  overflow: hidden !important;
-}
-
-/* IMAGENS DAS DUAS FAIXAS */
-#trilhoProximasTransmissoesTVFP,
-#trilhoPatrocinadoresTVFP {
-  display: flex;
-  width: max-content;
-  gap: 12px;
-}
-
-/* CELULAR */
-@media (max-width: 700px) {
-  #painelProximasTransmissoesTVFP,
-  #painelPatrocinadoresTVFP {
-    width: 96vw !important;
-  }
-}
-/* CENTRALIZAR AS DUAS FAIXAS */
-#painelProximasTransmissoesTVFP,
-#painelPatrocinadoresTVFP {
-  width: 100% !important;
-  max-width: 1200px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  box-sizing: border-box !important;
-}
-
-/* CENTRALIZAR AS ÁREAS DAS IMAGENS */
-#faixaProximasTransmissoesTVFP,
-#faixaPatrocinadoresTVFP {
-  width: 100% !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  box-sizing: border-box !important;
-}
-
-/* TÍTULOS CENTRALIZADOS */
-#painelProximasTransmissoesTVFP > div:first-child,
-#painelPatrocinadoresTVFP > div:first-child {
-  text-align: center;
-}
-
-/* CELULAR */
-@media (max-width: 700px) {
-  #painelProximasTransmissoesTVFP,
-  #painelPatrocinadoresTVFP {
-    width: 100% !important;
-  }
-}
-/* CENTRALIZAÇÃO DEFINITIVA DAS FAIXAS TVFP */
-#painelProximasTransmissoesTVFP,
-#painelPatrocinadoresTVFP {
-  display: block !important;
-  position: relative !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  width: 96vw !important;
-  max-width: 1200px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-}
-
-/* BARRAS DOS TÍTULOS */
-#faixaProximasTransmissoesTVFP,
-#faixaPatrocinadoresTVFP {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 auto !important;
-  box-sizing: border-box !important;
-}
-
-/* IMAGENS SEM DESLOCAR A FAIXA */
-#trilhoProximasTransmissoesTVFP,
-#trilhoPatrocinadoresTVFP {
-  width: max-content !important;
-}
-/* TVFP — CENTRALIZAÇÃO E LARGURA DAS DUAS FAIXAS */
-#painelProximasTransmissoesTVFP,
-#painelPatrocinadoresTVFP {
-  position: relative !important;
-  left: auto !important;
-  right: auto !important;
-  transform: none !important;
-
-  width: calc(100vw - 32px) !important;
-  max-width: none !important;
-
-  margin-left: calc(50% - 50vw + 16px) !important;
-  margin-right: 0 !important;
-
-  padding: 0 !important;
-  box-sizing: border-box !important;
-}
-
-/* ÁREA DAS IMAGENS */
-#faixaProximasTransmissoesTVFP,
-#faixaPatrocinadoresTVFP {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-}
-
-/* TRILHOS DE ROLAGEM */
-#trilhoProximasTransmissoesTVFP,
-#trilhoPatrocinadoresTVFP {
-  display: flex !important;
-  width: max-content !important;
-}
-
-/* CELULAR */
-@media (max-width: 700px) {
-  #painelProximasTransmissoesTVFP,
-  #painelPatrocinadoresTVFP {
-    width: calc(100vw - 20px) !important;
-    margin-left: calc(50% - 50vw + 10px) !important;
+    width: 220px !important;
+    height: 126px !important;
+    flex-basis: 220px !important;
   }
 }
 
-<style>
+  <style>
 /* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
 #trilhoProximasTransmissoesTVFP,
 #trilhoPatrocinadoresTVFP {
