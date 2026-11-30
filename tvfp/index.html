@@ -1893,6 +1893,109 @@ body {
     font-size: 10px;
   }
 }
+/* =====================================
+   CABEÇALHO TVFP — AZUL, DOURADO E CURVAS
+===================================== */
+
+.tvfp-header-novo {
+  position: relative !important;
+  width: 100% !important;
+  min-height: 125px;
+  overflow: hidden !important;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 15% 10%, #1766c9 0%, transparent 42%),
+    linear-gradient(180deg, #001747 0%, #003b91 55%, #00112f 100%) !important;
+  border: 0 !important;
+  border-radius: 0 0 50% 8% / 0 0 18% 8% !important;
+  box-shadow:
+    0 5px 18px #008cff88,
+    0 12px 25px #0009 !important;
+}
+
+/* CURVA DOURADA SUPERIOR */
+.tvfp-header-novo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -95px;
+  left: -5%;
+  width: 110%;
+  height: 190px;
+  border: 5px solid transparent;
+  border-bottom-color: #f5c542;
+  border-radius: 0 0 50% 50%;
+  transform: rotate(-2deg);
+  filter: drop-shadow(0 2px 4px #ffcf36);
+  pointer-events: none;
+}
+
+/* CURVA AZUL-CLARA INFERIOR */
+.tvfp-header-novo::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -5%;
+  bottom: -72px;
+  width: 110%;
+  height: 100px;
+  border-top: 4px solid #00c8ff;
+  border-radius: 50% 50% 0 0;
+  box-shadow: 0 -5px 15px #00aaff99;
+  pointer-events: none;
+}
+
+/* CONTEÚDO DO CABEÇALHO */
+.tvfp-header-interno {
+  position: relative;
+  z-index: 2;
+  width: 96% !important;
+  max-width: 1500px !important;
+  min-height: 115px;
+  margin: 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+}
+
+/* MARCA E LOGOTIPO */
+.tvfp-marca {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 3;
+}
+
+/* LINKS E BOTÕES */
+.tvfp-header-novo a {
+  position: relative;
+  z-index: 3;
+}
+
+/* ADAPTAÇÃO PARA CELULAR */
+@media (max-width: 700px) {
+  .tvfp-header-novo {
+    min-height: 105px;
+    border-radius: 0 0 35% 5% / 0 0 10% 5% !important;
+  }
+
+  .tvfp-header-interno {
+    width: 96% !important;
+    min-height: 100px;
+    flex-wrap: wrap;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 10px 0 !important;
+  }
+
+  .tvfp-header-novo::before {
+    top: -110px;
+  }
+
+  .tvfp-header-novo::after {
+    bottom: -82px;
+  }
+}
 
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
