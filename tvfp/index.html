@@ -121,8 +121,7 @@
   }
 }
 
-  <style>
-/* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
+ /* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
 #trilhoProximasTransmissoesTVFP,
 #trilhoPatrocinadoresTVFP {
   display: flex;
@@ -1903,6 +1902,30 @@ body {
       font-size: 22px;
     }
   }
+  /* TVFP — FAIXAS MAIS LARGAS */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  width: calc(100vw - 40px) !important;
+  max-width: 1600px !important;
+  margin-left: calc(50% - 50vw + 20px) !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP,
+  #painelPatrocinadoresTVFP {
+    width: calc(100vw - 20px) !important;
+    margin-left: calc(50% - 50vw + 10px) !important;
+  }
+}
+
 </style>
 
 <div id="tvfpLoginBox">
