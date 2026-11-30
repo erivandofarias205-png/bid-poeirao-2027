@@ -559,7 +559,33 @@ body {
   border-radius: 9px;
 }
 
-/* ANIMAÇÃO CONTÍNUA DAS PRÓXIMAS TRANSMISSÕES */
+
+
+/* ANIMAÇÃO CONTÍNUA DOS PATROCINADORES */
+#faixaPatrocinadoresTVFP {
+  width: 100%;
+  overflow: hidden;
+}
+
+#trilhoPatrocinadoresTVFP {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+  animation: tvfpRolagemTransmissoes 30s linear infinite;
+}
+
+#trilhoPatrocinadoresTVFP:hover {
+  animation-play-state: paused;
+}
+
+#trilhoPatrocinadoresTVFP img {
+  display: block;
+  width: 280px;
+  aspect-ratio: 7 / 4;
+  object-fit: cover;
+  flex: 0 0 280px;
+}
+
 #faixaProximasTransmissoesTVFP {
   width: 100%;
   overflow: hidden;
@@ -734,6 +760,21 @@ body {
     </section>
     <section class="wrap" id="sobre"><div class="section-head"><div><h2>SOBRE A TVFP</h2><div class="goldline"></div></div></div><div class="about"><strong>TVFP SPORTS — Equipe Esportiva Futebol de Poeira.</strong><br>Valorizando o futebol amador, os atletas, as equipes e as competições da nossa região. Acompanhe as transmissões e fique por dentro de cada emoção dentro de campo.<br><br><a href="https://www.youtube.com/@tvfpsports_futpoeira" target="_blank" rel="noopener">Acesse o canal oficial no YouTube →</a></div></section>
     
+<!-- PAINEL ROLANTE — PATROCINADORES TVFP -->
+<section class="wrap" id="painelPatrocinadoresTVFP">
+  <details class="tvfp-publico-painel" open>
+    <summary>🤝 NOSSOS PATROCINADORES</summary>
+    <div class="tvfp-publico-conteudo">
+      <div id="faixaPatrocinadoresTVFP">
+        <div
+          class="tvfp-faixa-trilho"
+          id="trilhoPatrocinadoresTVFP">
+        </div>
+      </div>
+    </div>
+  </details>
+</section>
+
 <!-- CENTRAL DE ESCALAÇÕES TVFP -->
 <section id="painelEscalacoesTVFP" class="wrap" style="display:none">
   <div class="section-head">
