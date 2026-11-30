@@ -1667,6 +1667,27 @@ body {
     margin-left: calc(50% - 50vw + 10px) !important;
   }
 }
+/* CENTRALIZAR AS DUAS FAIXAS NA PÁGINA */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  position: relative !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+
+  width: 96vw !important;
+  max-width: 1600px !important;
+
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* MANTER AS IMAGENS NO TAMANHO ATUAL */
+#trilhoProximasTransmissoesTVFP,
+#trilhoPatrocinadoresTVFP {
+  display: flex !important;
+  width: max-content !important;
+}
 
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
