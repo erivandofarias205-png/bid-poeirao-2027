@@ -3744,6 +3744,79 @@ body {
   }
 }
 
+/* =========================================
+   TVFP SPORTS — CURVAS PREMIUM
+   CABEÇALHO AZUL E DOURADO
+========================================= */
+
+.tvfp-header-novo {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      #0755b5 0%,
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      #020b28 0%,
+      #001b50 75%,
+      #003b85 100%
+    ) !important;
+
+  border: none !important;
+  border-radius: 0 0 45% 45% / 0 0 18% 18% !important;
+
+  box-shadow:
+    0 8px 25px #00152f,
+    0 5px 20px #008cff88 !important;
+}
+
+/* CURVA DOURADA */
+.tvfp-header-novo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+
+  left: -5%;
+  top: -105px;
+  width: 110%;
+  height: 190px;
+
+  border-bottom: 5px solid #f5c542;
+  border-radius: 0 0 50% 50%;
+
+  filter: drop-shadow(0 2px 5px #ffcf36);
+}
+
+/* CURVA AZUL NEON */
+.tvfp-header-novo::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+
+  left: -5%;
+  bottom: -78px;
+  width: 110%;
+  height: 110px;
+
+  border-top: 4px solid #00c8ff;
+  border-radius: 50% 50% 0 0;
+
+  box-shadow: 0 -5px 15px #00aaff99;
+}
+
+/* CONTEÚDO ACIMA DAS CURVAS */
+.tvfp-header-interno {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+
 </style>
 
 <div id="tvfpLoginBox">
