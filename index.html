@@ -25377,5 +25377,25 @@ supabaseClient
 })();
 </script>
 
+<script>
+/* ABERTURA DIRETA DOS MÓDULOS PELA TVFP */
+document.addEventListener('DOMContentLoaded', function () {
+  const parametros = new URLSearchParams(window.location.search);
+  const modulo = (parametros.get('modulo') || '').toLowerCase();
+
+  if (modulo === 'profissional') {
+    if (typeof showTab === 'function') {
+      showTab('profissional');
+    }
+  }
+
+  if (modulo === 'tvfp') {
+    if (typeof showTab === 'function') {
+      showTab('tvfp');
+    }
+  }
+});
+</script>
+
 </body>
 </html>

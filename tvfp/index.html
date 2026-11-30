@@ -1450,7 +1450,8 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
 })();
 </script>
 
-  <script>
+  
+<script>
 (function () {
   const btnProfissional = document.getElementById('btnFutebolProfissional');
   const btnTVFP = document.getElementById('btnTVFPSports');
@@ -1460,76 +1461,101 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
   const titulo = document.getElementById('tituloModuloTVFP');
   const conteudo = document.getElementById('conteudoModuloTVFP');
 
-  if (!area || !titulo || !conteudo) {
-    console.error('Área interna dos módulos TVFP não encontrada.');
+  if (!btnProfissional || !btnTVFP || !btnVoltar ||
+      !area || !titulo || !conteudo) {
+    console.error('Elementos dos módulos TVFP não encontrados.');
     return;
   }
 
   const secoesPrincipais = [
-    document.getElementById('inicio'),
-    document.getElementById('ao-vivo'),
-    document.getElementById('videos'),
-    document.getElementById('categorias'),
-    document.getElementById('sobre')
-  ];
+    'inicio',
+    'ao-vivo',
+    'videos',
+    'categorias',
+    'sobre'
+  ].map(id => document.getElementById(id)).filter(Boolean);
 
-  function abrirModulo(nome) {
+  let iframeProfissional = null;
+  let iframeTVFP = null;
+
+  function abrirModulo(tipo) {
     secoesPrincipais.forEach(secao => {
-      if (secao) secao.style.display = 'none';
+      secao.style.display = 'none';
     });
 
     area.style.display = 'block';
+    conteudo.innerHTML = '';
 
-    if (nome === 'profissional') {
+    if (tipo === 'profissional') {
       titulo.textContent = '⚽ FUTEBOL PROFISSIONAL';
 
-      conteudo.innerHTML = `
-        <div class="about">
-          <h3>FUTEBOL PROFISSIONAL</h3>
-          <p>Área de jogos e competições do futebol profissional.</p>
-          <p>Preparando a integração do módulo.</p>
-        </div>
-      `;
+      if (!iframeProfissional) {
+        iframeProfissional = document.createElement('iframe');
+        iframeProfissional.src =
+          'https://bidgeralfutebolamador.vercel.app/?modulo=profissional';
+
+        iframeProfissional.title = 'Futebol Profissional BID';
+        iframeProfissional.loading = 'lazy';
+        iframeProfissional.style.cssText =
+          'width:100%;height:85vh;min-height:750px;border:0;' +
+          'display:block;background:#080808;border-radius:10px';
+
+        iframeProfissional.setAttribute('allowfullscreen', '');
+      }
+
+      conteudo.appendChild(iframeProfissional);
     }
 
-    if (nome === 'tvfp') {
+    if (tipo === 'tvfp') {
       titulo.textContent = '📺 TVFP SPORTS';
 
-      conteudo.innerHTML = `
-        <div class="about">
-          <h3>ELEIÇÕES E DESTAQUES TVFP SPORTS</h3>
-          <p>Área de votações e destaques administrados pelo BID.</p>
-          <p>Preparando a integração do módulo.</p>
-        </div>
-      `;
+      if (!iframeTVFP) {
+        iframeTVFP = document.createElement('iframe');
+        iframeTVFP.src =
+          'https://bidgeralfutebolamador.vercel.app/?modulo=tvfp';
+
+        iframeTVFP.title = 'Módulo TVFP Sports BID';
+        iframeTVFP.loading = 'lazy';
+        iframeTVFP.style.cssText =
+          'width:100%;height:85vh;min-height:750px;border:0;' +
+          'display:block;background:#080808;border-radius:10px';
+
+        iframeTVFP.setAttribute('allowfullscreen', '');
+      }
+
+      conteudo.appendChild(iframeTVFP);
     }
 
-    area.scrollIntoView({ behavior: 'smooth' });
+    area.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function voltarInicio() {
     area.style.display = 'none';
 
     secoesPrincipais.forEach(secao => {
-      if (secao) secao.style.display = '';
+      secao.style.display = '';
     });
 
-    document.getElementById('inicio')?.scrollIntoView({
-      behavior: 'smooth'
+    conteudo.innerHTML = '';
+
+    document.getElementById('inicio').scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
     });
   }
 
-  btnProfissional?.addEventListener('click', function () {
+  btnProfissional.addEventListener('click', function () {
     abrirModulo('profissional');
   });
 
-  btnTVFP?.addEventListener('click', function () {
+  btnTVFP.addEventListener('click', function () {
     abrirModulo('tvfp');
   });
 
-  btnVoltar?.addEventListener('click', voltarInicio);
+  btnVoltar.addEventListener('click', voltarInicio);
 })();
-  </script>
+</script>
+
 </body>
 </html>
 
