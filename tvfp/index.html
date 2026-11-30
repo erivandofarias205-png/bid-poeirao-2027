@@ -465,6 +465,46 @@ body {
   color: #E1E5E9;
 }
 
+/* PAINÉIS RECOLHÍVEIS DA ADMINISTRAÇÃO TVFP */
+.tvfp-admin-painel {
+  margin: 12px 0;
+  border: 1px solid #B58B24;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #07152D;
+}
+
+.tvfp-admin-painel > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px;
+  background: linear-gradient(135deg, #171717, #292929);
+  color: #E8C653;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tvfp-admin-painel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tvfp-admin-painel > summary::after {
+  content: "+";
+  font-size: 22px;
+  color: #E8C653;
+}
+
+.tvfp-admin-painel[open] > summary::after {
+  content: "−";
+}
+
+.tvfp-admin-conteudo {
+  padding: 18px;
+  border-top: 1px solid #B58B24;
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -528,6 +568,34 @@ body {
   </button>
 
  </div>
+
+<details class="tvfp-admin-painel" id="adminTransmissoesTVFP">
+  <summary>📺 GERENCIAR PRÓXIMAS TRANSMISSÕES</summary>
+
+  <div class="tvfp-admin-conteudo">
+    <p>Adicione as artes das próximas transmissões. Use imagens horizontais na proporção 7:4.</p>
+
+    <label for="arquivoTransmissoesTVFP">SELECIONAR IMAGENS</label>
+    <input
+      type="file"
+      id="arquivoTransmissoesTVFP"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+    >
+
+    <button type="button" class="btn" id="enviarTransmissoesTVFP">
+      ENVIAR IMAGENS
+    </button>
+
+    <button type="button" class="btn secondary" id="atualizarTransmissoesTVFP">
+      ATUALIZAR LISTA
+    </button>
+
+    <p id="msgTransmissoesTVFP"></p>
+
+    <div id="gerenciarListaTransmissoesTVFP"></div>
+  </div>
+</details>
 
     </section>
 
