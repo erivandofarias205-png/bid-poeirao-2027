@@ -1899,6 +1899,8 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
 document.getElementById('tvfpLoginBox').style.display = 'none';
 document.getElementById('painelAdminTVFP').style.display = 'block';
 
+await carregarListasAdminTVFP();
+
 mensagem.textContent = 'Acesso autorizado!';
   } catch (erro) {
     mensagem.textContent = erro.message || 'Erro ao entrar.';
