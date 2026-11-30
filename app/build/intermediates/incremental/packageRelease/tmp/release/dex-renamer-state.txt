@@ -1,4 +1,4 @@
-#Mon Nov 30 07:48:20 BRT 2026
+#Mon Nov 30 07:55:12 BRT 2026
 base.0=D\:\\DOCUMENTOS\\PROJETOS\\bid-poeirao-2027\\app\\build\\intermediates\\dex\\release\\minifyReleaseWithR8\\classes.dex
 renamed.0=classes.dex
 path.0=classes.dex
