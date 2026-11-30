@@ -301,6 +301,16 @@ section{padding:28px 0 42px}
 >
   ↓ INSTALAR APP
 </button>
+
+<a
+  class="admin-link"
+  href="/downloads/tvfp-sports.apk"
+  download="TVFP-SPORTS.apk"
+  style="display:inline-block; cursor:pointer;"
+>
+  ⬇ BAIXAR TVFP SPORTS (APK)
+</a>
+
 </nav>
   </div></header>
   <main>
@@ -1382,60 +1392,72 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
   }
 });
 </script>
+
 <script>
 (function () {
   const botao = document.getElementById('btnInstalarTVFP');
-
   if (!botao) return;
 
   let instalacaoDisponivel = null;
 
- // Registrar o Service Worker exclusivo da TVFP
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/tvfp/service-worker.js', {
-    scope: '/tvfp/'
-  }).catch(erro => {
-    console.error('Erro ao registrar Service Worker da TVFP:', erro);
-  });
-}
+  // Verifica se o aplicativo já está instalado
+  function verificarInstalacao() {
+    const instalado =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true;
 
+    if (instalado) {
+      botao.style.display = 'none';
+    }
+
+    return instalado;
+  }
+
+  if (verificarInstalacao()) return;
+
+  // Registra o Service Worker exclusivo da TVFP
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/tvfp/service-worker.js', {
+      scope: '/tvfp/'
+    }).catch(erro => {
+      console.error('Erro ao registrar Service Worker da TVFP:', erro);
+    });
+  }
+
+  // Captura a opção de instalação
   window.addEventListener('beforeinstallprompt', evento => {
     evento.preventDefault();
     instalacaoDisponivel = evento;
-    botao.style.display = 'inline-block';
+
+    if (!verificarInstalacao()) {
+      botao.style.display = 'inline-block';
+    }
   });
 
+  // Executa a instalação
   botao.addEventListener('click', async () => {
-    if (!instalacaoDisponivel) {
-      alert(
-        'A instalação ainda não foi liberada pelo Chrome.\n\n' +
-        'Abra os três pontinhos e procure "Instalar aplicativo".'
-      );
-      return;
-    }
+    if (!instalacaoDisponivel) return;
 
-    try {
-      await instalacaoDisponivel.prompt();
+    instalacaoDisponivel.prompt();
 
-      const resultado = await instalacaoDisponivel.userChoice;
+    const resultado = await instalacaoDisponivel.userChoice;
 
-      if (resultado.outcome === 'accepted') {
-        botao.textContent = 'APP INSTALADO';
-      }
-    } catch (erro) {
-      console.error('Erro ao instalar aplicativo:', erro);
-      alert('Não foi possível iniciar a instalação.');
+    if (resultado.outcome === 'accepted') {
+      botao.style.display = 'none';
     }
 
     instalacaoDisponivel = null;
   });
 
+  // Esconde o botão após instalar
   window.addEventListener('appinstalled', () => {
-    botao.textContent = 'APP INSTALADO';
-    botao.style.display = 'inline-block';
+    botao.style.display = 'none';
+    instalacaoDisponivel = null;
   });
+
 })();
 </script>
+
   <script>
 (function () {
   const btnProfissional = document.getElementById('btnFutebolProfissional');
