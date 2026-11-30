@@ -12,15 +12,27 @@
   <meta property="og:description" content="Acompanhe as transmissões e os vídeos do futebol amador na TVFP SPORTS.">
   <meta property="og:type" content="website">
 
-  /* FAIXAS TVFP — LARGURA MAIOR */
-#painelProximasTransmissoesTVFP,
-#painelPatrocinadoresTVFP {
+  
+/* LARGURA DAS FAIXAS TVFP */
+
+/* PRÓXIMAS TRANSMISSÕES — MANTER */
+#painelProximasTransmissoesTVFP {
   width: 96vw !important;
   max-width: 1200px !important;
   margin-left: auto !important;
   margin-right: auto !important;
   box-sizing: border-box;
 }
+
+/* PATROCINADORES — QUASE TODA A LARGURA DA PÁGINA */
+#painelPatrocinadoresTVFP {
+  width: 98vw !important;
+  max-width: none !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box;
+}
+
 
 /* ÁREA DE ROLAGEM */
 #faixaProximasTransmissoesTVFP,
@@ -1335,6 +1347,41 @@ body {
   background-position: center center !important;
   background-repeat: no-repeat !important;
   border: 1px solid rgba(255,255,255,0.35);
+}
+/* FAIXAS TVFP — QUASE TODA A LARGURA DA TELA */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  width: 96vw !important;
+  max-width: 1500px !important;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 8px !important;
+  margin-bottom: 12px !important;
+  box-sizing: border-box;
+}
+
+/* ÁREA DAS IMAGENS */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100% !important;
+  max-width: none !important;
+  overflow: hidden;
+}
+
+/* TÍTULOS */
+#painelProximasTransmissoesTVFP .tvfp-faixa-titulo,
+#painelPatrocinadoresTVFP .tvfp-faixa-titulo {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP,
+  #painelPatrocinadoresTVFP {
+    width: 96vw !important;
+  }
 }
 
   </style>
