@@ -2632,6 +2632,264 @@ body {
 }
 
 
+/* =========================================
+   TVFP SPORTS — PAINEL PRINCIPAL DEFINITIVO
+   DUAS IMAGENS PROPORCIONAIS
+========================================= */
+
+.hero#inicio {
+  width: min(1035px, 96%) !important;
+  max-width: 1035px !important;
+  margin: 18px auto 0 !important;
+  padding: 14px 20px 30px !important;
+  box-sizing: border-box !important;
+
+  background:
+    linear-gradient(
+      rgba(2, 9, 22, .62),
+      rgba(2, 9, 22, .70)
+    ),
+    url("../public/logos/estadio-tvfp.jpg")
+    center center / cover no-repeat !important;
+
+  border: 2px solid #233c55 !important;
+  border-radius: 12px !important;
+
+  box-shadow:
+    0 0 12px #008cff55,
+    0 12px 35px #000b !important;
+
+  overflow: hidden !important;
+}
+
+/* DUAS IMAGENS LADO A LADO */
+.tvfp-apresentacao {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+
+  width: 100% !important;
+  max-width: 740px !important;
+  margin: 0 auto 4px !important;
+
+  align-items: stretch !important;
+}
+
+/* QUADRO DA LOGOMARCA */
+.tvfp-marca-principal {
+  width: 100% !important;
+  height: clamp(260px, 34vw, 430px) !important;
+  min-width: 0 !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  padding: 12px !important;
+  box-sizing: border-box !important;
+
+  background: linear-gradient(
+    145deg,
+    #06182b,
+    #102c48,
+    #061323
+  ) !important;
+
+  border: 1px solid #234766 !important;
+  overflow: hidden !important;
+}
+
+/* LOGOMARCA */
+.tvfp-marca-principal > img {
+  width: 82% !important;
+  height: 72% !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+/* TEXTO DA MARCA */
+.tvfp-marca-texto {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 5px !important;
+  margin-top: 8px !important;
+  color: #fff !important;
+}
+
+.tvfp-marca-texto span {
+  font-size: clamp(8px, 1.1vw, 13px) !important;
+  font-weight: 900 !important;
+  letter-spacing: 1px !important;
+}
+
+.tvfp-marca-texto strong {
+  font-size: clamp(17px, 2.4vw, 30px) !important;
+  font-weight: 900 !important;
+  color: #fff !important;
+}
+
+.tvfp-marca-texto small {
+  color: #fff !important;
+}
+
+/* QUADRO DO BENA */
+.tvfp-bene {
+  width: 100% !important;
+  height: clamp(260px, 34vw, 430px) !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  background: #102b46 !important;
+  border: 1px solid #234766 !important;
+  overflow: hidden !important;
+}
+
+/* FOTO DO BENA */
+.tvfp-bene > img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 0 0 48px !important;
+  box-sizing: border-box !important;
+  display: block !important;
+}
+
+/* WHATSAPP VERDE NA BASE */
+.tvfp-whatsapp-bene {
+  position: absolute !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  transform: none !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+
+  gap: 5px !important;
+  padding: 10px 4px !important;
+  box-sizing: border-box !important;
+
+  background: #00bd48 !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+
+  font-size: clamp(10px, 1.5vw, 19px) !important;
+  font-weight: 900 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+
+.tvfp-whatsapp-bene strong {
+  font-size: inherit !important;
+  color: #fff !important;
+}
+
+/* DESCRIÇÃO */
+.hero#inicio .eyebrow {
+  margin-top: 8px !important;
+}
+
+.hero#inicio p {
+  margin: 10px auto 18px !important;
+  max-width: 650px !important;
+  text-align: center !important;
+}
+
+/* BOTÕES */
+.hero#inicio .hero-actions {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.hero#inicio .hero-actions .btn {
+  margin: 0 !important;
+  cursor: pointer;
+}
+
+/* PRÓXIMAS TRANSMISSÕES */
+#painelProximasTransmissoesTVFP {
+  width: min(1035px, 96%) !important;
+  max-width: 1035px !important;
+  margin: 0 auto 12px !important;
+  position: relative !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+#painelProximasTransmissoesTVFP::before {
+  content: "PRÓXIMAS TRANSMISSÕES" !important;
+  display: block !important;
+  width: 100% !important;
+  padding: 11px !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  color: #fff !important;
+  background: #176b35 !important;
+  border: 1px solid #36a85c !important;
+  border-radius: 0 !important;
+  font-weight: 900 !important;
+}
+
+/* CELULAR — PRESERVAR AS DUAS COLUNAS */
+@media (max-width: 600px) {
+  .hero#inicio {
+    width: 96% !important;
+    padding: 9px 7px 20px !important;
+  }
+
+  .tvfp-apresentacao {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .tvfp-marca-principal,
+  .tvfp-bene {
+    height: clamp(190px, 58vw, 260px) !important;
+  }
+
+  .tvfp-marca-principal {
+    padding: 5px !important;
+  }
+
+  .tvfp-bene > img {
+    padding-bottom: 40px !important;
+  }
+
+  .tvfp-marca-texto strong {
+    font-size: clamp(14px, 4vw, 19px) !important;
+  }
+
+  .tvfp-whatsapp-bene {
+    font-size: 9px !important;
+    padding: 8px 2px !important;
+  }
+
+  .hero#inicio .hero-actions .btn {
+    font-size: 10px !important;
+    padding: 10px 9px !important;
+  }
+}
+
 
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
