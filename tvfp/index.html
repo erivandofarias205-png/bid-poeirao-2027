@@ -1043,6 +1043,53 @@ body {
     flex-basis: 90vw;
   }
 }
+/* PAINEL DE PRÓXIMAS TRANSMISSÕES — TVFP */
+#painelProximasTransmissoesTVFP {
+  width: 96vw;
+  max-width: 1500px;
+  margin: 20px auto;
+}
+
+#faixaProximasTransmissoesTVFP {
+  width: 100%;
+  overflow: hidden;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+
+#trilhoProximasTransmissoesTVFP {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  animation: tvfpRolagemTransmissoes 30s linear infinite;
+}
+
+#trilhoProximasTransmissoesTVFP img {
+  display: block;
+  width: 420px;
+  height: auto;
+  aspect-ratio: 100 / 40;
+  object-fit: cover;
+  flex: 0 0 420px;
+  border-radius: 5px;
+}
+
+#trilhoProximasTransmissoesTVFP:hover {
+  animation-play-state: paused;
+}
+
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP {
+    width: 96%;
+  }
+
+  #trilhoProximasTransmissoesTVFP img {
+    width: 280px;
+    flex-basis: 280px;
+  }
+}
 
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
