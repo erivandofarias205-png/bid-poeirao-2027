@@ -1519,6 +1519,200 @@ body {
   }
 }
 
+/* =========================================
+   NOVO CABEÇALHO TVFP — AZUL COM CURVAS
+========================================= */
+
+.top {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 18% 0%, #1265c5 0%, transparent 42%),
+    linear-gradient(110deg, #020b25 0%, #063b91 48%, #020b25 100%) !important;
+  border: 0 !important;
+  border-radius: 0 0 8% 8% / 0 0 28% 28%;
+  box-shadow:
+    0 8px 25px #001b45,
+    0 3px 18px #008cff88;
+}
+
+/* BRILHO AZUL NA BASE DO CABEÇALHO */
+.top::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -3%;
+  bottom: 5px;
+  width: 106%;
+  height: 22px;
+  border-bottom: 4px solid #00baff;
+  border-radius: 0 0 50% 50%;
+  box-shadow: 0 8px 14px #00aaffaa;
+  pointer-events: none;
+}
+
+/* CURVAS DECORATIVAS NAS LATERAIS */
+.top::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 0% 100%, #087dff88 0%, transparent 35%),
+    radial-gradient(ellipse at 100% 100%, #087dff88 0%, transparent 35%);
+  pointer-events: none;
+}
+
+/* CONTEÚDO DO CABEÇALHO */
+.top .nav {
+  position: relative;
+  z-index: 2;
+  min-height: 105px;
+  padding: 14px 0 20px;
+  gap: 20px;
+}
+
+/* LOGO E NOME */
+.top .brand img {
+  width: 76px;
+  height: 76px;
+  filter: drop-shadow(0 0 9px #00aaff99);
+}
+
+.top .brand strong {
+  color: #fff;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px #000;
+}
+
+.top .brand small {
+  color: #d7eaff;
+  font-weight: 700;
+}
+
+/* MENU */
+.top .links {
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.top .links a:not(.admin-link) {
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 2px 5px #000;
+}
+
+.top .links a:not(.admin-link):hover {
+  color: #36caff;
+}
+
+/* BOTÕES ADMINISTRADOR E BAIXAR APP */
+.top .links .admin-link {
+  background: linear-gradient(135deg, #ffe36b, #e9a900) !important;
+  color: #07152d !important;
+  border: 1px solid #fff0a8 !important;
+  border-radius: 12px;
+  padding: 13px 17px;
+  font-weight: 900;
+  box-shadow: 0 3px 12px #0008;
+}
+
+/* AJUSTE PARA CELULAR */
+@media (max-width: 700px) {
+  .top {
+    border-radius: 0 0 7% 7% / 0 0 12% 12%;
+  }
+
+  .top .nav {
+    min-height: auto;
+    padding: 12px 10px 22px;
+  }
+
+  .top .brand img {
+    width: 58px;
+    height: 58px;
+  }
+
+  .top .brand strong {
+    font-size: 20px;
+  }
+
+  .top .links {
+    gap: 10px;
+  }
+}
+
+/* =========================================
+   TVFP — CENTRALIZAÇÃO DAS DUAS FAIXAS
+========================================= */
+
+/* ÁREA DAS PRÓXIMAS TRANSMISSÕES E COLABORADORES */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  width: 96vw !important;
+  max-width: 1200px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* BARRAS DOS TÍTULOS */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* TRILHOS DAS IMAGENS */
+#trilhoProximasTransmissoesTVFP,
+#trilhoPatrocinadoresTVFP {
+  display: flex !important;
+  width: max-content !important;
+  gap: 8px !important;
+  align-items: stretch !important;
+  animation: tvfpRolagemTransmissoes 30s linear infinite !important;
+}
+
+/* IMAGENS MAIS LARGAS */
+#trilhoProximasTransmissoesTVFP img,
+#trilhoPatrocinadoresTVFP img {
+  display: block !important;
+  width: clamp(220px, 24vw, 290px) !important;
+  min-width: clamp(220px, 24vw, 290px) !important;
+  height: auto !important;
+  aspect-ratio: 7 / 4 !important;
+  object-fit: contain !important;
+  flex: 0 0 auto !important;
+  border-radius: 5px !important;
+}
+
+/* PAUSA AO PASSAR O MOUSE */
+#trilhoProximasTransmissoesTVFP:hover,
+#trilhoPatrocinadoresTVFP:hover {
+  animation-play-state: paused !important;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP,
+  #painelPatrocinadoresTVFP {
+    width: 96% !important;
+  }
+
+  #trilhoProximasTransmissoesTVFP img,
+  #trilhoPatrocinadoresTVFP img {
+    width: 230px !important;
+    min-width: 230px !important;
+  }
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -1701,43 +1895,136 @@ body {
     </div>
   </div>
 
-  <div class="about" id="tvfpLoginBox" style="max-width:500px;margin:auto">
-    <h3 style="text-align:center;color:#d7b96c">
-      PAINEL ADMINISTRATIVO
-    </h3>
+  
+<style>
+  #tvfpLoginBox {
+    width: 100%;
+    max-width: 1500px;
+    margin: 18px auto 30px;
+    padding: 24px 4%;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #0b1b30, #102b49);
+    border: 3px solid #00baff;
+    border-radius: 30px;
+    box-shadow: 0 0 12px #00baff, inset 0 0 25px #071629;
+  }
 
-    <label for="tvfpEmail">E-MAIL</label>
-    <input
-      id="tvfpEmail"
-      type="email"
-      placeholder="Digite seu e-mail"
-      autocomplete="username"
-      style="width:100%;padding:13px;margin:8px 0 16px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
-    >
+  #tvfpLoginBox h3 {
+    text-align: center;
+    color: #ffcc33;
+    font-size: 28px;
+    margin: 0 0 20px;
+  }
 
-    <label for="tvfpSenha">SENHA</label>
-    <input
-      id="tvfpSenha"
-      type="password"
-      placeholder="Digite sua senha"
-      autocomplete="current-password"
-      style="width:100%;padding:13px;margin:8px 0 18px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
-    >
-<p id="tvfpLoginMensagem" style="text-align:center;margin-top:10px;color:#d4af37"></p>
-    
-    <button
-      type="button"
-      id="btnEntrarTVFP"
-      class="btn"
-      style="width:100%;border:0;cursor:pointer"
-    >
-      ENTRAR NO PAINEL
-    </button>
+  #tvfpLoginBox .tvfp-login-campos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+  }
 
-    <p style="text-align:center;color:#999;font-size:12px;margin-top:15px">
-      Acesso administrativo TVFP SPORTS
-    </p>
+  #tvfpLoginBox label {
+    display: block;
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  #tvfpLoginBox input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    background: #f1f5ff;
+    color: #111;
+    border: 1px solid #aabbd0;
+    border-radius: 7px;
+    font-size: 16px;
+  }
+
+  #tvfpLoginBox #btnEntrarTVFP {
+    width: 100%;
+    padding: 16px;
+    margin-top: 5px;
+    color: white;
+    font-size: 20px;
+    font-weight: 900;
+    background: linear-gradient(180deg, #087cff, #003dbb);
+    border: 2px solid #00c8ff;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 0 12px #008cff;
+  }
+
+  #tvfpLoginBox #tvfpLoginMensagem {
+    text-align: center;
+    margin-top: 10px;
+    color: #ffcc33;
+  }
+
+  #tvfpLoginBox .tvfp-login-rodape {
+    text-align: center;
+    color: white;
+    font-size: 16px;
+    margin: 16px 0 4px;
+  }
+
+  @media (max-width: 700px) {
+    #tvfpLoginBox {
+      padding: 20px;
+      border-radius: 20px;
+    }
+
+    #tvfpLoginBox .tvfp-login-campos {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    #tvfpLoginBox h3 {
+      font-size: 22px;
+    }
+  }
+</style>
+
+<div id="tvfpLoginBox">
+  <h3>PAINEL ADMINISTRATIVO</h3>
+
+  <div class="tvfp-login-campos">
+    <div>
+      <label for="tvfpEmail">E-MAIL</label>
+      <input
+        id="tvfpEmail"
+        type="email"
+        placeholder="Digite seu e-mail"
+        autocomplete="username"
+      >
     </div>
+
+    <div>
+      <label for="tvfpSenha">SENHA</label>
+      <input
+        id="tvfpSenha"
+        type="password"
+        placeholder="Digite sua senha"
+        autocomplete="current-password"
+      >
+    </div>
+  </div>
+
+  <p id="tvfpLoginMensagem"></p>
+
+  <button
+    type="button"
+    id="btnEntrarTVFP"
+    class="btn"
+  >
+    ➜ ENTRAR NO PAINEL
+  </button>
+
+  <p class="tvfp-login-rodape">
+    Acesso administrativo TVFP SPORTS
+  </p>
+</div>
 
   <!-- PAINÉIS ADMINISTRATIVOS TVFP -->
   <div id="painelAdminTVFP" style="display:none">
