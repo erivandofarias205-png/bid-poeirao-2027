@@ -756,7 +756,111 @@ body {
 
 </section>
 
-<!-- CENTRAL DE ESCALAÇÕES TVFP -->
+
+  </main>
+  <footer class="footer"><div class="wrap">© <span id="year"></span> TVFP SPORTS · FUTEBOL DE POEIRA · <a href="https://bidgeralfutebolamador.vercel.app/">BID GERAL FUTEBOL AMADOR</a></div></footer>
+  <section class="wrap" id="admin-tvfp">
+  <div class="section-head">
+    <div>
+      <h2>🔐 ADMINISTRAÇÃO TVFP</h2>
+      <div class="goldline"></div>
+      <p>Acesso restrito à equipe administrativa.</p>
+    </div>
+  </div>
+
+  <div class="about" id="tvfpLoginBox" style="max-width:500px;margin:auto">
+    <h3 style="text-align:center;color:#d7b96c">
+      PAINEL ADMINISTRATIVO
+    </h3>
+
+    <label for="tvfpEmail">E-MAIL</label>
+    <input
+      id="tvfpEmail"
+      type="email"
+      placeholder="Digite seu e-mail"
+      autocomplete="username"
+      style="width:100%;padding:13px;margin:8px 0 16px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
+    >
+
+    <label for="tvfpSenha">SENHA</label>
+    <input
+      id="tvfpSenha"
+      type="password"
+      placeholder="Digite sua senha"
+      autocomplete="current-password"
+      style="width:100%;padding:13px;margin:8px 0 18px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
+    >
+<p id="tvfpLoginMensagem" style="text-align:center;margin-top:10px;color:#d4af37"></p>
+    
+    <button
+      type="button"
+      id="btnEntrarTVFP"
+      class="btn"
+      style="width:100%;border:0;cursor:pointer"
+    >
+      ENTRAR NO PAINEL
+    </button>
+
+    <p style="text-align:center;color:#999;font-size:12px;margin-top:15px">
+      Acesso administrativo TVFP SPORTS
+    </p>
+    </div>
+
+  <!-- PAINÉIS ADMINISTRATIVOS TVFP -->
+  <div id="painelAdminTVFP" style="display:none">
+
+    <!-- PAINEL 1 — PRÓXIMAS TRANSMISSÕES -->
+    <details class="tvfp-admin-painel">
+      <summary>📺 GERENCIAR PRÓXIMAS TRANSMISSÕES</summary>
+      <div class="tvfp-admin-conteudo">
+        <p>Gerenciamento das imagens da faixa de próximas transmissões.</p>
+      </div>
+    </details>
+
+    <!-- PAINEL 2 — PATROCINADORES -->
+<details class="tvfp-admin-painel">
+  <summary>🤝 GERENCIAR PATROCINADORES</summary>
+
+  <div class="tvfp-admin-conteudo">
+
+    <h3>ADICIONAR IMAGENS</h3>
+
+    <p>Selecione imagens no formato 7:4.</p>
+
+    <input
+      type="file"
+      id="tvfpArquivoPatrocinadores"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+    >
+
+    <button
+      type="button"
+      class="btn"
+      id="btnEnviarPatrocinadoresTVFP"
+    >
+      ENVIAR IMAGENS
+    </button>
+
+    <p id="msgPatrocinadoresTVFP"></p>
+
+    <hr>
+
+    <h3>IMAGENS CADASTRADAS</h3>
+
+    <div id="listaPatrocinadoresAdminTVFP">
+      Carregando imagens...
+    </div>
+
+  </div>
+</details>
+
+   <!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
+<details class="tvfp-admin-painel">
+  <summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
+
+  <div class="tvfp-admin-conteudo">
+   <!-- CENTRAL DE ESCALAÇÕES TVFP -->
 <section id="painelEscalacoesTVFP" class="wrap" style="display:none">
   <div class="section-head">
     <div>
@@ -893,81 +997,8 @@ body {
 </section>
 <!-- FIM CENTRAL DE ESCALAÇÕES TVFP -->
 
-  </main>
-  <footer class="footer"><div class="wrap">© <span id="year"></span> TVFP SPORTS · FUTEBOL DE POEIRA · <a href="https://bidgeralfutebolamador.vercel.app/">BID GERAL FUTEBOL AMADOR</a></div></footer>
-  <section class="wrap" id="admin-tvfp">
-  <div class="section-head">
-    <div>
-      <h2>🔐 ADMINISTRAÇÃO TVFP</h2>
-      <div class="goldline"></div>
-      <p>Acesso restrito à equipe administrativa.</p>
-    </div>
   </div>
-
-  <div class="about" id="tvfpLoginBox" style="max-width:500px;margin:auto">
-    <h3 style="text-align:center;color:#d7b96c">
-      PAINEL ADMINISTRATIVO
-    </h3>
-
-    <label for="tvfpEmail">E-MAIL</label>
-    <input
-      id="tvfpEmail"
-      type="email"
-      placeholder="Digite seu e-mail"
-      autocomplete="username"
-      style="width:100%;padding:13px;margin:8px 0 16px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
-    >
-
-    <label for="tvfpSenha">SENHA</label>
-    <input
-      id="tvfpSenha"
-      type="password"
-      placeholder="Digite sua senha"
-      autocomplete="current-password"
-      style="width:100%;padding:13px;margin:8px 0 18px;background:#080808;color:white;border:1px solid #555;border-radius:5px"
-    >
-<p id="tvfpLoginMensagem" style="text-align:center;margin-top:10px;color:#d4af37"></p>
-    
-    <button
-      type="button"
-      id="btnEntrarTVFP"
-      class="btn"
-      style="width:100%;border:0;cursor:pointer"
-    >
-      ENTRAR NO PAINEL
-    </button>
-
-    <p style="text-align:center;color:#999;font-size:12px;margin-top:15px">
-      Acesso administrativo TVFP SPORTS
-    </p>
-    </div>
-
-  <!-- PAINÉIS ADMINISTRATIVOS TVFP -->
-  <div id="painelAdminTVFP" style="display:none">
-
-    <!-- PAINEL 1 — PRÓXIMAS TRANSMISSÕES -->
-    <details class="tvfp-admin-painel">
-      <summary>📺 GERENCIAR PRÓXIMAS TRANSMISSÕES</summary>
-      <div class="tvfp-admin-conteudo">
-        <p>Gerenciamento das imagens da faixa de próximas transmissões.</p>
-      </div>
-    </details>
-
-    <!-- PAINEL 2 — PATROCINADORES -->
-    <details class="tvfp-admin-painel">
-      <summary>🤝 GERENCIAR PATROCINADORES</summary>
-      <div class="tvfp-admin-conteudo">
-        <p>Gerenciamento das imagens dos patrocinadores.</p>
-      </div>
-    </details>
-
-    <!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
-    <details class="tvfp-admin-painel">
-      <summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
-      <div class="tvfp-admin-conteudo">
-        <p>A Central de Escalações será integrada aqui na próxima etapa.</p>
-      </div>
-    </details>
+</details>
 
   </div>
 </section>
@@ -977,6 +1008,57 @@ body {
     "https://lsenoxeiqzceodvzmbnl.supabase.co",
     "sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN"
   );
+</script>
+<script>
+// CARREGAR FAIXAS PÚBLICAS TVFP
+async function carregarFaixaTVFP(tipo, idTrilho) {
+  const trilho = document.getElementById(idTrilho);
+  if (!trilho) return;
+
+  const { data, error } = await tvfpSupabase
+    .from('tvfp_banners')
+    .select('imagem_url')
+    .eq('tipo', tipo)
+    .order('criado_em', { ascending: true });
+
+  if (error) {
+    console.error('Erro ao carregar imagens:', error);
+    return;
+  }
+
+  trilho.innerHTML = '';
+
+  if (!data || data.length === 0) return;
+
+  data.forEach(item => {
+    const img = document.createElement('img');
+    img.src = item.imagem_url;
+    img.alt = tipo === 'transmissoes'
+      ? 'Próxima transmissão TVFP'
+      : 'Patrocinador TVFP';
+    trilho.appendChild(img);
+  });
+
+  // DUPLICAR AS IMAGENS PARA ROLAGEM CONTÍNUA
+  [...trilho.children].forEach(img => {
+    trilho.appendChild(img.cloneNode(true));
+  });
+}
+
+async function carregarBannersTVFP() {
+  await Promise.all([
+    carregarFaixaTVFP(
+      'transmissoes',
+      'trilhoProximasTransmissoesTVFP'
+    ),
+    carregarFaixaTVFP(
+      'patrocinadores',
+      'trilhoPatrocinadoresTVFP'
+    )
+  ]);
+}
+
+carregarBannersTVFP();
 </script>
   <script>
     const CHANNEL_ID = 'UCQNahqcqXTnqt74EekvRQow';
