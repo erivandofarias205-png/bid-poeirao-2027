@@ -98,6 +98,38 @@
     width: 96vw !important;
   }
 }
+/* CENTRALIZAR AS DUAS FAIXAS */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  width: 100% !important;
+  max-width: 1200px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* CENTRALIZAR AS ÁREAS DAS IMAGENS */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* TÍTULOS CENTRALIZADOS */
+#painelProximasTransmissoesTVFP > div:first-child,
+#painelPatrocinadoresTVFP > div:first-child {
+  text-align: center;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP,
+  #painelPatrocinadoresTVFP {
+    width: 100% !important;
+  }
+}
 
 <style>
 /* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
