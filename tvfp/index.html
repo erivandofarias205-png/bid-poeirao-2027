@@ -933,6 +933,105 @@ body {
   display: block !important;
 }
 
+/* =====================================
+   TVFP — PADRÃO VISUAL DAS FAIXAS
+===================================== */
+
+/* TÍTULOS VERDES */
+#painelProximasTransmissoesTVFP::before,
+#painelPatrocinadoresTVFP::before {
+  display: block;
+  background: #176b35;
+  color: #fff;
+  border: 1px solid #36a85c;
+  border-radius: 7px;
+  padding: 12px;
+  margin-bottom: 5px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+#painelProximasTransmissoesTVFP::before {
+  content: "PRÓXIMAS TRANSMISSÕES";
+}
+
+#painelPatrocinadoresTVFP::before {
+  content: "NOSSOS COLABORADORES";
+}
+
+/* FAIXAS SEM FUNDO BRANCO */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 7px;
+  min-height: 0;
+}
+
+/* IMAGENS GRANDES, JUNTAS E EM MOVIMENTO */
+#trilhoProximasTransmissoesTVFP,
+#trilhoPatrocinadoresTVFP {
+  display: flex;
+  width: max-content;
+  gap: 8px;
+  animation: tvfpRolagemTransmissoes 25s linear infinite;
+}
+
+#trilhoProximasTransmissoesTVFP img,
+#trilhoPatrocinadoresTVFP img {
+  display: block;
+  width: 760px;
+  height: auto;
+  aspect-ratio: 7 / 4;
+  object-fit: contain;
+  background: transparent !important;
+  border: 0;
+  border-radius: 7px;
+  flex: 0 0 760px;
+}
+
+#trilhoProximasTransmissoesTVFP:hover,
+#trilhoPatrocinadoresTVFP:hover {
+  animation-play-state: paused;
+}
+
+/* VÍDEO PRINCIPAL ALINHADO COM A SEÇÃO */
+#ao-vivo .livebox {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+#ao-vivo .ratio {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+#ao-vivo .ratio iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* MESMA LARGURA PARA OS 10 VÍDEOS */
+#videos .videos {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #trilhoProximasTransmissoesTVFP img,
+  #trilhoPatrocinadoresTVFP img {
+    width: 90vw;
+    flex-basis: 90vw;
+  }
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
