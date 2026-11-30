@@ -3132,89 +3132,231 @@ body {
 }
 
 
-/* =========================================
-   TVFP — CABEÇALHO MAIS BAIXO E BOTÕES MAIORES
-========================================= */
+/* ==========================================
+   TVFP SPORTS — CABEÇALHO PREMIUM
+   CORREÇÃO DO CONFLITO DE CLASSES
+========================================== */
 
 .tvfp-header-novo {
-  min-height: 64px !important;
+  width: 100% !important;
+  min-height: 0 !important;
   height: auto !important;
-  padding: 0 !important;
-  border-radius: 0 0 35px 35px !important;
+  padding: 12px 0 !important;
+  background:
+    radial-gradient(ellipse at 50% 0%, #0754a4 0%, transparent 65%),
+    linear-gradient(110deg, #020b20, #073b80, #020b20) !important;
+  border-bottom: 3px solid #00bfff !important;
+  box-shadow: 0 5px 25px #007bff55 !important;
+  border-radius: 0 0 28px 28px !important;
+  position: relative !important;
+  z-index: 100 !important;
+  overflow: visible !important;
 }
 
+/* LINHA DOURADA DECORATIVA */
+.tvfp-header-novo::before {
+  content: "";
+  display: block;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #f5c542,
+    #fff1a8,
+    #f5c542,
+    transparent
+  );
+}
+
+/* CONTEÚDO DO CABEÇALHO */
 .tvfp-header-interno {
-  min-height: 64px !important;
+  width: 96% !important;
+  max-width: 1500px !important;
+  min-height: 90px !important;
   height: auto !important;
+  margin: auto !important;
   padding: 5px 12px !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
   gap: 18px !important;
   flex-wrap: nowrap !important;
+}
+
+/* CORREÇÃO PRINCIPAL:
+   SEPARAR A MARCA DO CABEÇALHO DA MARCA DO PAINEL */
+.tvfp-header-novo .tvfp-marca {
+  width: auto !important;
+  min-width: 260px !important;
+  min-height: 0 !important;
+  height: auto !important;
+
+  display: flex !important;
+  flex-direction: row !important;
   align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  text-align: left !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
 }
 
 /* LOGOMARCA */
-.tvfp-marca {
-  gap: 8px !important;
+.tvfp-header-novo .tvfp-marca img {
+  display: block !important;
+  width: 78px !important;
+  height: 78px !important;
+  min-width: 78px !important;
+  object-fit: contain !important;
+  border-radius: 50% !important;
 }
 
-.tvfp-marca img {
-  width: 48px !important;
-  height: 48px !important;
+/* NOME TVFP */
+.tvfp-header-novo .tvfp-marca span {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
 }
 
-.tvfp-marca strong {
-  font-size: 23px !important;
+.tvfp-header-novo .tvfp-marca strong {
+  color: #fff !important;
+  font-size: 27px !important;
+  font-weight: 900 !important;
+  letter-spacing: 1px !important;
+  white-space: nowrap !important;
 }
 
-.tvfp-marca small {
-  font-size: 11px !important;
+.tvfp-header-novo .tvfp-marca small {
+  color: #e6edff !important;
+  font-size: 12px !important;
+  letter-spacing: 3px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
 }
 
-/* MENU — BOTÕES MAIORES */
+/* MENU CENTRAL */
 .tvfp-menu-novo {
-  flex: 1 !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 3px !important;
+  gap: 0 !important;
+  flex-wrap: nowrap !important;
 }
 
 .tvfp-menu-novo a {
-  min-width: 85px !important;
-  padding: 9px 12px !important;
-  gap: 6px !important;
-  font-size: 14px !important;
+  min-width: 95px !important;
+  padding: 5px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+
+  color: #fff !important;
+  border-right: 1px solid #ffffff55 !important;
+  text-decoration: none !important;
+  transition: .2s ease !important;
+}
+
+.tvfp-menu-novo a:hover {
+  color: #ffd45c !important;
+  transform: translateY(-3px) !important;
 }
 
 .tvfp-menu-novo a span {
-  font-size: 29px !important;
+  font-size: 27px !important;
+  line-height: 1 !important;
 }
 
 .tvfp-menu-novo a strong {
-  font-size: 14px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
 }
 
-/* ADMINISTRADOR E BAIXAR APP */
+/* BOTÕES ADMINISTRADOR E APP */
 .tvfp-acoes-menu {
-  gap: 10px !important;
+  display: flex !important;
+  flex-shrink: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
 }
 
 .tvfp-btn-admin,
 .tvfp-btn-app {
-  padding: 13px 17px !important;
-  font-size: 14px !important;
-  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 50px !important;
+  padding: 12px 17px !important;
+  border-radius: 12px !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  box-shadow: 0 4px 12px #0007 !important;
+  transition: .2s ease !important;
 }
 
-/* CELULAR E TELAS MENORES */
-@media (max-width: 900px) {
+.tvfp-btn-admin {
+  color: #111 !important;
+  background: linear-gradient(135deg, #ffe78a, #e3a900) !important;
+  border: 1px solid #ffdf63 !important;
+}
+
+.tvfp-btn-app {
+  color: #fff !important;
+  background: linear-gradient(135deg, #087bfa, #003c9b) !important;
+  border: 1px solid #58baff !important;
+}
+
+.tvfp-btn-admin:hover,
+.tvfp-btn-app:hover {
+  transform: translateY(-3px) !important;
+  filter: brightness(1.15) !important;
+}
+
+/* TABLETS */
+@media (max-width: 1100px) {
   .tvfp-header-interno {
     flex-wrap: wrap !important;
-    gap: 7px !important;
-    padding: 7px !important;
+    justify-content: center !important;
   }
 
-  .tvfp-header-novo {
-    min-height: 0 !important;
+  .tvfp-menu-novo {
+    flex: 1 1 100% !important;
+  }
+}
+
+/* CELULAR */
+@media (max-width: 600px) {
+  .tvfp-header-interno {
+    width: 98% !important;
+    gap: 10px !important;
+    padding: 8px 4px !important;
+  }
+
+  .tvfp-header-novo .tvfp-marca {
+    min-width: 0 !important;
+  }
+
+  .tvfp-header-novo .tvfp-marca img {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+  }
+
+  .tvfp-header-novo .tvfp-marca strong {
+    font-size: 19px !important;
+  }
+
+  .tvfp-header-novo .tvfp-marca small {
+    font-size: 9px !important;
   }
 
   .tvfp-menu-novo {
@@ -3223,19 +3365,18 @@ body {
 
   .tvfp-menu-novo a {
     min-width: 65px !important;
-    padding: 8px 6px !important;
+    padding: 7px 5px !important;
   }
 
   .tvfp-menu-novo a span {
-    font-size: 25px !important;
+    font-size: 23px !important;
   }
 
   .tvfp-menu-novo a strong {
-    font-size: 12px !important;
+    font-size: 10px !important;
   }
 
   .tvfp-acoes-menu {
-    justify-content: center !important;
     flex-wrap: wrap !important;
   }
 }
