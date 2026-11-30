@@ -651,6 +651,44 @@ body {
   }
 }
 
+/* TÍTULOS COMPACTOS DAS FAIXAS TVFP */
+.tvfp-faixa-titulo {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  margin-bottom: 5px;
+  background: linear-gradient(135deg, #171717, #292929);
+  border: 1px solid #B58B24;
+  border-radius: 7px;
+  color: #E8C653;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* FAIXAS BRANCAS DE PONTA A PONTA */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100%;
+  min-height: 86px;
+  box-sizing: border-box;
+  padding: 7px;
+  overflow: hidden;
+  background: #FFFFFF;
+  border-radius: 7px;
+}
+
+/* IMAGENS */
+#trilhoProximasTransmissoesTVFP img,
+#trilhoPatrocinadoresTVFP img {
+  height: 72px;
+  width: 126px;
+  flex: 0 0 126px;
+  object-fit: contain;
+  background: #FFFFFF;
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -734,15 +772,20 @@ body {
 
     </section>
 
-  <!-- FAIXA PÚBLICA — PRÓXIMAS TRANSMISSÕES -->
-<section class="wrap" id="painelProximasTransmissoesTVFP">
-  <div id="faixaProximasTransmissoesTVFP">
+ 
+<!-- FAIXA PÚBLICA — PATROCINADORES -->
+<section class="wrap" id="painelPatrocinadoresTVFP">
+  <div class="tvfp-faixa-titulo">
+    NOSSOS COLABORADORES
+  </div>
+  <div id="faixaPatrocinadoresTVFP">
     <div
       class="tvfp-faixa-trilho"
-      id="trilhoProximasTransmissoesTVFP">
+      id="trilhoPatrocinadoresTVFP">
     </div>
   </div>
 </section>
+
 
  <!-- PLAYER PRINCIPAL TVFP -->
 <section class="wrap" id="ao-vivo">
