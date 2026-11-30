@@ -959,6 +959,35 @@ body {
     <p style="text-align:center;color:#999;font-size:12px;margin-top:15px">
       Acesso administrativo TVFP SPORTS
     </p>
+    </div>
+
+  <!-- PAINÉIS ADMINISTRATIVOS TVFP -->
+  <div id="painelAdminTVFP" style="display:none">
+
+    <!-- PAINEL 1 — PRÓXIMAS TRANSMISSÕES -->
+    <details class="tvfp-admin-painel">
+      <summary>📺 GERENCIAR PRÓXIMAS TRANSMISSÕES</summary>
+      <div class="tvfp-admin-conteudo">
+        <p>Gerenciamento das imagens da faixa de próximas transmissões.</p>
+      </div>
+    </details>
+
+    <!-- PAINEL 2 — PATROCINADORES -->
+    <details class="tvfp-admin-painel">
+      <summary>🤝 GERENCIAR PATROCINADORES</summary>
+      <div class="tvfp-admin-conteudo">
+        <p>Gerenciamento das imagens dos patrocinadores.</p>
+      </div>
+    </details>
+
+    <!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
+    <details class="tvfp-admin-painel">
+      <summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
+      <div class="tvfp-admin-conteudo">
+        <p>A Central de Escalações será integrada aqui na próxima etapa.</p>
+      </div>
+    </details>
+
   </div>
 </section>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1774,11 +1803,10 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
       await tvfpSupabase.auth.signOut();
       throw new Error('Esta conta não possui permissão de administrador.');
     }
+document.getElementById('tvfpLoginBox').style.display = 'none';
+document.getElementById('painelAdminTVFP').style.display = 'block';
 
-    document.getElementById('tvfpLoginBox').style.display = 'none';
-    document.getElementById('painelEscalacoesTVFP').style.display = 'block';
-
-    mensagem.textContent = 'Acesso autorizado!';
+mensagem.textContent = 'Acesso autorizado!';
   } catch (erro) {
     mensagem.textContent = erro.message || 'Erro ao entrar.';
   } finally {
