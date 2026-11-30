@@ -1630,6 +1630,43 @@ body {
     min-width: 230px !important;
   }
 }
+/* LARGURA DEFINITIVA DAS FAIXAS TVFP */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  display: block !important;
+  position: relative !important;
+  width: calc(100vw - 32px) !important;
+  max-width: 1600px !important;
+  margin-left: calc(50% - 50vw + 16px) !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* BARRAS DOS TÍTULOS */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* IMAGENS */
+#trilhoProximasTransmissoesTVFP img,
+#trilhoPatrocinadoresTVFP img {
+  width: 280px !important;
+  height: 160px !important;
+  flex: 0 0 280px !important;
+  object-fit: contain !important;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP,
+  #painelPatrocinadoresTVFP {
+    width: calc(100vw - 20px) !important;
+    margin-left: calc(50% - 50vw + 10px) !important;
+  }
+}
 
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
