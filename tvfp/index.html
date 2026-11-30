@@ -810,12 +810,42 @@ body {
   <div id="painelAdminTVFP" style="display:none">
 
     <!-- PAINEL 1 — PRÓXIMAS TRANSMISSÕES -->
-    <details class="tvfp-admin-painel">
-      <summary>📺 GERENCIAR PRÓXIMAS TRANSMISSÕES</summary>
-      <div class="tvfp-admin-conteudo">
-        <p>Gerenciamento das imagens da faixa de próximas transmissões.</p>
-      </div>
-    </details>
+<details class="tvfp-admin-painel">
+  <summary>📺 GERENCIAR PRÓXIMAS TRANSMISSÕES</summary>
+
+  <div class="tvfp-admin-conteudo">
+
+    <h3>ADICIONAR IMAGENS</h3>
+
+    <p>Selecione imagens no formato 7:4.</p>
+
+    <input
+      type="file"
+      id="tvfpArquivoTransmissoes"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+    >
+
+    <button
+      type="button"
+      class="btn"
+      id="btnEnviarTransmissoesTVFP"
+    >
+      ENVIAR IMAGENS
+    </button>
+
+    <p id="msgTransmissoesTVFP"></p>
+
+    <hr>
+
+    <h3>IMAGENS CADASTRADAS</h3>
+
+    <div id="listaTransmissoesAdminTVFP">
+      Carregando imagens...
+    </div>
+
+  </div>
+</details>
 
     <!-- PAINEL 2 — PATROCINADORES -->
 <details class="tvfp-admin-painel">
@@ -1971,6 +2001,108 @@ document.getElementById('btnEnviarTransmissoesTVFP')
       }
 
       mensagem.textContent = 'Imagens enviadas com sucesso!';
+      input.value = '';
+
+      await carregarBannersTVFP();
+
+    } catch (erro) {
+      mensagem.textContent = erro.message || 'Erro ao enviar imagens.';
+    } finally {
+      botao.disabled = false;
+    }
+});
+</script>
+<script>
+// ENVIO DE IMAGENS — PATROCINADORES TVFP
+
+document.getElementById('btnEnviarPatrocinadoresTVFP')
+  .addEventListener('click', async function () {
+
+    const input = document.getElementById('tvfpArquivoPatrocinadores');
+    const mensagem = document.getElementById('msgPatrocinadoresTVFP');
+    const botao = this;
+    const arquivos = [...input.files];
+
+    if (!arquivos.length) {
+      mensagem.textContent = 'Selecione pelo menos uma imagem.';
+      return;
+    }
+
+    botao.disabled = true;
+    mensagem.textContent = 'Enviando imagens...';
+
+    try {
+      const { data: sessao } = await tvfpSupabase.auth.getSession();
+
+      if (!sessao.session) {
+        throw new Error('Faça login como administrador.');
+      }
+
+      for (const arquivo of arquivos) {
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type)) {
+          throw new Error('Formato inválido: ' + arquivo.name);
+        }
+
+        if (arquivo.size > 10 * 1024 * 1024) {
+          throw new Error('Imagem maior que 10 MB: ' + arquivo.name);
+        }
+
+        const dimensoes = await new Promise((resolve, reject) => {
+          const imagem = new Image();
+          const url = URL.createObjectURL(arquivo);
+
+          imagem.onload = () => {
+            resolve({ largura: imagem.width, altura: imagem.height });
+            URL.revokeObjectURL(url);
+          };
+
+          imagem.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Não foi possível ler: ' + arquivo.name));
+          };
+
+          imagem.src = url;
+        });
+
+        if (Math.abs(dimensoes.largura / dimensoes.altura - 1.75) > 0.02) {
+          throw new Error('A imagem ' + arquivo.name + ' não está no formato 7:4.');
+        }
+
+        const extensao = arquivo.type === 'image/png'
+          ? 'png'
+          : arquivo.type === 'image/webp' ? 'webp' : 'jpg';
+
+        const caminho = 'patrocinadores/' + crypto.randomUUID() + '.' + extensao;
+
+        const { error: erroUpload } = await tvfpSupabase.storage
+          .from('tvfp-midias')
+          .upload(caminho, arquivo, {
+            contentType: arquivo.type,
+            upsert: false
+          });
+
+        if (erroUpload) throw erroUpload;
+
+        const { data: urlPublica } = tvfpSupabase.storage
+          .from('tvfp-midias')
+          .getPublicUrl(caminho);
+
+        const { error: erroCadastro } = await tvfpSupabase
+          .from('tvfp_banners')
+          .insert({
+            tipo: 'patrocinadores',
+            imagem_url: urlPublica.publicUrl,
+            storage_path: caminho
+          });
+
+        if (erroCadastro) {
+          await tvfpSupabase.storage.from('tvfp-midias').remove([caminho]);
+          throw erroCadastro;
+        }
+      }
+
+      mensagem.textContent = 'Patrocinadores enviados com sucesso!';
       input.value = '';
 
       await carregarBannersTVFP();
