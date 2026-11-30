@@ -2115,6 +2115,101 @@ document.getElementById('btnEnviarPatrocinadoresTVFP')
 });
 </script>
 <script>
+// LISTAR E EXCLUIR IMAGENS CADASTRADAS — TVFP
+
+async function carregarListaAdminTVFP(tipo, idLista) {
+  const lista = document.getElementById(idLista);
+  if (!lista) return;
+
+  lista.textContent = 'Carregando imagens...';
+
+  const { data, error } = await tvfpSupabase
+    .from('tvfp_banners')
+    .select('id, imagem_url, storage_path')
+    .eq('tipo', tipo)
+    .order('criado_em', { ascending: true });
+
+  if (error) {
+    lista.textContent = 'Erro ao carregar imagens: ' + error.message;
+    return;
+  }
+
+  lista.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    lista.textContent = 'Nenhuma imagem cadastrada.';
+    return;
+  }
+
+  data.forEach(item => {
+    const bloco = document.createElement('div');
+
+    bloco.style.cssText =
+      'display:flex;align-items:center;gap:12px;margin:12px 0;' +
+      'padding:10px;border:1px solid #B58B24;border-radius:10px;';
+
+    const imagem = document.createElement('img');
+    imagem.src = item.imagem_url;
+    imagem.alt = 'Imagem cadastrada';
+    imagem.style.cssText =
+      'width:140px;aspect-ratio:7/4;object-fit:cover;border-radius:6px;';
+
+    const excluir = document.createElement('button');
+    excluir.type = 'button';
+    excluir.textContent = 'EXCLUIR';
+    excluir.className = 'btn';
+    excluir.style.background = '#9b2222';
+
+    excluir.addEventListener('click', async () => {
+      if (!confirm('Deseja excluir esta imagem?')) return;
+
+      excluir.disabled = true;
+      excluir.textContent = 'EXCLUINDO...';
+
+      const { error: erroBanco } = await tvfpSupabase
+        .from('tvfp_banners')
+        .delete()
+        .eq('id', item.id);
+
+      if (erroBanco) {
+        alert('Erro ao excluir: ' + erroBanco.message);
+        excluir.disabled = false;
+        excluir.textContent = 'EXCLUIR';
+        return;
+      }
+
+      const { error: erroArquivo } = await tvfpSupabase.storage
+        .from('tvfp-midias')
+        .remove([item.storage_path]);
+
+      if (erroArquivo) {
+        alert('O cadastro foi excluído, mas o arquivo não pôde ser removido: ' + erroArquivo.message);
+      }
+
+      await carregarListaAdminTVFP(tipo, idLista);
+      await carregarBannersTVFP();
+    });
+
+    bloco.appendChild(imagem);
+    bloco.appendChild(excluir);
+    lista.appendChild(bloco);
+  });
+}
+
+async function carregarListasAdminTVFP() {
+  await Promise.all([
+    carregarListaAdminTVFP(
+      'transmissoes',
+      'listaTransmissoesAdminTVFP'
+    ),
+    carregarListaAdminTVFP(
+      'patrocinadores',
+      'listaPatrocinadoresAdminTVFP'
+    )
+  ]);
+}
+</script>
+<script>
 (function () {
   const botao = document.getElementById('btnInstalarTVFP');
   if (!botao) return;
