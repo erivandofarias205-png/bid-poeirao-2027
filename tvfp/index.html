@@ -11,6 +11,57 @@
   <meta property="og:title" content="TVFP SPORTS | Futebol de Poeira">
   <meta property="og:description" content="Acompanhe as transmissões e os vídeos do futebol amador na TVFP SPORTS.">
   <meta property="og:type" content="website">
+  
+  /* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
+#trilhoProximasTransmissoesTVFP,
+#trilhoPatrocinadoresTVFP {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  background: transparent;
+}
+
+#trilhoProximasTransmissoesTVFP img,
+#trilhoPatrocinadoresTVFP img {
+  display: block;
+  width: 280px;
+  height: 160px;
+  aspect-ratio: 7 / 4;
+  object-fit: contain;
+  object-position: center;
+  flex: 0 0 280px;
+  background: transparent;
+  border-radius: 5px;
+}
+
+/* TÍTULOS VERDES */
+.tvfp-faixa-titulo {
+  margin-bottom: 5px;
+  background: #087a35;
+  border: 1px solid #20b85a;
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 12px;
+  text-align: center;
+  font-weight: 800;
+}
+
+/* APROXIMAR O PLAYER DO TÍTULO */
+#ao-vivo {
+  margin-top: 12px;
+}
+
+/* COLABORADORES NO MESMO PADRÃO */
+#painelPatrocinadoresTVFP {
+  margin-top: 12px;
+}
+
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  background: transparent;
+  overflow: hidden;
+}
   <style>
   
 :root{
@@ -1176,11 +1227,7 @@ body {
 
  <!-- FAIXA PÚBLICA — PRÓXIMAS TRANSMISSÕES -->
 <section class="wrap" id="painelProximasTransmissoesTVFP">
-  <div class="tvfp-faixa-titulo">
-    PRÓXIMAS TRANSMISSÕES
-  </div>
-
-  <div id="faixaProximasTransmissoesTVFP">
+   <div id="faixaProximasTransmissoesTVFP">
     <div
       class="tvfp-faixa-trilho"
       id="trilhoProximasTransmissoesTVFP">
