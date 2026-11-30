@@ -158,6 +158,49 @@
 #trilhoPatrocinadoresTVFP {
   width: max-content !important;
 }
+/* TVFP — CENTRALIZAÇÃO E LARGURA DAS DUAS FAIXAS */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+
+  width: calc(100vw - 32px) !important;
+  max-width: none !important;
+
+  margin-left: calc(50% - 50vw + 16px) !important;
+  margin-right: 0 !important;
+
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* ÁREA DAS IMAGENS */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* TRILHOS DE ROLAGEM */
+#trilhoProximasTransmissoesTVFP,
+#trilhoPatrocinadoresTVFP {
+  display: flex !important;
+  width: max-content !important;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP,
+  #painelPatrocinadoresTVFP {
+    width: calc(100vw - 20px) !important;
+    margin-left: calc(50% - 50vw + 10px) !important;
+  }
+}
 
 <style>
 /* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
