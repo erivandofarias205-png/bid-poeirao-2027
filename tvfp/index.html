@@ -2410,6 +2410,91 @@ body {
   }
 }
 
+/* APRESENTAÇÃO TVFP — SÍMBOLO E BENATES DO MESMO TAMANHO */
+.tvfp-apresentacao {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 24px;
+}
+
+.tvfp-apresentacao-item {
+  width: 100%;
+  height: 330px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tvfp-apresentacao-item > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.tvfp-bene-destaque > img {
+  padding-bottom: 42px;
+}
+
+.tvfp-whatsapp-destaque {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: 96%;
+  padding: 10px 18px;
+  border-radius: 30px;
+  background: #00a83b;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 0 14px #00ff55;
+}
+
+.tvfp-whatsapp-destaque strong {
+  color: #ffffff;
+  font-size: 17px;
+}
+
+@media (max-width: 600px) {
+  .tvfp-apresentacao {
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .tvfp-apresentacao-item {
+    height: 220px;
+  }
+
+  .tvfp-bene-destaque > img {
+    padding-bottom: 48px;
+  }
+
+  .tvfp-whatsapp-destaque {
+    gap: 3px;
+    padding: 7px 5px;
+    font-size: 10px;
+  }
+
+  .tvfp-whatsapp-destaque strong {
+    font-size: 11px;
+  }
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -2474,35 +2559,30 @@ body {
 <div class="tvfp-apresentacao">
 
   <!-- SÍMBOLO TVFP -->
-  <div class="tvfp-marca">
+  <div class="tvfp-apresentacao-item tvfp-logo-destaque">
     <img
       src="../public/logos/tvfp-sports.png"
-      alt="TVFP Sports"
-      class="tvfp-logo-principal"
-    >
+      alt="Símbolo TVFP Sports">
   </div>
 
-  <!-- FOTO DO BENATES E WHATSAPP -->
-  <div class="tvfp-bene">
+  <!-- BENATES + WHATSAPP -->
+  <div class="tvfp-apresentacao-item tvfp-bene-destaque">
     <img
       src="../public/logos/foto-bene.png"
-      alt="Benates - TVFP Sports"
-      class="tvfp-foto-bene"
-    >
+      alt="Benates">
 
     <a
-      href="https://wa.me/558999827774"
-      class="tvfp-whatsapp-bene"
+      href="https://wa.me/5589999827774"
       target="_blank"
       rel="noopener"
-      aria-label="Conversar com Benates pelo WhatsApp"
-    >
+      class="tvfp-whatsapp-destaque">
       <span>🟢 WhatsApp</span>
       <strong>(88) 99982-7774</strong>
     </a>
   </div>
 
 </div>
+
 
       <div class="eyebrow">A CASA DO FUTEBOL AMADOR</div>
       <h1>TVFP SPORTS</h1>
