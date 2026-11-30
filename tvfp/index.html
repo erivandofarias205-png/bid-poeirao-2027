@@ -721,14 +721,28 @@ body {
     width: 100%;
   }
 }
-/* PAINÉIS DE TRANSMISSÕES E COLABORADORES */
+
+/* FAIXAS PÚBLICAS TVFP */
 #painelProximasTransmissoesTVFP,
 #painelPatrocinadoresTVFP {
   width: 100%;
   max-width: 1100px;
-  margin-left: auto;
-  margin-right: auto;
+  margin: 0 auto;
   box-sizing: border-box;
+}
+
+.tvfp-faixa-titulo {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  margin-bottom: 5px;
+  background: linear-gradient(135deg, #171717, #292929);
+  border: 1px solid #B58B24;
+  border-radius: 7px;
+  color: #E8C653;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
 }
 
 #faixaProximasTransmissoesTVFP,
@@ -737,38 +751,89 @@ body {
   min-height: 100px;
   padding: 8px;
   box-sizing: border-box;
+  overflow: hidden;
+  background: #FFFFFF;
+  border-radius: 7px;
 }
 
-#trilhoProximasTransmissoesTVFP img,
-#trilhoPatrocinadoresTVFP img {
+.tvfp-faixa-trilho {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+  animation: tvfpRolagemTransmissoes 30s linear infinite;
+}
+
+.tvfp-faixa-trilho:hover {
+  animation-play-state: paused;
+}
+
+.tvfp-faixa-trilho img {
+  display: block;
   width: 200px;
-  height: 100px;
+  height: 84px;
   flex: 0 0 200px;
   object-fit: contain;
-}
-/* LARGURA DAS FAIXAS TVFP */
-#painelProximasTransmissoesTVFP,
-#painelPatrocinadoresTVFP {
-  width: 100%;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
-  box-sizing: border-box;
+  background: #FFFFFF;
 }
 
-/* PLAYER E VÍDEOS NO MESMO ENQUADRAMENTO */
+@keyframes tvfpRolagemTransmissoes {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* PAINÉIS ADMINISTRATIVOS */
+.tvfp-admin-painel {
+  margin: 12px 0;
+  border: 1px solid #B58B24;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #07152D;
+}
+
+.tvfp-admin-painel > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px;
+  background: linear-gradient(135deg, #171717, #292929);
+  color: #E8C653;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tvfp-admin-painel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tvfp-admin-painel > summary::after {
+  content: "+";
+  font-size: 22px;
+  color: #E8C653;
+}
+
+.tvfp-admin-painel[open] > summary::after {
+  content: "−";
+}
+
+.tvfp-admin-conteudo {
+  padding: 18px;
+  border-top: 1px solid #B58B24;
+}
+
+/* PLAYER E LISTA DE VÍDEOS */
 #ao-vivo .livebox,
 #videos .videos {
   width: 100%;
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
+  max-width: 900px;
+  margin: 0 auto;
   box-sizing: border-box;
 }
 
 #ao-vivo .ratio {
   width: 100%;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
 }
 
 #ao-vivo .ratio iframe {
@@ -777,6 +842,12 @@ body {
   border: 0;
 }
 
+@media (max-width: 700px) {
+  #ao-vivo .livebox,
+  #videos .videos {
+    max-width: 100%;
+  }
+}
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -860,7 +931,20 @@ body {
 
     </section>
 
- 
+ <!-- FAIXA PÚBLICA — PRÓXIMAS TRANSMISSÕES -->
+<section class="wrap" id="painelProximasTransmissoesTVFP">
+  <div class="tvfp-faixa-titulo">
+    PRÓXIMAS TRANSMISSÕES
+  </div>
+
+  <div id="faixaProximasTransmissoesTVFP">
+    <div
+      class="tvfp-faixa-trilho"
+      id="trilhoProximasTransmissoesTVFP">
+    </div>
+  </div>
+</section>
+
 <!-- FAIXA PÚBLICA — PATROCINADORES -->
 <section class="wrap" id="painelPatrocinadoresTVFP">
   <div class="tvfp-faixa-titulo">
