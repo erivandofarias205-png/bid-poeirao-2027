@@ -3131,6 +3131,116 @@ body {
   }
 }
 
+
+/* =========================================
+   TVFP — CABEÇALHO MAIS BAIXO E BOTÕES MAIORES
+========================================= */
+
+.tvfp-header-novo {
+  min-height: 64px !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 0 0 35px 35px !important;
+}
+
+.tvfp-header-interno {
+  min-height: 64px !important;
+  height: auto !important;
+  padding: 5px 12px !important;
+  gap: 18px !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+}
+
+/* LOGOMARCA */
+.tvfp-marca {
+  gap: 8px !important;
+}
+
+.tvfp-marca img {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.tvfp-marca strong {
+  font-size: 23px !important;
+}
+
+.tvfp-marca small {
+  font-size: 11px !important;
+}
+
+/* MENU — BOTÕES MAIORES */
+.tvfp-menu-novo {
+  flex: 1 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+}
+
+.tvfp-menu-novo a {
+  min-width: 85px !important;
+  padding: 9px 12px !important;
+  gap: 6px !important;
+  font-size: 14px !important;
+}
+
+.tvfp-menu-novo a span {
+  font-size: 29px !important;
+}
+
+.tvfp-menu-novo a strong {
+  font-size: 14px !important;
+}
+
+/* ADMINISTRADOR E BAIXAR APP */
+.tvfp-acoes-menu {
+  gap: 10px !important;
+}
+
+.tvfp-btn-admin,
+.tvfp-btn-app {
+  padding: 13px 17px !important;
+  font-size: 14px !important;
+  border-radius: 10px !important;
+}
+
+/* CELULAR E TELAS MENORES */
+@media (max-width: 900px) {
+  .tvfp-header-interno {
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+    padding: 7px !important;
+  }
+
+  .tvfp-header-novo {
+    min-height: 0 !important;
+  }
+
+  .tvfp-menu-novo {
+    flex-wrap: wrap !important;
+  }
+
+  .tvfp-menu-novo a {
+    min-width: 65px !important;
+    padding: 8px 6px !important;
+  }
+
+  .tvfp-menu-novo a span {
+    font-size: 25px !important;
+  }
+
+  .tvfp-menu-novo a strong {
+    font-size: 12px !important;
+  }
+
+  .tvfp-acoes-menu {
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+  }
+}
+
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
