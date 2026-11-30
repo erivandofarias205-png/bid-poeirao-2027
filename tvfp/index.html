@@ -2784,6 +2784,118 @@ body {
   }
 }
 
+/* ===== BANNER PRINCIPAL TVFP ===== */
+.tvfp-hero-novo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 620px;
+  padding: 35px 20px;
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, #050505e8, #05050575),
+    url('../public/logos/fundo-tvfp.jpg') center center / cover no-repeat;
+  box-shadow: 0 15px 40px #000a;
+}
+
+.tvfp-banner-conteudo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 540px;
+  text-align: center;
+}
+
+.tvfp-imagem-apresentacao {
+  display: block;
+  width: min(680px, 90%);
+  max-height: 300px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 18px #000);
+}
+
+.tvfp-whatsapp-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 30px;
+  background: #075e35;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  box-shadow: 0 4px 15px #0008;
+}
+
+.tvfp-banner-textos {
+  color: white;
+  text-shadow: 0 3px 10px #000;
+}
+
+.tvfp-banner-textos .eyebrow {
+  margin: 5px 0;
+}
+
+.tvfp-banner-textos h1 {
+  margin: 5px 0;
+  font-size: clamp(30px, 5vw, 52px);
+}
+
+.tvfp-banner-textos p {
+  max-width: 650px;
+  margin: 8px auto;
+}
+
+.tvfp-hero-novo .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.tvfp-hero-novo .hero-actions .btn {
+  margin: 0;
+}
+
+/* AJUSTE PARA CELULAR */
+@media (max-width: 600px) {
+  .tvfp-hero-novo {
+    min-height: auto;
+    padding: 22px 12px;
+    background-position: center;
+  }
+
+  .tvfp-banner-conteudo {
+    min-height: 480px;
+    gap: 12px;
+  }
+
+  .tvfp-imagem-apresentacao {
+    width: 100%;
+    max-height: 220px;
+  }
+
+  .tvfp-hero-novo .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tvfp-hero-novo .hero-actions .btn {
+    width: 100%;
+    padding: 11px 6px;
+    font-size: 11px;
+  }
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -2843,67 +2955,69 @@ body {
 </header>
 
   <main>
-    <section class="hero wrap" id="inicio">
  
-<div class="tvfp-apresentacao">
+<section class="hero wrap tvfp-hero-novo" id="inicio">
 
-  <div class="tvfp-marca-principal">
+  <!-- IMAGEM PRINCIPAL SOBRE O FUNDO -->
+  <div class="tvfp-banner-conteudo">
+
     <img
-      src="../public/logos/tvfp-sports.png"
-      alt="Equipe Esportiva TV Futebol de Poeira"
+      class="tvfp-imagem-apresentacao"
+      src="../public/logos/apresentacao-tvfp.png"
+      alt="TVFP Sports e Benates"
     >
 
-     <div class="tvfp-bene">
-    <img
-      src="../public/logos/foto-bene.png"
-      alt="Bena - TVFP Sports"
-    >
-
+    <!-- WHATSAPP DO BENATES -->
     <a
+      class="tvfp-whatsapp-banner"
       href="https://wa.me/5588999827774"
       target="_blank"
-      rel="noopener"
-      class="tvfp-whatsapp-bene"
-    >
-      <span>🟢 WhatsApp</span>
+      rel="noopener">
+      <span>🟢 WHATSAPP</span>
       <strong>(88) 99982-7774</strong>
     </a>
-  </div>
 
-</div>
-
+    <!-- TEXTOS -->
+    <div class="tvfp-banner-textos">
       <div class="eyebrow">A CASA DO FUTEBOL AMADOR</div>
       <h1>TVFP SPORTS</h1>
-      <p>Transmissões, jogos completos, gols, pênaltis e os grandes momentos do futebol de poeira. Acompanhe a nossa cobertura esportiva.</p>
- <div class="hero-actions">
+      <p>
+        Transmissões, jogos completos, gols, pênaltis
+        e os grandes momentos do futebol de poeira.
+      </p>
+    </div>
 
-  <a class="btn"
-     href="https://www.youtube.com/@tvfpsports_futpoeira"
-     target="_blank"
-     rel="noopener">
-    INSCREVA-SE NO CANAL
-  </a>
+    <!-- BOTÕES FUNCIONAIS -->
+    <div class="hero-actions">
 
-  <a class="btn secondary"
-     href="https://bidgeralfutebolamador.vercel.app/">
-    ACESSAR O BID
-  </a>
+      <a class="btn"
+         href="https://www.youtube.com/@tvfpsports_futpoeira"
+         target="_blank"
+         rel="noopener">
+        INSCREVA-SE NO CANAL
+      </a>
 
-  <button type="button"
-          class="btn module-prof"
-          id="btnFutebolProfissional">
-    ⚽ FUTEBOL PROFISSIONAL
-  </button>
+      <a class="btn secondary"
+         href="https://bidgeralfutebolamador.vercel.app/">
+        ACESSAR O BID
+      </a>
 
-  <button type="button"
-          class="btn module-tvfp"
-          id="btnTVFPSports">
-    📺 TVFP SPORTS
-  </button>
+      <button type="button"
+              class="btn module-prof"
+              id="btnFutebolProfissional">
+        ⚽ FUTEBOL PROFISSIONAL
+      </button>
 
- </div>
+      <button type="button"
+              class="btn module-tvfp"
+              id="btnTVFPSports">
+        📺 TVFP SPORTS
+      </button>
 
-    </section>
+    </div>
+
+  </div>
+</section>
 
     <!-- ÁREA INTERNA DOS MÓDULOS TVFP -->
     <section class="wrap" id="moduloInternoTVFP" style="display:none">
