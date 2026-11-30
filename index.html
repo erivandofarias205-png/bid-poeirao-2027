@@ -25377,25 +25377,53 @@ supabaseClient
 })();
 </script>
 
+
 <script>
-/* ABERTURA DIRETA DOS MÓDULOS PELA TVFP */
+/* ABRIR SOMENTE O PAINEL SOLICITADO PELA TVFP */
 document.addEventListener('DOMContentLoaded', function () {
-  const parametros = new URLSearchParams(window.location.search);
-  const modulo = (parametros.get('modulo') || '').toLowerCase();
+  const modulo = new URLSearchParams(location.search)
+    .get('modulo')?.toLowerCase();
 
-  if (modulo === 'profissional') {
-    if (typeof showTab === 'function') {
-      showTab('profissional');
-    }
+  if (!['profissional', 'tvfp'].includes(modulo)) return;
+
+  if (typeof showTab !== 'function') {
+    console.error('Função showTab não encontrada.');
+    return;
   }
 
-  if (modulo === 'tvfp') {
-    if (typeof showTab === 'function') {
-      showTab('tvfp');
-    }
+  showTab(modulo);
+
+  const painel = document.getElementById(modulo + 'View');
+
+  if (!painel) {
+    console.error('Painel não encontrado:', modulo);
+    return;
   }
+
+  painel.classList.remove('hidden');
+
+  /* Oculta os elementos irmãos e preserva somente
+     o caminho até o painel solicitado. */
+  let atual = painel;
+
+  while (atual && atual !== document.body) {
+    const pai = atual.parentElement;
+    if (!pai) break;
+
+    Array.from(pai.children).forEach(elemento => {
+      if (elemento !== atual) {
+        elemento.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    atual = pai;
+  }
+
+  document.body.style.margin = '0';
+  document.body.style.padding = '8px';
 });
 </script>
+
 
 </body>
 </html>
