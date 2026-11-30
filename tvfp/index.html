@@ -66,6 +66,38 @@
     flex-basis: 260px !important;
   }
 }
+/* FAIXAS TVFP — LARGURA QUASE TOTAL DA PÁGINA */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  width: 96vw !important;
+  max-width: 1600px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* ÁREA DAS IMAGENS */
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100% !important;
+  overflow: hidden !important;
+}
+
+/* IMAGENS DAS DUAS FAIXAS */
+#trilhoProximasTransmissoesTVFP,
+#trilhoPatrocinadoresTVFP {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #painelProximasTransmissoesTVFP,
+  #painelPatrocinadoresTVFP {
+    width: 96vw !important;
+  }
+}
 
 <style>
 /* FAIXAS TVFP — IMAGENS NO FORMATO 7:4 */
