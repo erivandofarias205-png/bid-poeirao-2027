@@ -113,6 +113,35 @@ a{color:inherit;text-decoration:none}
   background:linear-gradient(135deg,#17477c,#0b2850);
   color:#fff;border:1px solid #6c91bd;margin-left:8px
 }
+    /* BOTÕES DE ACESSO PRINCIPAL */
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:4px;
+}
+
+.hero-actions .btn{
+  margin:0;
+  cursor:pointer;
+}
+
+/* FUTEBOL PROFISSIONAL */
+.btn.module-prof{
+  background:linear-gradient(135deg,#21864a,#0b542d);
+  color:#fff;
+  border:1px solid #67c58a;
+}
+
+/* TVFP SPORTS */
+.btn.module-tvfp{
+  background:linear-gradient(135deg,#ffe18a,#d69b22);
+  color:#07172e;
+  border:1px solid #ffe18a;
+}
+    
 section{padding:28px 0 42px}
 .section-head{
   display:flex;align-items:end;justify-content:space-between;
@@ -280,13 +309,53 @@ section{padding:28px 0 42px}
       <div class="eyebrow">A CASA DO FUTEBOL AMADOR</div>
       <h1>TVFP SPORTS</h1>
       <p>Transmissões, jogos completos, gols, pênaltis e os grandes momentos do futebol de poeira. Acompanhe a nossa cobertura esportiva.</p>
-      <a class="btn" href="https://www.youtube.com/@tvfpsports_futpoeira" target="_blank" rel="noopener">INSCREVA-SE NO CANAL</a>
+ <div class="hero-actions">
 
-<a class="btn secondary" href="https://bidgeralfutebolamador.vercel.app/">
-  ACESSAR O BID
-</a>
+  <a class="btn"
+     href="https://www.youtube.com/@tvfpsports_futpoeira"
+     target="_blank"
+     rel="noopener">
+    INSCREVA-SE NO CANAL
+  </a>
+
+  <a class="btn secondary"
+     href="https://bidgeralfutebolamador.vercel.app/">
+    ACESSAR O BID
+  </a>
+
+  <button type="button"
+          class="btn module-prof"
+          id="btnFutebolProfissional">
+    ⚽ FUTEBOL PROFISSIONAL
+  </button>
+
+  <button type="button"
+          class="btn module-tvfp"
+          id="btnTVFPSports">
+    📺 TVFP SPORTS
+  </button>
+
+ </div>
 
     </section>
+
+    <!-- ÁREA INTERNA DOS MÓDULOS TVFP -->
+    <section class="wrap" id="moduloInternoTVFP" style="display:none">
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+        <h2 id="tituloModuloTVFP" style="color:#f2c14e;margin:0">
+          MÓDULO TVFP
+        </h2>
+
+        <button type="button" id="btnVoltarTVFP" class="btn">
+          ← VOLTAR À TVFP
+        </button>
+      </div>
+
+      <div id="conteudoModuloTVFP"></div>
+
+    </section>
+
     <section class="wrap" id="ao-vivo">
       <div class="section-head"><div><h2>TVFP AO VIVO / REPLAYS</h2><div class="goldline"></div><p>Player do canal com acesso às transmissões e aos vídeos publicados.</p></div></div>
       <div class="livebox"><div class="ratio"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUQNahqcqXTnqt74EekvRQow" title="Vídeos da TVFP SPORTS no YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="live-caption"><strong>CANAL TVFP SPORTS</strong><span>Selecione um vídeo na lista do player para assistir.</span></div></div>
@@ -1367,6 +1436,86 @@ if ('serviceWorker' in navigator) {
   });
 })();
 </script>
+  <script>
+(function () {
+  const btnProfissional = document.getElementById('btnFutebolProfissional');
+  const btnTVFP = document.getElementById('btnTVFPSports');
+  const btnVoltar = document.getElementById('btnVoltarTVFP');
+
+  const area = document.getElementById('moduloInternoTVFP');
+  const titulo = document.getElementById('tituloModuloTVFP');
+  const conteudo = document.getElementById('conteudoModuloTVFP');
+
+  if (!area || !titulo || !conteudo) {
+    console.error('Área interna dos módulos TVFP não encontrada.');
+    return;
+  }
+
+  const secoesPrincipais = [
+    document.getElementById('inicio'),
+    document.getElementById('ao-vivo'),
+    document.getElementById('videos'),
+    document.getElementById('categorias'),
+    document.getElementById('sobre')
+  ];
+
+  function abrirModulo(nome) {
+    secoesPrincipais.forEach(secao => {
+      if (secao) secao.style.display = 'none';
+    });
+
+    area.style.display = 'block';
+
+    if (nome === 'profissional') {
+      titulo.textContent = '⚽ FUTEBOL PROFISSIONAL';
+
+      conteudo.innerHTML = `
+        <div class="about">
+          <h3>FUTEBOL PROFISSIONAL</h3>
+          <p>Área de jogos e competições do futebol profissional.</p>
+          <p>Preparando a integração do módulo.</p>
+        </div>
+      `;
+    }
+
+    if (nome === 'tvfp') {
+      titulo.textContent = '📺 TVFP SPORTS';
+
+      conteudo.innerHTML = `
+        <div class="about">
+          <h3>ELEIÇÕES E DESTAQUES TVFP SPORTS</h3>
+          <p>Área de votações e destaques administrados pelo BID.</p>
+          <p>Preparando a integração do módulo.</p>
+        </div>
+      `;
+    }
+
+    area.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function voltarInicio() {
+    area.style.display = 'none';
+
+    secoesPrincipais.forEach(secao => {
+      if (secao) secao.style.display = '';
+    });
+
+    document.getElementById('inicio')?.scrollIntoView({
+      behavior: 'smooth'
+    });
+  }
+
+  btnProfissional?.addEventListener('click', function () {
+    abrirModulo('profissional');
+  });
+
+  btnTVFP?.addEventListener('click', function () {
+    abrirModulo('tvfp');
+  });
+
+  btnVoltar?.addEventListener('click', voltarInicio);
+})();
+  </script>
 </body>
 </html>
 
