@@ -25494,5 +25494,77 @@ header .brand-title-wrap {
 }
 </style>
 
+<style id="bid-cabecalho-curvas-tvfp">
+/* ETAPA 1 - CABECALHO ESPORTIVO COM CURVAS */
+
+header {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background: #030711 !important;
+  border: 0 !important;
+  padding: 22px 0 32px !important;
+  box-shadow: 0 12px 30px #000 !important;
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -35px -5% 0;
+  background:
+    radial-gradient(ellipse at 20% 100%,
+      #087cff 0%, transparent 48%),
+    radial-gradient(ellipse at 80% 100%,
+      #0756b8 0%, transparent 45%),
+    linear-gradient(110deg,
+      #02040a, #071b43 50%, #02040a);
+  border-radius: 0 0 50% 50% / 0 0 28% 28%;
+  border-bottom: 3px solid #d6ad36;
+  box-shadow: 0 8px 24px #006eff55;
+}
+
+header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -10%;
+  bottom: -42px;
+  width: 120%;
+  height: 65px;
+  border-top: 3px solid #d6ad36;
+  border-radius: 50%;
+  box-shadow: 0 -5px 15px #087cff66;
+  pointer-events: none;
+}
+
+header .wrap {
+  position: relative !important;
+  z-index: 2 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+header .brand {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+header .logo {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
+  object-fit: contain !important;
+}
+
+header h1 {
+  color: #f5e5ad !important;
+  text-shadow: 0 2px 15px #087cff88 !important;
+}
+</style>
+
 </body>
 </html>
