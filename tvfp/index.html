@@ -1689,6 +1689,211 @@ body {
   width: max-content !important;
 }
 
+
+/* CABEÇALHO TVFP — AZUL, DOURADO E CURVAS */
+.tvfp-header-novo {
+  width: 100%;
+  min-height: 125px;
+  position: relative;
+  z-index: 1000;
+  background:
+    radial-gradient(ellipse at 50% 0%, #0755b5 0%, transparent 65%),
+    linear-gradient(180deg, #020b28 0%, #001b50 75%, #003b85 100%);
+  border-bottom: 4px solid #00aaff;
+  border-radius: 0 0 48% 48% / 0 0 22% 22%;
+  box-shadow: 0 8px 25px #00152f;
+  overflow: hidden;
+}
+
+.tvfp-header-interno {
+  width: 96%;
+  max-width: 1500px;
+  min-height: 112px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.tvfp-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: white;
+  flex-shrink: 0;
+}
+
+.tvfp-marca img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+}
+
+.tvfp-marca span {
+  display: flex;
+  flex-direction: column;
+}
+
+.tvfp-marca strong {
+  font-size: 30px;
+  font-weight: 900;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.tvfp-marca small {
+  font-size: 13px;
+  letter-spacing: 3px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.tvfp-menu-novo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 0;
+}
+
+.tvfp-menu-novo a {
+  min-width: 105px;
+  padding: 8px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: white;
+  text-decoration: none;
+  border-right: 1px solid #52709d;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tvfp-menu-novo a span {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.tvfp-menu-novo a:hover {
+  color: #ffd33d;
+}
+
+.tvfp-acoes-menu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.tvfp-btn-admin,
+.tvfp-btn-app {
+  padding: 15px 20px;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tvfp-btn-admin {
+  color: #111;
+  background: linear-gradient(180deg, #ffe77a, #e9a900);
+  border: 2px solid #ffdc45;
+}
+
+.tvfp-btn-app {
+  color: white;
+  background: linear-gradient(180deg, #0879ed, #003a9d);
+  border: 2px solid #42baff;
+}
+
+/* CURVAS DECORATIVAS */
+.tvfp-header-novo::before,
+.tvfp-header-novo::after {
+  content: "";
+  position: absolute;
+  width: 38%;
+  height: 45px;
+  bottom: -22px;
+  border-top: 5px solid #e9b52c;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tvfp-header-novo::before {
+  left: -5%;
+  transform: rotate(7deg);
+}
+
+.tvfp-header-novo::after {
+  right: -5%;
+  transform: rotate(-7deg);
+}
+
+/* ADAPTAÇÃO PARA CELULAR E APP */
+@media (max-width: 900px) {
+  .tvfp-header-interno {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 12px 0 18px;
+    gap: 12px;
+  }
+
+  .tvfp-marca {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tvfp-menu-novo {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .tvfp-menu-novo a {
+    min-width: auto;
+    flex: 1;
+    padding: 8px 5px;
+    font-size: 10px;
+  }
+
+  .tvfp-menu-novo a span {
+    font-size: 23px;
+  }
+
+  .tvfp-acoes-menu {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .tvfp-marca img {
+    width: 55px;
+    height: 55px;
+  }
+
+  .tvfp-marca strong {
+    font-size: 23px;
+  }
+
+  .tvfp-marca small {
+    font-size: 10px;
+  }
+
+  .tvfp-btn-admin,
+  .tvfp-btn-app {
+    padding: 11px 12px;
+    font-size: 10px;
+  }
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
