@@ -689,6 +689,94 @@ body {
   background: #FFFFFF;
 }
 
+/* ENQUADRAMENTO COMPLETO DA TVFP */
+#ao-vivo .livebox {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+#ao-vivo .ratio {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+#ao-vivo .ratio iframe {
+  width: 100%;
+  height: 100%;
+}
+
+#videos .videos {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* CELULAR */
+@media (max-width: 700px) {
+  #ao-vivo .livebox,
+  #videos .videos {
+    width: 100%;
+  }
+}
+/* PAINÉIS DE TRANSMISSÕES E COLABORADORES */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  width: 100%;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+#faixaProximasTransmissoesTVFP,
+#faixaPatrocinadoresTVFP {
+  width: 100%;
+  min-height: 100px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+#trilhoProximasTransmissoesTVFP img,
+#trilhoPatrocinadoresTVFP img {
+  width: 200px;
+  height: 100px;
+  flex: 0 0 200px;
+  object-fit: contain;
+}
+/* LARGURA DAS FAIXAS TVFP */
+#painelProximasTransmissoesTVFP,
+#painelPatrocinadoresTVFP {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* PLAYER E VÍDEOS NO MESMO ENQUADRAMENTO */
+#ao-vivo .livebox,
+#videos .videos {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+#ao-vivo .ratio {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+#ao-vivo .ratio iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -1559,22 +1647,13 @@ desenharSimbolo(ctx, simboloCompeticao, 535, 55, 120, 120);
       0.10
     );
 
-    // CONFERÊNCIA DOS TITULARES
-    if (dados.length !== 11) {
-      alert('Cadastre exatamente 11 titulares para gerar a escalação.');
-      return;
-    }
+  // CONFERÊNCIA DOS TITULARES
+if (dados.length !== 11) {
+  alert('Cadastre exatamente 11 titulares para gerar a escalação.');
+  return;
+}
 
-    // NUMERAÇÃO DE 1 A 11
-    dados.sort((a, b) => Number(a.numero) - Number(b.numero));
-
-    const numeros = dados.map(j => Number(j.numero));
-
-    if (
-      numeros.some(n => !Number.isInteger(n) || n < 1 || n > 11) ||
-      new Set(numeros).size !== 11
-    ) {
-      // NUMERAÇÃO LIVRE DOS JOGADORES
+// NUMERAÇÃO LIVRE DOS JOGADORES
 dados.sort((a, b) => Number(a.numero) - Number(b.numero));
 
 const numeros = dados.map(j => Number(j.numero));
