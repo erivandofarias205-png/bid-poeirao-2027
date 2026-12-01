@@ -26398,5 +26398,58 @@ header h1 {
 }
 </style>
 
+<style id="tvfp-sponsors-full-width">
+/* PATROCINADORES - FAIXA DE PONTA A PONTA */
+
+#tvfp-sponsors {
+  position: relative !important;
+  width: 100vw !important;
+  max-width: none !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
+  box-sizing: border-box !important;
+  border-radius: 0 !important;
+  padding: 22px 2% !important;
+  overflow: hidden !important;
+}
+
+/* TÍTULO */
+#tvfp-sponsors h2 {
+  text-align: center !important;
+  width: 100% !important;
+}
+
+/* FAIXA DOS ANÚNCIOS */
+#tvfp-sponsors .sponsors-row {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 12px !important;
+  padding: 5px 0 12px !important;
+}
+
+/* MANTER OS ANÚNCIOS PROPORCIONAIS */
+#tvfp-sponsors .sponsors-row > * {
+  flex: 0 0 230px !important;
+  max-width: 230px !important;
+}
+
+/* CELULAR */
+@media (max-width: 600px) {
+  #tvfp-sponsors {
+    padding: 18px 10px !important;
+  }
+
+  #tvfp-sponsors .sponsors-row > * {
+    flex-basis: 190px !important;
+    max-width: 190px !important;
+  }
+}
+</style>
+
 </body>
 </html>
