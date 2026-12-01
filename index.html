@@ -9880,9 +9880,358 @@ details.panel[open] > summary.ph::after {
   }
 }
 </style>
-<section aria-label="Patrocinadores" id="tvfp-sponsors">
+<footer class="tvfp-contact-footer tvfp-footer-luxury" id="tvfp-contact-footer">
 <h2>Patrocinadores</h2>
 <div class="sponsors-row" id="sponsorsTrack"></div>
+
+/* =========================================
+   TVFP FOOTER LUXURY - CURVAS PREMIUM
+========================================= */
+
+#tvfp-contact-footer.tvfp-footer-luxury {
+  position: relative !important;
+  isolation: isolate;
+  width: 100vw !important;
+  max-width: none !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
+  margin-top: 65px !important;
+  padding: 65px 3% 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 50% 55%, #174b27 0%, transparent 55%),
+    linear-gradient(145deg, #020402, #071b0d 48%, #010301) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 -15px 45px #000b;
+}
+
+/* CURVA SUPERIOR DOURADA */
+
+#tvfp-contact-footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 120%;
+  height: 180px;
+  left: -10%;
+  top: -125px;
+  border-radius: 50%;
+  border-bottom: 5px solid #e5bd49;
+  box-shadow:
+    0 8px 12px #d6a72e55,
+    0 15px 25px #000;
+}
+
+/* ONDAS INFERIORES */
+
+#tvfp-contact-footer::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -15%;
+  bottom: -160px;
+  width: 130%;
+  height: 260px;
+  border-radius: 50%;
+  border-top: 4px solid #e8c14e;
+  background:
+    linear-gradient(170deg, #164a27, #061509 65%, #020402);
+  box-shadow: 0 -8px 20px #d6ad3630;
+}
+
+/* ONDAS DECORATIVAS */
+
+#tvfp-contact-footer .tvfp-footer-main {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1.2fr 1fr 1.15fr;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 1550px;
+  margin: 35px auto;
+}
+
+#tvfp-contact-footer .tvfp-footer-main::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -30px -20px;
+  border-top: 2px solid #d9ad39;
+  border-bottom: 2px solid #d9ad39;
+  border-radius: 48% 52% 12% 15%;
+  background: linear-gradient(110deg,
+    #030403,
+    #102e18 45%,
+    #030403);
+  box-shadow: 0 0 30px #0009;
+}
+
+/* MARCA BID */
+
+#tvfp-contact-footer .tvfp-footer-bid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+#tvfp-contact-footer .tvfp-footer-bid img {
+  width: 100%;
+  max-width: 260px;
+  height: 125px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 12px #d9ad3980);
+}
+
+#tvfp-contact-footer .tvfp-footer-bid strong {
+  color: #f5d36a;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+#tvfp-contact-footer .tvfp-footer-bid a {
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+  border: 2px solid #d6ad36;
+  border-radius: 30px;
+  padding: 10px 15px;
+  background: #080b07;
+}
+
+/* NAVEGAÇÃO E INSTITUCIONAL */
+
+#tvfp-contact-footer .tvfp-footer-navigation,
+#tvfp-contact-footer .tvfp-footer-institutional,
+#tvfp-contact-footer .tvfp-footer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#tvfp-contact-footer .tvfp-footer-navigation h3,
+#tvfp-contact-footer .tvfp-footer-institutional h3,
+#tvfp-contact-footer .tvfp-footer-social h3 {
+  color: #f5d36a;
+  font-size: 17px;
+  margin: 0 0 5px;
+  border-left: 5px solid #e4b936;
+  padding-left: 10px;
+}
+
+#tvfp-contact-footer .tvfp-footer-navigation a,
+#tvfp-contact-footer .tvfp-footer-institutional a {
+  color: #fff !important;
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 600;
+  transition: .2s;
+}
+
+#tvfp-contact-footer .tvfp-footer-navigation a:hover,
+#tvfp-contact-footer .tvfp-footer-institutional a:hover {
+  color: #f5d36a !important;
+  transform: translateX(4px);
+}
+
+/* LOGO CENTRAL TVFP */
+
+#tvfp-contact-footer .tvfp-footer-center-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#tvfp-contact-footer .tvfp-footer-center-logo img {
+  width: 100%;
+  max-width: 225px;
+  height: 210px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 15px #d6ad3670);
+}
+
+/* REDES SOCIAIS */
+
+#tvfp-contact-footer .tvfp-social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#tvfp-contact-footer .tvfp-social-icons a {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+  color: #080808 !important;
+  background: linear-gradient(145deg, #ffe37b, #c18a19);
+  font-size: 20px;
+  font-weight: 1000;
+  text-decoration: none;
+  box-shadow: 0 3px 10px #0008;
+}
+
+#tvfp-contact-footer .tvfp-footer-social > strong {
+  color: #f5d36a;
+  font-size: 16px;
+}
+
+/* CONTATOS SUPERIORES */
+
+#tvfp-contact-footer .tvfp-footer-top-contacts {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  flex-wrap: wrap;
+  margin: 0 auto 30px;
+}
+
+#tvfp-contact-footer .tvfp-footer-top-contacts > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 25px;
+  border: 2px solid #d6ad36;
+  border-radius: 45px;
+  background: linear-gradient(120deg, #050705, #142c17);
+  color: white !important;
+  text-decoration: none !important;
+  box-shadow: 0 0 15px #d6ad3630;
+}
+
+#tvfp-contact-footer .tvfp-footer-top-contacts > a > span {
+  font-size: 27px;
+}
+
+#tvfp-contact-footer .tvfp-footer-top-contacts div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#tvfp-contact-footer .tvfp-footer-top-contacts strong {
+  color: #f5d36a;
+  font-size: 14px;
+}
+
+#tvfp-contact-footer .tvfp-footer-top-contacts b {
+  font-size: 17px;
+}
+
+/* FAIXA FINAL */
+
+#tvfp-contact-footer .tvfp-footer-copyright {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 35px;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 24px 10px;
+  margin-top: 35px;
+  border-top: 2px solid #d6ad36;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+#tvfp-contact-footer .tvfp-footer-copyright span:last-child {
+  color: #f5d36a;
+}
+
+/* TABLETS */
+
+@media(max-width: 1000px) {
+  #tvfp-contact-footer .tvfp-footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 35px;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-center-logo {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+/* CELULARES */
+
+@media(max-width: 600px) {
+  #tvfp-contact-footer.tvfp-footer-luxury {
+    padding: 55px 18px 0 !important;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-top-contacts {
+    gap: 12px;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-top-contacts > a {
+    width: 100%;
+    justify-content: center;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 15px;
+    margin: 45px auto;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-main::before {
+    inset: -20px -8px;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-center-logo {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-center-logo img {
+    height: 155px;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-bid {
+    grid-column: 1 / -1;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-bid img {
+    height: 110px;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-navigation h3,
+  #tvfp-contact-footer .tvfp-footer-institutional h3,
+  #tvfp-contact-footer .tvfp-footer-social h3 {
+    font-size: 13px;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-navigation a,
+  #tvfp-contact-footer .tvfp-footer-institutional a {
+    font-size: 11px;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-social {
+    grid-column: 1 / -1;
+    align-items: center;
+  }
+
+  #tvfp-contact-footer .tvfp-footer-copyright {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+}
+
 </section>
 
 
@@ -10145,60 +10494,78 @@ details.panel[open] > summary.ph::after {
 </style>
 
 
-<footer class="tvfp-contact-footer" id="tvfp-contact-footer">
 
-  <div class="footer-wave-top"></div>
+<footer id="tvfp-contact-footer" class="tvfp-footer-luxury">
 
-  <div class="tvfp-footer-inner">
+  <div class="tvfp-footer-top-contacts">
 
-    <div class="tvfp-footer-brand">
-      <img
-        src="/logos/logo-bid.png"
-        alt="BID Futebol Amador"
-        class="tvfp-footer-main-logo"
-      >
-      <span>BID GERAL FUTEBOL AMADOR</span>
-      <small>SEU CAMPEONATO EM BOAS MÃOS!</small>
+    <a href="https://wa.me/5588996623259" target="_blank" rel="noopener noreferrer">
+      <span>🟢</span>
+      <div>
+        <strong>ERIVANDO FARIAS</strong>
+        <b>(88) 99662-3259</b>
+      </div>
+    </a>
+
+    <a href="https://wa.me/5588999827774" target="_blank" rel="noopener noreferrer">
+      <span>🟢</span>
+      <div>
+        <strong>BENARTES</strong>
+        <b>(88) 99982-7774</b>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="tvfp-footer-main">
+
+    <div class="tvfp-footer-bid">
+      <img src="/logos/logo-bid.png" alt="BID Futebol Amador">
+      <strong>SEU CAMPEONATO EM BOAS MÃOS!</strong>
+      <a href="https://bidfutebolamador.com.br">
+        www.bidfutebolamador.com.br
+      </a>
     </div>
 
-    <div class="tvfp-footer-grid">
-
-      <section class="tvfp-contact-card">
-        <div class="footer-contact-icon">EF</div>
-        <div class="tvfp-contact-copy">
-          <h3>ERIVANDO FARIAS CREATION</h3>
-          <p>DESIGN · SISTEMAS · ESPORTES</p>
-          <a href="https://wa.me/5588996623259"
-             target="_blank"
-             rel="noopener noreferrer">
-            🟢 WHATSAPP: (88) 99662-3259
-          </a>
-        </div>
-      </section>
-
-      <section class="tvfp-contact-card">
-        <div class="footer-contact-icon">TV</div>
-        <div class="tvfp-contact-copy">
-          <h3>BENARTES</h3>
-          <p>TV FUTEBOL DE POEIRA · SANTANA DO ACARAÚ - CE</p>
-          <a href="https://wa.me/5588999827774"
-             target="_blank"
-             rel="noopener noreferrer">
-            🟢 WHATSAPP: (88) 99982-7774
-          </a>
-        </div>
-      </section>
-
+    <div class="tvfp-footer-navigation">
+      <h3>NAVEGAÇÃO</h3>
+      <a href="#inicio">⌂ Início</a>
+      <a href="#competicoes">🏆 Competições</a>
+      <a href="#jogos">▦ Jogos</a>
+      <a href="#equipes">⚽ Equipes</a>
+      <a href="#atletas">♟ Atletas</a>
+      <a href="#videos">▶ Vídeos</a>
     </div>
 
-    <div class="tvfp-footer-bottom">
-      © 2026 TVFP SPORTS · BID FUTEBOL AMADOR
-      <span>SANTANA DO ACARAÚ – CE</span>
+    <div class="tvfp-footer-center-logo">
+      <img src="/logos/tvfp-sports.png" alt="TVFP Sports Poeirão">
+    </div>
+
+    <div class="tvfp-footer-institutional">
+      <h3>INSTITUCIONAL</h3>
+      <a href="#sobre">▤ Sobre a TVFP</a>
+      <a href="#parceiros">✧ Parceiros</a>
+      <a href="#apoiadores">🤝 Apoiadores</a>
+      <a href="#contato">✉ Contato</a>
+    </div>
+
+    <div class="tvfp-footer-social">
+      <h3>SIGA A TVFP</h3>
+      <div class="tvfp-social-icons">
+        <a href="https://www.youtube.com/@TVFPsports" target="_blank" rel="noopener noreferrer">▶</a>
+        <a href="https://www.instagram.com/tvfpsports" target="_blank" rel="noopener noreferrer">◎</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">f</a>
+        <a href="https://wa.me/5588999827774" target="_blank" rel="noopener noreferrer">☏</a>
+      </div>
+      <strong>@TVFPsports</strong>
     </div>
 
   </div>
 
-  <div class="footer-wave-bottom"></div>
+  <div class="tvfp-footer-copyright">
+    <span>© 2026 TVFP SPORTS. Todos os direitos reservados.</span>
+    <span>📍 SANTANA DO ACARAÚ – CE</span>
+  </div>
 
 </footer>
 <script>
