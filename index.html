@@ -2313,15 +2313,16 @@ padding: 0 !important;
 </head>
   <body>
 
+
 <style>
   header.bid-image-header {
-    margin-top: -5px !important;
     position: relative;
-    width: 100%;
-    margin: 0;
+    width: 50%;
+    max-width: 900px;
+    margin: 0 auto;
     padding: 0;
     overflow: hidden;
-    background: #000;
+    background: transparent;
     line-height: 0;
   }
 
@@ -2329,6 +2330,8 @@ padding: 0 !important;
     display: block;
     width: 100%;
     height: auto;
+    margin: 0;
+    object-fit: contain;
   }
 
   #openAdminLoginSide {
@@ -2342,6 +2345,12 @@ padding: 0 !important;
     border: 0 !important;
     cursor: pointer;
     z-index: 10;
+  }
+
+  @media (max-width: 600px) {
+    header.bid-image-header {
+      width: 96%;
+    }
   }
 </style>
 
