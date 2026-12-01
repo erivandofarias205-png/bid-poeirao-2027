@@ -10359,53 +10359,279 @@ details.panel[open] > summary.ph::after {
   }
 }
 
+/* ======================================
+   TVFP SPORTS - CONTATOS GOLD PREMIUM
+====================================== */
+
+#tvfp-contact-footer .tvfp-footer-top-contacts {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  flex-wrap: wrap !important;
+  gap: 18px !important;
+  margin: 0 auto 38px !important;
+}
+
+#tvfp-contact-footer .tvfp-contact-showcase {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  width: 410px;
+  max-width: 100%;
+  min-height: 132px;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid #bd983e;
+  border-radius: 24px 8px 24px 8px;
+  background:
+    radial-gradient(ellipse at 0% 50%, #d6ad361b, transparent 55%),
+    linear-gradient(125deg,#090b09,#111810 65%,#050705);
+  box-shadow:
+    0 12px 30px #0009,
+    inset 0 0 20px #d6ad360c;
+  transition: .35s ease;
+}
+
+#tvfp-contact-footer .tvfp-contact-showcase::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  width: 75px;
+  height: 2px;
+  background: linear-gradient(90deg,#fff0a6,#b58a28,transparent);
+}
+
+#tvfp-contact-footer .tvfp-contact-showcase:hover {
+  transform: translateY(-5px);
+  border-color: #ffe29a;
+  box-shadow: 0 12px 35px #d6ad3630;
+}
+
+#tvfp-contact-footer .tvfp-contact-logo {
+  width: 91px;
+  height: 91px;
+  min-width: 91px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  border: 2px solid #d6ad36;
+  background: radial-gradient(circle,#25251b,#050605 75%);
+  box-shadow: 0 0 20px #d6ad3630;
+  overflow: hidden;
+}
+
+#tvfp-contact-footer .tvfp-contact-logo img {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+  display: block;
+}
+
+#tvfp-contact-footer .tvfp-contact-details {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+#tvfp-contact-footer .tvfp-contact-label {
+  color: #d6ad36;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+#tvfp-contact-footer .tvfp-contact-details h3 {
+  color: #fff0b0;
+  font-size: 17px;
+  font-weight: 1000;
+  letter-spacing: .5px;
+  margin: 0;
+}
+
+#tvfp-contact-footer .tvfp-contact-details p {
+  color: #c6c6c6;
+  font-size: 9px;
+  font-weight: 700;
+  margin: 0 0 5px;
+}
+
+#tvfp-contact-footer .tvfp-contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  font-size: 12px;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+#tvfp-contact-footer .tvfp-contact-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #20c66b;
+  color: white;
+  font-size: 9px;
+  font-weight: 1000;
+  box-shadow: 0 0 12px #20c66b55;
+}
+
+#tvfp-contact-footer .tvfp-contact-number {
+  position: absolute;
+  right: 12px;
+  bottom: 5px;
+  color: #d6ad36;
+  opacity: .12;
+  font-size: 45px;
+  font-weight: 1000;
+}
+
+#tvfp-contact-footer .tvfp-contact-networks {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin-top: 8px;
+}
+
+#tvfp-contact-footer .tvfp-contact-networks > span {
+  color: #d6ad36;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+#tvfp-contact-footer .tvfp-contact-networks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border: 1px solid #9d7e32;
+  border-radius: 30px;
+  background: #090d09;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: .3s ease;
+}
+
+#tvfp-contact-footer .tvfp-contact-networks a:hover {
+  background: linear-gradient(120deg,#b58a28,#f5d77d);
+  color: #080808;
+}
+
+#tvfp-contact-footer .tvfp-contact-networks a b {
+  font-size: 17px;
+  color: #e7c45e;
+}
+
+@media(max-width:600px) {
+  #tvfp-contact-footer .tvfp-contact-showcase {
+    width: 100%;
+    padding: 15px;
+    gap: 12px;
+  }
+
+  #tvfp-contact-footer .tvfp-contact-logo {
+    width: 69px;
+    height: 69px;
+    min-width: 69px;
+  }
+
+  #tvfp-contact-footer .tvfp-contact-details h3 {
+    font-size: 14px;
+  }
+
+  #tvfp-contact-footer .tvfp-contact-networks {
+    gap: 9px;
+  }
+}
+
 </style>
 
 
 <footer id="tvfp-contact-footer" class="tvfp-footer-luxury">
 
   
+
 <div class="tvfp-footer-top-contacts">
 
-  <a class="tvfp-contact-premium"
-     href="https://wa.me/5588996623259"
-     target="_blank"
-     rel="noopener noreferrer">
+  <!-- ERIVANDO FARIAS -->
+  <article class="tvfp-contact-showcase">
 
-    <div class="tvfp-contact-avatar">EF</div>
-
-    <div class="tvfp-contact-info">
-      <small>DESIGN · SISTEMAS · ESPORTES</small>
-      <strong>ERIVANDO FARIAS</strong>
-      <span>(88) 99662-3259</span>
+    <div class="tvfp-contact-logo">
+      <img src="/logos/tvfp-sports.png" alt="TVFP Sports">
     </div>
 
-    <div class="tvfp-contact-action">
-      <span>CHAMAR</span>
-      <b>WA</b>
+    <div class="tvfp-contact-details">
+      <span class="tvfp-contact-label">CRIAÇÃO · TECNOLOGIA · ESPORTES</span>
+      <h3>ERIVANDO FARIAS</h3>
+      <p>DESIGNER & DESENVOLVEDOR</p>
+
+      <div class="tvfp-contact-links">
+        <a href="https://wa.me/5588996623259"
+           target="_blank" rel="noopener noreferrer">
+          <span class="tvfp-contact-icon">WA</span>
+          (88) 99662-3259
+        </a>
+      </div>
     </div>
 
-  </a>
+    <div class="tvfp-contact-number">01</div>
+  </article>
 
-  <a class="tvfp-contact-premium"
-     href="https://wa.me/5588999827774"
-     target="_blank"
-     rel="noopener noreferrer">
+  <!-- BENARTES -->
+  <article class="tvfp-contact-showcase">
 
-    <div class="tvfp-contact-avatar">TV</div>
-
-    <div class="tvfp-contact-info">
-      <small>TV FUTEBOL DE POEIRA</small>
-      <strong>BENARTES</strong>
-      <span>(88) 99982-7774</span>
+    <div class="tvfp-contact-logo">
+      <img src="/logos/logo-bid.png" alt="BID Futebol Amador">
     </div>
 
-    <div class="tvfp-contact-action">
-      <span>CHAMAR</span>
-      <b>WA</b>
+    <div class="tvfp-contact-details">
+      <span class="tvfp-contact-label">TV FUTEBOL DE POEIRA</span>
+      <h3>BENARTES</h3>
+      <p>TVFP SPORTS · SANTANA DO ACARAÚ</p>
+
+      <div class="tvfp-contact-links">
+        <a href="https://wa.me/5588999827774"
+           target="_blank" rel="noopener noreferrer">
+          <span class="tvfp-contact-icon">WA</span>
+          (88) 99982-7774
+        </a>
+      </div>
     </div>
 
-  </a>
+    <div class="tvfp-contact-number">02</div>
+  </article>
+
+  <!-- REDES OFICIAIS -->
+  <div class="tvfp-contact-networks">
+    <span>ACOMPANHE A TVFP</span>
+
+    <a href="https://www.instagram.com/tvfpsports"
+       target="_blank" rel="noopener noreferrer">
+      <b>◎</b> INSTAGRAM
+    </a>
+
+    <a href="https://www.youtube.com/@TVFPsports"
+       target="_blank" rel="noopener noreferrer">
+      <b>▶</b> YOUTUBE
+    </a>
+  </div>
 
 </div>
 
