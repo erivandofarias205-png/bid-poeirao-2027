@@ -10564,76 +10564,31 @@ details.panel[open] > summary.ph::after {
 </style>
 
 
-<footer id="tvfp-contact-footer" class="tvfp-footer-luxury">
 
-  
+<footer id="tvfp-footer-image">
 
-<div class="tvfp-footer-top-contacts">
+  <img
+    src="/logos/rodape-tvfp.webp"
+    alt="Rodapé oficial TVFP Sports e BID Futebol Amador"
+  >
 
-  <!-- ERIVANDO FARIAS -->
-  <article class="tvfp-contact-showcase">
+  <!-- WhatsApp Erivando Farias -->
+  <a
+    class="tvfp-hotspot tvfp-whatsapp-erivando"
+    href="https://wa.me/5588996623259"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="WhatsApp Erivando Farias">
+  </a>
 
-    <div class="tvfp-contact-logo">
-      <img src="/logos/tvfp-sports.png" alt="TVFP Sports">
-    </div>
-
-    <div class="tvfp-contact-details">
-      <span class="tvfp-contact-label">CRIAÇÃO · TECNOLOGIA · ESPORTES</span>
-      <h3>ERIVANDO FARIAS</h3>
-      <p>DESIGNER & DESENVOLVEDOR</p>
-
-      <div class="tvfp-contact-links">
-        <a href="https://wa.me/5588996623259"
-           target="_blank" rel="noopener noreferrer">
-          <span class="tvfp-contact-icon">WA</span>
-          (88) 99662-3259
-        </a>
-      </div>
-    </div>
-
-    <div class="tvfp-contact-number">01</div>
-  </article>
-
-  <!-- BENARTES -->
-  <article class="tvfp-contact-showcase">
-
-    <div class="tvfp-contact-logo">
-      <img src="/logos/logo-bid.png" alt="BID Futebol Amador">
-    </div>
-
-    <div class="tvfp-contact-details">
-      <span class="tvfp-contact-label">TV FUTEBOL DE POEIRA</span>
-      <h3>BENARTES</h3>
-      <p>TVFP SPORTS · SANTANA DO ACARAÚ</p>
-
-      <div class="tvfp-contact-links">
-        <a href="https://wa.me/5588999827774"
-           target="_blank" rel="noopener noreferrer">
-          <span class="tvfp-contact-icon">WA</span>
-          (88) 99982-7774
-        </a>
-      </div>
-    </div>
-
-    <div class="tvfp-contact-number">02</div>
-  </article>
-
-  <!-- REDES OFICIAIS -->
-  <div class="tvfp-contact-networks">
-    <span>ACOMPANHE A TVFP</span>
-
-    <a href="https://www.instagram.com/tvfpsports"
-       target="_blank" rel="noopener noreferrer">
-      <b>◎</b> INSTAGRAM
-    </a>
-
-    <a href="https://www.youtube.com/@TVFPsports"
-       target="_blank" rel="noopener noreferrer">
-      <b>▶</b> YOUTUBE
-    </a>
-  </div>
-
-</div>
+  <!-- WhatsApp Benartes -->
+  <a
+    class="tvfp-hotspot tvfp-whatsapp-benartes"
+    href="https://wa.me/5588999827774"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="WhatsApp Benartes">
+  </a>
 
 </footer>
 <script>
@@ -26398,57 +26353,47 @@ header h1 {
 }
 </style>
 
-<style id="tvfp-sponsors-full-width">
-/* PATROCINADORES - FAIXA DE PONTA A PONTA */
-
-#tvfp-sponsors {
-  position: relative !important;
-  width: 100vw !important;
-  max-width: none !important;
-  margin-left: calc(50% - 50vw) !important;
-  margin-right: calc(50% - 50vw) !important;
-  box-sizing: border-box !important;
-  border-radius: 0 !important;
-  padding: 22px 2% !important;
-  overflow: hidden !important;
+#tvfp-footer-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+  overflow: hidden;
+  background: #001b08;
 }
 
-/* TÍTULO */
-#tvfp-sponsors h2 {
-  text-align: center !important;
-  width: 100% !important;
+#tvfp-footer-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-/* FAIXA DOS ANÚNCIOS */
-#tvfp-sponsors .sponsors-row {
-  width: 100% !important;
-  max-width: none !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  justify-content: flex-start !important;
-  flex-wrap: nowrap !important;
-  overflow-x: auto !important;
-  gap: 12px !important;
-  padding: 5px 0 12px !important;
+#tvfp-footer-image .tvfp-hotspot {
+  position: absolute;
+  z-index: 5;
+  top: 2%;
+  height: 20%;
+  display: block;
+  cursor: pointer;
+  border-radius: 50px;
 }
 
-/* MANTER OS ANÚNCIOS PROPORCIONAIS */
-#tvfp-sponsors .sponsors-row > * {
-  flex: 0 0 230px !important;
-  max-width: 230px !important;
+#tvfp-footer-image .tvfp-whatsapp-erivando {
+  left: 21.8%;
+  width: 26.8%;
 }
 
-/* CELULAR */
-@media (max-width: 600px) {
-  #tvfp-sponsors {
-    padding: 18px 10px !important;
-  }
-
-  #tvfp-sponsors .sponsors-row > * {
-    flex-basis: 190px !important;
-    max-width: 190px !important;
-  }
+#tvfp-footer-image .tvfp-whatsapp-benartes {
+  left: 52.1%;
+  width: 26.8%;
 }
+
 </style>
 
 </body>
