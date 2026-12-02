@@ -3398,6 +3398,109 @@ body {
 }
 
 
+/* =====================================
+   ESTÚDIO TVFP — PLACAR ELETRÔNICO
+===================================== */
+
+#tvfpPlacarEletronico {
+  width: 100%;
+  max-width: 950px;
+  margin: 20px auto !important;
+  padding: 22px !important;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, #171a1e, #08090b) !important;
+  border: 1px solid #c5a653 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 35px #0009, inset 0 0 20px #c5a65312;
+}
+
+#tvfpPlacarEletronico h3 {
+  color: #e6c66f !important;
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  margin-bottom: 22px !important;
+}
+
+#tvfpTimeCasa,
+#tvfpTimeVisitante {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 6px !important;
+  background: #202328;
+  color: #fff;
+  border: 1px solid #8f7841;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+#tvfpGolsCasa,
+#tvfpGolsVisitante {
+  font-size: clamp(48px, 9vw, 76px) !important;
+  font-weight: 900;
+  color: #f0cf72 !important;
+  text-shadow: 0 0 18px #d5ad4c55;
+  margin: 12px 0 !important;
+}
+
+#tvfpPlacarEletronico button {
+  min-height: 42px;
+  padding: 9px 17px;
+  border: 1px solid #c5a653;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #39332a, #171717);
+  color: #f4d783;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+#tvfpPlacarEletronico button:active {
+  transform: scale(.96);
+}
+
+#tvfpRelogioPlacar {
+  color: #fff !important;
+  font-family: Arial, sans-serif;
+  font-size: clamp(34px, 7vw, 48px) !important;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+#tvfpPeriodoPlacar {
+  color: #e6c66f !important;
+  letter-spacing: 1px;
+}
+
+#tvfpControlesPlacar {
+  gap: 10px !important;
+}
+
+@media (max-width: 520px) {
+  #tvfpPlacarEletronico {
+    padding: 13px !important;
+    border-radius: 13px !important;
+  }
+
+  #tvfpPlacarEletronico h3 {
+    font-size: 17px;
+  }
+
+  #tvfpTimeCasa,
+  #tvfpTimeVisitante {
+    font-size: 11px;
+    padding: 10px 3px !important;
+  }
+
+  #tvfpPlacarEletronico button {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+}
+
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -4296,6 +4399,18 @@ body {
         font-weight:900;
         margin-top:5px;
       ">00:00</div>
+      <div id="tvfpBotoesPeriodo" style="
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin-top:12px;
+">
+  <button type="button" data-periodo="1º TEMPO">1º TEMPO</button>
+  <button type="button" data-periodo="INTERVALO">INTERVALO</button>
+  <button type="button" data-periodo="2º TEMPO">2º TEMPO</button>
+  <button type="button" data-periodo="FIM DE JOGO">FIM DE JOGO</button>
+</div>
     </div>
 
     <div id="tvfpControlesPlacar" style="
@@ -5757,6 +5872,33 @@ async function carregarListasAdminTVFP() {
     intervalo = null;
     segundos = 0;
     atualizarRelogio();
+      // CONTROLE DOS PERÍODOS DA PARTIDA
+  const periodoPlacar = document.getElementById('tvfpPeriodoPlacar');
+  const botoesPeriodo = document.querySelectorAll('#tvfpBotoesPeriodo button');
+
+  botoesPeriodo.forEach(function (botao) {
+    botao.addEventListener('click', function () {
+      const periodo = this.dataset.periodo;
+
+      if (periodoPlacar) {
+        periodoPlacar.textContent = periodo;
+      }
+
+      // INTERVALO E FIM DE JOGO PAUSAM O RELÓGIO
+      if (periodo === 'INTERVALO' || periodo === 'FIM DE JOGO') {
+        clearInterval(intervalo);
+        intervalo = null;
+      }
+
+      // INÍCIO DO PRIMEIRO OU SEGUNDO TEMPO
+      if (periodo === '1º TEMPO' || periodo === '2º TEMPO') {
+        clearInterval(intervalo);
+        intervalo = null;
+        segundos = 0;
+        atualizarRelogio();
+      }
+    });
+  });
   });
 })();
 </script>
