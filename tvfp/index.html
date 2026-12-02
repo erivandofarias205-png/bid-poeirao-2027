@@ -3989,8 +3989,8 @@ body {
   </div>
 </details>
 
-    <!-- PAINEL 2 — PATROCINADORES -->
-<details class="tvfp-admin-painel">
+  <!-- PAINEL 2 — PATROCINADORES -->
+<details class="tvfp-admin-painel" id="painelPatrocinadoresTVFP">
   <summary>🤝 GERENCIAR PATROCINADORES</summary>
 
   <div class="tvfp-admin-conteudo">
@@ -4171,6 +4171,159 @@ body {
 
   </div>
 </details>
+
+<!-- PAINEL 4 — ESTÚDIO TVFP OVERLAYS -->
+<details class="tvfp-admin-painel" id="painelEstudioTVFP">
+
+  <summary>🎬 ESTÚDIO TVFP OVERLAYS</summary>
+
+  <div class="tvfp-admin-conteudo">
+
+    <h3 style="color:#d7b96c">
+      🎬 CENTRAL DE PRODUÇÃO TVFP
+    </h3>
+
+    <p>
+      Ambiente de criação, edição e operação de elementos
+      gráficos para as transmissões da TVFP SPORTS.
+    </p>
+
+    <div id="estudioTVFPStatus"
+         style="
+           padding:18px;
+           margin:15px 0;
+           background:#101820;
+           border:1px solid #d7b96c;
+           border-radius:12px;
+           color:#ffffff;
+         ">
+
+      <strong>ESTÚDIO TVFP OVERLAYS</strong>
+
+      <p>
+        Estrutura inicial do estúdio criada.
+        Os módulos serão integrados individualmente.
+      </p>
+
+      <span style="color:#d7b96c">
+        SISTEMA EM CONFIGURAÇÃO
+      </span>
+
+    </div>
+
+   <div id="estudioTVFPConteudo">
+
+  <div id="tvfpPlacarEletronico" style="
+    background:#101010;
+    border:1px solid #b99a50;
+    border-radius:16px;
+    padding:18px;
+    margin-top:18px;
+    color:#fff;
+  ">
+
+    <h3 style="color:#d7b96c;text-align:center;margin-top:0">
+      ⚽ PLACAR ELETRÔNICO
+    </h3>
+
+   <div style="
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:12px;
+  align-items:center;
+  text-align:center;
+"> 
+  <!-- TIME DA CASA -->
+  <div>
+    <input id="tvfpTimeCasa" type="text"
+      placeholder="TIME DA CASA"
+      style="width:100%;box-sizing:border-box;text-align:center;padding:12px;border-radius:8px">
+
+    <div id="tvfpGolsCasa" style="
+      font-size:64px;
+      font-weight:900;
+      color:#d7b96c;
+      margin:12px 0;
+    ">0</div>
+
+    <div style="display:flex;justify-content:center;gap:8px">
+      <button type="button" id="tvfpCasaMenos">−</button>
+      <button type="button" id="tvfpCasaMais">+</button>
+    </div>
+  </div>
+
+  <!-- SEPARADOR -->
+  <div style="font-size:32px;font-weight:900;color:#d7b96c">
+    X
+  </div>
+
+  <!-- TIME VISITANTE -->
+  <div>
+    <input id="tvfpTimeVisitante" type="text"
+      placeholder="TIME VISITANTE"
+      style="width:100%;box-sizing:border-box;text-align:center;padding:12px;border-radius:8px">
+
+    <div id="tvfpGolsVisitante" style="
+      font-size:64px;
+      font-weight:900;
+      color:#d7b96c;
+      margin:12px 0;
+    ">0</div>
+
+    <div style="display:flex;justify-content:center;gap:8px">
+      <button type="button" id="tvfpVisitanteMenos">−</button>
+      <button type="button" id="tvfpVisitanteMais">+</button>
+    </div>
+  </div>
+
+</div>
+       
+  
+    <div style="
+      text-align:center;
+      background:#050505;
+      border:1px solid #333;
+      border-radius:10px;
+      padding:14px;
+      margin-top:12px;
+    ">
+      <div id="tvfpPeriodoPlacar" style="color:#d7b96c;font-weight:bold">
+        1º TEMPO
+      </div>
+
+      <div id="tvfpRelogioPlacar" style="
+        font-size:42px;
+        font-weight:900;
+        margin-top:5px;
+      ">00:00</div>
+    </div>
+
+    <div id="tvfpControlesPlacar" style="
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      justify-content:center;
+      margin-top:16px;
+    ">
+
+      <button type="button" id="tvfpIniciarRelogio">▶ INICIAR</button>
+      <button type="button" id="tvfpPausarRelogio">⏸ PAUSAR</button>
+      <button type="button" id="tvfpZerarRelogio">↺ ZERAR</button>
+
+    </div>
+
+    <p style="text-align:center;color:#aaa;font-size:12px;margin-bottom:0">
+      PLACAR OFICIAL — TVFP SPORTS
+    </p>
+
+  </div>
+
+</div>
+
+  </div>
+
+</details>
+<!-- FIM PAINEL ESTÚDIO TVFP -->
 
   </div>
 </section>
@@ -5029,10 +5182,59 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
       await tvfpSupabase.auth.signOut();
       throw new Error('Esta conta não possui permissão de administrador.');
     }
-document.getElementById('tvfpLoginBox').style.display = 'none';
-document.getElementById('painelAdminTVFP').style.display = 'block';
+    // IDENTIFICAR O PERFIL DO USUÁRIO NO ESTÚDIO TVFP
+    const { data: usuarioLogado } =
+      await tvfpSupabase.auth.getUser();
 
-await carregarListasAdminTVFP();
+    const { data: perfilEstudio, error: erroPerfil } =
+      await tvfpSupabase
+        .from('tvfp_estudio_permissoes')
+        .select('perfil, permissoes, ativo')
+        .eq('user_id', usuarioLogado.user.id)
+        .maybeSingle();
+
+    const statusEstudio =
+      document.getElementById('estudioTVFPStatus');
+
+    if (erroPerfil || !perfilEstudio || !perfilEstudio.ativo) {
+
+      statusEstudio.textContent =
+        'ESTÚDIO TVFP: perfil não cadastrado ou inativo.';
+
+    } else if (perfilEstudio.perfil === 'proprietario') {
+
+      statusEstudio.textContent =
+        'PROPRIETÁRIO — ACESSO TOTAL AO ESTÚDIO TVFP.';
+
+    } else {
+
+      const liberadas = Object.keys(
+        perfilEstudio.permissoes || {}
+      ).filter(chave =>
+        perfilEstudio.permissoes[chave] === true &&
+        chave !== 'todos'
+      );
+
+      statusEstudio.textContent = liberadas.length
+        ? 'OPERADOR — MÓDULOS LIBERADOS: ' + liberadas.join(', ')
+        : 'OPERADOR — AGUARDANDO LIBERAÇÃO DE MÓDULOS.';
+    }
+    // PATROCINADORES: ACESSO EXCLUSIVO DO PROPRIETÁRIO
+    const painelPatrocinadores =
+      document.getElementById('painelPatrocinadoresTVFP');
+
+    if (painelPatrocinadores) {
+      painelPatrocinadores.style.display =
+        perfilEstudio &&
+        perfilEstudio.ativo &&
+        perfilEstudio.perfil === 'proprietario'
+          ? ''
+          : 'none';
+    }
+    document.getElementById('tvfpLoginBox').style.display = 'none';
+    document.getElementById('painelAdminTVFP').style.display = 'block';
+
+    await carregarListasAdminTVFP();
 
 mensagem.textContent = 'Acesso autorizado!';
   } catch (erro) {
@@ -5514,7 +5716,93 @@ async function carregarListasAdminTVFP() {
   btnVoltar.addEventListener('click', voltarInicio);
 })();
 </script>
+<script>
+// CRONÔMETRO DO PLACAR ELETRÔNICO TVFP
+(function () {
+  const relogio = document.getElementById('tvfpRelogioPlacar');
+  const iniciar = document.getElementById('tvfpIniciarRelogio');
+  const pausar = document.getElementById('tvfpPausarRelogio');
+  const zerar = document.getElementById('tvfpZerarRelogio');
 
+  if (!relogio || !iniciar || !pausar || !zerar) return;
+
+  let segundos = 0;
+  let intervalo = null;
+
+  function atualizarRelogio() {
+    const minutos = Math.floor(segundos / 60);
+    const resto = segundos % 60;
+
+    relogio.textContent =
+      String(minutos).padStart(2, '0') + ':' +
+      String(resto).padStart(2, '0');
+  }
+
+  iniciar.addEventListener('click', function () {
+    if (intervalo !== null) return;
+
+    intervalo = setInterval(function () {
+      segundos++;
+      atualizarRelogio();
+    }, 1000);
+  });
+
+  pausar.addEventListener('click', function () {
+    clearInterval(intervalo);
+    intervalo = null;
+  });
+
+  zerar.addEventListener('click', function () {
+    clearInterval(intervalo);
+    intervalo = null;
+    segundos = 0;
+    atualizarRelogio();
+  });
+})();
+</script>
+<script>
+// CONTROLES DOS GOLS — PLACAR TVFP
+(function () {
+  let golsCasa = 0;
+  let golsVisitante = 0;
+
+  const casa = document.getElementById('tvfpGolsCasa');
+  const visitante = document.getElementById('tvfpGolsVisitante');
+
+  const casaMais = document.getElementById('tvfpCasaMais');
+  const casaMenos = document.getElementById('tvfpCasaMenos');
+
+  const visitanteMais = document.getElementById('tvfpVisitanteMais');
+  const visitanteMenos = document.getElementById('tvfpVisitanteMenos');
+
+  if (!casa || !visitante || !casaMais || !casaMenos ||
+      !visitanteMais || !visitanteMenos) return;
+
+  casaMais.addEventListener('click', function () {
+    golsCasa++;
+    casa.textContent = golsCasa;
+  });
+
+  casaMenos.addEventListener('click', function () {
+    if (golsCasa > 0) {
+      golsCasa--;
+      casa.textContent = golsCasa;
+    }
+  });
+
+  visitanteMais.addEventListener('click', function () {
+    golsVisitante++;
+    visitante.textContent = golsVisitante;
+  });
+
+  visitanteMenos.addEventListener('click', function () {
+    if (golsVisitante > 0) {
+      golsVisitante--;
+      visitante.textContent = golsVisitante;
+    }
+  });
+})();
+</script>
 </body>
 </html>
 
