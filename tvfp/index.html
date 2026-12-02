@@ -4011,6 +4011,86 @@ body {
 
 </style>
 
+    /* =====================================
+   ADMINISTRAÇÃO TVFP — ALINHAMENTO FINAL
+===================================== */
+
+#admin-tvfp {
+  width: 100% !important;
+  max-width: 1180px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  box-sizing: border-box !important;
+}
+
+#painelAdminTVFP {
+  display: none;
+  width: 100% !important;
+  max-width: 900px !important;
+  margin: 18px auto !important;
+  box-sizing: border-box !important;
+}
+
+#painelAdminTVFP > .tvfp-admin-painel {
+  display: block !important;
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 12px 0 !important;
+  box-sizing: border-box !important;
+  border: 1px solid #c0a04d !important;
+  border-radius: 13px !important;
+  overflow: hidden !important;
+  background: #292f35 !important;
+}
+
+#painelAdminTVFP > .tvfp-admin-painel > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: 54px !important;
+  padding: 15px 18px !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(135deg,#17191c,#343a40) !important;
+  color: #e8c653 !important;
+  font-weight: 900 !important;
+  cursor: pointer !important;
+}
+
+#painelAdminTVFP .tvfp-admin-conteudo {
+  width: 100% !important;
+  padding: 18px !important;
+  box-sizing: border-box !important;
+  background: #292f35 !important;
+  border-top: 1px solid #8f7841 !important;
+}
+
+#painelAdminTVFP .tvfp-admin-conteudo input,
+#painelAdminTVFP .tvfp-admin-conteudo select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media(max-width:600px) {
+  #painelAdminTVFP {
+    width: 100% !important;
+  }
+
+  #painelAdminTVFP .tvfp-admin-conteudo {
+    padding: 12px !important;
+  }
+
+  #painelAdminTVFP > .tvfp-admin-painel > summary {
+    padding: 13px !important;
+    font-size: 13px !important;
+  }
+}
 <div id="tvfpLoginBox">
   <h3>PAINEL ADMINISTRATIVO</h3>
 
@@ -4055,7 +4135,9 @@ body {
   <div id="painelAdminTVFP" style="display:none">
 
     <!-- PAINEL 1 — PRÓXIMAS TRANSMISSÕES -->
-<details class="tvfp-admin-painel" id="tvfpModuloEscalacoes">
+<details class="tvfp-admin-painel" id="painelTransmissoesAdminTVFP">
+
+  <summary>📺 GERENCIAR PRÓXIMAS TRANSMISSÕES</summary>
 
   <div class="tvfp-admin-conteudo">
 
@@ -4092,7 +4174,7 @@ body {
 </details>
 
   <!-- PAINEL 2 — PATROCINADORES -->
-<details class="tvfp-admin-painel" id="painelPatrocinadoresTVFP">
+<details class="tvfp-admin-painel" id="painelGerenciarPatrocinadoresTVFP">
   <summary>🤝 GERENCIAR PATROCINADORES</summary>
 
   <div class="tvfp-admin-conteudo">
@@ -4129,8 +4211,8 @@ body {
   </div>
 </details>
 
-   <!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
-<details class="tvfp-admin-painel">
+<!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
+<details class="tvfp-admin-painel" id="tvfpModuloEscalacoes">
   <summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
 
   <div class="tvfp-admin-conteudo">
