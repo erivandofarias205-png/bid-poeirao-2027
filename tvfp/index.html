@@ -4628,6 +4628,15 @@ body {
     <option value="visitante">TIME VISITANTE</option>
   </select>
 
+<label>NOME DA EQUIPE</label>
+<input id="tvfpGolNomeEquipe" type="text"
+  placeholder="Digite o nome da equipe"
+  style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px">
+
+<label>ESCUDO DA EQUIPE — PNG, JPG OU WEBP</label>
+<input id="tvfpGolEscudoEquipe" type="file"
+  accept="image/png,image/jpeg,image/webp"
+  style="width:100%;margin:7px 0 14px">
   <label>NOME DO JOGADOR</label>
   <input id="tvfpGolJogador" type="text"
     placeholder="Nome do atleta"
@@ -4662,7 +4671,16 @@ body {
     </div>
 
     <img id="tvfpGolFotoPrevia" alt="Foto do jogador"
-      style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #d7b96c;margin:12px auto">
+  style="
+    display:block;
+    width:110px;
+    height:110px;
+    object-fit:contain;
+    border-radius:0;
+    border:1px solid #d7b96c;
+    background:transparent;
+    margin:12px auto;
+  ">
 
     <div id="tvfpGolNomePrevia" style="font-size:23px;font-weight:900">
       JOGADOR
@@ -4671,10 +4689,28 @@ body {
     <div id="tvfpGolDadosPrevia" style="color:#e8c76e;margin-top:6px">
       CAMISA 0 · 00'
     </div>
+<div style="
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  margin-top:14px;
+  padding:10px;
+  background:#171717;
+  border:1px solid #d7b96c;
+  border-radius:8px;
+">
+  <img id="tvfpGolEscudoPrevia" alt="Escudo da equipe"
+    style="display:none;width:55px;height:55px;object-fit:contain">
 
-    <div id="tvfpGolTimePrevia" style="margin-top:8px;font-weight:bold">
-      TIME
-    </div>
+  <div id="tvfpGolTimePrevia" style="
+    color:#f0cf72;
+    font-size:20px;
+    font-weight:900;
+    text-transform:uppercase;
+    text-align:center;
+  ">NOME DA EQUIPE</div>
+</div>
   </div>
 
   <button type="button" id="tvfpGolGerarPrevia" style="
@@ -6343,6 +6379,11 @@ async function carregarListasAdminTVFP() {
   const nomePrevia = document.getElementById('tvfpGolNomePrevia');
   const dadosPrevia = document.getElementById('tvfpGolDadosPrevia');
   const timePrevia = document.getElementById('tvfpGolTimePrevia');
+const nomeEquipe = document.getElementById('tvfpGolNomeEquipe');
+const escudoEquipe = document.getElementById('tvfpGolEscudoEquipe');
+const escudoPrevia = document.getElementById('tvfpGolEscudoPrevia');
+
+let escudoAtual = '';
 
   const botaoGerar = document.getElementById('tvfpGolGerarPrevia');
   const botaoLimpar = document.getElementById('tvfpGolLimpar');
@@ -6375,7 +6416,17 @@ async function carregarListasAdminTVFP() {
     dadosPrevia.textContent =
       'CAMISA ' + (camisa || '0') + ' · ' + (tempo || '--');
 
-    timePrevia.textContent = nomeTime;
+    const equipeDigitada = nomeEquipe.value.trim();
+
+timePrevia.textContent = equipeDigitada || nomeTime;
+
+if (escudoAtual) {
+  escudoPrevia.src = escudoAtual;
+  escudoPrevia.style.display = 'block';
+} else {
+  escudoPrevia.removeAttribute('src');
+  escudoPrevia.style.display = 'none';
+}
 
     if (fotoAtual) {
       fotoPrevia.src = fotoAtual;
@@ -6424,11 +6475,34 @@ async function carregarListasAdminTVFP() {
     }
   });
 
+  escudoEquipe.addEventListener('change', function () {
+  if (escudoAtual) {
+    URL.revokeObjectURL(escudoAtual);
+    escudoAtual = '';
+  }
+
+  const arquivo = escudoEquipe.files[0];
+
+  if (arquivo) {
+    escudoAtual = URL.createObjectURL(arquivo);
+  }
+});
+
   botaoLimpar.addEventListener('click', function () {
     jogador.value = '';
     numero.value = '';
     minuto.value = '';
     foto.value = '';
+nomeEquipe.value = '';
+escudoEquipe.value = '';
+
+if (escudoAtual) {
+  URL.revokeObjectURL(escudoAtual);
+  escudoAtual = '';
+}
+
+escudoPrevia.removeAttribute('src');
+escudoPrevia.style.display = 'none';
 
     if (fotoAtual) {
       URL.revokeObjectURL(fotoAtual);
