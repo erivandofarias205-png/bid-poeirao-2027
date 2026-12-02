@@ -4328,6 +4328,30 @@ body {
     <h3 style="color:#d7b96c;text-align:center;margin-top:0">
       ⚽ PLACAR ELETRÔNICO
     </h3>
+<!-- CARTÕES EXIBIDOS ACIMA DO PLACAR -->
+<div style="
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:12px 0 18px;
+  text-align:center;
+">
+  <div>
+    <strong id="tvfpCartoesTopoCasa">TIME DA CASA</strong>
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:7px">
+      <span>🟨 <b id="tvfpTopoAmarelosCasa">0</b></span>
+      <span>🟥 <b id="tvfpTopoVermelhosCasa">0</b></span>
+    </div>
+  </div>
+
+  <div>
+    <strong id="tvfpCartoesTopoVisitante">TIME VISITANTE</strong>
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:7px">
+      <span>🟨 <b id="tvfpTopoAmarelosVisitante">0</b></span>
+      <span>🟥 <b id="tvfpTopoVermelhosVisitante">0</b></span>
+    </div>
+  </div>
+</div>
 
    <div style="
   display:grid;
@@ -4426,6 +4450,91 @@ body {
       <button type="button" id="tvfpZerarRelogio">↺ ZERAR</button>
 
     </div>
+
+
+<!-- CONTROLE DE CARTÕES TVFP -->
+<div id="tvfpPainelCartoes" style="
+  margin-top:18px;
+  padding:15px;
+  background:#090909;
+  border:1px solid #8f7841;
+  border-radius:12px;
+">
+  <h3 style="text-align:center;color:#d7b96c;margin-top:0">
+    🟨 CARTÕES DA PARTIDA
+  </h3>
+
+  <div style="
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  ">
+    <div style="text-align:center">
+      <strong id="tvfpNomeCartoesCasa">TIME DA CASA</strong>
+      <p>🟨 Amarelos: <strong id="tvfpAmarelosCasa">0</strong></p>
+      <button type="button" id="tvfpAmareloCasaMais">+ AMARELO</button>
+      <button type="button" id="tvfpAmareloCasaMenos">−</button>
+      <p>🟥 Vermelhos: <strong id="tvfpVermelhosCasa">0</strong></p>
+      <button type="button" id="tvfpVermelhoCasaMais">+ VERMELHO</button>
+      <button type="button" id="tvfpVermelhoCasaMenos">−</button>
+    </div>
+
+    <div style="text-align:center">
+      <strong id="tvfpNomeCartoesVisitante">TIME VISITANTE</strong>
+      <p>🟨 Amarelos: <strong id="tvfpAmarelosVisitante">0</strong></p>
+      <button type="button" id="tvfpAmareloVisitanteMais">+ AMARELO</button>
+      <button type="button" id="tvfpAmareloVisitanteMenos">−</button>
+      <p>🟥 Vermelhos: <strong id="tvfpVermelhosVisitante">0</strong></p>
+      <button type="button" id="tvfpVermelhoVisitanteMais">+ VERMELHO</button>
+      <button type="button" id="tvfpVermelhoVisitanteMenos">−</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLE DE ACRÉSCIMOS TVFP -->
+<div id="tvfpPainelAcrescimos" style="
+  margin-top:14px;
+  padding:15px;
+  background:#090909;
+  border:1px solid #8f7841;
+  border-radius:12px;
+  text-align:center;
+">
+  <h3 style="color:#d7b96c;margin-top:0">
+    ⏱ ACRÉSCIMOS
+  </h3>
+
+  <label for="tvfpMinutosAcrescimo">MINUTOS DE ACRÉSCIMO</label>
+
+  <input
+    id="tvfpMinutosAcrescimo"
+    type="number"
+    min="0"
+    max="30"
+    value="0"
+    style="
+      display:block;
+      width:100%;
+      max-width:140px;
+      margin:10px auto;
+      padding:12px;
+      box-sizing:border-box;
+      text-align:center;
+      font-size:20px;
+    "
+  >
+
+  <button type="button" id="tvfpAplicarAcrescimo">
+    APLICAR ACRÉSCIMO
+  </button>
+
+  <p id="tvfpAcrescimoExibido" style="
+    color:#e6c66f;
+    font-size:20px;
+    font-weight:900;
+  ">ACRÉSCIMO: +0 MIN</p>
+</div>
+
 
     <p style="text-align:center;color:#aaa;font-size:12px;margin-bottom:0">
       PLACAR OFICIAL — TVFP SPORTS
@@ -5831,13 +5940,18 @@ async function carregarListasAdminTVFP() {
   btnVoltar.addEventListener('click', voltarInicio);
 })();
 </script>
+
 <script>
-// CRONÔMETRO DO PLACAR ELETRÔNICO TVFP
+// CRONÔMETRO E PERÍODOS — ESTÚDIO TVFP
 (function () {
   const relogio = document.getElementById('tvfpRelogioPlacar');
   const iniciar = document.getElementById('tvfpIniciarRelogio');
   const pausar = document.getElementById('tvfpPausarRelogio');
   const zerar = document.getElementById('tvfpZerarRelogio');
+  const periodoPlacar = document.getElementById('tvfpPeriodoPlacar');
+  const botoesPeriodo = document.querySelectorAll(
+    '#tvfpBotoesPeriodo button'
+  );
 
   if (!relogio || !iniciar || !pausar || !zerar) return;
 
@@ -5853,28 +5967,29 @@ async function carregarListasAdminTVFP() {
       String(resto).padStart(2, '0');
   }
 
-  iniciar.addEventListener('click', function () {
+  function pausarRelogio() {
+    clearInterval(intervalo);
+    intervalo = null;
+  }
+
+  function iniciarRelogio() {
     if (intervalo !== null) return;
 
     intervalo = setInterval(function () {
       segundos++;
       atualizarRelogio();
     }, 1000);
-  });
+  }
 
-  pausar.addEventListener('click', function () {
-    clearInterval(intervalo);
-    intervalo = null;
-  });
+  iniciar.addEventListener('click', iniciarRelogio);
+
+  pausar.addEventListener('click', pausarRelogio);
 
   zerar.addEventListener('click', function () {
-    clearInterval(intervalo);
-    intervalo = null;
+    pausarRelogio();
     segundos = 0;
     atualizarRelogio();
-      // CONTROLE DOS PERÍODOS DA PARTIDA
-  const periodoPlacar = document.getElementById('tvfpPeriodoPlacar');
-  const botoesPeriodo = document.querySelectorAll('#tvfpBotoesPeriodo button');
+  });
 
   botoesPeriodo.forEach(function (botao) {
     botao.addEventListener('click', function () {
@@ -5884,25 +5999,97 @@ async function carregarListasAdminTVFP() {
         periodoPlacar.textContent = periodo;
       }
 
-      // INTERVALO E FIM DE JOGO PAUSAM O RELÓGIO
-      if (periodo === 'INTERVALO' || periodo === 'FIM DE JOGO') {
-        clearInterval(intervalo);
-        intervalo = null;
-      }
+      pausarRelogio();
 
-      // INÍCIO DO PRIMEIRO OU SEGUNDO TEMPO
       if (periodo === '1º TEMPO' || periodo === '2º TEMPO') {
-        clearInterval(intervalo);
-        intervalo = null;
         segundos = 0;
         atualizarRelogio();
+        iniciarRelogio();
       }
     });
   });
-  });
+
+  atualizarRelogio();
 })();
 </script>
 <script>
+// CONTROLES DE CARTÕES E ACRÉSCIMOS — TVFP
+(function () {
+  const controles = [
+    ['tvfpAmarelosCasa', 'tvfpAmareloCasaMais', 'tvfpAmareloCasaMenos', 'tvfpTopoAmarelosCasa'],
+    ['tvfpVermelhosCasa', 'tvfpVermelhoCasaMais', 'tvfpVermelhoCasaMenos', 'tvfpTopoVermelhosCasa'],
+    ['tvfpAmarelosVisitante', 'tvfpAmareloVisitanteMais', 'tvfpAmareloVisitanteMenos', 'tvfpTopoAmarelosVisitante'],
+    ['tvfpVermelhosVisitante', 'tvfpVermelhoVisitanteMais', 'tvfpVermelhoVisitanteMenos', 'tvfpTopoVermelhosVisitante']
+  ];
+
+  controles.forEach(function (grupo) {
+    const visor = document.getElementById(grupo[0]);
+    const mais = document.getElementById(grupo[1]);
+    const menos = document.getElementById(grupo[2]);
+    const visorTopo = document.getElementById(grupo[3]);
+
+    if (!visor || !mais || !menos) return;
+
+    let quantidade = 0;
+
+    function atualizar() {
+      visor.textContent = quantidade;
+      if (visorTopo) visorTopo.textContent = quantidade;
+    }
+
+    mais.addEventListener('click', function () {
+      quantidade++;
+      atualizar();
+    });
+
+    menos.addEventListener('click', function () {
+      quantidade = Math.max(0, quantidade - 1);
+      atualizar();
+    });
+
+    atualizar();
+  });
+
+  // NOMES DOS TIMES ACIMA DO PLACAR
+  const timeCasa = document.getElementById('tvfpTimeCasa');
+  const timeVisitante = document.getElementById('tvfpTimeVisitante');
+  const nomeCasa = document.getElementById('tvfpCartoesTopoCasa');
+  const nomeVisitante = document.getElementById('tvfpCartoesTopoVisitante');
+
+  function atualizarNomes() {
+    if (timeCasa && nomeCasa) {
+      nomeCasa.textContent = timeCasa.value.trim() || 'TIME DA CASA';
+    }
+
+    if (timeVisitante && nomeVisitante) {
+      nomeVisitante.textContent = timeVisitante.value.trim() || 'TIME VISITANTE';
+    }
+  }
+
+  if (timeCasa) timeCasa.addEventListener('input', atualizarNomes);
+  if (timeVisitante) timeVisitante.addEventListener('input', atualizarNomes);
+
+  atualizarNomes();
+
+  // ACRÉSCIMOS
+  const campoAcrescimo = document.getElementById('tvfpMinutosAcrescimo');
+  const aplicarAcrescimo = document.getElementById('tvfpAplicarAcrescimo');
+  const visorAcrescimo = document.getElementById('tvfpAcrescimoExibido');
+
+  if (campoAcrescimo && aplicarAcrescimo && visorAcrescimo) {
+    aplicarAcrescimo.addEventListener('click', function () {
+      let minutos = parseInt(campoAcrescimo.value, 10);
+
+      if (isNaN(minutos)) minutos = 0;
+
+      minutos = Math.max(0, Math.min(30, minutos));
+      campoAcrescimo.value = minutos;
+      visorAcrescimo.textContent = 'ACRÉSCIMO: +' + minutos + ' MIN';
+    });
+  }
+})();
+</script>
+
 // CONTROLES DOS GOLS — PLACAR TVFP
 (function () {
   let golsCasa = 0;
