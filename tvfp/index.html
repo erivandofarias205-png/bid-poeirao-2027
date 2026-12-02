@@ -4229,6 +4229,59 @@ body {
   </div>
 </details>
 
+
+<!-- PAINEL 3 — GERENCIAR OPERADORES -->
+<details class="tvfp-admin-painel" id="painelGerenciarOperadoresTVFP">
+  <summary>👥 GERENCIAR OPERADORES</summary>
+
+  <div class="tvfp-admin-conteudo">
+
+    <h3>CADASTRAR NOVO OPERADOR</h3>
+
+    <label for="operadorEmailTVFP">E-MAIL DO OPERADOR</label>
+    <input
+      type="email"
+      id="operadorEmailTVFP"
+      placeholder="Digite o e-mail"
+      autocomplete="off"
+    >
+
+    <label for="operadorSenhaTVFP">SENHA INICIAL</label>
+    <input
+      type="password"
+      id="operadorSenhaTVFP"
+      placeholder="Mínimo de 8 caracteres"
+      autocomplete="new-password"
+    >
+
+    <hr>
+
+    <h3>MÓDULOS AUTORIZADOS</h3>
+    <p>Marque somente os módulos que esse operador poderá utilizar.</p>
+
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpPlacarEletronico"> Placar eletrônico</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloGols"> Central de gols</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloSubstituicoes"> Substituições</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloEntrevistas"> Entrevistas</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloEscalacoes"> Escalações</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloEscudos"> Escudos</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloModelos"> Modelos</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModulo3D"> Artes 3D</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloArtes"> Criação de artes</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloOBS"> OBS</label>
+    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloConfiguracoes"> Configurações</label>
+
+    <hr>
+
+    <button type="button" class="btn" id="btnCadastrarOperadorTVFP">
+      ➕ CADASTRAR OPERADOR
+    </button>
+
+    <p id="mensagemCadastroOperadorTVFP"></p>
+
+  </div>
+</details>
+
 <!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
 <details class="tvfp-admin-painel" id="tvfpModuloEscalacoes">
   <summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
@@ -6729,16 +6782,12 @@ if (
   await tvfpSupabase.auth.signOut();
   throw new Error('Acesso não autorizado ou usuário inativo.');
 }
-    // IDENTIFICAR O PERFIL DO USUÁRIO NO ESTÚDIO TVFP
-    const { data: usuarioLogado } =
-      await tvfpSupabase.auth.getUser();
+        // DEFINIR O PERFIL DO USUÁRIO NO ESTÚDIO TVFP
+    const perfilEstudio = perfilAutenticado;
 
-    const { data: perfilEstudio, error: erroPerfil } =
-      await tvfpSupabase
-        .from('tvfp_estudio_permissoes')
-        .select('perfil, permissoes, ativo')
-        .eq('user_id', usuarioLogado.user.id)
-        .maybeSingle();
+    const ehProprietario =
+      perfilEstudio.perfil === 'proprietario' &&
+      perfilEstudio.ativo === true;
 
     const statusEstudio =
       document.getElementById('estudioTVFPStatus');
@@ -6767,11 +6816,6 @@ if (
         : 'OPERADOR — AGUARDANDO LIBERAÇÃO DE MÓDULOS.';
     }
     // LIBERAÇÃO INDIVIDUAL DOS MÓDULOS DO ESTÚDIO
-const ehProprietario =
-  perfilEstudio &&
-  perfilEstudio.ativo === true &&
-  perfilEstudio.perfil === 'proprietario';
-
 document.querySelectorAll(
   '#tvfpCentralComandos .tvfp-comando'
 ).forEach(botao => {
@@ -6789,17 +6833,16 @@ document.querySelectorAll(
     modulo.style.display = liberado ? '' : 'none';
   }
 });
-    // PAINÉIS EXCLUSIVOS DO PROPRIETÁRIO
-const ehProprietario =
-  perfilEstudio &&
-  perfilEstudio.ativo === true &&
-  perfilEstudio.perfil === 'proprietario';
-
+ 
+// PAINÉIS EXCLUSIVOS DO PROPRIETÁRIO
 const painelTransmissoes =
   document.getElementById('painelTransmissoesAdminTVFP');
 
 const painelGerenciarPatrocinadores =
   document.getElementById('painelGerenciarPatrocinadoresTVFP');
+
+const painelGerenciarOperadores =
+  document.getElementById('painelGerenciarOperadoresTVFP');
 
 if (painelTransmissoes) {
   painelTransmissoes.style.display =
@@ -6810,7 +6853,12 @@ if (painelGerenciarPatrocinadores) {
   painelGerenciarPatrocinadores.style.display =
     ehProprietario ? '' : 'none';
 }
-    document.getElementById('tvfpLoginBox').style.display = 'none';
+
+if (painelGerenciarOperadores) {
+  painelGerenciarOperadores.style.display =
+    ehProprietario ? '' : 'none';
+}
+        document.getElementById('tvfpLoginBox').style.display = 'none';
     document.getElementById('painelAdminTVFP').style.display = 'block';
 
     if (ehProprietario) {
@@ -8380,6 +8428,93 @@ escudoPrevia.style.display = 'none';
   });
 })();
 </script>
+
+// CADASTRAR OPERADORES — ESTÚDIO TVFP
+document
+  .getElementById('btnCadastrarOperadorTVFP')
+  ?.addEventListener('click', async function () {
+
+    const botao = this;
+    const mensagem = document.getElementById(
+      'mensagemCadastroOperadorTVFP'
+    );
+
+    const email = document.getElementById(
+      'operadorEmailTVFP'
+    ).value.trim();
+
+    const senha = document.getElementById(
+      'operadorSenhaTVFP'
+    ).value;
+
+    const permissoes = {};
+
+    document.querySelectorAll(
+      '.tvfp-permissao-operador'
+    ).forEach(campo => {
+      permissoes[campo.value] = campo.checked;
+    });
+
+    if (!email || !email.includes('@')) {
+      mensagem.textContent = 'Informe um e-mail válido.';
+      return;
+    }
+
+    if (senha.length < 8) {
+      mensagem.textContent =
+        'A senha precisa ter pelo menos 8 caracteres.';
+      return;
+    }
+
+    botao.disabled = true;
+    mensagem.textContent = 'Cadastrando operador...';
+
+    try {
+      const { data, error } =
+        await tvfpSupabase.functions.invoke(
+          'smooth-endpoint',
+          {
+            body: {
+              email,
+              senha,
+              permissoes
+            }
+          }
+        );
+
+      if (error) {
+        let detalhe = error.message;
+
+        try {
+          const resposta = await error.context.json();
+          detalhe = resposta.erro || detalhe;
+        } catch (_) {}
+
+        throw new Error(detalhe);
+      }
+
+      if (!data?.sucesso) {
+        throw new Error(data?.erro || 'Falha no cadastro.');
+      }
+
+      mensagem.textContent =
+        'OPERADOR CADASTRADO COM SUCESSO!';
+
+      document.getElementById('operadorEmailTVFP').value = '';
+      document.getElementById('operadorSenhaTVFP').value = '';
+
+      document.querySelectorAll(
+        '.tvfp-permissao-operador'
+      ).forEach(campo => campo.checked = false);
+
+    } catch (erro) {
+      mensagem.textContent =
+        'ERRO: ' + (erro.message || 'Não foi possível cadastrar.');
+    } finally {
+      botao.disabled = false;
+    }
+  });
+
 </body>
 </html>
 
