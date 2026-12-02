@@ -6792,12 +6792,12 @@ if (
     const statusEstudio =
       document.getElementById('estudioTVFPStatus');
 
-    if (erroPerfil || !perfilEstudio || !perfilEstudio.ativo) {
+    if (!perfilEstudio || perfilEstudio.ativo !== true) {
 
-      statusEstudio.textContent =
-        'ESTÚDIO TVFP: perfil não cadastrado ou inativo.';
+  statusEstudio.textContent =
+    'ESTÚDIO TVFP: perfil não cadastrado ou inativo.';
 
-    } else if (perfilEstudio.perfil === 'proprietario') {
+} else if (perfilEstudio.perfil === 'proprietario') {
 
       statusEstudio.textContent =
         'PROPRIETÁRIO — ACESSO TOTAL AO ESTÚDIO TVFP.';
