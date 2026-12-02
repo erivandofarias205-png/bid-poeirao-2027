@@ -4636,6 +4636,117 @@ body {
   </div>
 </div>
 
+    <!-- IDENTIFICAÇÃO DE CARTÃO — TVFP -->
+<div id="tvfpCartaoIdentificacao" style="
+  margin-top:16px;
+  padding:16px;
+  background:#101010;
+  border:1px solid #b99a50;
+  border-radius:12px;
+  color:#fff;
+">
+
+  <h3 style="text-align:center;color:#d7b96c">
+    🟨 IDENTIFICAÇÃO DO CARTÃO
+  </h3>
+
+  <label>EQUIPE</label>
+  <select id="tvfpCartaoEquipe" style="width:100%;padding:12px;margin:6px 0 12px">
+    <option value="casa">TIME DA CASA</option>
+    <option value="visitante">TIME VISITANTE</option>
+  </select>
+
+  <label>NOME DA EQUIPE</label>
+  <input id="tvfpCartaoNomeEquipe" type="text"
+    placeholder="Digite o nome da equipe"
+    style="width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box">
+
+  <label>ESCUDO DA EQUIPE</label>
+  <input id="tvfpCartaoEscudo" type="file" accept="image/*"
+    style="width:100%;margin:6px 0 12px">
+
+  <label>NOME DO JOGADOR</label>
+  <input id="tvfpCartaoJogador" type="text"
+    placeholder="Nome do atleta"
+    style="width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box">
+
+  <label>NÚMERO DA CAMISA</label>
+  <input id="tvfpCartaoNumero" type="number"
+    placeholder="Ex.: 10"
+    style="width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box">
+
+  <label>TIPO DE CARTÃO</label>
+  <select id="tvfpCartaoTipo" style="width:100%;padding:12px;margin:6px 0 12px">
+    <option value="AMARELO">🟨 AMARELO</option>
+    <option value="VERMELHO">🟥 VERMELHO</option>
+  </select>
+
+  <label>MINUTO</label>
+  <input id="tvfpCartaoMinuto" type="number"
+    placeholder="Ex.: 32"
+    style="width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box">
+
+  <label>PERÍODO</label>
+  <select id="tvfpCartaoPeriodo" style="width:100%;padding:12px;margin:6px 0 12px">
+    <option>1º TEMPO</option>
+    <option>2º TEMPO</option>
+    <option>PRORROGAÇÃO</option>
+  </select>
+
+  <label>FOTO DO JOGADOR — PNG</label>
+  <input id="tvfpCartaoFoto" type="file" accept="image/*"
+    style="width:100%;margin:6px 0 12px">
+
+  <button type="button" id="tvfpGerarCartao" class="btn">
+    GERAR ARTE DO CARTÃO
+  </button>
+
+  <button type="button" id="tvfpBaixarCartao" class="btn">
+    SALVAR PNG TRANSPARENTE
+  </button>
+
+  <div id="tvfpCartaoPreview" style="
+    display:none;
+    align-items:center;
+    gap:18px;
+    padding:20px;
+    margin-top:18px;
+    background:linear-gradient(110deg,#101010,#292929);
+    border:1px solid #b99a50;
+    border-radius:12px;
+  ">
+    <img id="tvfpCartaoFotoPreview" alt="Jogador"
+      style="width:120px;height:140px;object-fit:contain">
+
+    <div style="flex:1">
+      <div id="tvfpCartaoTituloPreview"
+        style="font-size:26px;font-weight:900;color:#f5d56c">
+        CARTÃO AMARELO
+      </div>
+
+      <div id="tvfpCartaoJogadorPreview"
+        style="font-size:23px;font-weight:900;color:#fff;margin-top:8px">
+        JOGADOR
+      </div>
+
+      <div id="tvfpCartaoEquipePreview"
+        style="font-size:18px;color:#f5d56c;margin-top:5px">
+        EQUIPE
+      </div>
+
+      <div id="tvfpCartaoDadosPreview"
+        style="font-size:15px;color:#fff;margin-top:5px">
+        CAMISA 10 · 32 MIN · 1º TEMPO
+      </div>
+    </div>
+
+    <img id="tvfpCartaoEscudoPreview" alt="Escudo"
+      style="display:none;width:65px;height:65px;object-fit:contain">
+  </div>
+
+  <p id="tvfpCartaoMensagem" style="color:#d7b96c;text-align:center"></p>
+</div>
+<!-- FIM IDENTIFICAÇÃO DE CARTÃO -->
 <!-- CONTROLE DE ACRÉSCIMOS TVFP -->
 <div id="tvfpPainelAcrescimos" style="
   margin-top:14px;
@@ -4976,7 +5087,744 @@ body {
 </section>
 <!-- FIM MÓDULO DE GOLS TVFP -->
 </details>
-<!-- FIM PAINEL ESTÚDIO TVFP -->
+    <!-- MÓDULO DE SUBSTITUIÇÕES TVFP -->
+<div id="tvfpModuloSubstituicoes" style="
+  margin-top:18px;
+  padding:18px;
+  background:#101010;
+  border:1px solid #b99a50;
+  border-radius:14px;
+  color:#fff;
+">
+
+  <h3 style="text-align:center;color:#d7b96c">
+    🔄 CENTRAL DE SUBSTITUIÇÕES TVFP
+  </h3>
+
+  <label>EQUIPE</label>
+  <select id="tvfpSubEquipe" style="width:100%;padding:12px;margin:6px 0 12px">
+    <option value="casa">TIME DA CASA</option>
+    <option value="visitante">TIME VISITANTE</option>
+  </select>
+
+  <label>NOME DA EQUIPE</label>
+  <input id="tvfpSubNomeEquipe" type="text"
+    placeholder="Digite o nome da equipe"
+    style="width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box">
+
+  <label>ESCUDO DA EQUIPE</label>
+  <input id="tvfpSubEscudo" type="file" accept="image/*"
+    style="width:100%;margin:6px 0 14px">
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+
+    <div>
+      <h4 style="color:#ff7777">🔻 JOGADOR QUE SAI</h4>
+
+      <label>NÚMERO</label>
+      <input id="tvfpSubNumeroSai" type="number" placeholder="10"
+        style="width:100%;padding:10px;box-sizing:border-box">
+
+      <label>NOME</label>
+      <input id="tvfpSubNomeSai" type="text" placeholder="Nome do jogador"
+        style="width:100%;padding:10px;box-sizing:border-box">
+
+      <label>FOTO PNG</label>
+      <input id="tvfpSubFotoSai" type="file" accept="image/*"
+        style="width:100%;margin-top:8px">
+    </div>
+
+    <div>
+      <h4 style="color:#8be0a0">🔺 JOGADOR QUE ENTRA</h4>
+
+      <label>NÚMERO</label>
+      <input id="tvfpSubNumeroEntra" type="number" placeholder="7"
+        style="width:100%;padding:10px;box-sizing:border-box">
+
+      <label>NOME</label>
+      <input id="tvfpSubNomeEntra" type="text" placeholder="Nome do jogador"
+        style="width:100%;padding:10px;box-sizing:border-box">
+
+      <label>FOTO PNG</label>
+      <input id="tvfpSubFotoEntra" type="file" accept="image/*"
+        style="width:100%;margin-top:8px">
+    </div>
+
+  </div>
+
+  <label style="display:block;margin-top:15px">MINUTO DA SUBSTITUIÇÃO</label>
+  <input id="tvfpSubMinuto" type="number" placeholder="Ex.: 32"
+    style="width:100%;padding:12px;box-sizing:border-box">
+
+  <label style="display:block;margin-top:12px">PERÍODO</label>
+  <select id="tvfpSubPeriodo" style="width:100%;padding:12px">
+    <option>1º TEMPO</option>
+    <option>2º TEMPO</option>
+    <option>PRORROGAÇÃO</option>
+  </select>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
+    <button type="button" id="tvfpSubGerar">GERAR ARTE</button>
+    <button type="button" id="tvfpSubBaixar">SALVAR PNG TRANSPARENTE</button>
+  </div>
+
+  <button type="button" id="tvfpSubOcultar"
+    style="width:100%;margin-top:8px">
+    OCULTAR PRÉVIA
+  </button>
+
+  <div id="tvfpSubPreview" style="
+    display:none;
+    margin-top:20px;
+    padding:18px;
+    background:linear-gradient(110deg,#101010,#292929);
+    border:1px solid #b99a50;
+    border-radius:12px;
+    text-align:center;
+  ">
+
+    <h2 style="color:#d7b96c;margin-top:0">🔄 SUBSTITUIÇÃO</h2>
+
+    <div id="tvfpSubEquipePreview"
+      style="font-size:20px;color:#f5d56c;font-weight:900">
+      EQUIPE
+    </div>
+
+    <img id="tvfpSubEscudoPreview" alt="Escudo"
+      style="display:none;width:65px;height:65px;object-fit:contain;margin:10px auto">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+      <div>
+        <div style="color:#ff7777;font-weight:900">SAI</div>
+        <img id="tvfpSubFotoSaiPreview" alt="Jogador que sai"
+          style="display:none;width:auto;height:auto;max-width:130px;max-height:150px;object-fit:contain;margin:8px auto">
+        <div id="tvfpSubSaiPreview" style="font-weight:900"></div>
+      </div>
+
+      <div>
+        <div style="color:#8be0a0;font-weight:900">ENTRA</div>
+        <img id="tvfpSubFotoEntraPreview" alt="Jogador que entra"
+          style="display:none;width:auto;height:auto;max-width:130px;max-height:150px;object-fit:contain;margin:8px auto">
+        <div id="tvfpSubEntraPreview" style="font-weight:900"></div>
+      </div>
+
+    </div>
+
+    <div id="tvfpSubTempoPreview"
+      style="color:#f5d56c;font-weight:900;margin-top:12px"></div>
+  </div>
+
+  <p id="tvfpSubMensagem" style="text-align:center;color:#d7b96c"></p>
+</div>
+<!-- FIM MÓDULO DE SUBSTITUIÇÕES -->
+<!-- MÓDULO DE ENTREVISTAS TVFP -->
+<div id="tvfpModuloEntrevistas" style="
+  margin-top:18px;padding:18px;background:#101010;
+  border:1px solid #b99a50;border-radius:14px;color:#fff;
+">
+  <h3 style="text-align:center;color:#d7b96c">🎤 CENTRAL DE ENTREVISTAS TVFP</h3>
+
+  <label>NOME DO ENTREVISTADO</label>
+  <input id="tvfpEntNome" type="text" placeholder="Digite o nome"
+    style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
+
+  <label>FUNÇÃO / CARGO</label>
+  <input id="tvfpEntFuncao" type="text" placeholder="Ex.: Técnico, jogador, dirigente"
+    style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
+
+  <label>NOME DA EQUIPE</label>
+  <input id="tvfpEntEquipe" type="text" placeholder="Digite o nome da equipe"
+    style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
+
+  <label>ESCUDO DA EQUIPE</label>
+  <input id="tvfpEntEscudo" type="file" accept="image/*"
+    style="width:100%;margin:6px 0 12px">
+
+  <label>FOTO DO ENTREVISTADO — PNG SEM FUNDO</label>
+  <input id="tvfpEntFoto" type="file" accept="image/*"
+    style="width:100%;margin:6px 0 14px">
+
+  <label>MODELO DA TARJA</label>
+  <select id="tvfpEntModelo" style="width:100%;padding:12px;margin-bottom:14px">
+    <option value="classico">TVFP CLÁSSICO — PRETO E DOURADO</option>
+    <option value="moderno">TVFP MODERNO — TARJA DINÂMICA</option>
+    <option value="minimalista">MINIMALISTA</option>
+  </select>
+
+  <button type="button" id="tvfpEntGerar">GERAR TARJA</button>
+  <button type="button" id="tvfpEntExibir">EXIBIR ENTREVISTA</button>
+  <button type="button" id="tvfpEntOcultar">OCULTAR</button>
+  <button type="button" id="tvfpEntBaixar">SALVAR PNG TRANSPARENTE</button>
+
+  <div id="tvfpEntPreview" style="
+    display:none;align-items:center;gap:18px;
+    margin-top:20px;padding:15px;
+    background:linear-gradient(100deg,#080808,#292929);
+    border-left:6px solid #d7b96c;
+    border-radius:8px;min-height:130px;
+  ">
+    <img id="tvfpEntFotoPreview" alt="Entrevistado"
+      style="display:none;width:auto;height:auto;max-width:130px;max-height:160px;object-fit:contain">
+
+    <div style="flex:1;min-width:0">
+      <div style="color:#d7b96c;font-weight:900;font-size:13px">
+        ENTREVISTA · TVFP SPORTS
+      </div>
+      <div id="tvfpEntNomePreview"
+        style="font-size:25px;font-weight:900;color:#fff;margin-top:7px">
+        NOME DO ENTREVISTADO
+      </div>
+      <div id="tvfpEntFuncaoPreview" style="color:#d7b96c;font-weight:700"></div>
+      <div id="tvfpEntEquipePreview" style="color:#fff;margin-top:5px"></div>
+    </div>
+
+    <img id="tvfpEntEscudoPreview" alt="Escudo da equipe"
+      style="display:none;width:65px;height:65px;object-fit:contain">
+  </div>
+
+  <p id="tvfpEntMensagem" style="text-align:center;color:#d7b96c"></p>
+</div>
+<!-- FIM MÓDULO DE ENTREVISTAS TVFP -->
+  <!-- MÓDULO GIF ANIMADO TVFP -->
+<style>
+#tvfpModuloGIF {
+  width:100%;
+  max-width:950px;
+  margin:25px auto;
+  padding:20px;
+  background:linear-gradient(145deg,#171717,#292929);
+  border:1px solid #b89442;
+  border-radius:18px;
+  color:#fff;
+  box-sizing:border-box;
+}
+
+#tvfpModuloGIF h2 {
+  color:#e5bd61;
+  text-align:center;
+  margin:0 0 8px;
+}
+
+#tvfpModuloGIF .gif-subtitulo {
+  text-align:center;
+  color:#bbb;
+  font-size:13px;
+  margin-bottom:20px;
+}
+
+#tvfpModuloGIF .gif-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+#tvfpModuloGIF label {
+  display:block;
+  font-size:13px;
+  color:#e5bd61;
+  margin-bottom:6px;
+}
+
+#tvfpModuloGIF input,
+#tvfpModuloGIF select {
+  width:100%;
+  padding:11px;
+  border-radius:9px;
+  border:1px solid #555;
+  background:#101010;
+  color:white;
+  box-sizing:border-box;
+}
+
+#tvfpModuloGIF .gif-campo {
+  margin-bottom:15px;
+}
+
+#tvfpModuloGIF .gif-preview {
+  margin-top:18px;
+  min-height:280px;
+  background-color:#202020;
+  background-image:
+    linear-gradient(45deg,#292929 25%,transparent 25%),
+    linear-gradient(-45deg,#292929 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#292929 75%),
+    linear-gradient(-45deg,transparent 75%,#292929 75%);
+  background-size:24px 24px;
+  background-position:0 0,0 12px,12px -12px,-12px 0;
+  border:1px dashed #b89442;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+#tvfpModuloGIF canvas {
+  width:100%;
+  max-width:720px;
+  height:auto;
+  display:block;
+}
+
+#tvfpModuloGIF .gif-botoes {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:16px;
+}
+
+#tvfpModuloGIF button {
+  flex:1;
+  min-width:130px;
+  padding:13px;
+  border:0;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+#tvfpGIFGerar {
+  background:#d5ad50;
+  color:#111;
+}
+
+#tvfpGIFBaixar {
+  background:#168b50;
+  color:white;
+}
+
+#tvfpGIFLimpar {
+  background:#444;
+  color:white;
+}
+
+#tvfpGIFStatus {
+  text-align:center;
+  margin-top:12px;
+  color:#e5bd61;
+  font-size:13px;
+}
+
+@media(max-width:600px) {
+  #tvfpModuloGIF .gif-grid {
+    grid-template-columns:1fr;
+  }
+}
+</style>
+
+<details id="tvfpModuloGIF" class="tvfp-modulo">
+  <summary style="cursor:pointer;color:#e5bd61;font-weight:bold;font-size:17px;">
+    🎬 GIF ANIMADO — ESCUDOS E MASCOTES
+  </summary>
+
+  <div style="padding-top:20px;">
+
+    <h2>ESTÚDIO DE ANIMAÇÕES TVFP</h2>
+
+    <div class="gif-subtitulo">
+      Crie entradas animadas de equipes para suas transmissões.
+    </div>
+
+    <div class="gif-grid">
+
+      <div class="gif-campo">
+        <label>ESCUDO DA EQUIPE (PNG)</label>
+        <input type="file" id="tvfpGIFEscudo" accept="image/*">
+      </div>
+
+      <div class="gif-campo">
+        <label>MASCOTE DA EQUIPE (PNG)</label>
+        <input type="file" id="tvfpGIFMascote" accept="image/*">
+      </div>
+
+      <div class="gif-campo">
+        <label>NOME DA EQUIPE</label>
+        <input type="text" id="tvfpGIFNome" placeholder="DIGITE O NOME DO TIME">
+      </div>
+
+      <div class="gif-campo">
+        <label>ESTILO DA ANIMAÇÃO</label>
+        <select id="tvfpGIFModelo">
+          <option value="giro">GIRO 3D + BRILHO DOURADO</option>
+          <option value="lateral">ENTRADA LATERAL + IMPACTO</option>
+          <option value="luz">SURGIMENTO + LUZ E PARTÍCULAS</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="gif-campo">
+      <label>DURAÇÃO DA ANIMAÇÃO</label>
+      <select id="tvfpGIFDuracao">
+        <option value="3">3 SEGUNDOS</option>
+        <option value="4" selected>4 SEGUNDOS</option>
+        <option value="5">5 SEGUNDOS</option>
+        <option value="6">6 SEGUNDOS</option>
+      </select>
+    </div>
+
+    <div class="gif-preview">
+      <div id="tvfpGIFMensagem" style="color:#aaa;text-align:center;padding:20px;">
+        A PRÉVIA DA ANIMAÇÃO APARECERÁ AQUI
+      </div>
+      <canvas id="tvfpGIFCanvas" width="900" height="500" hidden></canvas>
+    </div>
+
+    <div class="gif-botoes">
+      <button type="button" id="tvfpGIFGerar">
+        🎬 GERAR GIF
+      </button>
+
+      <button type="button" id="tvfpGIFBaixar" disabled>
+        ⬇ BAIXAR GIF
+      </button>
+
+      <button type="button" id="tvfpGIFLimpar">
+        LIMPAR
+      </button>
+    </div>
+
+    <div id="tvfpGIFStatus">
+      AGUARDANDO IMAGENS E CONFIGURAÇÕES
+    </div>
+
+  </div>
+</details>
+<!-- FIM MÓDULO GIF ANIMADO TVFP -->
+    <!-- BIBLIOTECA DE GERAÇÃO GIF -->
+<script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
+
+<script>
+(function () {
+  const canvas = document.getElementById("tvfpGIFCanvas");
+  if (!canvas || canvas.dataset.motorInstalado) return;
+  canvas.dataset.motorInstalado = "sim";
+
+  const ctx = canvas.getContext("2d");
+  const status = document.getElementById("tvfpGIFStatus");
+  const mensagem = document.getElementById("tvfpGIFMensagem");
+  const botaoGerar = document.getElementById("tvfpGIFGerar");
+  const botaoBaixar = document.getElementById("tvfpGIFBaixar");
+
+  let gifBlob = null;
+  let imagens = {};
+  let gerando = false;
+
+  const LARGURA = 720;
+  const ALTURA = 400;
+  const FUNDO_TRANSPARENTE = "#00ff01";
+
+  canvas.width = LARGURA;
+  canvas.height = ALTURA;
+
+  function carregarImagem(arquivo) {
+    return new Promise((resolve, reject) => {
+      if (!arquivo) return resolve(null);
+
+      const imagem = new Image();
+      const url = URL.createObjectURL(arquivo);
+
+      imagem.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(imagem);
+      };
+
+      imagem.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("Não foi possível carregar uma das imagens."));
+      };
+
+      imagem.src = url;
+    });
+  }
+
+  function desenharImagem(imagem, x, y, largura, altura, escala = 1) {
+    if (!imagem) return;
+
+    const proporcao = Math.min(
+      largura / imagem.width,
+      altura / imagem.height
+    );
+
+    const w = imagem.width * proporcao * escala;
+    const h = imagem.height * proporcao * escala;
+
+    ctx.drawImage(imagem, x - w / 2, y - h / 2, w, h);
+  }
+
+  function desenharQuadro(progresso, modelo, nome) {
+    ctx.clearRect(0, 0, LARGURA, ALTURA);
+
+    // Cor-chave que será convertida em transparência no GIF.
+    ctx.fillStyle = FUNDO_TRANSPARENTE;
+    ctx.fillRect(0, 0, LARGURA, ALTURA);
+
+    const entrada = Math.min(1, progresso * 2);
+    const impacto = Math.sin(progresso * Math.PI);
+    const giro = Math.abs(Math.cos(progresso * Math.PI * 2));
+
+    let centroX = LARGURA / 2;
+    let escala = 0.45 + entrada * 0.55;
+
+    if (modelo === "lateral") {
+      centroX = -180 + entrada * (LARGURA / 2 + 180);
+      escala = 0.8 + entrada * 0.2;
+    }
+
+    if (modelo === "luz") {
+      escala = 0.25 + entrada * 0.75;
+    }
+
+    const temEscudo = !!imagens.escudo;
+    const temMascote = !!imagens.mascote;
+    const temNome = !!nome.trim();
+
+    // Distribuição automática dos elementos disponíveis.
+    let posicoes = [];
+
+    if (temEscudo && temMascote && temNome) {
+      posicoes = [
+        { tipo: "escudo", x: 190, y: 175 },
+        { tipo: "mascote", x: 530, y: 175 }
+      ];
+    } else if (temEscudo && temMascote) {
+      posicoes = [
+        { tipo: "escudo", x: 250, y: 190 },
+        { tipo: "mascote", x: 470, y: 190 }
+      ];
+    } else if (temEscudo) {
+      posicoes.push({ tipo: "escudo", x: centroX, y: 175 });
+    } else if (temMascote) {
+      posicoes.push({ tipo: "mascote", x: centroX, y: 175 });
+    }
+
+    // Brilho dourado.
+    if (modelo !== "lateral") {
+      const brilho = ctx.createRadialGradient(
+        centroX, 175, 5, centroX, 175, 190
+      );
+
+      brilho.addColorStop(0, `rgba(255,205,90,${0.35 * impacto})`);
+      brilho.addColorStop(1, "rgba(255,180,40,0)");
+
+      ctx.fillStyle = brilho;
+      ctx.fillRect(0, 0, LARGURA, ALTURA);
+    }
+
+    // Elementos gráficos em movimento.
+    if (modelo === "luz") {
+      for (let i = 0; i < 16; i++) {
+        const angulo = (Math.PI * 2 * i) / 16 + progresso * 5;
+        const raio = 80 + progresso * 120;
+        const x = centroX + Math.cos(angulo) * raio;
+        const y = 175 + Math.sin(angulo) * raio;
+
+        ctx.fillStyle = `rgba(255,210,100,${0.2 + impacto * 0.7})`;
+        ctx.beginPath();
+        ctx.arc(x, y, 3 + impacto * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    posicoes.forEach(posicao => {
+      const imagem = imagens[posicao.tipo];
+      if (!imagem) return;
+
+      let x = posicao.x;
+      let escalaImagem = escala;
+
+      if (modelo === "lateral") {
+        x = posicao.x + (centroX - LARGURA / 2) * 0.55;
+      }
+
+      if (modelo === "giro" && posicao.tipo === "escudo") {
+        escalaImagem *= 0.25 + giro * 0.75;
+      }
+
+      desenharImagem(
+        imagem,
+        x,
+        posicao.y,
+        210,
+        190,
+        escalaImagem
+      );
+    });
+
+    // Nome da equipe.
+    if (temNome) {
+      ctx.save();
+      ctx.globalAlpha = entrada;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "bold 38px Arial";
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "#181818";
+      ctx.fillStyle = "#f0c45c";
+
+      const nomeExibido = nome.trim().toUpperCase();
+
+      ctx.strokeText(nomeExibido, LARGURA / 2, 330);
+      ctx.fillText(nomeExibido, LARGURA / 2, 330);
+      ctx.restore();
+    }
+  }
+
+  botaoGerar.addEventListener("click", async function () {
+    if (gerando) return;
+
+    const arquivoEscudo =
+      document.getElementById("tvfpGIFEscudo").files[0];
+
+    const arquivoMascote =
+      document.getElementById("tvfpGIFMascote").files[0];
+
+    const nome =
+      document.getElementById("tvfpGIFNome").value;
+
+    const modelo =
+      document.getElementById("tvfpGIFModelo").value;
+
+    const duracao =
+      Number(document.getElementById("tvfpGIFDuracao").value);
+
+    if (!arquivoEscudo && !arquivoMascote && !nome.trim()) {
+      status.textContent = "ENVIE PELO MENOS UM ELEMENTO.";
+      return;
+    }
+
+    if (typeof GIF === "undefined") {
+      status.textContent = "ERRO AO CARREGAR A BIBLIOTECA GIF.";
+      return;
+    }
+
+    gerando = true;
+    gifBlob = null;
+    botaoBaixar.disabled = true;
+    botaoGerar.disabled = true;
+    mensagem.hidden = true;
+    canvas.hidden = false;
+
+    status.textContent = "CARREGANDO ELEMENTOS...";
+
+    try {
+      imagens.escudo = await carregarImagem(arquivoEscudo);
+      imagens.mascote = await carregarImagem(arquivoMascote);
+
+      const animacao = new GIF({
+        workers: 2,
+        quality: 8,
+        width: LARGURA,
+        height: ALTURA,
+        repeat: 0,
+        transparent: 0x00ff01,
+        workerScript:
+          "https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js"
+      });
+
+      const quantidadeQuadros = duracao * 15;
+
+      for (let i = 0; i < quantidadeQuadros; i++) {
+        const progresso = i / (quantidadeQuadros - 1);
+
+        desenharQuadro(progresso, modelo, nome);
+
+        animacao.addFrame(canvas, {
+          copy: true,
+          delay: 100
+        });
+      }
+
+      status.textContent = "CRIANDO ANIMAÇÃO...";
+
+      animacao.on("progress", function (progresso) {
+        status.textContent =
+          "GERANDO GIF: " + Math.round(progresso * 100) + "%";
+      });
+
+      animacao.on("finished", function (arquivo) {
+        gifBlob = arquivo;
+
+        const url = URL.createObjectURL(arquivo);
+        canvas.hidden = true;
+
+        const imagemFinal = document.createElement("img");
+        imagemFinal.src = url;
+        imagemFinal.style.maxWidth = "100%";
+        imagemFinal.style.height = "auto";
+        imagemFinal.style.display = "block";
+
+        const area = canvas.parentElement;
+        const anterior = area.querySelector(".tvfp-gif-final");
+        if (anterior) anterior.remove();
+
+        imagemFinal.className = "tvfp-gif-final";
+        area.appendChild(imagemFinal);
+
+        botaoBaixar.disabled = false;
+        status.textContent = "GIF GERADO COM SUCESSO!";
+        gerando = false;
+      });
+
+      animacao.on("error", function (erro) {
+        console.error("Erro GIF TVFP:", erro);
+        status.textContent = "ERRO AO GERAR. VERIFIQUE O CONSOLE.";
+        gerando = false;
+        botaoGerar.disabled = false;
+      });
+
+      animacao.render();
+
+    } catch (erro) {
+      console.error("Erro no Estúdio GIF TVFP:", erro);
+      status.textContent = erro.message || "ERRO AO CARREGAR AS IMAGENS.";
+      gerando = false;
+      botaoGerar.disabled = false;
+    }
+  });
+
+  botaoGerar.addEventListener("click", function () {
+    // O botão será liberado quando a geração terminar ou falhar.
+  });
+
+  botaoBaixar.addEventListener("click", function () {
+    if (!gifBlob) return;
+
+    const url = URL.createObjectURL(gifBlob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "TVFP-ANIMACAO-EQUIPE.gif";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  });
+
+  document.getElementById("tvfpGIFLimpar").addEventListener("click", function () {
+    document.getElementById("tvfpGIFEscudo").value = "";
+    document.getElementById("tvfpGIFMascote").value = "";
+    document.getElementById("tvfpGIFNome").value = "";
+
+    imagens = {};
+    gifBlob = null;
+
+    const imagemFinal =
+      canvas.parentElement.querySelector(".tvfp-gif-final");
+
+    if (imagemFinal) imagemFinal.remove();
+
+    canvas.hidden = true;
+    mensagem.hidden = false;
+    botaoBaixar.disabled = true;
+    botaoGerar.disabled = false;
+
+    status.textContent = "AGUARDANDO IMAGENS E CONFIGURAÇÕES";
+  });
+
+})();
+    </script>
+    <!-- FIM PAINEL ESTÚDIO TVFP -->
 
   </div>
 </section>
@@ -6925,6 +7773,446 @@ escudoPrevia.style.display = 'none';
     mensagem.textContent = 'PNG transparente salvo!';
   });
 
+})();
+</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  const fotoCampo = $('tvfpCartaoFoto');
+  const escudoCampo = $('tvfpCartaoEscudo');
+  const preview = $('tvfpCartaoPreview');
+  const mensagem = $('tvfpCartaoMensagem');
+
+  if (!fotoCampo || !escudoCampo || !preview ||
+      preview.dataset.iniciado) return;
+
+  preview.dataset.iniciado = '1';
+
+  let foto = null;
+  let escudo = null;
+
+  function lerImagem(arquivo, callback) {
+    if (!arquivo) return callback(null);
+
+    const leitor = new FileReader();
+
+    leitor.onload = () => {
+      const img = new Image();
+      img.onload = () => callback(img);
+      img.src = leitor.result;
+    };
+
+    leitor.readAsDataURL(arquivo);
+  }
+
+  fotoCampo.addEventListener('change', function () {
+    lerImagem(this.files[0], imagem => foto = imagem);
+  });
+
+  escudoCampo.addEventListener('change', function () {
+    lerImagem(this.files[0], imagem => escudo = imagem);
+  });
+
+  $('tvfpGerarCartao').addEventListener('click', function () {
+    const nome = $('tvfpCartaoJogador').value.trim();
+    const numero = $('tvfpCartaoNumero').value.trim();
+    const minuto = $('tvfpCartaoMinuto').value.trim();
+    const tipo = $('tvfpCartaoTipo').value;
+    const periodo = $('tvfpCartaoPeriodo').value;
+
+    const equipeDigitada = $('tvfpCartaoNomeEquipe').value.trim();
+    const equipeSelecionada = $('tvfpCartaoEquipe').value;
+
+    const equipePlacar = equipeSelecionada === 'casa'
+      ? $('tvfpTimeCasa').value.trim()
+      : $('tvfpTimeVisitante').value.trim();
+
+    const equipe = equipeDigitada || equipePlacar ||
+      (equipeSelecionada === 'casa' ? 'TIME DA CASA' : 'TIME VISITANTE');
+
+    if (!nome || !numero || !minuto) {
+      mensagem.textContent = 'Preencha nome, número e minuto.';
+      return;
+    }
+
+    $('tvfpCartaoTituloPreview').textContent =
+      tipo === 'AMARELO' ? 'CARTÃO AMARELO' : 'CARTÃO VERMELHO';
+
+    $('tvfpCartaoTituloPreview').style.color =
+      tipo === 'AMARELO' ? '#f5d56c' : '#ff4545';
+
+    $('tvfpCartaoJogadorPreview').textContent =
+      numero + ' - ' + nome.toUpperCase();
+
+    $('tvfpCartaoEquipePreview').textContent = equipe.toUpperCase();
+
+    $('tvfpCartaoDadosPreview').textContent =
+      minuto + ' MIN · ' + periodo;
+
+    $('tvfpCartaoFotoPreview').src = foto ? foto.src : '';
+    $('tvfpCartaoFotoPreview').style.display = foto ? 'block' : 'none';
+
+    $('tvfpCartaoEscudoPreview').src = escudo ? escudo.src : '';
+    $('tvfpCartaoEscudoPreview').style.display = escudo ? 'block' : 'none';
+
+    preview.style.display = 'flex';
+    mensagem.textContent = 'Arte do cartão pronta.';
+  });
+
+  $('tvfpBaixarCartao').addEventListener('click', function () {
+    if (preview.style.display === 'none') {
+      mensagem.textContent = 'Gere a arte antes de salvar.';
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = 1100;
+    canvas.height = 360;
+
+    const tipo = $('tvfpCartaoTipo').value;
+    const cor = tipo === 'AMARELO' ? '#f5d56c' : '#ff4545';
+
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(5, 5, 1090, 350, 25);
+    ctx.stroke();
+
+    ctx.fillStyle = cor;
+    ctx.font = '900 54px Arial';
+    ctx.fillText('CARTÃO ' + tipo, 230, 90);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 42px Arial';
+    ctx.fillText(
+      $('tvfpCartaoJogadorPreview').textContent,
+      230, 165
+    );
+
+    ctx.fillStyle = cor;
+    ctx.font = '800 30px Arial';
+    ctx.fillText(
+      $('tvfpCartaoEquipePreview').textContent,
+      230, 220
+    );
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '26px Arial';
+    ctx.fillText(
+      $('tvfpCartaoDadosPreview').textContent,
+      230, 270
+    );
+
+    if (foto) {
+      const escala = Math.min(170 / foto.width, 230 / foto.height);
+      const w = foto.width * escala;
+      const h = foto.height * escala;
+      ctx.drawImage(foto, 25, 65, w, h);
+    }
+
+    if (escudo) {
+      ctx.drawImage(escudo, 950, 130, 100, 100);
+    }
+
+    const link = document.createElement('a');
+    link.download = 'cartao-tvfp.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+
+    mensagem.textContent = 'PNG transparente salvo.';
+  });
+})();
+</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  const preview = $('tvfpSubPreview');
+  if (!preview || preview.dataset.iniciado) return;
+  preview.dataset.iniciado = '1';
+
+  const arquivos = {
+    sai: null,
+    entra: null,
+    escudo: null
+  };
+
+  function carregarImagem(input, callback) {
+    const arquivo = $(input).files[0];
+    if (!arquivo) return callback(null);
+
+    const leitor = new FileReader();
+
+    leitor.onload = () => {
+      const img = new Image();
+      img.onload = () => callback(img);
+      img.src = leitor.result;
+    };
+
+    leitor.readAsDataURL(arquivo);
+  }
+
+  $('tvfpSubFotoSai').addEventListener('change', () =>
+    carregarImagem('tvfpSubFotoSai', img => arquivos.sai = img)
+  );
+
+  $('tvfpSubFotoEntra').addEventListener('change', () =>
+    carregarImagem('tvfpSubFotoEntra', img => arquivos.entra = img)
+  );
+
+  $('tvfpSubEscudo').addEventListener('change', () =>
+    carregarImagem('tvfpSubEscudo', img => arquivos.escudo = img)
+  );
+
+  $('tvfpSubGerar').addEventListener('click', function () {
+    const nomeSai = $('tvfpSubNomeSai').value.trim();
+    const numeroSai = $('tvfpSubNumeroSai').value.trim();
+    const nomeEntra = $('tvfpSubNomeEntra').value.trim();
+    const numeroEntra = $('tvfpSubNumeroEntra').value.trim();
+
+    if (!nomeSai || !nomeEntra || !numeroSai || !numeroEntra) {
+      $('tvfpSubMensagem').textContent =
+        'Preencha nome e número dos dois jogadores.';
+      return;
+    }
+
+    const casa = $('tvfpSubEquipe').value === 'casa';
+    const nomeDigitado = $('tvfpSubNomeEquipe').value.trim();
+
+    const nomePlacar = casa
+      ? $('tvfpTimeCasa').value.trim()
+      : $('tvfpTimeVisitante').value.trim();
+
+    $('tvfpSubEquipePreview').textContent =
+      (nomeDigitado || nomePlacar || 'EQUIPE').toUpperCase();
+
+    $('tvfpSubSaiPreview').textContent =
+      numeroSai + ' - ' + nomeSai.toUpperCase();
+
+    $('tvfpSubEntraPreview').textContent =
+      numeroEntra + ' - ' + nomeEntra.toUpperCase();
+
+    $('tvfpSubTempoPreview').textContent =
+      $('tvfpSubMinuto').value + ' MIN · ' +
+      $('tvfpSubPeriodo').value;
+
+    function mostrarImagem(id, imagem) {
+      const elemento = $(id);
+      elemento.src = imagem ? imagem.src : '';
+      elemento.style.display = imagem ? 'block' : 'none';
+    }
+
+    mostrarImagem('tvfpSubFotoSaiPreview', arquivos.sai);
+    mostrarImagem('tvfpSubFotoEntraPreview', arquivos.entra);
+    mostrarImagem('tvfpSubEscudoPreview', arquivos.escudo);
+
+    preview.style.display = 'block';
+    $('tvfpSubMensagem').textContent = 'Substituição pronta para exibição.';
+  });
+
+  $('tvfpSubOcultar').addEventListener('click', () => {
+    preview.style.display = 'none';
+  });
+
+  $('tvfpSubBaixar').addEventListener('click', function () {
+    if (preview.style.display === 'none') {
+      $('tvfpSubMensagem').textContent = 'Gere a arte antes de salvar.';
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    canvas.width = 1200;
+    canvas.height = 520;
+
+    ctx.fillStyle = '#d7b96c';
+    ctx.font = '900 60px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('SUBSTITUIÇÃO', 600, 75);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 32px Arial';
+    ctx.fillText($('tvfpSubEquipePreview').textContent, 600, 125);
+
+    ctx.textAlign = 'left';
+
+    function desenharJogador(imagem, numero, nome, x, cor) {
+      if (imagem) {
+        const escala = Math.min(190 / imagem.width, 230 / imagem.height);
+        const w = imagem.width * escala;
+        const h = imagem.height * escala;
+        ctx.drawImage(imagem, x + (190 - w) / 2, 145, w, h);
+      }
+
+      ctx.fillStyle = cor;
+      ctx.font = '900 30px Arial';
+      ctx.fillText(numero + ' - ' + nome.toUpperCase(), x, 425);
+    }
+
+    desenharJogador(
+      arquivos.sai,
+      $('tvfpSubNumeroSai').value,
+      $('tvfpSubNomeSai').value,
+      100,
+      '#ff7777'
+    );
+
+    desenharJogador(
+      arquivos.entra,
+      $('tvfpSubNumeroEntra').value,
+      $('tvfpSubNomeEntra').value,
+      650,
+      '#8be0a0'
+    );
+
+    if (arquivos.escudo) {
+      ctx.drawImage(arquivos.escudo, 550, 20, 65, 65);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 25px Arial';
+    ctx.fillText(
+      $('tvfpSubMinuto').value + ' MIN · ' +
+      $('tvfpSubPeriodo').value,
+      600, 490
+    );
+
+    const link = document.createElement('a');
+    link.download = 'substituicao-tvfp.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+
+    $('tvfpSubMensagem').textContent = 'PNG transparente salvo.';
+  });
+})();
+</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const preview = $('tvfpEntPreview');
+
+  if (!preview || preview.dataset.iniciado) return;
+  preview.dataset.iniciado = '1';
+
+  let foto = null;
+  let escudo = null;
+
+  function lerImagem(arquivo, callback) {
+    if (!arquivo) return callback(null);
+
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      const img = new Image();
+      img.onload = () => callback(img);
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  }
+
+  $('tvfpEntFoto').addEventListener('change', function () {
+    lerImagem(this.files[0], img => foto = img);
+  });
+
+  $('tvfpEntEscudo').addEventListener('change', function () {
+    lerImagem(this.files[0], img => escudo = img);
+  });
+
+  $('tvfpEntGerar').addEventListener('click', function () {
+    const nome = $('tvfpEntNome').value.trim();
+    const funcao = $('tvfpEntFuncao').value.trim();
+    const equipe = $('tvfpEntEquipe').value.trim();
+
+    if (!nome) {
+      $('tvfpEntMensagem').textContent = 'Digite o nome do entrevistado.';
+      return;
+    }
+
+    $('tvfpEntNomePreview').textContent = nome.toUpperCase();
+    $('tvfpEntFuncaoPreview').textContent = funcao;
+    $('tvfpEntEquipePreview').textContent = equipe;
+
+    $('tvfpEntFotoPreview').src = foto ? foto.src : '';
+    $('tvfpEntFotoPreview').style.display = foto ? 'block' : 'none';
+
+    $('tvfpEntEscudoPreview').src = escudo ? escudo.src : '';
+    $('tvfpEntEscudoPreview').style.display = escudo ? 'block' : 'none';
+
+    preview.style.borderLeftColor =
+      $('tvfpEntModelo').value === 'minimalista' ? '#ffffff' : '#d7b96c';
+
+    preview.style.display = 'flex';
+    $('tvfpEntMensagem').textContent = 'Tarja de entrevista gerada.';
+  });
+
+  $('tvfpEntExibir').addEventListener('click', function () {
+    if (!$('tvfpEntNomePreview').textContent ||
+        $('tvfpEntNomePreview').textContent === 'NOME DO ENTREVISTADO') {
+      $('tvfpEntMensagem').textContent = 'Gere a tarja primeiro.';
+      return;
+    }
+    preview.style.display = 'flex';
+  });
+
+  $('tvfpEntOcultar').addEventListener('click', function () {
+    preview.style.display = 'none';
+  });
+
+  $('tvfpEntBaixar').addEventListener('click', function () {
+    if (preview.style.display === 'none') {
+      $('tvfpEntMensagem').textContent = 'Gere a tarja antes de salvar.';
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 1200;
+    canvas.height = 300;
+
+    const modelo = $('tvfpEntModelo').value;
+    const dourado = modelo !== 'minimalista';
+
+    ctx.fillStyle = dourado ? '#d7b96c' : '#ffffff';
+    ctx.fillRect(0, 0, 9, 300);
+
+    ctx.fillStyle = dourado ? '#d7b96c' : '#ffffff';
+    ctx.font = '900 25px Arial';
+    ctx.fillText('ENTREVISTA · TVFP SPORTS', 190, 75);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 48px Arial';
+    ctx.fillText($('tvfpEntNomePreview').textContent, 190, 145);
+
+    ctx.fillStyle = dourado ? '#d7b96c' : '#ffffff';
+    ctx.font = '700 29px Arial';
+    ctx.fillText($('tvfpEntFuncaoPreview').textContent, 190, 195);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '26px Arial';
+    ctx.fillText($('tvfpEntEquipePreview').textContent, 190, 240);
+
+    if (foto) {
+      const escala = Math.min(150 / foto.width, 250 / foto.height);
+      const w = foto.width * escala;
+      const h = foto.height * escala;
+      ctx.drawImage(foto, 20, 25, w, h);
+    }
+
+    if (escudo) {
+      ctx.drawImage(escudo, 1050, 90, 100, 100);
+    }
+
+    const link = document.createElement('a');
+    link.download = 'entrevista-tvfp.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+
+    $('tvfpEntMensagem').textContent = 'PNG transparente salvo.';
+  });
 })();
 </script>
 </body>
