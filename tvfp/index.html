@@ -4134,7 +4134,24 @@ body {
 
   <!-- PAINÉIS ADMINISTRATIVOS TVFP -->
   <div id="painelAdminTVFP" style="display:none">
-
+<div style="text-align:right;margin:10px 0 18px">
+  <button
+    type="button"
+    id="btnSairTVFP"
+    style="
+      background:#8b2020;
+      color:#fff;
+      border:1px solid #d7b96c;
+      border-radius:9px;
+      padding:11px 22px;
+      font-weight:900;
+      cursor:pointer;
+    "
+  >
+    🚪 SAIR DO PAINEL
+  </button>
+</div>
+  
     <!-- PAINEL 1 — PRÓXIMAS TRANSMISSÕES -->
 <details class="tvfp-admin-painel" id="painelTransmissoesAdminTVFP">
 
@@ -6809,6 +6826,41 @@ mensagem.textContent = 'Acesso autorizado!';
   }
 });
 </script>
+  <script>
+// SAIR DO PAINEL ADMINISTRATIVO TVFP
+document.getElementById('btnSairTVFP')
+  .addEventListener('click', async function () {
+
+    const botao = this;
+    botao.disabled = true;
+    botao.textContent = 'SAINDO...';
+
+    const { error } = await tvfpSupabase.auth.signOut();
+
+    if (error) {
+      alert('Erro ao sair: ' + error.message);
+      botao.disabled = false;
+      botao.textContent = '🚪 SAIR DO PAINEL';
+      return;
+    }
+
+    document.getElementById('painelAdminTVFP').style.display = 'none';
+    document.getElementById('tvfpLoginBox').style.display = 'block';
+
+    document.getElementById('tvfpEmail').value = '';
+    document.getElementById('tvfpSenha').value = '';
+    document.getElementById('tvfpLoginMensagem').textContent = '';
+
+    botao.disabled = false;
+    botao.textContent = '🚪 SAIR DO PAINEL';
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+
+  });
+  </script>
 <script>
 // ENVIO DE IMAGENS — PRÓXIMAS TRANSMISSÕES TVFP
 
@@ -7475,20 +7527,74 @@ async function carregarListasAdminTVFP() {
 </script>
 
 <script>
-// NAVEGAÇÃO DA CENTRAL DE COMANDOS TVFP
+// NAVEGAÇÃO E RECOLHIMENTO DOS MÓDULOS TVFP
 (function () {
+
   const botoes = document.querySelectorAll(
     '#tvfpCentralComandos .tvfp-comando'
   );
 
-  botoes.forEach(function (botao) {
+  const modulos = [
+    'tvfpPlacarEletronico',
+    'tvfpModuloGols',
+    'tvfpPainelCartoes',
+    'tvfpModuloSubstituicoes',
+    'tvfpModuloEntrevistas',
+    'tvfpModuloEscalacoes',
+    'tvfpModuloEscudos',
+    'tvfpModuloModelos',
+    'tvfpModulo3D',
+    'tvfpModuloArtes',
+    'tvfpModuloOBS',
+    'tvfpModuloConfiguracoes'
+  ];
+
+  function recolherModulos() {
+    modulos.forEach(id => {
+      const elemento = document.getElementById(id);
+
+      if (!elemento) return;
+
+      elemento.style.display = 'none';
+
+      if (elemento.tagName === 'DETAILS') {
+        elemento.open = false;
+      }
+    });
+  }
+
+  recolherModulos();
+
+  botoes.forEach(botao => {
     botao.addEventListener('click', function () {
+
+      recolherModulos();
+
       const alvoId = this.dataset.alvo;
       const alvo = document.getElementById(alvoId);
 
       if (!alvo) {
-        alert('Este módulo ainda será instalado: ' + this.textContent.trim());
+        alert('Módulo não encontrado: ' + alvoId);
         return;
+      }
+
+      // Se cartões estiver dentro do placar,
+      // primeiro libera o painel do placar.
+      const placar = document.getElementById(
+        'tvfpPlacarEletronico'
+      );
+
+      if (
+        alvoId === 'tvfpPainelCartoes' &&
+        placar
+      ) {
+        placar.style.display = 'block';
+      }
+
+      alvo.style.display = '';
+
+      if (alvo.tagName === 'DETAILS') {
+        alvo.open = true;
       }
 
       alvo.scrollIntoView({
@@ -7496,13 +7602,9 @@ async function carregarListasAdminTVFP() {
         block: 'start'
       });
 
-      alvo.style.outline = '2px solid #d7b96c';
-
-      setTimeout(function () {
-        alvo.style.outline = '';
-      }, 1500);
     });
   });
+
 })();
 </script>
 <script>
