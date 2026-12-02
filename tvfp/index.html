@@ -4651,6 +4651,13 @@ body {
   <input id="tvfpGolMinuto" type="text"
     placeholder="Ex.: 35'"
     style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px">
+<label>PERÍODO DO JOGO</label>
+<select id="tvfpGolPeriodo"
+  style="width:100%;padding:12px;margin:7px 0 14px">
+  <option value="1º TEMPO">1º TEMPO</option>
+  <option value="2º TEMPO">2º TEMPO</option>
+  <option value="PRORROGAÇÃO">PRORROGAÇÃO</option>
+</select>
 
   <label>FOTO DO JOGADOR</label>
   <input id="tvfpGolFoto" type="file" accept="image/*"
@@ -4673,18 +4680,26 @@ body {
     <img id="tvfpGolFotoPrevia" alt="Foto do jogador"
   style="
     display:block;
-    width:110px;
-    height:110px;
+    width:auto;
+    height:auto;
+    max-width:160px;
+    max-height:160px;
     object-fit:contain;
+    border:0;
     border-radius:0;
-    border:1px solid #d7b96c;
     background:transparent;
     margin:12px auto;
   ">
 
-    <div id="tvfpGolNomePrevia" style="font-size:23px;font-weight:900">
-      JOGADOR
-    </div>
+    <div id="tvfpGolNomePrevia" style="
+  font-size:25px;
+  font-weight:900;
+  color:#fff;
+  text-align:center;
+  margin-top:10px;
+">
+  10 - BENARTES
+</div>
 
     <div id="tvfpGolDadosPrevia" style="color:#e8c76e;margin-top:6px">
       CAMISA 0 · 00'
@@ -6396,6 +6411,7 @@ let escudoAtual = '';
     const nome = jogador.value.trim();
     const camisa = numero.value.trim();
     const tempo = minuto.value.trim();
+    const periodo = document.getElementById('tvfpGolPeriodo').value;
     const lado = equipe.value;
 
     if (!nome) {
@@ -6412,9 +6428,11 @@ let escudoAtual = '';
       ? campoTime.value.trim()
       : lado === 'casa' ? 'TIME DA CASA' : 'TIME VISITANTE';
 
-    nomePrevia.textContent = nome;
-    dadosPrevia.textContent =
-      'CAMISA ' + (camisa || '0') + ' · ' + (tempo || '--');
+    nomePrevia.textContent =
+  (camisa || '0') + ' - ' + nome.toUpperCase();
+
+dadosPrevia.textContent =
+  (tempo || '--') + ' MIN DO ' + periodo;
 
     const equipeDigitada = nomeEquipe.value.trim();
 
