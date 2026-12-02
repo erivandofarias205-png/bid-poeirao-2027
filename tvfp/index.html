@@ -4055,8 +4055,7 @@ body {
   <div id="painelAdminTVFP" style="display:none">
 
     <!-- PAINEL 1 — PRÓXIMAS TRANSMISSÕES -->
-<details class="tvfp-admin-painel">
-  <summary>📺 GERENCIAR PRÓXIMAS TRANSMISSÕES</summary>
+<details class="tvfp-admin-painel" id="tvfpModuloEscalacoes">
 
   <div class="tvfp-admin-conteudo">
 
@@ -4316,6 +4315,70 @@ body {
 
    <div id="estudioTVFPConteudo">
 
+<!-- CENTRAL DE COMANDOS DO ESTÚDIO TVFP -->
+<div id="tvfpCentralComandos" style="
+  margin:20px 0;
+  padding:18px;
+  background:#090909;
+  border:1px solid #b99a50;
+  border-radius:16px;
+  color:#fff;
+">
+  <h3 style="text-align:center;color:#d7b96c;margin-top:0">
+    🎬 CENTRAL DE COMANDOS TVFP
+  </h3>
+
+  <p style="text-align:center;color:#aaa;font-size:12px">
+    SELECIONE O MÓDULO DE PRODUÇÃO
+  </p>
+
+  <div style="
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  ">
+    <button type="button" class="tvfp-comando" data-alvo="tvfpPlacarEletronico">⚽ PLACAR</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloGols">🥅 GOLS</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpPainelCartoes">🟨 CARTÕES</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloSubstituicoes">🔄 SUBSTITUIÇÕES</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEntrevistas">🎤 ENTREVISTAS</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEscalacoes">👥 ESCALAÇÕES</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEscudos">🛡️ ESCUDOS E MASCOTES</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloModelos">🎨 MODELOS E CORES</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModulo3D">✨ ENTRADA 3D</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloArtes">🖼️ ARTES PNG</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloOBS">📺 PAINEL OBS</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloConfiguracoes">⚙️ CONFIGURAÇÕES</button>
+  </div>
+</div>
+
+<style>
+#tvfpCentralComandos .tvfp-comando {
+  min-height:48px;
+  padding:10px 7px;
+  border:1px solid #9b8045;
+  border-radius:9px;
+  background:linear-gradient(135deg,#252525,#101010);
+  color:#f0d58c;
+  font-weight:800;
+  font-size:12px;
+  cursor:pointer;
+}
+#tvfpCentralComandos .tvfp-comando:hover {
+  background:#8f7135;
+  color:#fff;
+}
+@media(max-width:480px) {
+  #tvfpCentralComandos {
+    padding:12px;
+  }
+  #tvfpCentralComandos .tvfp-comando {
+    font-size:10px;
+  }
+}
+</style>
+<!-- FIM CENTRAL DE COMANDOS TVFP -->
+
   <div id="tvfpPlacarEletronico" style="
     background:#101010;
     border:1px solid #b99a50;
@@ -4545,6 +4608,107 @@ body {
 </div>
 
   </div>
+<!-- MÓDULO DE GOLS — ESTÚDIO TVFP -->
+<div id="tvfpModuloGols" style="
+  margin-top:18px;
+  padding:18px;
+  background:#101010;
+  border:1px solid #b99a50;
+  border-radius:16px;
+  color:#fff;
+">
+
+  <h3 style="text-align:center;color:#d7b96c;margin-top:0">
+    🥅 CENTRAL DE GOLS — TVFP SPORTS
+  </h3>
+
+  <label>TIME DO GOL</label>
+  <select id="tvfpGolEquipe" style="width:100%;padding:12px;margin:7px 0 14px">
+    <option value="casa">TIME DA CASA</option>
+    <option value="visitante">TIME VISITANTE</option>
+  </select>
+
+  <label>NOME DO JOGADOR</label>
+  <input id="tvfpGolJogador" type="text"
+    placeholder="Nome do atleta"
+    style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px">
+
+  <label>NÚMERO DA CAMISA</label>
+  <input id="tvfpGolNumero" type="number"
+    placeholder="Ex.: 10"
+    style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px">
+
+  <label>MINUTO DO GOL</label>
+  <input id="tvfpGolMinuto" type="text"
+    placeholder="Ex.: 35'"
+    style="width:100%;box-sizing:border-box;padding:12px;margin:7px 0 14px">
+
+  <label>FOTO DO JOGADOR</label>
+  <input id="tvfpGolFoto" type="file" accept="image/*"
+    style="width:100%;margin:10px 0">
+
+  <div id="tvfpGolPrevia" style="
+    display:none;
+    margin:15px auto;
+    max-width:420px;
+    padding:18px;
+    text-align:center;
+    background:linear-gradient(135deg,#080808,#292318);
+    border:1px solid #d7b96c;
+    border-radius:14px;
+  ">
+    <div style="font-size:30px;font-weight:900;color:#e8c76e">
+      ⚽ GOOOOOL!
+    </div>
+
+    <img id="tvfpGolFotoPrevia" alt="Foto do jogador"
+      style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #d7b96c;margin:12px auto">
+
+    <div id="tvfpGolNomePrevia" style="font-size:23px;font-weight:900">
+      JOGADOR
+    </div>
+
+    <div id="tvfpGolDadosPrevia" style="color:#e8c76e;margin-top:6px">
+      CAMISA 0 · 00'
+    </div>
+
+    <div id="tvfpGolTimePrevia" style="margin-top:8px;font-weight:bold">
+      TIME
+    </div>
+  </div>
+
+  <button type="button" id="tvfpGolGerarPrevia" style="
+    width:100%;
+    padding:13px;
+    margin-top:12px;
+    background:#d7b96c;
+    color:#111;
+    border:0;
+    border-radius:9px;
+    font-weight:900;
+    cursor:pointer;
+  ">
+    VISUALIZAR GOL
+  </button>
+
+  <button type="button" id="tvfpGolLimpar" style="
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    background:#292929;
+    color:#fff;
+    border:1px solid #777;
+    border-radius:9px;
+    cursor:pointer;
+  ">
+    LIMPAR DADOS
+  </button>
+
+  <p style="font-size:12px;color:#aaa;text-align:center;margin-bottom:0">
+    MÓDULO DE IDENTIFICAÇÃO DO GOL — TVFP SPORTS
+  </p>
+</div>
+<!-- FIM MÓDULO DE GOLS -->
 
 </details>
 <!-- FIM PAINEL ESTÚDIO TVFP -->
@@ -6090,7 +6254,7 @@ async function carregarListasAdminTVFP() {
 })();
 </script>
 <script>
-  
+
 // CONTROLES DOS GOLS — PLACAR TVFP
 (function () {
   let golsCasa = 0;
@@ -6130,6 +6294,149 @@ async function carregarListasAdminTVFP() {
       golsVisitante--;
       visitante.textContent = golsVisitante;
     }
+  });
+})();
+</script>
+
+<script>
+// NAVEGAÇÃO DA CENTRAL DE COMANDOS TVFP
+(function () {
+  const botoes = document.querySelectorAll(
+    '#tvfpCentralComandos .tvfp-comando'
+  );
+
+  botoes.forEach(function (botao) {
+    botao.addEventListener('click', function () {
+      const alvoId = this.dataset.alvo;
+      const alvo = document.getElementById(alvoId);
+
+      if (!alvo) {
+        alert('Este módulo ainda será instalado: ' + this.textContent.trim());
+        return;
+      }
+
+      alvo.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+
+      alvo.style.outline = '2px solid #d7b96c';
+
+      setTimeout(function () {
+        alvo.style.outline = '';
+      }, 1500);
+    });
+  });
+})();
+</script>
+<script>
+// FUNCIONAMENTO DO MÓDULO DE GOLS TVFP
+(function () {
+  const equipe = document.getElementById('tvfpGolEquipe');
+  const jogador = document.getElementById('tvfpGolJogador');
+  const numero = document.getElementById('tvfpGolNumero');
+  const minuto = document.getElementById('tvfpGolMinuto');
+  const foto = document.getElementById('tvfpGolFoto');
+
+  const previa = document.getElementById('tvfpGolPrevia');
+  const fotoPrevia = document.getElementById('tvfpGolFotoPrevia');
+  const nomePrevia = document.getElementById('tvfpGolNomePrevia');
+  const dadosPrevia = document.getElementById('tvfpGolDadosPrevia');
+  const timePrevia = document.getElementById('tvfpGolTimePrevia');
+
+  const botaoGerar = document.getElementById('tvfpGolGerarPrevia');
+  const botaoLimpar = document.getElementById('tvfpGolLimpar');
+
+  if (!botaoGerar || !botaoLimpar) return;
+
+  let fotoAtual = '';
+
+  botaoGerar.addEventListener('click', function () {
+    const nome = jogador.value.trim();
+    const camisa = numero.value.trim();
+    const tempo = minuto.value.trim();
+    const lado = equipe.value;
+
+    if (!nome) {
+      alert('Informe o nome do jogador.');
+      jogador.focus();
+      return;
+    }
+
+    const campoTime = document.getElementById(
+      lado === 'casa' ? 'tvfpTimeCasa' : 'tvfpTimeVisitante'
+    );
+
+    const nomeTime = campoTime && campoTime.value.trim()
+      ? campoTime.value.trim()
+      : lado === 'casa' ? 'TIME DA CASA' : 'TIME VISITANTE';
+
+    nomePrevia.textContent = nome;
+    dadosPrevia.textContent =
+      'CAMISA ' + (camisa || '0') + ' · ' + (tempo || '--');
+
+    timePrevia.textContent = nomeTime;
+
+    if (fotoAtual) {
+      fotoPrevia.src = fotoAtual;
+      fotoPrevia.style.display = 'block';
+    } else {
+      fotoPrevia.removeAttribute('src');
+      fotoPrevia.style.display = 'none';
+    }
+
+    previa.style.display = 'block';
+
+    // ATUALIZAR O PLACAR USANDO OS BOTÕES EXISTENTES
+    const botaoGol = document.getElementById(
+      lado === 'casa' ? 'tvfpCasaMais' : 'tvfpVisitanteMais'
+    );
+
+    if (botaoGol) botaoGol.click();
+
+    previa.animate(
+      [
+        { opacity: 0, transform: 'scale(.85)' },
+        { opacity: 1, transform: 'scale(1)' }
+      ],
+      {
+        duration: 650,
+        easing: 'ease-out'
+      }
+    );
+
+    previa.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+  });
+
+  foto.addEventListener('change', function () {
+    if (fotoAtual) {
+      URL.revokeObjectURL(fotoAtual);
+      fotoAtual = '';
+    }
+
+    const arquivo = foto.files && foto.files[0];
+
+    if (arquivo) {
+      fotoAtual = URL.createObjectURL(arquivo);
+    }
+  });
+
+  botaoLimpar.addEventListener('click', function () {
+    jogador.value = '';
+    numero.value = '';
+    minuto.value = '';
+    foto.value = '';
+
+    if (fotoAtual) {
+      URL.revokeObjectURL(fotoAtual);
+      fotoAtual = '';
+    }
+
+    previa.style.display = 'none';
+    fotoPrevia.removeAttribute('src');
   });
 })();
 </script>
