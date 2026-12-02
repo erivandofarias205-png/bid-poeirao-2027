@@ -6687,12 +6687,31 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
 
     if (loginError) throw loginError;
 
-    const { data, error } = await tvfpSupabase.rpc('is_admin');
+// VALIDAR PERFIL DO USUÁRIO NO ESTÚDIO TVFP
+const { data: usuarioAutenticado, error: erroUsuario } =
+  await tvfpSupabase.auth.getUser();
 
-    if (error || data !== true) {
-      await tvfpSupabase.auth.signOut();
-      throw new Error('Esta conta não possui permissão de administrador.');
-    }
+if (erroUsuario || !usuarioAutenticado.user) {
+  await tvfpSupabase.auth.signOut();
+  throw new Error('Não foi possível identificar o usuário.');
+}
+
+const { data: perfilAutenticado, error: erroPerfilAutenticado } =
+  await tvfpSupabase
+    .from('tvfp_estudio_permissoes')
+    .select('perfil, permissoes, ativo')
+    .eq('user_id', usuarioAutenticado.user.id)
+    .maybeSingle();
+
+if (
+  erroPerfilAutenticado ||
+  !perfilAutenticado ||
+  perfilAutenticado.ativo !== true ||
+  !['proprietario', 'operador'].includes(perfilAutenticado.perfil)
+) {
+  await tvfpSupabase.auth.signOut();
+  throw new Error('Acesso não autorizado ou usuário inativo.');
+}
     // IDENTIFICAR O PERFIL DO USUÁRIO NO ESTÚDIO TVFP
     const { data: usuarioLogado } =
       await tvfpSupabase.auth.getUser();
@@ -6730,22 +6749,56 @@ document.getElementById('btnEntrarTVFP').addEventListener('click', async functio
         ? 'OPERADOR — MÓDULOS LIBERADOS: ' + liberadas.join(', ')
         : 'OPERADOR — AGUARDANDO LIBERAÇÃO DE MÓDULOS.';
     }
-    // PATROCINADORES: ACESSO EXCLUSIVO DO PROPRIETÁRIO
-    const painelPatrocinadores =
-      document.getElementById('painelPatrocinadoresTVFP');
+    // LIBERAÇÃO INDIVIDUAL DOS MÓDULOS DO ESTÚDIO
+const ehProprietario =
+  perfilEstudio &&
+  perfilEstudio.ativo === true &&
+  perfilEstudio.perfil === 'proprietario';
 
-    if (painelPatrocinadores) {
-      painelPatrocinadores.style.display =
-        perfilEstudio &&
-        perfilEstudio.ativo &&
-        perfilEstudio.perfil === 'proprietario'
-          ? ''
-          : 'none';
-    }
+document.querySelectorAll(
+  '#tvfpCentralComandos .tvfp-comando'
+).forEach(botao => {
+
+  const alvoId = botao.dataset.alvo;
+  const modulo = document.getElementById(alvoId);
+
+  const liberado =
+    ehProprietario ||
+    perfilEstudio.permissoes?.[alvoId] === true;
+
+  botao.style.display = liberado ? '' : 'none';
+
+  if (modulo) {
+    modulo.style.display = liberado ? '' : 'none';
+  }
+});
+    // PAINÉIS EXCLUSIVOS DO PROPRIETÁRIO
+const ehProprietario =
+  perfilEstudio &&
+  perfilEstudio.ativo === true &&
+  perfilEstudio.perfil === 'proprietario';
+
+const painelTransmissoes =
+  document.getElementById('painelTransmissoesAdminTVFP');
+
+const painelGerenciarPatrocinadores =
+  document.getElementById('painelGerenciarPatrocinadoresTVFP');
+
+if (painelTransmissoes) {
+  painelTransmissoes.style.display =
+    ehProprietario ? '' : 'none';
+}
+
+if (painelGerenciarPatrocinadores) {
+  painelGerenciarPatrocinadores.style.display =
+    ehProprietario ? '' : 'none';
+}
     document.getElementById('tvfpLoginBox').style.display = 'none';
     document.getElementById('painelAdminTVFP').style.display = 'block';
 
-    await carregarListasAdminTVFP();
+    if (ehProprietario) {
+  await carregarListasAdminTVFP();
+}
 
 mensagem.textContent = 'Acesso autorizado!';
   } catch (erro) {
