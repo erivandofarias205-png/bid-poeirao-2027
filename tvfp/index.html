@@ -4766,6 +4766,11 @@ body {
     display:none;
   "
 >
+<div style="display:flex;justify-content:center;gap:10px;margin:4px 0">
+  <span>🟨 <b id="tvfpPreviewAmarelosCasa">0</b></span>
+  <span>🟥 <b id="tvfpPreviewVermelhosCasa">0</b></span>
+</div>
+
         <div id="tvfpPreviewGolCasa"
           style="font-size:clamp(30px,6vw,58px);font-weight:900;color:#f0cf72">
           0
@@ -4802,6 +4807,11 @@ body {
     display:none;
   "
 >
+<div style="display:flex;justify-content:center;gap:10px;margin:4px 0">
+  <span>🟨 <b id="tvfpPreviewAmarelosVisitante">0</b></span>
+  <span>🟥 <b id="tvfpPreviewVermelhosVisitante">0</b></span>
+</div>
+
         <div id="tvfpPreviewGolVisitante"
           style="font-size:clamp(30px,6vw,58px);font-weight:900;color:#f0cf72">
           0
@@ -5074,7 +5084,7 @@ body {
   <h3 style="text-align:center;color:#d7b96c">
     🟨 IDENTIFICAÇÃO DO CARTÃO
   </h3>
-
+ 
   <label>EQUIPE</label>
   <select id="tvfpCartaoEquipe" style="width:100%;padding:12px;margin:6px 0 12px">
     <option value="casa">TIME DA CASA</option>
@@ -5521,6 +5531,270 @@ body {
 </details>
 <!-- FIM MÓDULO DE GOLS TVFP -->
 </details>
+<style>
+/* ===== ESTÚDIO DE SUBSTITUIÇÕES TVFP ===== */
+
+#tvfpSubPreview.tvfp-sub-arte {
+  display: none;
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  margin: 20px auto;
+  padding: 22px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(115deg,#080808,#202020,#080808);
+  border: 1px solid #bd9848;
+  border-radius: 16px;
+  text-align: center;
+  font-family: Arial,sans-serif;
+}
+
+#tvfpSubPreview .tvfp-sub-cabecalho h2 {
+  margin: 0 0 8px;
+  color: #e7c36b;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+#tvfpSubPreview #tvfpSubEquipePreview {
+  color: #f5d56c;
+  font-size: 20px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+#tvfpSubPreview #tvfpSubEscudoPreview {
+  display: none;
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  margin: 10px auto;
+}
+
+#tvfpSubPreview .tvfp-sub-jogadores {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 20px auto;
+}
+
+#tvfpSubPreview .tvfp-sub-jogador {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.06);
+}
+
+#tvfpSubPreview .tvfp-sub-jogador img {
+  display: none;
+  width: auto;
+  height: auto;
+  max-width: 150px;
+  max-height: 170px;
+  object-fit: contain;
+  margin: 10px auto;
+}
+
+#tvfpSubPreview .tvfp-sub-status {
+  font-size: 16px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+#tvfpSubPreview .tvfp-sub-sai .tvfp-sub-status {
+  color: #ff7777;
+}
+
+#tvfpSubPreview .tvfp-sub-entra .tvfp-sub-status {
+  color: #8be0a0;
+}
+
+#tvfpSubPreview #tvfpSubSaiPreview,
+#tvfpSubPreview #tvfpSubEntraPreview {
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+#tvfpSubPreview .tvfp-sub-centro {
+  color: #e5bd61;
+  font-size: 35px;
+  font-weight: 900;
+}
+
+#tvfpSubPreview .tvfp-sub-tempo {
+  color: #f5d56c;
+  font-size: 17px;
+  font-weight: 900;
+  margin-top: 12px;
+}
+
+#tvfpSubPreview .tvfp-sub-assinatura {
+  margin-top: 14px;
+  color: #bd9848;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+/* 1 — TARJA HORIZONTAL */
+#tvfpSubPreview[data-modelo="horizontal"] {
+  display: none;
+  max-width: 1100px;
+  border-left: 7px solid #d7b96c;
+}
+
+/* 2 — PAINEL CENTRAL */
+#tvfpSubPreview[data-modelo="painel"] {
+  max-width: 760px;
+  padding: 30px;
+  background: linear-gradient(145deg,#111,#303030,#111);
+  border: 2px solid #e2bd60;
+  box-shadow: 0 0 25px rgba(215,185,108,.25);
+}
+
+#tvfpSubPreview[data-modelo="painel"] .tvfp-sub-jogador {
+  padding: 22px;
+  background: rgba(0,0,0,.45);
+}
+
+#tvfpSubPreview[data-modelo="painel"] .tvfp-sub-jogador img {
+  max-width: 210px;
+  max-height: 230px;
+}
+
+/* 3 — FORMATO VERTICAL */
+#tvfpSubPreview[data-modelo="vertical"] {
+  max-width: 430px;
+  min-height: 620px;
+  padding: 24px 18px;
+  background: linear-gradient(180deg,#080808,#252525,#080808);
+  border: 2px solid #d7b96c;
+}
+
+#tvfpSubPreview[data-modelo="vertical"] .tvfp-sub-jogadores {
+  flex-direction: column;
+  gap: 12px;
+}
+
+#tvfpSubPreview[data-modelo="vertical"] .tvfp-sub-jogador {
+  width: 100%;
+  flex: none;
+}
+
+#tvfpSubPreview[data-modelo="vertical"] .tvfp-sub-jogador img {
+  max-height: 145px;
+}
+
+#tvfpSubPreview[data-modelo="vertical"] .tvfp-sub-centro {
+  transform: rotate(90deg);
+  font-size: 27px;
+}
+
+/* 4 — MINIMALISTA */
+#tvfpSubPreview[data-modelo="minimalista"] {
+  max-width: 900px;
+  padding: 12px 20px;
+  border: 0;
+  border-bottom: 3px solid #d7b96c;
+  border-radius: 5px;
+  background: rgba(5,5,5,.94);
+}
+
+#tvfpSubPreview[data-modelo="minimalista"] .tvfp-sub-cabecalho h2 {
+  font-size: 17px;
+}
+
+#tvfpSubPreview[data-modelo="minimalista"] .tvfp-sub-jogadores {
+  margin: 8px auto;
+  gap: 10px;
+}
+
+#tvfpSubPreview[data-modelo="minimalista"] .tvfp-sub-jogador {
+  padding: 8px;
+}
+
+#tvfpSubPreview[data-modelo="minimalista"] .tvfp-sub-jogador img {
+  max-height: 75px;
+}
+
+#tvfpSubPreview[data-modelo="minimalista"] .tvfp-sub-assinatura {
+  display: none;
+}
+
+/* 5 — TVFP PREMIUM */
+#tvfpSubPreview[data-modelo="premium"] {
+  max-width: 1050px;
+  border: 2px solid #e7c36b;
+  background:
+    radial-gradient(ellipse at center,rgba(190,145,50,.22),transparent 65%),
+    linear-gradient(110deg,#050505,#252018,#050505);
+  box-shadow: 0 0 30px rgba(218,177,77,.3);
+}
+
+#tvfpSubPreview[data-modelo="premium"] .tvfp-sub-jogador {
+  background: linear-gradient(145deg,rgba(215,185,108,.16),rgba(0,0,0,.55));
+  border: 1px solid rgba(215,185,108,.5);
+}
+
+#tvfpSubPreview[data-modelo="premium"] .tvfp-sub-centro {
+  color: #ffe19a;
+  text-shadow: 0 0 15px #d7b96c;
+}
+
+/* ANIMAÇÕES */
+@keyframes tvfpSubDeslizar {
+  from { opacity:0; transform:translateY(35px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+@keyframes tvfpSubAparecer {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+
+@keyframes tvfpSubZoom {
+  from { opacity:0; transform:scale(.75); }
+  to { opacity:1; transform:scale(1); }
+}
+
+#tvfpSubPreview[data-animacao="deslizar"] {
+  animation: tvfpSubDeslizar .65s ease both;
+}
+
+#tvfpSubPreview[data-animacao="aparecer"] {
+  animation: tvfpSubAparecer .8s ease both;
+}
+
+#tvfpSubPreview[data-animacao="zoom"] {
+  animation: tvfpSubZoom .55s ease both;
+}
+
+@media(max-width:600px) {
+  #tvfpSubPreview .tvfp-sub-jogadores {
+    gap: 8px;
+  }
+
+  #tvfpSubPreview .tvfp-sub-jogador {
+    padding: 9px 5px;
+  }
+
+  #tvfpSubPreview .tvfp-sub-jogador img {
+    max-width: 100px;
+    max-height: 120px;
+  }
+
+  #tvfpSubPreview #tvfpSubSaiPreview,
+  #tvfpSubPreview #tvfpSubEntraPreview {
+    font-size: 14px;
+  }
+}
+</style>
     <!-- MÓDULO DE SUBSTITUIÇÕES TVFP -->
 <details id="tvfpModuloSubstituicoes" class="tvfp-admin-painel">
   <summary>🔄 CENTRAL DE SUBSTITUIÇÕES TVFP</summary>
@@ -5530,6 +5804,59 @@ body {
   <h3 style="text-align:center;color:#d7b96c">
     🔄 CENTRAL DE SUBSTITUIÇÕES TVFP
   </h3>
+<!-- OPÇÕES DE APRESENTAÇÃO DAS SUBSTITUIÇÕES TVFP -->
+<div id="tvfpSubBiblioteca" style="
+  margin:16px 0;
+  padding:15px;
+  background:#090d14;
+  border:1px solid #b99a50;
+  border-radius:12px;
+  color:#fff;
+">
+  <h4 style="margin:0 0 12px;text-align:center;color:#e5c36b">
+    🎨 MODELOS DE APRESENTAÇÃO
+  </h4>
+
+  <label for="tvfpSubFormato" style="display:block;color:#e5c36b;font-size:12px;font-weight:800;margin:10px 0 5px">
+    FORMATO DA TRANSMISSÃO
+  </label>
+  <select id="tvfpSubFormato" style="width:100%;padding:11px;box-sizing:border-box">
+    <option value="horizontal">Horizontal — 1920 × 1080</option>
+    <option value="vertical">Vertical — 1080 × 1920</option>
+  </select>
+
+  <label for="tvfpSubModelo" style="display:block;color:#e5c36b;font-size:12px;font-weight:800;margin:12px 0 5px">
+    ESTILO DA SUBSTITUIÇÃO
+  </label>
+  <select id="tvfpSubModelo" style="width:100%;padding:11px;box-sizing:border-box">
+    <option value="horizontal">1 — Tarja horizontal</option>
+    <option value="painel">2 — Painel central com fotos grandes</option>
+    <option value="vertical">3 — Painel vertical para celular</option>
+    <option value="minimalista">4 — Tarja minimalista</option>
+    <option value="premium">5 — TVFP Premium animado</option>
+  </select>
+
+  <label for="tvfpSubAnimacao" style="display:block;color:#e5c36b;font-size:12px;font-weight:800;margin:12px 0 5px">
+    EFEITO DE ENTRADA
+  </label>
+  <select id="tvfpSubAnimacao" style="width:100%;padding:11px;box-sizing:border-box">
+    <option value="deslizar">Deslizar</option>
+    <option value="aparecer">Aparecer suavemente</option>
+    <option value="zoom">Zoom</option>
+    <option value="nenhuma">Sem animação</option>
+  </select>
+
+  <label for="tvfpSubDuracao" style="display:block;color:#e5c36b;font-size:12px;font-weight:800;margin:12px 0 5px">
+    TEMPO NA TELA (SEGUNDOS)
+  </label>
+  <input id="tvfpSubDuracao" type="number" min="3" max="30" value="8"
+    style="width:100%;padding:11px;box-sizing:border-box">
+
+  <p style="font-size:11px;color:#aaa;margin-bottom:0">
+    Escolha o formato, o visual e a animação antes de exibir a substituição.
+  </p>
+</div>
+<!-- FIM OPÇÕES DE APRESENTAÇÃO -->
 
   <label>EQUIPE</label>
   <select id="tvfpSubEquipe" style="width:100%;padding:12px;margin:6px 0 12px">
@@ -5603,47 +5930,37 @@ body {
     OCULTAR PRÉVIA
   </button>
 
-  <div id="tvfpSubPreview" style="
-    display:none;
-    margin-top:20px;
-    padding:18px;
-    background:linear-gradient(110deg,#101010,#292929);
-    border:1px solid #b99a50;
-    border-radius:12px;
-    text-align:center;
-  ">
+<div id="tvfpSubPreview" class="tvfp-sub-arte" data-modelo="horizontal">
 
-    <h2 style="color:#d7b96c;margin-top:0">🔄 SUBSTITUIÇÃO</h2>
-
-    <div id="tvfpSubEquipePreview"
-      style="font-size:20px;color:#f5d56c;font-weight:900">
-      EQUIPE
-    </div>
-
-    <img id="tvfpSubEscudoPreview" alt="Escudo"
-      style="display:none;width:65px;height:65px;object-fit:contain;margin:10px auto">
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-
-      <div>
-        <div style="color:#ff7777;font-weight:900">SAI</div>
-        <img id="tvfpSubFotoSaiPreview" alt="Jogador que sai"
-          style="display:none;width:auto;height:auto;max-width:130px;max-height:150px;object-fit:contain;margin:8px auto">
-        <div id="tvfpSubSaiPreview" style="font-weight:900"></div>
-      </div>
-
-      <div>
-        <div style="color:#8be0a0;font-weight:900">ENTRA</div>
-        <img id="tvfpSubFotoEntraPreview" alt="Jogador que entra"
-          style="display:none;width:auto;height:auto;max-width:130px;max-height:150px;object-fit:contain;margin:8px auto">
-        <div id="tvfpSubEntraPreview" style="font-weight:900"></div>
-      </div>
-
-    </div>
-
-    <div id="tvfpSubTempoPreview"
-      style="color:#f5d56c;font-weight:900;margin-top:12px"></div>
+  <div class="tvfp-sub-cabecalho">
+    <h2>🔄 SUBSTITUIÇÃO</h2>
+    <div id="tvfpSubEquipePreview">EQUIPE</div>
+    <img id="tvfpSubEscudoPreview" alt="Escudo da equipe">
   </div>
+
+  <div class="tvfp-sub-jogadores">
+
+    <div class="tvfp-sub-jogador tvfp-sub-sai">
+      <div class="tvfp-sub-status">▼ SAI</div>
+      <img id="tvfpSubFotoSaiPreview" alt="Jogador que sai">
+      <div id="tvfpSubSaiPreview"></div>
+    </div>
+
+    <div class="tvfp-sub-centro">⇄</div>
+
+    <div class="tvfp-sub-jogador tvfp-sub-entra">
+      <div class="tvfp-sub-status">▲ ENTRA</div>
+      <img id="tvfpSubFotoEntraPreview" alt="Jogador que entra">
+      <div id="tvfpSubEntraPreview"></div>
+    </div>
+
+  </div>
+
+  <div id="tvfpSubTempoPreview" class="tvfp-sub-tempo"></div>
+
+  <div class="tvfp-sub-assinatura">TVFP SPORTS</div>
+
+</div>
 
   <p id="tvfpSubMensagem" style="text-align:center;color:#d7b96c"></p>
 </div>
@@ -7826,26 +8143,37 @@ async function carregarListasAdminTVFP() {
 // CONTROLES DE CARTÕES E ACRÉSCIMOS — TVFP
 (function () {
   const controles = [
-    ['tvfpAmarelosCasa', 'tvfpAmareloCasaMais', 'tvfpAmareloCasaMenos', 'tvfpTopoAmarelosCasa'],
-    ['tvfpVermelhosCasa', 'tvfpVermelhoCasaMais', 'tvfpVermelhoCasaMenos', 'tvfpTopoVermelhosCasa'],
-    ['tvfpAmarelosVisitante', 'tvfpAmareloVisitanteMais', 'tvfpAmareloVisitanteMenos', 'tvfpTopoAmarelosVisitante'],
-    ['tvfpVermelhosVisitante', 'tvfpVermelhoVisitanteMais', 'tvfpVermelhoVisitanteMenos', 'tvfpTopoVermelhosVisitante']
-  ];
+['tvfpAmarelosCasa', 'tvfpAmareloCasaMais', 'tvfpAmareloCasaMenos', 'tvfpTopoAmarelosCasa', 'tvfpPreviewAmarelosCasa'],
+['tvfpVermelhosCasa', 'tvfpVermelhoCasaMais', 'tvfpVermelhoCasaMenos', 'tvfpTopoVermelhosCasa', 'tvfpPreviewVermelhosCasa'],
+['tvfpAmarelosVisitante', 'tvfpAmareloVisitanteMais', 'tvfpAmareloVisitanteMenos', 'tvfpTopoAmarelosVisitante', 'tvfpPreviewAmarelosVisitante'],
+['tvfpVermelhosVisitante', 'tvfpVermelhoVisitanteMais', 'tvfpVermelhoVisitanteMenos', 'tvfpTopoVermelhosVisitante', 'tvfpPreviewVermelhosVisitante']
+];
 
   controles.forEach(function (grupo) {
     const visor = document.getElementById(grupo[0]);
     const mais = document.getElementById(grupo[1]);
     const menos = document.getElementById(grupo[2]);
     const visorTopo = document.getElementById(grupo[3]);
+    const visorPreview = document.getElementById(grupo[4]);
 
     if (!visor || !mais || !menos) return;
 
     let quantidade = 0;
 
-    function atualizar() {
-      visor.textContent = quantidade;
-      if (visorTopo) visorTopo.textContent = quantidade;
-    }
+  function atualizar() {
+  visor.textContent = quantidade;
+
+  if (visorTopo) {
+    visorTopo.textContent = quantidade;
+  }
+
+  if (visorPreview) {
+  visorPreview.textContent = quantidade;
+
+  visorPreview.parentElement.style.display =
+    quantidade > 0 ? 'inline' : 'none';
+}
+}
 
     mais.addEventListener('click', function () {
       quantidade++;
@@ -8510,6 +8838,7 @@ escudoPrevia.style.display = 'none';
 })();
 </script>
 <script>
+
 (function () {
   const $ = id => document.getElementById(id);
 
@@ -8523,8 +8852,12 @@ escudoPrevia.style.display = 'none';
     escudo: null
   };
 
+  let ocultarTimer = null;
+
   function carregarImagem(input, callback) {
-    const arquivo = $(input).files[0];
+    const campo = $(input);
+    const arquivo = campo && campo.files[0];
+
     if (!arquivo) return callback(null);
 
     const leitor = new FileReader();
@@ -8592,86 +8925,310 @@ escudoPrevia.style.display = 'none';
     mostrarImagem('tvfpSubFotoEntraPreview', arquivos.entra);
     mostrarImagem('tvfpSubEscudoPreview', arquivos.escudo);
 
+    const modelo = $('tvfpSubModelo').value;
+    const formato = $('tvfpSubFormato').value;
+    const animacao = $('tvfpSubAnimacao').value;
+    const duracao = Math.min(
+      30,
+      Math.max(3, Number($('tvfpSubDuracao').value) || 8)
+    );
+
+    preview.dataset.modelo = modelo;
+    preview.dataset.formato = formato;
+    preview.dataset.animacao = animacao;
+
+    preview.style.maxWidth =
+      formato === 'vertical' ? '430px' : '';
+
+    preview.style.minHeight =
+      formato === 'vertical' ? '620px' : '';
+
+    clearTimeout(ocultarTimer);
+
     preview.style.display = 'block';
-    $('tvfpSubMensagem').textContent = 'Substituição pronta para exibição.';
+
+    // Reinicia a animação para cada nova substituição
+    preview.style.animation = 'none';
+    void preview.offsetWidth;
+    preview.style.animation = '';
+
+    $('tvfpSubMensagem').textContent =
+      'Substituição pronta para exibição.';
+
+    ocultarTimer = setTimeout(() => {
+      preview.style.display = 'none';
+      $('tvfpSubMensagem').textContent =
+        'Tempo de exibição encerrado.';
+    }, duracao * 1000);
   });
 
   $('tvfpSubOcultar').addEventListener('click', () => {
+    clearTimeout(ocultarTimer);
     preview.style.display = 'none';
+    $('tvfpSubMensagem').textContent =
+      'Exibição ocultada.';
   });
 
-  $('tvfpSubBaixar').addEventListener('click', function () {
-    if (preview.style.display === 'none') {
-      $('tvfpSubMensagem').textContent = 'Gere a arte antes de salvar.';
-      return;
-    }
+  
+$('tvfpSubBaixar').addEventListener('click', function () {
+  if (preview.style.display === 'none') {
+    $('tvfpSubMensagem').textContent =
+      'Gere a arte antes de salvar.';
+    return;
+  }
 
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+  const modelo = $('tvfpSubModelo').value;
+  const formato = $('tvfpSubFormato').value;
+  const vertical = formato === 'vertical' || modelo === 'vertical';
 
-    canvas.width = 1200;
-    canvas.height = 520;
+  const tamanhos = {
+    horizontal: [1600, 460],
+    painel: [1200, 900],
+    vertical: [900, 1500],
+    minimalista: [1600, 340],
+    premium: [1600, 520]
+  };
 
-    ctx.fillStyle = '#d7b96c';
-    ctx.font = '900 60px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('SUBSTITUIÇÃO', 600, 75);
+  const tamanho = tamanhos[modelo] || tamanhos.horizontal;
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 32px Arial';
-    ctx.fillText($('tvfpSubEquipePreview').textContent, 600, 125);
+  canvas.width = vertical ? 900 : tamanho[0];
+  canvas.height = vertical ? 1500 : tamanho[1];
 
-    ctx.textAlign = 'left';
+  const w = canvas.width;
+  const h = canvas.height;
 
-    function desenharJogador(imagem, numero, nome, x, cor) {
-      if (imagem) {
-        const escala = Math.min(190 / imagem.width, 230 / imagem.height);
-        const w = imagem.width * escala;
-        const h = imagem.height * escala;
-        ctx.drawImage(imagem, x + (190 - w) / 2, 145, w, h);
-      }
+  const dourado = '#d7b96c';
+  const branco = '#ffffff';
 
-      ctx.fillStyle = cor;
-      ctx.font = '900 30px Arial';
-      ctx.fillText(numero + ' - ' + nome.toUpperCase(), x, 425);
-    }
+  function painel(x, y, largura, altura, raio, cor) {
+    ctx.fillStyle = cor;
+    ctx.beginPath();
+    ctx.roundRect(x, y, largura, altura, raio);
+    ctx.fill();
+  }
 
-    desenharJogador(
-      arquivos.sai,
-      $('tvfpSubNumeroSai').value,
-      $('tvfpSubNomeSai').value,
-      100,
-      '#ff7777'
+  function imagemAjustada(img, x, y, largura, altura) {
+    if (!img) return;
+
+    const escala = Math.min(
+      largura / img.width,
+      altura / img.height
     );
 
-    desenharJogador(
-      arquivos.entra,
-      $('tvfpSubNumeroEntra').value,
-      $('tvfpSubNomeEntra').value,
-      650,
-      '#8be0a0'
+    const iw = img.width * escala;
+    const ih = img.height * escala;
+
+    ctx.drawImage(
+      img,
+      x + (largura - iw) / 2,
+      y + (altura - ih) / 2,
+      iw,
+      ih
+    );
+  }
+
+  function texto(valor, x, y, tamanho, cor, alinhamento) {
+    ctx.fillStyle = cor;
+    ctx.font = '900 ' + tamanho + 'px Arial';
+    ctx.textAlign = alinhamento || 'center';
+    ctx.fillText(valor, x, y);
+  }
+
+  const equipe = $('tvfpSubEquipePreview').textContent;
+  const minuto = $('tvfpSubTempoPreview').textContent;
+  const nomeSai = $('tvfpSubNomeSai').value.trim().toUpperCase();
+  const nomeEntra = $('tvfpSubNomeEntra').value.trim().toUpperCase();
+  const numeroSai = $('tvfpSubNumeroSai').value.trim();
+  const numeroEntra = $('tvfpSubNumeroEntra').value.trim();
+
+  const fotoSai = arquivos.sai;
+  const fotoEntra = arquivos.entra;
+  const escudo = arquivos.escudo;
+
+  // FUNDO DO MODELO
+  if (modelo === 'minimalista') {
+    painel(0, 40, w, h - 80, 18, 'rgba(5,10,18,0.94)');
+    ctx.fillStyle = dourado;
+    ctx.fillRect(0, h - 48, w, 8);
+  } else if (modelo === 'premium') {
+    painel(0, 20, w, h - 40, 35, 'rgba(4,8,18,0.96)');
+    ctx.strokeStyle = dourado;
+    ctx.lineWidth = 7;
+    ctx.strokeRect(12, 32, w - 24, h - 64);
+    ctx.shadowColor = dourado;
+    ctx.shadowBlur = 22;
+    ctx.strokeRect(20, 40, w - 40, h - 80);
+    ctx.shadowBlur = 0;
+  } else {
+    painel(
+      0, 15, w, h - 30, 28,
+      'rgba(5,9,17,0.96)'
     );
 
-    if (arquivos.escudo) {
-      ctx.drawImage(arquivos.escudo, 550, 20, 65, 65);
-    }
+    ctx.strokeStyle = dourado;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(8, 23, w - 16, h - 46);
+  }
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 25px Arial';
-    ctx.fillText(
-      $('tvfpSubMinuto').value + ' MIN · ' +
-      $('tvfpSubPeriodo').value,
-      600, 490
+  // CABEÇALHO
+  const tituloY = vertical ? 115 : 105;
+
+  texto(
+    'SUBSTITUIÇÃO',
+    w / 2,
+    tituloY,
+    vertical ? 48 : 54,
+    dourado
+  );
+
+  texto(
+    equipe,
+    w / 2,
+    tituloY + 58,
+    vertical ? 30 : 34,
+    branco
+  );
+
+  if (escudo) {
+    imagemAjustada(
+      escudo,
+      w / 2 - 45,
+      vertical ? 220 : 175,
+      90,
+      90
     );
+  }
 
-    const link = document.createElement('a');
-    link.download = 'substituicao-tvfp.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+  // POSIÇÕES DOS JOGADORES
+  let yFoto;
+  let fotoLargura;
+  let fotoAltura;
+  let xSai;
+  let xEntra;
+  let yNome;
+  let tamanhoNome;
 
-    $('tvfpSubMensagem').textContent = 'PNG transparente salvo.';
-  });
+  if (vertical) {
+    fotoLargura = 300;
+    fotoAltura = 300;
+    xSai = 110;
+    xEntra = 490;
+    yFoto = 410;
+    yNome = 760;
+    tamanhoNome = 30;
+  } else if (modelo === 'painel') {
+    fotoLargura = 300;
+    fotoAltura = 360;
+    xSai = 150;
+    xEntra = 750;
+    yFoto = 250;
+    yNome = 680;
+    tamanhoNome = 32;
+  } else if (modelo === 'minimalista') {
+    fotoLargura = 130;
+    fotoAltura = 150;
+    xSai = 420;
+    xEntra = 1050;
+    yFoto = 110;
+    yNome = 285;
+    tamanhoNome = 28;
+  } else {
+    fotoLargura = 220;
+    fotoAltura = 250;
+    xSai = 350;
+    xEntra = 1030;
+    yFoto = 145;
+    yNome = 420;
+    tamanhoNome = 30;
+  }
+
+  // IDENTIFICAÇÃO SAI
+  texto(
+    '▼ SAI',
+    xSai + fotoLargura / 2,
+    yFoto - 22,
+    27,
+    '#ff7777'
+  );
+
+  imagemAjustada(
+    fotoSai,
+    xSai,
+    yFoto,
+    fotoLargura,
+    fotoAltura
+  );
+
+  texto(
+    numeroSai + ' - ' + nomeSai,
+    xSai + fotoLargura / 2,
+    yNome,
+    tamanhoNome,
+    '#ff9999'
+  );
+
+  // IDENTIFICAÇÃO ENTRA
+  texto(
+    '▲ ENTRA',
+    xEntra + fotoLargura / 2,
+    yFoto - 22,
+    27,
+    '#8be0a0'
+  );
+
+  imagemAjustada(
+    fotoEntra,
+    xEntra,
+    yFoto,
+    fotoLargura,
+    fotoAltura
+  );
+
+  texto(
+    numeroEntra + ' - ' + nomeEntra,
+    xEntra + fotoLargura / 2,
+    yNome,
+    tamanhoNome,
+    '#8be0a0'
+  );
+
+  // SETA CENTRAL
+  texto(
+    '⇄',
+    w / 2,
+    yFoto + fotoAltura / 2,
+    vertical ? 65 : 85,
+    dourado
+  );
+
+  // TEMPO E ASSINATURA
+  texto(
+    minuto,
+    w / 2,
+    h - (vertical ? 180 : 95),
+    30,
+    branco
+  );
+
+  texto(
+    'TVFP SPORTS',
+    w / 2,
+    h - (vertical ? 105 : 45),
+    25,
+    dourado
+  );
+
+  // EXPORTAÇÃO
+  const link = document.createElement('a');
+  link.download = 'substituicao-tvfp-' + modelo + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+
+  $('tvfpSubMensagem').textContent =
+    'PNG do modelo ' + modelo + ' exportado com sucesso.';
+});
 })();
 </script>
 <script>
