@@ -9119,6 +9119,51 @@ document
   atualizarCompeticao();
 })();
 </script>
+<script>
+// CARREGAMENTO DOS ESCUDOS NA PRÉVIA TVFP
+(function () {
+  function carregarEscudo(inputId, imagemId) {
+    const input = document.getElementById(inputId);
+    const imagem = document.getElementById(imagemId);
+
+    if (!input || !imagem) return;
+
+    input.addEventListener('change', function () {
+      const arquivo = this.files[0];
+
+if (!arquivo) {
+  imagem.removeAttribute('src');
+  imagem.style.display = 'none';
+  return;
+}
+      if (!arquivo.type.startsWith('image/')) {
+        alert('Selecione um arquivo de imagem válido.');
+        this.value = '';
+        return;
+      }
+
+      const leitor = new FileReader();
+
+      leitor.onload = function (evento) {
+        imagem.src = evento.target.result;
+        imagem.style.display = 'block';
+      };
+
+      leitor.readAsDataURL(arquivo);
+    });
+  }
+
+  carregarEscudo(
+    'tvfpEscudoCasa',
+    'tvfpPreviewEscudoCasa'
+  );
+
+  carregarEscudo(
+    'tvfpEscudoVisitante',
+    'tvfpPreviewEscudoVisitante'
+  );
+})();
+</script>
 </body>
 </html>
 
