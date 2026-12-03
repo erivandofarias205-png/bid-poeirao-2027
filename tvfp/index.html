@@ -10017,6 +10017,8 @@ if (!arquivo) {
   }
 if (document.body.classList.contains('tvfp-modo-obs')) {
   const painel = document.getElementById('tvfpPlacarEletronico');
+  const detalhes = painel.closest('details');
+if (detalhes) detalhes.open = true;
   let atual = painel;
 
   while (atual && atual !== document.body) {
