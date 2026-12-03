@@ -3513,6 +3513,39 @@ body {
   padding: 5px;
   box-sizing: border-box;
 }
+/* MODO EXCLUSIVO DE TRANSMISSÃO OBS */
+body.tvfp-modo-obs {
+  background: transparent !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+body.tvfp-modo-obs #tvfpPlacarEletronico {
+  display: block !important;
+  position: fixed !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body.tvfp-modo-obs #tvfpPlacarEletronico > * {
+  display: none !important;
+}
+
+body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
+  display: grid !important;
+  width: min(850px, 100vw) !important;
+  margin: 0 auto !important;
+}
+
 /* ARTE DE TRANSMISSÃO — TVFP SPORTS */
 #tvfpArtePlacarOBS {
   width: 100%;
@@ -9948,6 +9981,77 @@ if (!arquivo) {
     'tvfpEscudoVisitante',
     'tvfpEscudoVisitantePreview'
   );
+})();
+</script>
+<script>
+// SINCRONIZAÇÃO DA ARTE OBS — TVFP SPORTS
+(function () {
+  const $ = id => document.getElementById(id);
+
+  const elementos = {
+    nomeCasa: $('tvfpTimeCasa'),
+    nomeVisitante: $('tvfpTimeVisitante'),
+    golsCasa: $('tvfpGolsCasa'),
+    golsVisitante: $('tvfpGolsVisitante'),
+    escudoCasa: $('tvfpEscudoCasaPreview'),
+    escudoVisitante: $('tvfpEscudoVisitantePreview'),
+    relogio: $('tvfpRelogioPlacar'),
+    periodo: $('tvfpPeriodoPlacar')
+  };
+
+  const arte = {
+    nomeCasa: $('tvfpObsNomeCasa'),
+    nomeVisitante: $('tvfpObsNomeVisitante'),
+    golsCasa: $('tvfpObsGolsCasa'),
+    golsVisitante: $('tvfpObsGolsVisitante'),
+    escudoCasa: $('tvfpObsEscudoCasa'),
+    escudoVisitante: $('tvfpObsEscudoVisitante'),
+    relogio: $('tvfpObsRelogio'),
+    periodo: $('tvfpObsPeriodo')
+  };
+
+  if (Object.values(elementos).some(item => !item) ||
+      Object.values(arte).some(item => !item)) return;
+        if (new URLSearchParams(window.location.search).has('tvfp-placar-obs')) {
+    document.body.classList.add('tvfp-modo-obs');
+  }
+
+  function atualizar() {
+    arte.nomeCasa.textContent =
+      elementos.nomeCasa.value.trim() || 'TIME DA CASA';
+
+    arte.nomeVisitante.textContent =
+      elementos.nomeVisitante.value.trim() || 'TIME VISITANTE';
+
+    arte.golsCasa.textContent = elementos.golsCasa.textContent;
+    arte.golsVisitante.textContent = elementos.golsVisitante.textContent;
+
+    arte.relogio.textContent = elementos.relogio.textContent;
+    arte.periodo.textContent = elementos.periodo.textContent;
+
+    arte.escudoCasa.src = elementos.escudoCasa.src;
+    arte.escudoVisitante.src = elementos.escudoVisitante.src;
+
+    arte.escudoCasa.style.display =
+      elementos.escudoCasa.getAttribute('src') ? 'block' : 'none';
+
+    arte.escudoVisitante.style.display =
+      elementos.escudoVisitante.getAttribute('src') ? 'block' : 'none';
+  }
+
+  Object.values(elementos).forEach(item => {
+    new MutationObserver(atualizar).observe(item, {
+      childList: true,
+      characterData: true,
+      attributes: true,
+      subtree: true
+    });
+  });
+
+  elementos.nomeCasa.addEventListener('input', atualizar);
+  elementos.nomeVisitante.addEventListener('input', atualizar);
+
+  atualizar();
 })();
 </script>
 </body>
