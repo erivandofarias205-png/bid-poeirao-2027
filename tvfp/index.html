@@ -4263,20 +4263,18 @@ body {
 
     <hr>
 
-    <h3>MÓDULOS AUTORIZADOS</h3>
-    <p>Marque somente os módulos que esse operador poderá utilizar.</p>
+    <h3>ACESSO DO OPERADOR</h3>
 
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpPlacarEletronico"> Placar eletrônico</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloGols"> Central de gols</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloSubstituicoes"> Substituições</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloEntrevistas"> Entrevistas</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloEscalacoes"> Escalações</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloEscudos"> Escudos</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloModelos"> Modelos</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModulo3D"> Artes 3D</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloArtes"> Criação de artes</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloOBS"> OBS</label>
-    <label><input type="checkbox" class="tvfp-permissao-operador" value="tvfpModuloConfiguracoes"> Configurações</label>
+<p>
+  O operador terá acesso completo às ferramentas de produção
+  do Estúdio TVFP, incluindo placar, gols, cartões,
+  substituições, entrevistas, escalações, artes, GIFs e OBS.
+</p>
+
+<p>
+  <strong>Áreas administrativas, usuários e patrocinadores
+  permanecem exclusivas do proprietário.</strong>
+</p>
 
     <hr>
 
@@ -4551,6 +4549,355 @@ body {
     <h3 style="color:#d7b96c;text-align:center;margin-top:0">
       ⚽ PLACAR ELETRÔNICO
     </h3>
+    <!-- BIBLIOTECA DE MODELOS DE PLACAR TVFP -->
+<div id="tvfpBibliotecaPlacares" style="
+  margin:20px 0;
+  padding:18px;
+  background:#090d14;
+  border:1px solid #b99a50;
+  border-radius:14px;
+  color:#fff;
+">
+
+  <h3 style="text-align:center;color:#e5c36b">
+    🏆 BIBLIOTECA DE PLACARES
+  </h3>
+
+  <label>FORMATO DA TRANSMISSÃO</label>
+  <select id="tvfpFormatoPlacar" style="width:100%;padding:12px;margin:8px 0 16px">
+    <option value="horizontal">Horizontal — 1920 × 1080</option>
+    <option value="vertical">Vertical — 1080 × 1920</option>
+  </select>
+
+  <label>CATEGORIA DE MODELOS</label>
+  <select id="tvfpCategoriaPlacar" style="width:100%;padding:12px;margin:8px 0 16px">
+    <option value="todos">Todos os modelos</option>
+    <option value="nacional">Nacionais</option>
+    <option value="internacional">Internacionais</option>
+    <option value="tvfp">Exclusivos TVFP</option>
+  </select>
+
+  <div id="tvfpGaleriaModelos" style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+    gap:12px;
+  ">
+
+    <div class="tvfp-modelo-card" data-categoria="nacional">
+      <strong>BRASIL CLÁSSICO</strong>
+      <div>Placar esportivo tradicional</div>
+    </div>
+
+    <div class="tvfp-modelo-card" data-categoria="nacional">
+      <strong>BRASIL MODERNO</strong>
+      <div>Visual de transmissão nacional</div>
+    </div>
+
+    <div class="tvfp-modelo-card" data-categoria="internacional">
+      <strong>CHAMPIONS STYLE</strong>
+      <div>Visual europeu sofisticado</div>
+    </div>
+
+    <div class="tvfp-modelo-card" data-categoria="internacional">
+      <strong>PREMIER STYLE</strong>
+      <div>Visual inglês moderno</div>
+    </div>
+
+    <div class="tvfp-modelo-card" data-categoria="internacional">
+      <strong>FIFA STYLE</strong>
+      <div>Visual internacional</div>
+    </div>
+
+    <div class="tvfp-modelo-card" data-categoria="tvfp">
+      <strong>TVFP PREMIUM</strong>
+      <div>Identidade exclusiva TVFP</div>
+    </div>
+
+  </div>
+
+  <p id="tvfpModeloSelecionado" style="color:#e5c36b;text-align:center">
+    Nenhum modelo selecionado.
+  </p>
+
+  <!-- PRÉVIA DO PLACAR NA TRANSMISSÃO TVFP -->
+<div id="tvfpPreviaTransmissao" style="
+  margin-top:20px;
+  padding:15px;
+  background:#050505;
+  border:1px solid #b99a50;
+  border-radius:12px;
+">
+
+  <h4 style="
+    margin:0 0 12px;
+    text-align:center;
+    color:#e5c36b;
+  ">
+    📺 PRÉVIA DA TRANSMISSÃO
+  </h4>
+
+  <label for="tvfpNomeCompeticao" style="
+  display:block;
+  color:#e5c36b;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:6px;
+">
+  NOME DA COMPETIÇÃO
+</label>
+
+<input
+  id="tvfpNomeCompeticao"
+  type="text"
+  placeholder="Ex.: POEIRÃO 2026"
+  style="
+    width:100%;
+    box-sizing:border-box;
+    padding:10px;
+    margin-bottom:12px;
+    border:1px solid #b99a50;
+    border-radius:7px;
+    background:#171717;
+    color:#fff;
+  "
+>
+<div style="
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:12px 0;
+">
+  <div>
+    <label style="color:#e5c36b;font-size:11px;font-weight:bold">
+      ESCUDO DO TIME DA CASA
+    </label>
+    <input
+      type="file"
+      id="tvfpEscudoCasa"
+      accept="image/*"
+      style="width:100%;color:#fff;margin-top:6px"
+    >
+  </div>
+
+  <div>
+    <label style="color:#e5c36b;font-size:11px;font-weight:bold">
+      ESCUDO DO VISITANTE
+    </label>
+    <input
+      type="file"
+      id="tvfpEscudoVisitante"
+      accept="image/*"
+      style="width:100%;color:#fff;margin-top:6px"
+    >
+  </div>
+</div>
+
+  <div id="tvfpPlacarPreviewVisual" style="
+    width:100%;
+    position:relative;
+    aspect-ratio:16 / 9;
+    max-height:300px;
+    margin:auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(120deg,#171717,#343434,#171717);
+    border:1px solid #777;
+    border-radius:8px;
+    overflow:hidden;
+    color:#fff;
+    font-family:Arial,sans-serif;
+  ">
+<div style="
+  position:absolute;
+  top:8px;
+  left:10px;
+  right:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-size:clamp(8px,1.2vw,12px);
+  font-weight:900;
+  letter-spacing:1px;
+">
+  <span style="color:#fff">TVFP ESPORTES</span>
+  <span
+  id="tvfpPreviewCompeticao"
+  style="
+    color:#f0d27b;
+    text-align:center;
+    flex:1;
+    font-size:inherit;
+  "
+>
+  COMPETIÇÃO
+</span>
+  <span style="
+    background:#c71919;
+    color:#fff;
+    padding:5px 9px;
+    border-radius:4px;
+  ">● AO VIVO</span>
+</div>
+
+    <div style="
+      width:90%;
+      display:grid;
+      grid-template-columns:1fr auto 1fr;
+      align-items:center;
+      gap:10px;
+      text-align:center;
+    ">
+
+      <div>
+        <div id="tvfpPreviewNomeCasa"
+          style="font-size:clamp(12px,2vw,24px);font-weight:900">
+          TIME DA CASA
+        </div>
+        <img
+  id="tvfpPreviewEscudoCasa"
+  alt="Escudo do time da casa"
+  style="
+    width:42px;
+    height:42px;
+    object-fit:contain;
+    margin:5px auto;
+    display:none;
+  "
+>
+        <div id="tvfpPreviewGolCasa"
+          style="font-size:clamp(30px,6vw,58px);font-weight:900;color:#f0cf72">
+          0
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:clamp(15px,3vw,28px);font-weight:900;color:#e5c36b">
+          X
+        </div>
+        <div id="tvfpPreviewRelogio"
+          style="font-size:clamp(12px,2vw,20px);font-weight:900;margin-top:8px">
+          00:00
+        </div>
+        <div id="tvfpPreviewPeriodo"
+          style="font-size:10px;color:#e5c36b">
+          1º TEMPO
+        </div>
+      </div>
+
+      <div>
+                <div id="tvfpPreviewNomeVisitante"
+          style="font-size:clamp(12px,2vw,24px);font-weight:900">
+          TIME VISITANTE
+        </div>
+        <img
+  id="tvfpPreviewEscudoVisitante"
+  alt="Escudo do time visitante"
+  style="
+    width:42px;
+    height:42px;
+    object-fit:contain;
+    margin:5px auto;
+    display:none;
+  "
+>
+        <div id="tvfpPreviewGolVisitante"
+          style="font-size:clamp(30px,6vw,58px);font-weight:900;color:#f0cf72">
+          0
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <p style="text-align:center;color:#aaa;font-size:11px;margin-bottom:0">
+    PRÉVIA VISUAL — AINDA NÃO É A SAÍDA PARA TRANSMISSÃO
+  </p>
+
+</div>
+<!-- FIM PRÉVIA DO PLACAR -->
+
+</div>
+<!-- FIM BIBLIOTECA DE MODELOS -->
+ <style>
+/* BIBLIOTECA DE MODELOS DE PLACAR TVFP */
+
+#tvfpBibliotecaPlacares {
+  box-shadow: 0 8px 25px #0008;
+}
+
+#tvfpBibliotecaPlacares label {
+  display: block;
+  color: #e5c36b;
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 10px;
+}
+
+#tvfpBibliotecaPlacares select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #9b8045;
+  background: #171a1e;
+  color: #fff;
+  font-weight: 700;
+}
+
+.tvfp-modelo-card {
+  min-height: 105px;
+  padding: 15px 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid #75613a;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #292d32, #101215);
+  color: #fff;
+  transition: .2s ease;
+}
+
+.tvfp-modelo-card strong {
+  color: #e5c36b;
+  font-size: 13px;
+  letter-spacing: .5px;
+}
+
+.tvfp-modelo-card div {
+  color: #c5c9ce;
+  font-size: 11px;
+}
+
+.tvfp-modelo-card:hover {
+  transform: translateY(-3px);
+  border-color: #f0d17b;
+  box-shadow: 0 5px 16px #d6ad4c30;
+}
+
+.tvfp-modelo-card.tvfp-modelo-ativo {
+  border: 2px solid #f0d17b;
+  background: linear-gradient(145deg, #514326, #17130b);
+  box-shadow: 0 0 15px #e5c36b55;
+}
+
+@media(max-width:520px) {
+  #tvfpBibliotecaPlacares {
+    padding: 12px !important;
+  }
+
+  .tvfp-modelo-card {
+    min-height: 90px;
+    padding: 10px 6px;
+  }
+}
+</style>
 <!-- CARTÕES EXIBIDOS ACIMA DO PLACAR -->
 <div style="
   display:grid;
@@ -6822,7 +7169,11 @@ if (
         ? 'OPERADOR — MÓDULOS LIBERADOS: ' + liberadas.join(', ')
         : 'OPERADOR — AGUARDANDO LIBERAÇÃO DE MÓDULOS.';
     }
-    // LIBERAÇÃO INDIVIDUAL DOS MÓDULOS DO ESTÚDIO
+    // ACESSO AOS MÓDULOS DO ESTÚDIO TVFP
+const ehOperador =
+  perfilEstudio.perfil === 'operador' &&
+  perfilEstudio.ativo === true;
+
 document.querySelectorAll(
   '#tvfpCentralComandos .tvfp-comando'
 ).forEach(botao => {
@@ -6830,9 +7181,11 @@ document.querySelectorAll(
   const alvoId = botao.dataset.alvo;
   const modulo = document.getElementById(alvoId);
 
+  // OPERADOR ACESSA TODOS OS MÓDULOS DE PRODUÇÃO
+  // CONFIGURAÇÕES FICAM EXCLUSIVAS DO PROPRIETÁRIO
   const liberado =
     ehProprietario ||
-    perfilEstudio.permissoes?.[alvoId] === true;
+    (ehOperador && alvoId !== 'tvfpModuloConfiguracoes');
 
   botao.style.display = liberado ? '' : 'none';
 
@@ -8465,13 +8818,7 @@ document
       'operadorSenhaTVFP'
     ).value;
 
-    const permissoes = {};
-
-    document.querySelectorAll(
-      '.tvfp-permissao-operador'
-    ).forEach(campo => {
-      permissoes[campo.value] = campo.checked;
-    });
+   const permissoes = {};
 
     if (!email || !email.includes('@')) {
       mensagem.textContent = 'Informe um e-mail válido.';
@@ -8532,6 +8879,245 @@ document
       botao.disabled = false;
     }
   });
+</script>
+<script>
+// BIBLIOTECA DE MODELOS — SELEÇÃO E FILTROS TVFP
+(function () {
+  const categoria = document.getElementById('tvfpCategoriaPlacar');
+  const formato = document.getElementById('tvfpFormatoPlacar');
+  const galeria = document.getElementById('tvfpGaleriaModelos');
+  const selecionado = document.getElementById('tvfpModeloSelecionado');
+
+  if (!categoria || !formato || !galeria || !selecionado) return;
+
+  const modelos = galeria.querySelectorAll('.tvfp-modelo-card');
+
+  function aplicarFiltro() {
+    modelos.forEach(modelo => {
+      const corresponde =
+        categoria.value === 'todos' ||
+        modelo.dataset.categoria === categoria.value;
+
+      modelo.style.display = corresponde ? 'flex' : 'none';
+    });
+  }
+
+  modelos.forEach(modelo => {
+    modelo.addEventListener('click', function () {
+      modelos.forEach(item => {
+        item.classList.remove('tvfp-modelo-ativo');
+      });
+
+      this.classList.add('tvfp-modelo-ativo');
+
+      const nome = this.querySelector('strong').textContent;
+      const orientacao = formato.value === 'horizontal'
+        ? 'Horizontal — 1920 × 1080'
+        : 'Vertical — 1080 × 1920';
+
+      selecionado.textContent =
+        'MODELO: ' + nome + ' | FORMATO: ' + orientacao;
+    });
+  });
+
+  categoria.addEventListener('change', aplicarFiltro);
+
+  formato.addEventListener('change', function () {
+    const ativo = galeria.querySelector('.tvfp-modelo-ativo');
+
+    if (ativo) {
+      const nome = ativo.querySelector('strong').textContent;
+      const orientacao = formato.value === 'horizontal'
+        ? 'Horizontal — 1920 × 1080'
+        : 'Vertical — 1080 × 1920';
+
+      selecionado.textContent =
+        'MODELO: ' + nome + ' | FORMATO: ' + orientacao;
+    }
+  });
+
+  aplicarFiltro();
+})();
+</script>
+<script>
+// SINCRONIZAÇÃO DA PRÉVIA COM O PLACAR TVFP
+(function () {
+  const ids = {
+    casa: 'tvfpTimeCasa',
+    visitante: 'tvfpTimeVisitante',
+    golsCasa: 'tvfpGolsCasa',
+    golsVisitante: 'tvfpGolsVisitante',
+    relogio: 'tvfpRelogioPlacar',
+    periodo: 'tvfpPeriodoPlacar',
+    formato: 'tvfpFormatoPlacar'
+  };
+
+  const obter = id => document.getElementById(id);
+
+  const preview = obter('tvfpPlacarPreviewVisual');
+
+  if (!preview) return;
+
+  function sincronizar() {
+    const casa = obter(ids.casa);
+    const visitante = obter(ids.visitante);
+    const golsCasa = obter(ids.golsCasa);
+    const golsVisitante = obter(ids.golsVisitante);
+    const relogio = obter(ids.relogio);
+    const periodo = obter(ids.periodo);
+    const formato = obter(ids.formato);
+
+    obter('tvfpPreviewNomeCasa').textContent =
+      casa?.value.trim() || 'TIME DA CASA';
+
+    obter('tvfpPreviewNomeVisitante').textContent =
+      visitante?.value.trim() || 'TIME VISITANTE';
+
+    obter('tvfpPreviewGolCasa').textContent =
+      golsCasa?.textContent || '0';
+
+    obter('tvfpPreviewGolVisitante').textContent =
+      golsVisitante?.textContent || '0';
+
+    obter('tvfpPreviewRelogio').textContent =
+      relogio?.textContent || '00:00';
+
+    obter('tvfpPreviewPeriodo').textContent =
+      periodo?.textContent || '1º TEMPO';
+
+    if (formato?.value === 'vertical') {
+      preview.style.aspectRatio = '9 / 16';
+      preview.style.maxWidth = '180px';
+      preview.style.maxHeight = '320px';
+    } else {
+      preview.style.aspectRatio = '16 / 9';
+      preview.style.maxWidth = '100%';
+      preview.style.maxHeight = '300px';
+    }
+  }
+
+  ['tvfpTimeCasa', 'tvfpTimeVisitante'].forEach(id => {
+    const campo = obter(id);
+    if (campo) campo.addEventListener('input', sincronizar);
+  });
+
+  [
+    'tvfpCasaMais',
+    'tvfpCasaMenos',
+    'tvfpVisitanteMais',
+    'tvfpVisitanteMenos',
+    'tvfpIniciarRelogio',
+    'tvfpPausarRelogio',
+    'tvfpZerarRelogio'
+  ].forEach(id => {
+    const botao = obter(id);
+    if (botao) botao.addEventListener('click', sincronizar);
+  });
+
+  document.querySelectorAll('#tvfpBotoesPeriodo button')
+    .forEach(botao => {
+      botao.addEventListener('click', sincronizar);
+    });
+
+  const formato = obter(ids.formato);
+  if (formato) formato.addEventListener('change', sincronizar);
+
+  setInterval(sincronizar, 500);
+
+  sincronizar();
+})();
+</script>
+<script>
+// APLICAÇÃO DOS VISUAIS DOS MODELOS DE PLACAR TVFP
+(function () {
+  const galeria = document.getElementById('tvfpGaleriaModelos');
+  const preview = document.getElementById('tvfpPlacarPreviewVisual');
+
+  if (!galeria || !preview) return;
+
+  const modelos = {
+    'BRASIL CLÁSSICO': {
+      fundo: 'linear-gradient(110deg,#064b2b,#087b42,#064b2b)',
+      borda: '#d8b85c',
+      destaque: '#ffffff'
+    },
+    'BRASIL MODERNO': {
+      fundo: 'linear-gradient(110deg,#071c3c,#123d70,#071c3c)',
+      borda: '#42a5f5',
+      destaque: '#ffffff'
+    },
+    'CHAMPIONS STYLE': {
+      fundo: 'linear-gradient(110deg,#07102e,#25245c,#07102e)',
+      borda: '#a99aff',
+      destaque: '#ffffff'
+    },
+    'PREMIER STYLE': {
+      fundo: 'linear-gradient(110deg,#241044,#552080,#241044)',
+      borda: '#e5a6ff',
+      destaque: '#ffffff'
+    },
+    'FIFA STYLE': {
+      fundo: 'linear-gradient(110deg,#07345b,#087ca8,#07345b)',
+      borda: '#73d8ff',
+      destaque: '#ffffff'
+    },
+    'TVFP PREMIUM': {
+      fundo: 'linear-gradient(110deg,#080808,#292318,#080808)',
+      borda: '#e5c36b',
+      destaque: '#f4d47d'
+    }
+  };
+
+  function aplicarModelo(card) {
+    const nome = card.querySelector('strong')?.textContent.trim();
+    const estilo = modelos[nome];
+
+    if (!estilo) return;
+
+    preview.style.background = estilo.fundo;
+    preview.style.border = '2px solid ' + estilo.borda;
+    preview.style.boxShadow = '0 0 18px ' + estilo.borda + '55';
+
+    ['tvfpPreviewNomeCasa', 'tvfpPreviewNomeVisitante'].forEach(id => {
+      const elemento = document.getElementById(id);
+      if (elemento) elemento.style.color = estilo.destaque;
+    });
+
+    ['tvfpPreviewGolCasa', 'tvfpPreviewGolVisitante'].forEach(id => {
+      const elemento = document.getElementById(id);
+      if (elemento) elemento.style.color = estilo.borda;
+    });
+
+    const relogio = document.getElementById('tvfpPreviewRelogio');
+    if (relogio) relogio.style.color = estilo.destaque;
+
+    const periodo = document.getElementById('tvfpPreviewPeriodo');
+    if (periodo) periodo.style.color = estilo.borda;
+  }
+
+  galeria.querySelectorAll('.tvfp-modelo-card').forEach(card => {
+    card.addEventListener('click', function () {
+      aplicarModelo(this);
+    });
+  });
+})();
+</script>
+<script>
+// SINCRONIZAR NOME DA COMPETIÇÃO COM A PRÉVIA
+(function () {
+  const campo = document.getElementById('tvfpNomeCompeticao');
+  const destino = document.getElementById('tvfpPreviewCompeticao');
+
+  if (!campo || !destino) return;
+
+  function atualizarCompeticao() {
+    destino.textContent =
+      campo.value.trim() || 'COMPETIÇÃO';
+  }
+
+  campo.addEventListener('input', atualizarCompeticao);
+  atualizarCompeticao();
+})();
 </script>
 </body>
 </html>
