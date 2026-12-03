@@ -10151,6 +10151,36 @@ pai.style.setProperty('padding', '0', 'important');
 
     arte.escudoVisitante.style.display =
       elementos.escudoVisitante.getAttribute('src') ? 'block' : 'none';
+        // ENVIA O PLACAR PARA OS OUTROS APARELHOS
+    if (window.tvfpOverlayControlador) {
+      clearTimeout(window.tvfpEnvioOverlayTimer);
+
+      window.tvfpEnvioOverlayTimer = setTimeout(async () => {
+        const conexao = window.tvfpOverlayControlador;
+
+        const estado = {
+          nomeCasa: elementos.nomeCasa.value.trim(),
+          nomeVisitante: elementos.nomeVisitante.value.trim(),
+          golsCasa: elementos.golsCasa.textContent,
+          golsVisitante: elementos.golsVisitante.textContent,
+          relogio: elementos.relogio.textContent,
+          periodo: elementos.periodo.textContent
+        };
+
+        const { error } = await tvfpSupabase.rpc(
+          'tvfp_atualizar_overlay',
+          {
+            p_id: conexao.id,
+            p_codigo: conexao.codigo,
+            p_estado: estado
+          }
+        );
+
+        if (error) {
+          console.error('Erro ao transmitir placar TVFP:', error);
+        }
+      }, 400);
+    }
   }
 
   Object.values(elementos).forEach(item => {
@@ -10191,7 +10221,10 @@ pai.style.setProperty('padding', '0', 'important');
         await tvfpSupabase.rpc('tvfp_criar_sessao_overlay');
 
       if (erroSessao) throw erroSessao;
-
+window.tvfpOverlayControlador = {
+  id: sessao.id,
+  codigo: sessao.codigo_controle
+};
       const { data: pareamento, error: erroPareamento } =
         await tvfpSupabase.rpc('tvfp_gerar_pareamento_overlay', {
           p_id: sessao.id
@@ -10282,7 +10315,57 @@ pai.style.setProperty('padding', '0', 'important');
         codigo: chave,
         estado: data
       };
+      // SINCRONIZAÇÃO AUTOMÁTICA DO APARELHO RECEPTOR
+      if (window.tvfpOverlayPolling) {
+        clearInterval(window.tvfpOverlayPolling);
+      }
 
+      let buscandoOverlay = false;
+
+      window.tvfpOverlayPolling = setInterval(async () => {
+        if (buscandoOverlay) return;
+        buscandoOverlay = true;
+
+        try {
+          const { data: estado, error } = await tvfpSupabase.rpc(
+            'tvfp_ler_overlay',
+            {
+              p_id: id,
+              p_codigo: chave
+            }
+          );
+
+          if (error) throw error;
+          if (!estado) return;
+
+          const nomeCasa = document.getElementById('tvfpTimeCasa');
+          const nomeVisitante = document.getElementById('tvfpTimeVisitante');
+          const golsCasa = document.getElementById('tvfpGolsCasa');
+          const golsVisitante = document.getElementById('tvfpGolsVisitante');
+          const relogio = document.getElementById('tvfpRelogioPlacar');
+          const periodo = document.getElementById('tvfpPeriodoPlacar');
+
+          if (nomeCasa && nomeCasa.value !== estado.nomeCasa) {
+            nomeCasa.value = estado.nomeCasa || '';
+            nomeCasa.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+
+          if (nomeVisitante && nomeVisitante.value !== estado.nomeVisitante) {
+            nomeVisitante.value = estado.nomeVisitante || '';
+            nomeVisitante.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+
+          if (golsCasa) golsCasa.textContent = estado.golsCasa ?? '0';
+          if (golsVisitante) golsVisitante.textContent = estado.golsVisitante ?? '0';
+          if (relogio) relogio.textContent = estado.relogio || '';
+          if (periodo) periodo.textContent = estado.periodo || '';
+
+        } catch (erro) {
+          console.error('Erro ao receber atualização TVFP:', erro);
+        } finally {
+          buscandoOverlay = false;
+        }
+      }, 1000);
       status.textContent = 'APARELHO CONECTADO! Aguardando sincronização dos overlays.';
       campo.value = '';
 
