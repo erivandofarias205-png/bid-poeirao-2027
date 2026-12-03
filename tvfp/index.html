@@ -4718,6 +4718,90 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 <!-- FIM CENTRAL DE COMANDOS TVFP -->
 
   <div id="tvfpPlacarEletronico" style="
+    
+<!-- PAINEL DE CONEXÃO ENTRE DISPOSITIVOS TVFP -->
+<section id="tvfpModuloOBS" style="
+  display:none;
+  margin:20px 0;
+  padding:20px;
+  background:#090909;
+  border:1px solid #c5a653;
+  border-radius:16px;
+  color:#fff;
+">
+  <h3 style="text-align:center;color:#e5c36b">
+    📡 CONEXÃO TVFP OVERLAYS
+  </h3>
+
+  <p style="text-align:center;color:#ccc">
+    Controle os overlays em um aparelho e receba em outros celulares,
+    tablets e notebooks.
+  </p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px">
+
+    <div style="padding:16px;background:#151515;border:1px solid #8f7135;border-radius:12px">
+      <h4 style="color:#e5c36b">📲 CRIAR TRANSMISSÃO</h4>
+      <p>Este aparelho será o controlador.</p>
+
+      <button type="button" id="tvfpCriarConexao" class="tvfp-comando">
+        GERAR CONEXÃO
+      </button>
+
+      <div id="tvfpDadosConexao" style="display:none;margin-top:15px">
+
+        <p style="color:#e5c36b">CÓDIGO DE 6 DÍGITOS</p>
+        <strong id="tvfpCodigoControle" style="font-size:28px;letter-spacing:5px"></strong>
+
+        <button type="button" id="tvfpCopiarCodigo" class="tvfp-comando">
+          COPIAR CÓDIGO
+        </button>
+
+        <hr style="border-color:#555;margin:15px 0">
+
+        <p style="color:#e5c36b">QR CODE DE CONEXÃO</p>
+        <div id="tvfpQRCode" style="background:#fff;padding:10px;width:max-content;max-width:100%;margin:auto"></div>
+
+        <hr style="border-color:#555;margin:15px 0">
+
+        <p style="color:#e5c36b">LINK PARA COMPARTILHAR</p>
+        <input id="tvfpLinkConexao" readonly
+          style="width:100%;box-sizing:border-box;padding:12px;margin:5px 0">
+
+        <button type="button" id="tvfpCopiarLink" class="tvfp-comando">
+          COPIAR LINK
+        </button>
+      </div>
+    </div>
+
+    <div style="padding:16px;background:#151515;border:1px solid #8f7135;border-radius:12px">
+      <h4 style="color:#e5c36b">📺 RECEBER TRANSMISSÃO</h4>
+      <p>Conecte este aparelho usando o código ou link recebido.</p>
+
+      <input id="tvfpCodigoRecepcao" type="text"
+        placeholder="Digite os 6 dígitos ou cole o link"
+        autocomplete="off"
+        style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0">
+
+      <button type="button" id="tvfpConectarRecepcao" class="tvfp-comando">
+        CONECTAR APARELHO
+      </button>
+
+      <p id="tvfpStatusConexao" style="color:#e5c36b"></p>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;padding:15px;background:#151515;border:1px solid #555;border-radius:12px">
+    <h4 style="color:#e5c36b">📱 APARELHOS CONECTADOS</h4>
+    <div id="tvfpListaDispositivos">
+      <p style="color:#aaa">Nenhum aparelho conectado ainda.</p>
+    </div>
+    <button type="button" id="tvfpDesconectarAparelho" class="tvfp-comando">
+      DESCONECTAR ESTE APARELHO
+    </button>
+  </div>
+</section>
+<!-- FIM PAINEL DE CONEXÃO TVFP -->
     background:#101010;
     border:1px solid #b99a50;
     border-radius:16px;
@@ -10017,6 +10101,11 @@ if (!arquivo) {
   }
 if (document.body.classList.contains('tvfp-modo-obs')) {
   const painel = document.getElementById('tvfpPlacarEletronico');
+  const painelAdmin = document.getElementById('painelAdminTVFP');
+
+if (painelAdmin) {
+  painelAdmin.style.setProperty('display', 'block', 'important');
+}
   const detalhes = painel.closest('details');
 if (detalhes) detalhes.open = true;
   let atual = painel;
@@ -10025,6 +10114,11 @@ if (detalhes) detalhes.open = true;
     const pai = atual.parentElement;
 
     if (pai) {
+     pai.style.setProperty('background', 'transparent', 'important');
+pai.style.setProperty('border', '0', 'important');
+pai.style.setProperty('box-shadow', 'none', 'important');
+pai.style.setProperty('margin', '0', 'important');
+pai.style.setProperty('padding', '0', 'important');
       Array.from(pai.children).forEach(filho => {
         if (filho !== atual) {
           filho.style.setProperty('display', 'none', 'important');
@@ -10071,6 +10165,184 @@ if (detalhes) detalhes.open = true;
   elementos.nomeVisitante.addEventListener('input', atualizar);
 
   atualizar();
+})();
+</script>
+<script>
+// TVFP — CRIAR TRANSMISSÃO E GERAR PAREAMENTO
+(function () {
+  const botao = document.getElementById('tvfpCriarConexao');
+
+ if (!botao || typeof tvfpSupabase === 'undefined') return;
+
+  botao.addEventListener('click', async function () {
+    const status = document.getElementById('tvfpStatusConexao');
+    const dados = document.getElementById('tvfpDadosConexao');
+    const codigoEl = document.getElementById('tvfpCodigoControle');
+    const linkEl = document.getElementById('tvfpLinkConexao');
+    const qrEl = document.getElementById('tvfpQRCode');
+
+    try {
+      botao.disabled = true;
+      botao.textContent = 'CRIANDO TRANSMISSÃO...';
+      status.textContent = 'Aguarde...';
+
+      const { data: sessao, error: erroSessao } =
+        await tvfpSupabase.rpc('tvfp_criar_sessao_overlay');
+
+      if (erroSessao) throw erroSessao;
+
+      const { data: pareamento, error: erroPareamento } =
+        await tvfpSupabase.rpc('tvfp_gerar_pareamento_overlay', {
+          p_id: sessao.id
+        });
+
+      if (erroPareamento) throw erroPareamento;
+
+      const link = new URL(window.location.href);
+      link.search = '';
+      link.hash = '';
+      link.searchParams.set('tvfp-overlay-receber', sessao.id);
+      link.searchParams.set('chave', sessao.codigo_recepcao);
+
+      codigoEl.textContent = pareamento.codigo;
+      linkEl.value = link.toString();
+
+      qrEl.innerHTML = '';
+
+      if (!window.QRCode) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+
+      new QRCode(qrEl, {
+        text: link.toString(),
+        width: 190,
+        height: 190,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      dados.style.display = 'block';
+      status.textContent = 'Transmissão criada! Código válido por 5 minutos.';
+      botao.textContent = 'GERAR NOVA CONEXÃO';
+
+    } catch (erro) {
+      console.error('Erro ao criar conexão TVFP:', erro);
+      status.textContent = 'Erro: ' + (erro.message || 'Não foi possível criar a conexão.');
+      botao.textContent = 'TENTAR NOVAMENTE';
+    } finally {
+      botao.disabled = false;
+    }
+  });
+
+  document.getElementById('tvfpCopiarCodigo')
+    ?.addEventListener('click', () => {
+      const codigo = document.getElementById('tvfpCodigoControle').textContent;
+      if (codigo) navigator.clipboard.writeText(codigo);
+    });
+
+  document.getElementById('tvfpCopiarLink')
+    ?.addEventListener('click', () => {
+      const link = document.getElementById('tvfpLinkConexao').value;
+      if (link) navigator.clipboard.writeText(link);
+    });
+})();
+</script>
+  <script>
+// TVFP — CONECTAR APARELHO RECEPTOR
+(function () {
+  const botao = document.getElementById('tvfpConectarRecepcao');
+  const campo = document.getElementById('tvfpCodigoRecepcao');
+  const status = document.getElementById('tvfpStatusConexao');
+
+  if (!botao || !campo || typeof tvfpSupabase === 'undefined') return;
+
+  async function conectar(id, chave) {
+    status.textContent = 'Verificando transmissão...';
+    botao.disabled = true;
+
+    try {
+      const { data, error } = await tvfpSupabase.rpc(
+        'tvfp_ler_overlay',
+        {
+          p_id: id,
+          p_codigo: chave
+        }
+      );
+
+      if (error) throw error;
+
+      window.tvfpOverlayReceptor = {
+        id: id,
+        codigo: chave,
+        estado: data
+      };
+
+      status.textContent = 'APARELHO CONECTADO! Aguardando sincronização dos overlays.';
+      campo.value = '';
+
+      console.log('TVFP receptor conectado:', id);
+
+    } catch (erro) {
+      console.error('Erro na conexão TVFP:', erro);
+      status.textContent = 'Não foi possível conectar: ' + erro.message;
+    } finally {
+      botao.disabled = false;
+    }
+  }
+
+  botao.addEventListener('click', async function () {
+    const entrada = campo.value.trim();
+
+    if (!entrada) {
+      status.textContent = 'Digite o código ou cole o link.';
+      return;
+    }
+
+    try {
+      if (/^\d{6}$/.test(entrada)) {
+        status.textContent = 'Validando código...';
+        botao.disabled = true;
+
+        const { data, error } = await tvfpSupabase.rpc(
+          'tvfp_conectar_por_codigo_overlay',
+          { p_codigo: entrada }
+        );
+
+        if (error) throw error;
+
+        await conectar(data.id, data.codigo_recepcao);
+        return;
+      }
+
+      const url = new URL(entrada);
+      const id = url.searchParams.get('tvfp-overlay-receber');
+      const chave = url.searchParams.get('chave');
+
+      if (!id || !chave) {
+        throw new Error('Código ou link de conexão inválido.');
+      }
+
+      await conectar(id, chave);
+
+    } catch (erro) {
+      status.textContent = 'Erro: ' + erro.message;
+      botao.disabled = false;
+    }
+  });
+
+  // CONECTAR AUTOMATICAMENTE QUANDO ABRIR PELO LINK OU QR CODE
+  const parametros = new URLSearchParams(window.location.search);
+  const idLink = parametros.get('tvfp-overlay-receber');
+  const chaveLink = parametros.get('chave');
+
+  if (idLink && chaveLink) {
+    conectar(idLink, chaveLink);
+  }
 })();
 </script>
 </body>
