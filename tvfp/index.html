@@ -10015,7 +10015,24 @@ if (!arquivo) {
         if (new URLSearchParams(window.location.search).has('tvfp-placar-obs')) {
     document.body.classList.add('tvfp-modo-obs');
   }
+if (document.body.classList.contains('tvfp-modo-obs')) {
+  const painel = document.getElementById('tvfpPlacarEletronico');
+  let atual = painel;
 
+  while (atual && atual !== document.body) {
+    const pai = atual.parentElement;
+
+    if (pai) {
+      Array.from(pai.children).forEach(filho => {
+        if (filho !== atual) {
+          filho.style.setProperty('display', 'none', 'important');
+        }
+      });
+    }
+
+    atual = pai;
+  }
+}
   function atualizar() {
     arte.nomeCasa.textContent =
       elementos.nomeCasa.value.trim() || 'TIME DA CASA';
