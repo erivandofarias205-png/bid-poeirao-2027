@@ -2380,7 +2380,41 @@ padding: 0 !important;
   color: #fff !important;
   border: 2px solid #f0ca55 !important;
 }
+/* CONTORNO DOURADO COM EFEITO DE LUZ */
+#publicCompetitionList .competition-choice {
+  border: 2px solid #e8bd42 !important;
+  border-radius: 15px !important;
+  box-shadow:
+    0 0 5px #ffcf36,
+    0 0 12px rgba(255, 190, 35, .65),
+    inset 0 0 8px rgba(255, 205, 65, .18) !important;
+  transition: all .25s ease !important;
+}
 
+/* LUZ MAIS FORTE AO PASSAR O MOUSE */
+#publicCompetitionList .competition-choice:hover {
+  border: 3px solid #ffe477 !important;
+  box-shadow:
+    0 0 7px #ffe477,
+    0 0 16px #ffc52e,
+    0 0 28px rgba(255, 190, 35, .75),
+    inset 0 0 12px rgba(255, 220, 100, .25) !important;
+}
+
+/* BOTÃO CONSULTAR COMPETIÇÃO */
+#publicCompetitionList .competition-choice > button {
+  border: 2px solid #f5d15b !important;
+  box-shadow:
+    0 0 5px rgba(255, 210, 65, .8),
+    inset 0 0 8px rgba(255, 255, 255, .12) !important;
+}
+
+/* DESTAQUE DO BOTÃO AO PASSAR O MOUSE */
+#publicCompetitionList .competition-choice > button:hover {
+  box-shadow:
+    0 0 8px #ffe477,
+    0 0 17px rgba(255, 195, 40, .9) !important;
+}
 </style>
 
 
