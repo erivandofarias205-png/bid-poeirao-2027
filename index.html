@@ -2313,6 +2313,77 @@ padding: 0 !important;
 }
 </style>
  
+
+<!-- PADRÃO VISUAL BID - SITE E APP -->
+<style id="bid-app-competition-layout">
+
+/* CARTÕES DE COMPETIÇÃO */
+#publicCompetitionList .competition-choice {
+  display: grid !important;
+  grid-template-columns: 64px minmax(0, 1fr) !important;
+  grid-template-areas:
+    "logo action"
+    "details details" !important;
+  align-items: center !important;
+  gap: 9px 12px !important;
+  min-height: auto !important;
+  padding: 10px !important;
+}
+
+/* SÍMBOLO */
+#publicCompetitionList .competition-choice > img {
+  grid-area: logo !important;
+  width: 58px !important;
+  height: 58px !important;
+  min-width: 58px !important;
+  object-fit: contain !important;
+  padding: 3px !important;
+}
+
+/* BOTÃO CONSULTAR */
+#publicCompetitionList .competition-choice > button {
+  grid-area: action !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  padding: 9px 7px !important;
+  background: linear-gradient(135deg,#167849,#07532f) !important;
+  color: #fff !important;
+  border: 1px solid #d6ad36 !important;
+  border-radius: 12px !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  white-space: normal !important;
+}
+
+/* NOME, TEMPORADA E FASE */
+#publicCompetitionList .competition-choice > .grow {
+  grid-area: details !important;
+  min-width: 0 !important;
+  font-size: 14px !important;
+}
+
+/* BOTÕES DE NAVEGAÇÃO */
+.tabs .tab {
+  background: linear-gradient(135deg,#167849,#07532f) !important;
+  color: #fff !important;
+  border: 1px solid #d6ad36 !important;
+  border-radius: 12px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 3px 9px rgba(0,0,0,.25) !important;
+}
+
+/* BOTÃO SELECIONADO */
+.tabs .tab.active {
+  background: linear-gradient(135deg,#23945d,#11663d) !important;
+  color: #fff !important;
+  border: 2px solid #f0ca55 !important;
+}
+
+</style>
+
+
 </head>
   <body>
 
