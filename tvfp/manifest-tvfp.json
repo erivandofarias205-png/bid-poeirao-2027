@@ -6,7 +6,7 @@
   "lang": "pt-BR",
   "start_url": "/tvfp/",
   "scope": "/tvfp/",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#080808",
   "theme_color": "#080808",
