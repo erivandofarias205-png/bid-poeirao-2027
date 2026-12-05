@@ -4681,7 +4681,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloSubstituicoes">🔄 SUBSTITUIÇÕES</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEntrevistas">🎤 ENTREVISTAS</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEscalacoes">👥 ESCALAÇÕES</button>
-    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloGIF">🛡️ ESCUDOS E MASCOTES</button>
+<button type="button" class="tvfp-comando" data-alvo="tvfpModuloGIF">🛡️ ESCUDOS E MASCOTES</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloModelos">🎨 MODELOS E CORES</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModulo3D">✨ ENTRADA 3D</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloArtes">🖼️ ARTES PNG</button>
@@ -9358,7 +9358,7 @@ async function carregarListasAdminTVFP() {
 </script>
 
 <script>
-// NAVEGAÇÃO E RECOLHIMENTO DOS MÓDULOS TVFP
+// NAVEGAÇÃO EXCLUSIVA DOS MÓDULOS INTERNOS TVFP
 (function () {
 
   const botoes = document.querySelectorAll(
@@ -9371,17 +9371,16 @@ async function carregarListasAdminTVFP() {
     'tvfpPainelCartoes',
     'tvfpModuloSubstituicoes',
     'tvfpModuloEntrevistas',
-'tvfpModuloEscalacoes',
-'tvfpModuloEscudos',
-'tvfpModuloGIF',
-'tvfpModuloModelos',
+    'tvfpModuloEscalacoes',
+    'tvfpModuloGIF',
+    'tvfpModuloModelos',
     'tvfpModulo3D',
     'tvfpModuloArtes',
     'tvfpModuloOBS',
     'tvfpModuloConfiguracoes'
   ];
 
-  function recolherModulos() {
+  function fecharTodos() {
     modulos.forEach(id => {
       const elemento = document.getElementById(id);
 
@@ -9395,12 +9394,12 @@ async function carregarListasAdminTVFP() {
     });
   }
 
-  recolherModulos();
+  // Começa com todos os módulos internos fechados.
+  fecharTodos();
 
   botoes.forEach(botao => {
-    botao.addEventListener('click', function () {
 
-      recolherModulos();
+    botao.addEventListener('click', function () {
 
       const alvoId = this.dataset.alvo;
       const alvo = document.getElementById(alvoId);
@@ -9410,19 +9409,17 @@ async function carregarListasAdminTVFP() {
         return;
       }
 
-      // Se cartões estiver dentro do placar,
-      // primeiro libera o painel do placar.
-      const placar = document.getElementById(
-        'tvfpPlacarEletronico'
-      );
+      const jaAberto =
+        alvo.style.display !== 'none' &&
+        (alvo.tagName !== 'DETAILS' || alvo.open);
 
-      if (
-        alvoId === 'tvfpPainelCartoes' &&
-        placar
-      ) {
-        placar.style.display = 'block';
-      }
+      // Fecha todos antes de abrir outro.
+      fecharTodos();
 
+      // Se clicou no mesmo botão, deixa tudo fechado.
+      if (jaAberto) return;
+
+      // Libera o painel escolhido.
       alvo.style.display = '';
 
       if (alvo.tagName === 'DETAILS') {
@@ -9435,6 +9432,7 @@ async function carregarListasAdminTVFP() {
       });
 
     });
+
   });
 
 })();
@@ -11208,18 +11206,7 @@ window.tvfpOverlayControlador = {
   }
 })();
 </script>
-  <script>
-// PERMITIR APENAS UM PAINEL PRINCIPAL ABERTO
-document.querySelectorAll('details.tvfp-admin-painel').forEach(painel => {
-  painel.addEventListener('toggle', function () {
-    if (!this.open) return;
-
-    document.querySelectorAll('details.tvfp-admin-painel').forEach(outro => {
-      if (outro !== this) outro.open = false;
-    });
-  });
-});
-  </script>
+  
 </body>
 </html>
 
