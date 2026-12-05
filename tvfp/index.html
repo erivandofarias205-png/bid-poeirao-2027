@@ -11208,6 +11208,18 @@ window.tvfpOverlayControlador = {
   }
 })();
 </script>
+  <script>
+// PERMITIR APENAS UM PAINEL PRINCIPAL ABERTO
+document.querySelectorAll('details.tvfp-admin-painel').forEach(painel => {
+  painel.addEventListener('toggle', function () {
+    if (!this.open) return;
+
+    document.querySelectorAll('details.tvfp-admin-painel').forEach(outro => {
+      if (outro !== this) outro.open = false;
+    });
+  });
+});
+  </script>
 </body>
 </html>
 
