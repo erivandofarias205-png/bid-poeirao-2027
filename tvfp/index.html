@@ -11419,23 +11419,26 @@ window.tvfpOverlayControlador = {
   }
 })();
 </script>
-  <style>
-/* PADRÃO DOS 3 PAINÉIS TVFP */
-#tvfpModuloEscalacoes > summary,
-#tvfpModuloGolArte > summary,
-#tvfpModuloSubstituicoes > summary {
-    min-height: 38px !important;
-    height: 38px !important;
-    padding: 8px 12px !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    background: linear-gradient(135deg, #252525, #101010) !important;
+ <style>
+/* FORÇAR PADRÃO VISUAL DOS 3 PAINÉIS */
+#painelAdminTVFP #tvfpModuloEscalacoes > summary,
+#painelAdminTVFP #tvfpModuloGolArte > summary,
+#painelAdminTVFP #tvfpModuloSubstituicoes > summary {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: linear-gradient(135deg,#252525,#101010) !important;
     border: 1px solid #b99a50 !important;
     border-radius: 10px !important;
     color: #f0d58c !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
     box-sizing: border-box !important;
 }
-  </style>
+ </style>
 </body>
 </html>
 
