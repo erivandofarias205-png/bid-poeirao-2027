@@ -9448,6 +9448,29 @@ async function carregarListasAdminTVFP() {
     'tvfpModuloConfiguracoes'
   ];
 
+<script>
+// NAVEGAÇÃO DOS MÓDULOS INTERNOS TVFP
+(function () {
+
+  const botoes = document.querySelectorAll(
+    '#tvfpCentralComandos .tvfp-comando'
+  );
+
+  const modulos = [
+    'tvfpPlacarEletronico',
+    'tvfpModuloGols',
+    'tvfpPainelCartoes',
+    'tvfpModuloSubstituicoes',
+    'tvfpModuloEntrevistas',
+    'tvfpModuloEscalacoes',
+    'tvfpModuloGIF',
+    'tvfpModuloModelos',
+    'tvfpModulo3D',
+    'tvfpModuloArtes',
+    'tvfpModuloOBS',
+    'tvfpModuloConfiguracoes'
+  ];
+
   function fecharTodos() {
     modulos.forEach(id => {
       const elemento = document.getElementById(id);
@@ -9477,40 +9500,14 @@ async function carregarListasAdminTVFP() {
       }
 
       const jaAberto =
-        alvo.style.display !== 'none' &&
+        alvo.style.display === 'block' &&
         (alvo.tagName !== 'DETAILS' || alvo.open);
 
       fecharTodos();
 
       if (jaAberto) return;
 
-      // TRATAMENTO ESPECIAL DO PAINEL DE CARTÕES
-      if (alvoId === 'tvfpPainelCartoes') {
-
-        const placar = document.getElementById(
-          'tvfpPlacarEletronico'
-        );
-
-        if (placar) {
-          placar.style.display = '';
-        }
-
-        alvo.style.display = 'block';
-
-        if (alvo.tagName === 'DETAILS') {
-  alvo.open = true;
-        }
-        
-        alvo.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start'
-        });
-
-        return;
-      }
-
-      // ABRIR O MÓDULO SELECIONADO
-      alvo.style.display = '';
+      alvo.style.display = 'block';
 
       if (alvo.tagName === 'DETAILS') {
         alvo.open = true;
