@@ -3707,9 +3707,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 #painelAdminTVFP details:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary,
 .tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary,
 .tvfp-modulo > summary {
-  min-height: 36px !important;
-  height: 36px !important;
-  padding: 7px 12px !important;
+  min-height: 38px !important;
+  padding: 8px 12px !important;
   font-size: 12px !important;
   box-sizing: border-box;
 }
@@ -3725,10 +3724,25 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   margin: 7px 0 !important;
 }
 
-/* BOTÕES DOS 12 MÓDULOS */
+/* BOTÕES DOS MÓDULOS TVFP */
+#tvfpCentralComandos > div {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
 #tvfpCentralComandos .tvfp-comando {
-  min-height: 48px !important;
-  font-size: 12px !important;
+  min-height: 64px !important;
+  padding: 14px 8px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+
+/* CELULAR E APLICATIVO */
+@media (max-width: 700px) {
+  #tvfpCentralComandos > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }
 </style>
 
@@ -4519,8 +4533,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 
 <!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
 <details class="tvfp-admin-painel" id="tvfpModuloEscalacoes">
-  <summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
-
+<summary style="min-height:38px !important;height:auto !important;padding:8px 12px !important;font-size:12px !important;">⚽ CENTRAL DE ESCALAÇÕES</summary>
   <div class="tvfp-admin-conteudo">
    <!-- CENTRAL DE ESCALAÇÕES TVFP -->
 <section id="painelEscalacoesTVFP" class="wrap">
@@ -5908,8 +5921,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     
 <!-- MÓDULO DE GOLS TVFP -->
 <details id="tvfpModuloGolArte" class="tvfp-admin-painel">
-  <summary>🎨 CRIAÇÃO DA ARTE DO GOL</summary>
-
+<summary style="min-height:38px !important;height:auto !important;padding:8px 12px !important;font-size:12px !important;">🎨 CRIAÇÃO DA ARTE DO GOL</summary>
 <div class="tvfp-admin-conteudo" style="
   margin-top:20px;
   padding:18px;
@@ -6308,8 +6320,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 </style>
     <!-- MÓDULO DE SUBSTITUIÇÕES TVFP -->
 <details id="tvfpModuloSubstituicoes" class="tvfp-admin-painel">
-  <summary>🔄 CENTRAL DE SUBSTITUIÇÕES TVFP</summary>
-
+<summary style="min-height:38px !important;height:auto !important;padding:8px 12px !important;font-size:12px !important;">
   <div class="tvfp-admin-conteudo">
 
   <h3 style="text-align:center;color:#d7b96c">
