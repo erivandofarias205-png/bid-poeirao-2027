@@ -8661,9 +8661,14 @@ document.querySelectorAll(
     ehProprietario ||
     (ehOperador && alvoId !== 'tvfpModuloConfiguracoes');
 
-  // CONTROLA SOMENTE A EXIBIÇÃO DOS BOTÕES
-  botao.style.display = liberado ? '' : 'none';
+// CONTROLA A EXIBIÇÃO DOS BOTÕES E DOS PAINÉIS
+botao.style.display = liberado ? '' : 'none';
 
+const modulo = document.getElementById(alvoId);
+
+if (modulo) {
+  modulo.style.display = liberado ? '' : 'none';
+}
 });
  // LIBERAR MÓDULOS DO PROPRIETÁRIO
 const moduloArteGol =
@@ -8702,6 +8707,11 @@ if (painelGerenciarOperadores) {
 }
         document.getElementById('tvfpLoginBox').style.display = 'none';
     document.getElementById('painelAdminTVFP').style.display = 'block';
+    document.querySelectorAll(
+  '#tvfpModuloGolArte, #tvfpModuloGIF, #tvfpModuloSubstituicoes, #tvfpModuloEntrevistas, #tvfpModuloArtes, #tvfpModulo3D, #tvfpModuloConfiguracoes, #tvfpModuloModelos'
+).forEach(modulo => {
+  modulo.style.display = 'none';
+});
 
     if (ehProprietario) {
   await carregarListasAdminTVFP();
