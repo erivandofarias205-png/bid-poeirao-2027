@@ -1,4 +1,4 @@
-f<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -425,7 +425,7 @@ section{padding:28px 0 42px}
 .about{
   background:linear-gradient(120deg,#123361,#081b37);
   border:1px solid #31547d;border-radius:10px;
-  padding:25px;line-height:1.7;color:#d8e5f5
+  padding:25px;line-height:1.7;color:#d8e5f53
 }
 .about strong{color:#fff}
 .footer{
@@ -4682,7 +4682,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEntrevistas">🎤 ENTREVISTAS</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEscalacoes">👥 ESCALAÇÕES</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloGIF">🛡️ ESCUDOS E MASCOTES</button>
-<button type="button" class="tvfp-comando" data-alvo="tvfpModuloModelos">🎨 MODELOS E CORES</button>
+    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloModelos">🎨 MODELOS E CORES</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModulo3D">✨ ENTRADA 3D</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloArtes">🖼️ ARTES PNG</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloOBS">📺 PAINEL OBS</button>
@@ -7273,6 +7273,65 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 }
 </style>
 
+<style>
+/* PAINÉIS INTERNOS DO ESTÚDIO TVFP */
+
+#tvfpModuloArtes,
+#tvfpModulo3D,
+#tvfpModuloConfiguracoes,
+#tvfpModuloModelos {
+  display: block;
+  margin: 12px 0 !important;
+  padding: 0 !important;
+  border: 1px solid #d7b96c !important;
+  border-radius: 14px !important;
+  background: #171717 !important;
+  color: #fff;
+  overflow: hidden;
+}
+
+#tvfpModuloArtes > summary,
+#tvfpModulo3D > summary,
+#tvfpModuloConfiguracoes > summary,
+#tvfpModuloModelos > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px !important;
+  color: #ffd84d !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+  cursor: pointer;
+  list-style: none;
+}
+
+#tvfpModuloArtes > summary::-webkit-details-marker,
+#tvfpModulo3D > summary::-webkit-details-marker,
+#tvfpModuloConfiguracoes > summary::-webkit-details-marker,
+#tvfpModuloModelos > summary::-webkit-details-marker {
+  display: none;
+}
+
+#tvfpModuloArtes > summary::after,
+#tvfpModulo3D > summary::after,
+#tvfpModuloConfiguracoes > summary::after,
+#tvfpModuloModelos > summary::after {
+  content: "+";
+  font-size: 25px;
+  font-weight: 900;
+  color: #ffd84d;
+  flex-shrink: 0;
+}
+
+#tvfpModuloArtes[open] > summary::after,
+#tvfpModulo3D[open] > summary::after,
+#tvfpModuloConfiguracoes[open] > summary::after,
+#tvfpModuloModelos[open] > summary::after {
+  content: "−";
+}
+</style>
+
 <script>
 (function(){
   const principal = document.getElementById('tvfpCorPrincipal');
@@ -9438,6 +9497,10 @@ async function carregarListasAdminTVFP() {
 
         alvo.style.display = 'block';
 
+        if (alvo.tagName === 'DETAILS') {
+  alvo.open = true;
+        }
+        
         alvo.scrollIntoView({
           behavior: 'smooth',
           block: 'start'
