@@ -16852,8 +16852,165 @@ const person=r.second?matching[1]:matching[0];
       '<p class="empty">Selecione uma partida para carregar a súmula.</p>';
   }
 });
- $('printSheet')?.addEventListener('click',()=>{if(!$('sheetMatch')?.value){alert('Selecione um jogo primeiro.');return;}if(!$('matchSheet')?.querySelector('.sheet-heading'))buildMatchSheet();window.print();});
- 
+ function imprimirSumulaA4() {
+  const origem = document.getElementById('matchSheet');
+
+  if (!origem || !origem.querySelector('.sheet-page-one') ||
+      !origem.querySelector('.sheet-page-two')) {
+    alert('Carregue a súmula antes de imprimir.');
+    return;
+  }
+
+  const janela = window.open('', '_blank');
+
+  if (!janela) {
+    alert('Permita a abertura de janelas para imprimir a súmula.');
+    return;
+  }
+
+  const estilos = Array.from(document.querySelectorAll('style'))
+    .map(style => style.outerHTML)
+    .join('\n');
+
+  const folhasCss = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"]')
+  ).map(link => link.outerHTML).join('\n');
+
+  janela.document.write(`
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8">
+      <title>Súmula Oficial da Partida</title>
+
+      ${folhasCss}
+      ${estilos}
+
+      <style>
+        @page {
+          size: A4 portrait;
+          margin: 8mm;
+        }
+
+        * {
+          box-sizing: border-box !important;
+        }
+
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100% !important;
+          background: #fff !important;
+        }
+
+        #matchSheet {
+          display: block !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        #matchSheet .official-sheet {
+          display: block !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        #matchSheet .sheet-page {
+          position: relative !important;
+          display: flex !important;
+          flex-direction: column !important;
+          width: 100% !important;
+          height: 281mm !important;
+          min-height: 281mm !important;
+          max-height: 281mm !important;
+          padding: 3mm 3mm 20mm !important;
+          margin: 0 !important;
+          overflow: hidden !important;
+          box-sizing: border-box !important;
+          break-inside: avoid !important;
+          page-break-inside: avoid !important;
+          break-after: page !important;
+          page-break-after: always !important;
+        }
+
+        #matchSheet .sheet-page:last-child {
+          break-after: auto !important;
+          page-break-after: auto !important;
+        }
+
+        #matchSheet .sheet-page-footer {
+          position: absolute !important;
+          left: 3mm !important;
+          right: 3mm !important;
+          bottom: 2mm !important;
+          height: 15mm !important;
+          margin: 0 !important;
+          display: flex !important;
+          flex-direction: column !important;
+          justify-content: center !important;
+          align-items: center !important;
+          box-sizing: border-box !important;
+        }
+
+        #matchSheet .sheet-page-two .sheet-report .report-line {
+          display: block !important;
+          height: 7mm !important;
+          min-height: 7mm !important;
+          font-size: 12pt !important;
+          line-height: 1.2 !important;
+          border: 1px solid #777 !important;
+          box-sizing: border-box !important;
+        }
+
+        button, .actions {
+          display: none !important;
+        }
+      </style>
+    </head>
+
+    <body>
+      <div id="matchSheet">
+        ${origem.innerHTML}
+      </div>
+    </body>
+    </html>
+  `);
+
+  janela.document.close();
+
+  const aguardarImagens = () => {
+    const imagens = Array.from(janela.document.images);
+
+    return Promise.all(imagens.map(img => {
+      if (img.complete) return Promise.resolve();
+
+      return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    }));
+  };
+
+  aguardarImagens().then(() => {
+    janela.focus();
+    janela.print();
+  });
+}
+
+$('printSheet')?.addEventListener('click', () => {
+  if (!$('sheetMatch')?.value) {
+    alert('Selecione um jogo primeiro.');
+    return;
+  }
+
+  if (!$('matchSheet')?.querySelector('.sheet-heading')) {
+    buildMatchSheet();
+  }
+
+  imprimirSumulaA4();
+});
  
 
 function getOfficialPhaseMatch(comp, tie, round) {
