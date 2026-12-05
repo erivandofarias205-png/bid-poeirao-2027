@@ -4273,6 +4273,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   }
 }
 /* OCULTAR PAINÉIS DO ESTÚDIO ANTES DO LOGIN */
+#tvfpCentralComandos,
 #tvfpModuloGolArte,
 #tvfpModuloGIF,
 #tvfpModuloSubstituicoes,
@@ -8707,6 +8708,7 @@ if (painelGerenciarOperadores) {
 }
         document.getElementById('tvfpLoginBox').style.display = 'none';
     document.getElementById('painelAdminTVFP').style.display = 'block';
+    document.getElementById('tvfpCentralComandos').style.display = 'block';
     document.querySelectorAll(
   '#tvfpModuloGolArte, #tvfpModuloGIF, #tvfpModuloSubstituicoes, #tvfpModuloEntrevistas, #tvfpModuloArtes, #tvfpModulo3D, #tvfpModuloConfiguracoes, #tvfpModuloModelos'
 ).forEach(modulo => {
@@ -8746,6 +8748,7 @@ document.getElementById('btnSairTVFP')
 
     document.getElementById('painelAdminTVFP').style.display = 'none';
     document.getElementById('tvfpLoginBox').style.display = 'block';
+    document.getElementById('tvfpCentralComandos').style.display = 'none';
 
     document.getElementById('tvfpEmail').value = '';
     document.getElementById('tvfpSenha').value = '';
