@@ -23369,10 +23369,13 @@ async function atualizarTodasProfissionais() {
 
   /* A PRIMEIRA FOLHA TERMINA NA SEGUNDA */
   #matchSheet .sheet-page-one {
+    display: block !important;
     break-after: page !important;
     page-break-after: always !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
     padding-top: 0 !important;
-  }
+}
 
   /* A SEGUNDA FOLHA NÃO GERA UMA TERCEIRA */
   #matchSheet .sheet-page-two {
@@ -23381,7 +23384,10 @@ async function atualizarTodasProfissionais() {
     break-after: auto !important;
     page-break-after: auto !important;
     font-size: 7pt !important;
-  }
+    padding-bottom: 18mm !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
 
   /* APROVEITAR O ESPAÇO SUPERIOR DA PRIMEIRA FOLHA */
   #matchSheet .sheet-page-one .sheet-heading {
@@ -23484,14 +23490,14 @@ async function atualizarTodasProfissionais() {
 
   /* PRIMEIRA PÁGINA: aproveitar melhor a folha */
   #matchSheet .sheet-page-one {
-    width: 200mm !important;
-    height: 287mm !important;
-    min-height: 287mm !important;
-    max-height: 287mm !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
     padding: 0 3mm 22mm !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
-  }
+}
 
   #matchSheet .sheet-page-one .sheet-heading {
     margin: 0 0 1mm !important;
