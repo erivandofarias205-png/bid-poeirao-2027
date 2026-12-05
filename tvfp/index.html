@@ -9365,7 +9365,6 @@ async function carregarListasAdminTVFP() {
   });
 })();
 </script>
-
 <script>
 // NAVEGAÇÃO EXCLUSIVA DOS MÓDULOS INTERNOS TVFP
 (function () {
@@ -9403,7 +9402,6 @@ async function carregarListasAdminTVFP() {
     });
   }
 
-  // Começa com todos os módulos internos fechados.
   fecharTodos();
 
   botoes.forEach(botao => {
@@ -9422,13 +9420,32 @@ async function carregarListasAdminTVFP() {
         alvo.style.display !== 'none' &&
         (alvo.tagName !== 'DETAILS' || alvo.open);
 
-      // Fecha todos antes de abrir outro.
       fecharTodos();
 
-      // Se clicou no mesmo botão, deixa tudo fechado.
       if (jaAberto) return;
 
-      // Libera o painel escolhido.
+      // TRATAMENTO ESPECIAL DO PAINEL DE CARTÕES
+      if (alvoId === 'tvfpPainelCartoes') {
+
+        const placar = document.getElementById(
+          'tvfpPlacarEletronico'
+        );
+
+        if (placar) {
+          placar.style.display = '';
+        }
+
+        alvo.style.display = 'block';
+
+        alvo.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+
+        return;
+      }
+
+      // ABRIR O MÓDULO SELECIONADO
       alvo.style.display = '';
 
       if (alvo.tagName === 'DETAILS') {
