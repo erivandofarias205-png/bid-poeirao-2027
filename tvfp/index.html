@@ -3720,6 +3720,43 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   padding:12px;
 }
 </style>
+  <style>
+/* TVFP — PADRÃO FINAL DOS PAINÉIS */
+
+/* TRÊS PAINÉIS PRINCIPAIS */
+#painelTransmissoesAdminTVFP > summary,
+#painelGerenciarPatrocinadoresTVFP > summary,
+#painelGerenciarOperadoresTVFP > summary {
+  min-height:58px !important;
+  padding:16px 20px !important;
+  font-size:15px !important;
+}
+
+/* DEMAIS PAINÉIS ADMINISTRATIVOS */
+.tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary,
+.tvfp-modulo > summary {
+  min-height:40px !important;
+  padding:9px 13px !important;
+  font-size:12px !important;
+}
+
+/* CONTEÚDO DOS PAINÉIS MENORES */
+.tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > .tvfp-admin-conteudo {
+  padding:12px !important;
+}
+
+/* ESCALAÇÕES: UM ÚNICO ACESSO PELO BOTÃO */
+#tvfpModuloEscalacoes > summary {
+  display:none !important;
+}
+
+/* PADRÃO DOS 12 BOTÕES */
+#tvfpCentralComandos .tvfp-comando {
+  height:52px !important;
+  border-radius:9px !important;
+  font-size:12px !important;
+}
+  </style>
 </head>
 <body>
   
