@@ -4654,36 +4654,52 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 </div>
 
 <style>
-#tvfpCentralComandos .tvfp-comando {
+<style>
+#tvfpCentralComandos {
   width:100%;
-  min-width:0;
-  height:54px;
-  padding:8px;
-  box-sizing:border-box;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  border:1px solid #b99a50;
-  border-radius:10px;
-  background:linear-gradient(135deg,#252525,#101010);
-  color:#f0d58c;
-  font-family:inherit;
-  font-size:12px;
-  font-weight:800;
-  line-height:1.2;
-  cursor:pointer;
-  }
-#tvfpCentralComandos .tvfp-comando:hover {
-  background:#8f7135;
-  color:#fff;
+  margin:15px 0;
 }
-@media(max-width:480px) {
-  #tvfpCentralComandos {
-    padding:12px;
+
+#tvfpCentralComandos > div {
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:10px !important;
+}
+
+#tvfpCentralComandos .tvfp-comando {
+  width:100% !important;
+  min-width:0 !important;
+  height:56px !important;
+  padding:8px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  border:1px solid #b99a50 !important;
+  border-radius:10px !important;
+  background:linear-gradient(135deg,#252525,#101010) !important;
+  color:#f0d58c !important;
+  font-family:inherit !important;
+  font-size:12px !important;
+  font-weight:800 !important;
+  line-height:1.2 !important;
+  text-align:center !important;
+  cursor:pointer;
+}
+
+#tvfpCentralComandos .tvfp-comando:hover {
+  background:#8f7135 !important;
+  color:#fff !important;
+}
+
+@media(max-width:700px) {
+  #tvfpCentralComandos > div {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
   }
+
   #tvfpCentralComandos .tvfp-comando {
-    font-size:10px;
+    height:52px !important;
+    font-size:11px !important;
   }
 }
 </style>
@@ -8601,7 +8617,11 @@ botao.style.display = liberado ? '' : 'none';
 const modulo = document.getElementById(alvoId);
 
 if (modulo) {
-  modulo.style.display = liberado ? '' : 'none';
+  modulo.style.display = 'none';
+
+  if (modulo.tagName === 'DETAILS') {
+    modulo.open = false;
+  }
 }
 });
  // LIBERAR MÓDULOS DO PROPRIETÁRIO
@@ -9373,8 +9393,10 @@ async function carregarListasAdminTVFP() {
 })();
 </script>
 <script>
-// NAVEGAÇÃO DOS MÓDULOS INTERNOS TVFP
+// NAVEGAÇÃO DIRETA DOS MÓDULOS TVFP
 (function () {
+
+  const central = document.getElementById('tvfpCentralComandos');
 
   const botoes = document.querySelectorAll(
     '#tvfpCentralComandos .tvfp-comando'
@@ -9397,15 +9419,23 @@ async function carregarListasAdminTVFP() {
 
   function fecharTodos() {
     modulos.forEach(id => {
-      const elemento = document.getElementById(id);
+      const modulo = document.getElementById(id);
+      if (!modulo) return;
 
-      if (!elemento) return;
+      modulo.style.display = 'none';
 
-      elemento.style.display = 'none';
-
-      if (elemento.tagName === 'DETAILS') {
-        elemento.open = false;
+      if (modulo.tagName === 'DETAILS') {
+        modulo.open = false;
       }
+    });
+  }
+
+  function voltarCentral() {
+    fecharTodos();
+    central.style.display = 'block';
+    central.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
     });
   }
 
@@ -9415,26 +9445,57 @@ async function carregarListasAdminTVFP() {
 
     botao.addEventListener('click', function () {
 
-      const alvoId = this.dataset.alvo;
-      const alvo = document.getElementById(alvoId);
+      const alvo = document.getElementById(this.dataset.alvo);
 
       if (!alvo) {
-        alert('Módulo não encontrado: ' + alvoId);
+        alert('Módulo não encontrado.');
         return;
       }
 
-      const jaAberto =
-        alvo.style.display === 'block' &&
-        (alvo.tagName !== 'DETAILS' || alvo.open);
-
       fecharTodos();
 
-      if (jaAberto) return;
+      central.style.display = 'none';
 
       alvo.style.display = 'block';
 
       if (alvo.tagName === 'DETAILS') {
         alvo.open = true;
+      }
+
+      let voltar = alvo.querySelector('.tvfp-voltar-central');
+
+      if (!voltar) {
+        voltar = document.createElement('button');
+        voltar.type = 'button';
+        voltar.className = 'tvfp-voltar-central';
+        voltar.textContent = '← VOLTAR AOS MÓDULOS';
+
+        voltar.style.cssText = `
+          display:block;
+          width:100%;
+          padding:14px;
+          margin:0 0 18px;
+          border:1px solid #b99a50;
+          border-radius:10px;
+          background:#171717;
+          color:#f0d58c;
+          font-weight:800;
+          cursor:pointer;
+        `;
+
+        voltar.addEventListener('click', voltarCentral);
+
+        if (
+          alvo.tagName === 'DETAILS' &&
+          alvo.querySelector('summary')
+        ) {
+          alvo.insertBefore(
+            voltar,
+            alvo.querySelector('summary').nextSibling
+          );
+        } else {
+          alvo.insertBefore(voltar, alvo.firstChild);
+        }
       }
 
       alvo.scrollIntoView({
@@ -9447,7 +9508,7 @@ async function carregarListasAdminTVFP() {
   });
 
 })();
-</script>
+    </script>
 <script>
 // FUNCIONAMENTO DO MÓDULO DE GOLS TVFP
 (function () {
