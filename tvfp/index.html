@@ -8650,19 +8650,14 @@ document.querySelectorAll(
 ).forEach(botao => {
 
   const alvoId = botao.dataset.alvo;
-  const modulo = document.getElementById(alvoId);
 
-  // OPERADOR ACESSA TODOS OS MÓDULOS DE PRODUÇÃO
-  // CONFIGURAÇÕES FICAM EXCLUSIVAS DO PROPRIETÁRIO
   const liberado =
     ehProprietario ||
     (ehOperador && alvoId !== 'tvfpModuloConfiguracoes');
 
+  // CONTROLA SOMENTE A EXIBIÇÃO DOS BOTÕES
   botao.style.display = liberado ? '' : 'none';
 
-  if (modulo) {
-    modulo.style.display = liberado ? '' : 'none';
-  }
 });
  // LIBERAR MÓDULOS DO PROPRIETÁRIO
 const moduloArteGol =
