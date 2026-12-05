@@ -16972,49 +16972,98 @@ if (primeiraFolha && comissaoTecnica && rodapePrimeira) {
           border: 1px solid #777 !important;
           box-sizing: border-box !important;
         }
-/* COMISSÃO TÉCNICA NA PRIMEIRA FOLHA */
+/* PRIMEIRA FOLHA — SÍMBOLO MAIOR */
+#matchSheet .sheet-page-one .sheet-competition-logo {
+  width: 16mm !important;
+  height: 16mm !important;
+  max-width: 16mm !important;
+  max-height: 16mm !important;
+  object-fit: contain !important;
+  margin: 0 auto 1mm !important;
+}
+
+/* COMISSÕES — DUAS COLUNAS BEM DISTRIBUÍDAS */
 #matchSheet .sheet-page-one .sheet-personnel-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 2mm !important;
+  gap: 3mm !important;
   width: 100% !important;
-  margin: 2mm 0 0 !important;
-  font-size: 7pt !important;
+  margin: 5mm 0 0 !important;
+  align-items: start !important;
 }
 
 #matchSheet .sheet-page-one .sheet-personnel-grid section {
   min-width: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  width: 100% !important;
+  border: 1px solid #777 !important;
+  padding: 1mm !important;
 }
 
 #matchSheet .sheet-page-one .sheet-personnel-grid h3 {
-  margin: 0 !important;
-  padding: 1mm !important;
+  margin: 0 0 1mm !important;
+  padding: 1.5mm !important;
   font-size: 7pt !important;
-  line-height: 1.1 !important;
+  text-align: center !important;
+  background: #f2c94c !important;
+  color: #111 !important;
 }
 
 #matchSheet .sheet-page-one .sheet-director-line {
-  display: flex !important;
-  align-items: center !important;
+  display: grid !important;
+  grid-template-columns: 7mm minmax(0, 1fr) 23mm !important;
   gap: 1mm !important;
-  height: 4mm !important;
-  min-height: 4mm !important;
+  align-items: center !important;
+  min-height: 7mm !important;
+  height: 7mm !important;
+  padding: 0.5mm !important;
   margin: 0 !important;
-  padding: 0 !important;
-  font-size: 7pt !important;
-  line-height: 1 !important;
+  border-bottom: 1px solid #aaa !important;
+  font-size: 6.5pt !important;
+  line-height: 1.1 !important;
   overflow: hidden !important;
 }
 
 #matchSheet .sheet-page-one .sheet-director-photo {
-  width: 3.5mm !important;
-  height: 3.5mm !important;
-  min-width: 3.5mm !important;
+  width: 6mm !important;
+  height: 6mm !important;
   object-fit: cover !important;
 }
-        button, .actions {
+
+#matchSheet .sheet-page-one .sheet-director-name {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+  font-weight: 700 !important;
+}
+
+#matchSheet .sheet-page-one .sheet-director-function {
+  font-size: 6pt !important;
+  text-align: right !important;
+  white-space: normal !important;
+}
+
+/* RODAPÉ — TEXTO INTEIRO DENTRO DAS LINHAS */
+#matchSheet .sheet-page-one .sheet-page-footer {
+  left: 5mm !important;
+  right: 5mm !important;
+  bottom: 2mm !important;
+  width: auto !important;
+  padding: 1.5mm 2mm !important;
+  overflow: hidden !important;
+  text-align: center !important;
+}
+
+#matchSheet .sheet-page-one .sheet-page-footer span {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-wrap: anywhere !important;
+  white-space: normal !important;
+  text-align: center !important;
+  font-size: 6pt !important;
+  line-height: 1.2 !important;
+}
+
+button, .actions {
           display: none !important;
         }
       </style>
