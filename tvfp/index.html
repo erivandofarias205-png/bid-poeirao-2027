@@ -8578,36 +8578,8 @@ if (
       perfilEstudio.ativo === true;
 
     const statusEstudio =
-      document.getElementById('estudioTVFPStatus');
-
-    if (!perfilEstudio || perfilEstudio.ativo !== true) {
-if (statusEstudio) {
-
-  if (!perfilEstudio || perfilEstudio.ativo !== true) {
-
-    statusEstudio.textContent =
-      'ESTÚDIO TVFP: perfil não cadastrado ou inativo.';
-
-  } else if (perfilEstudio.perfil === 'proprietario') {
-
-    statusEstudio.textContent =
-      'PROPRIETÁRIO — ACESSO TOTAL AO ESTÚDIO TVFP.';
-
-  } else {
-
-    const liberadas = Object.keys(
-      perfilEstudio.permissoes || {}
-    ).filter(chave =>
-      perfilEstudio.permissoes[chave] === true &&
-      chave !== 'todos'
-    );
-
-    statusEstudio.textContent = liberadas.length
-      ? 'OPERADOR — MÓDULOS LIBERADOS: ' + liberadas.join(', ')
-      : 'OPERADOR — AGUARDANDO LIBERAÇÃO DE MÓDULOS.';
-  }
-
-        }
+  document.getElementById('estudioTVFPStatus');
+    
     // ACESSO AOS MÓDULOS DO ESTÚDIO TVFP
 const ehOperador =
   perfilEstudio.perfil === 'operador' &&
