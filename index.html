@@ -23970,14 +23970,7 @@ body table tbody td * {
     <label style="display:block;color:#d6ad36;margin-top:18px">
   1. FUTEBOL AMADOR
 
-  <input
-    id="bidBuscaEquipeAmadora"
-    type="search"
-    placeholder="🔎 Buscar equipe pelo nome..."
-    style="width:100%;margin-top:7px;box-sizing:border-box"
-  >
-
-  <select id="bidEquipeAmadora" style="width:100%;margin-top:7px">
+    <select id="bidEquipeAmadora" style="width:100%;margin-top:7px">
         <option value="">Carregando equipes...</option>
       </select>
     </label>
@@ -23994,14 +23987,7 @@ body table tbody td * {
     <label style="display:block;color:#d6ad36;margin-top:18px">
   2. FUTEBOL PROFISSIONAL BRASILEIRO
 
-  <input
-    id="bidBuscaEquipeBrasil"
-    type="search"
-    placeholder="🔎 Buscar clube brasileiro..."
-    style="width:100%;margin-top:7px;box-sizing:border-box"
-  >
-
-  <select id="bidEquipeBrasil" style="width:100%;margin-top:7px">
+    <select id="bidEquipeBrasil" style="width:100%;margin-top:7px">
         <option value="">Escolha seu clube brasileiro</option>
       </select>
     </label>
@@ -24009,14 +23995,7 @@ body table tbody td * {
     <label style="display:block;color:#d6ad36;margin-top:18px">
   3. FUTEBOL PROFISSIONAL INTERNACIONAL
 
-  <input
-    id="bidBuscaEquipeInternacional"
-    type="search"
-    placeholder="🔎 Buscar clube internacional..."
-    style="width:100%;margin-top:7px;box-sizing:border-box"
-  >
-
-  <select id="bidEquipeInternacional" style="width:100%;margin-top:7px">
+    <select id="bidEquipeInternacional" style="width:100%;margin-top:7px">
        <option value="">Escolha seu clube internacional</option>
       </select>
     </label>
@@ -24031,14 +24010,7 @@ body table tbody td * {
     <label style="display:block;color:#d6ad36;margin-top:14px">
   SUA COMPETIÇÃO PREFERIDA
 
-  <input
-    id="bidBuscaCompeticao"
-    type="search"
-    placeholder="🔎 Buscar competição..."
-    style="width:100%;margin-top:7px;box-sizing:border-box"
-  >
-
-  <select id="bidFavoritaCompeticao" style="width:100%;margin-top:7px">
+   <select id="bidFavoritaCompeticao" style="width:100%;margin-top:7px">
         <option value="">Escolha sua competição</option>
       </select>
     </label>
@@ -24241,6 +24213,127 @@ async function atualizarCompeticoes(tipo) {
     return String(v || '').normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
+// LISTA SUSPENSA COM PESQUISA INTERNA
+function ativarListaPesquisavel(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select || select.dataset.listaPesquisavel) return;
+
+  select.dataset.listaPesquisavel = '1';
+
+  const caixa = document.createElement('div');
+  caixa.style.cssText = 'position:relative;width:100%;margin-top:7px;';
+
+  const busca = document.createElement('input');
+  busca.type = 'text';
+  busca.placeholder = select.options[0]?.textContent || 'Escolha uma opção';
+  busca.autocomplete = 'off';
+  busca.style.cssText = `
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    border:1px solid #31558b;
+    border-radius:9px;
+    background:#07152d;
+    color:white;
+    font-size:13px;
+  `;
+
+  const lista = document.createElement('div');
+  lista.style.cssText = `
+    display:none;
+    position:absolute;
+    top:100%;
+    left:0;
+    width:100%;
+    max-height:220px;
+    overflow-y:auto;
+    z-index:99999;
+    background:#101827;
+    border:1px solid #d6ad36;
+    border-radius:8px;
+    box-sizing:border-box;
+  `;
+
+  select.parentNode.insertBefore(caixa, select);
+  caixa.appendChild(busca);
+  caixa.appendChild(lista);
+  select.style.display = 'none';
+
+  function atualizarLista(filtro = '') {
+    lista.innerHTML = '';
+    const termo = normalizar(filtro);
+
+    const opcoes = Array.from(select.options).filter(op =>
+      op.value !== '' &&
+      normalizar(op.textContent).includes(termo)
+    );
+
+    if (!opcoes.length) {
+      const vazio = document.createElement('div');
+      vazio.textContent = 'Nenhuma opção encontrada';
+      vazio.style.cssText = 'padding:12px;color:#aaa;font-size:12px;';
+      lista.appendChild(vazio);
+      return;
+    }
+
+    opcoes.forEach(op => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.textContent = op.textContent;
+      item.style.cssText = `
+        display:block;
+        width:100%;
+        padding:12px;
+        border:0;
+        border-bottom:1px solid #29364a;
+        background:#101827;
+        color:white;
+        text-align:left;
+        cursor:pointer;
+      `;
+
+      item.addEventListener('click', () => {
+        select.value = op.value;
+        busca.value = op.textContent;
+        lista.style.display = 'none';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      lista.appendChild(item);
+    });
+  }
+
+  function abrirLista() {
+    busca.value = '';
+    atualizarLista();
+    lista.style.display = 'block';
+  }
+
+  busca.addEventListener('focus', abrirLista);
+
+  busca.addEventListener('input', () => {
+    atualizarLista(busca.value);
+    lista.style.display = 'block';
+  });
+
+  document.addEventListener('click', evento => {
+    if (!caixa.contains(evento.target)) {
+      lista.style.display = 'none';
+
+      const selecionada = select.options[select.selectedIndex];
+      busca.value = selecionada && select.value
+        ? selecionada.textContent
+        : '';
+    }
+  });
+
+  select.addEventListener('change', () => {
+    const selecionada = select.options[select.selectedIndex];
+    busca.value = selecionada && select.value
+      ? selecionada.textContent
+      : '';
+  });
+}
 
   function nomeTime(valor) {
     if (typeof valor === 'string') return valor;
@@ -24700,11 +24793,11 @@ async function iniciar() {
 
 await atualizarCompeticoes('amador');
 
-// ATIVAR AS 4 BUSCAS
-ativarBusca('bidBuscaEquipeAmadora', 'bidEquipeAmadora');
-ativarBusca('bidBuscaEquipeBrasil', 'bidEquipeBrasil');
-ativarBusca('bidBuscaEquipeInternacional', 'bidEquipeInternacional');
-ativarBusca('bidBuscaCompeticao', 'bidFavoritaCompeticao');
+// ATIVAR AS 4 LISTAS COM PESQUISA INTERNA
+ativarListaPesquisavel('bidEquipeAmadora');
+ativarListaPesquisavel('bidEquipeBrasil');
+ativarListaPesquisavel('bidEquipeInternacional');
+ativarListaPesquisavel('bidFavoritaCompeticao');
 
 status.textContent = 'Escolha suas preferências.';
 
