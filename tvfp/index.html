@@ -4619,67 +4619,22 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   </div>
 </details>
 
-<!-- PAINEL 4 — ESTÚDIO TVFP OVERLAYS -->
-<details class="tvfp-admin-painel" id="painelEstudioTVFP">
+<!-- FERRAMENTAS DE PRODUÇÃO TVFP -->
+<div id="painelEstudioTVFP">
 
-  <summary>🎬 ESTÚDIO TVFP OVERLAYS</summary>
-
-  <div class="tvfp-admin-conteudo">
-
-    <h3 style="color:#d7b96c">
-      🎬 CENTRAL DE PRODUÇÃO TVFP
-    </h3>
-
+<div class="tvfp-admin-conteudo">
     <p>
       Ambiente de criação, edição e operação de elementos
       gráficos para as transmissões da TVFP SPORTS.
     </p>
 
-    <div id="estudioTVFPStatus"
-         style="
-           padding:18px;
-           margin:15px 0;
-           background:#101820;
-           border:1px solid #d7b96c;
-           border-radius:12px;
-           color:#ffffff;
-         ">
-
-      <strong>ESTÚDIO TVFP OVERLAYS</strong>
-
-      <p>
-        Estrutura inicial do estúdio criada.
-        Os módulos serão integrados individualmente.
-      </p>
-
-      <span style="color:#d7b96c">
-        SISTEMA EM CONFIGURAÇÃO
-      </span>
-
-    </div>
-
    <div id="estudioTVFPConteudo">
 
-<!-- CENTRAL DE COMANDOS DO ESTÚDIO TVFP -->
-<div id="tvfpCentralComandos" style="
-  margin:20px 0;
-  padding:18px;
-  background:#090909;
-  border:1px solid #b99a50;
-  border-radius:16px;
-  color:#fff;
-">
-  <h3 style="text-align:center;color:#d7b96c;margin-top:0">
-    🎬 CENTRAL DE COMANDOS TVFP
-  </h3>
-
-  <p style="text-align:center;color:#aaa;font-size:12px">
-    SELECIONE O MÓDULO DE PRODUÇÃO
-  </p>
-
+<!-- BOTÕES INDIVIDUAIS DE PRODUÇÃO TVFP -->
+<div id="tvfpCentralComandos">
   <div style="
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
     gap:10px;
   ">
     <button type="button" class="tvfp-comando" data-alvo="tvfpPlacarEletronico">⚽ PLACAR</button>
@@ -7262,8 +7217,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   </div>
 </details>
 
-</details>
-
+</div>
+    
 <style>
 .tvfp-paleta {
   padding:12px;
