@@ -1897,17 +1897,15 @@ overflow: visible !important;
 }
 @media print {
 
-  /* SEGUNDA FOLHA: COMPACTAÇÃO GERAL */
-  #matchSheet .sheet-page-two {
-    width: 196mm !important;
-    height: 283mm !important;
-    min-height: 283mm !important;
-    max-height: 283mm !important;
-    padding: 3mm !important;
+ #matchSheet .sheet-page-two {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    padding: 3mm 5mm 20mm !important;
     margin: 0 !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
-  }
 
   #matchSheet .sheet-page-two,
   #matchSheet .sheet-page-two * {
@@ -23494,9 +23492,11 @@ async function atualizarTodasProfissionais() {
     height: 297mm !important;
     min-height: 297mm !important;
     max-height: 297mm !important;
-    padding: 0 3mm 22mm !important;
+    padding: 3mm 5mm 20mm !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
 }
 
   #matchSheet .sheet-page-one .sheet-heading {
