@@ -1876,9 +1876,13 @@ overflow: visible !important;
 #matchSheet .sheet-page-one .sheet-team th,
 #matchSheet .sheet-page-one .sheet-team td {
   height: 3.5mm !important;
+  min-height: 3.5mm !important;
+  max-height: 3.5mm !important;
   padding: 0.3mm !important;
-  font-size: 5.5pt !important;
+  font-family: Cambria, Georgia, serif !important;
+  font-size: 12pt !important;
   line-height: 1 !important;
+  box-sizing: border-box !important;
 }
 
 #matchSheet .sheet-page-one .sheet-player-photo img,
@@ -16743,10 +16747,23 @@ body+=`<tr>
 
     const people=team?.players||[];
 
-    const normalizeRole=p=>String(
-      p?.role||p?.funcao||p?.function||p?.cargo||p?.position||''
-    ).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-     .toLowerCase().trim();
+    const normalizeRole = p => {
+  const role = String(
+    p?.role || p?.funcao || p?.function || p?.cargo || p?.position || ''
+  ).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   .toLowerCase().trim();
+
+  if (role.includes('diretor') || role.includes('dirigente') ||
+      role.includes('presidente') || role.includes('representante')) {
+    return 'diretor';
+  }
+  if (role.includes('treinador') || role.includes('tecnico')) return 'treinador';
+  if (role.includes('auxiliar')) return 'auxiliar';
+  if (role.includes('massagista')) return 'massagista';
+  if (role.includes('musa')) return 'musa';
+
+  return role;
+};
 
     return `<section>
       <h3>EQUIPE PESSOAL — ${label}</h3>
@@ -17080,6 +17097,24 @@ if (primeiraFolha && comissaoTecnica && rodapePrimeira) {
   button, .actions {
     display: none !important;
   }
+</style>
+<style id="sumula-linhas-vazias-padrao">
+@media print {
+  #matchSheet .sheet-page-one .sheet-team tbody tr,
+  #matchSheet .sheet-page-one .sheet-team tbody td {
+    height: 3.5mm !important;
+    min-height: 3.5mm !important;
+    max-height: 3.5mm !important;
+    padding: 0.2mm 0.5mm !important;
+    line-height: 1 !important;
+    box-sizing: border-box !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-team tbody tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
 </style>
     </head>
 
