@@ -26796,6 +26796,223 @@ header h1 {
   </a>
 
 </footer>
+<script>
+(function () {
+  const competencia = document.getElementById('organizacaoCompeticaoSelect');
+  const area = document.getElementById('organizacaoEquipesArea');
+  const busca = document.getElementById('organizacaoBuscaEquipe');
+  const lista = document.getElementById('organizacaoListaEquipes');
+  const contador = document.getElementById('organizacaoContadorEquipes');
+  const marcar = document.getElementById('organizacaoMarcarTodas');
+  const desmarcar = document.getElementById('organizacaoDesmarcarTodas');
+  const salvar = document.getElementById('organizacaoSalvarEquipes');
 
+  if (!competencia || !area || !lista || !salvar) return;
+  if (salvar.dataset.iniciado === '1') return;
+  salvar.dataset.iniciado = '1';
+
+  let equipes = [];
+  let selecionadas = new Set();
+
+  function normalizarBusca(valor) {
+    return String(valor || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function atualizarContador() {
+    contador.textContent =
+      selecionadas.size + ' equipes selecionadas';
+  }
+
+  function renderizar() {
+    const termo = normalizarBusca(busca?.value);
+
+    const filtradas = equipes.filter(e =>
+      normalizarBusca(e.nome).includes(termo)
+    );
+
+    lista.innerHTML = '';
+
+    if (!filtradas.length) {
+      lista.innerHTML =
+        '<p class="note">Nenhuma equipe encontrada.</p>';
+      atualizarContador();
+      return;
+    }
+
+    filtradas.forEach(equipe => {
+      const label = document.createElement('label');
+      label.style.cssText =
+        'display:flex;align-items:center;gap:10px;padding:10px;margin:5px 0;background:#151d2b;border:1px solid #39465a;border-radius:8px;cursor:pointer;';
+
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = selecionadas.has(String(equipe.id));
+      check.style.cssText = 'width:18px;height:18px;flex-shrink:0;';
+
+      check.addEventListener('change', () => {
+        const id = String(equipe.id);
+
+        if (check.checked) selecionadas.add(id);
+        else selecionadas.delete(id);
+
+        atualizarContador();
+      });
+
+      const nome = document.createElement('span');
+      nome.textContent = equipe.nome;
+
+      label.appendChild(check);
+      label.appendChild(nome);
+      lista.appendChild(label);
+    });
+
+    atualizarContador();
+  }
+
+  async function carregarEquipes() {
+    if (!competencia.value) {
+      area.classList.add('hidden');
+      return;
+    }
+
+    try {
+      lista.innerHTML = '<p>Carregando equipes...</p>';
+
+      const { data: equipesBanco, error } = await supabaseClient
+        .from('EQUIPES')
+        .select('id,nome')
+        .order('nome');
+
+      if (error) throw error;
+
+      equipes = equipesBanco || [];
+
+      const comp = (db.competitions || []).find(c =>
+        String(c.id) === String(competencia.value) ||
+        String(c.dbId) === String(competencia.value)
+      );
+
+      const compId = comp?.dbId || comp?.id;
+
+      if (!compId) {
+        throw new Error('Não foi possível identificar a competição.');
+      }
+
+      const { data: vinculos, error: erroVinculos } =
+        await supabaseClient
+          .from('competicao_equipes')
+          .select('equipe_id')
+          .eq('competicao_id', compId);
+
+      if (erroVinculos) throw erroVinculos;
+
+      selecionadas = new Set(
+        (vinculos || []).map(v => String(v.equipe_id))
+      );
+
+      area.classList.remove('hidden');
+      renderizar();
+
+    } catch (erro) {
+      console.error('Erro ao carregar equipes participantes:', erro);
+      lista.innerHTML =
+        '<p>Erro ao carregar equipes: ' + erro.message + '</p>';
+    }
+  }
+
+  busca?.addEventListener('input', renderizar);
+
+  marcar?.addEventListener('click', () => {
+    equipes.forEach(e => selecionadas.add(String(e.id)));
+    renderizar();
+  });
+
+  desmarcar?.addEventListener('click', () => {
+    selecionadas.clear();
+    renderizar();
+  });
+
+  competencia.addEventListener('change', carregarEquipes);
+
+  salvar.addEventListener('click', async () => {
+    const comp = (db.competitions || []).find(c =>
+      String(c.id) === String(competencia.value) ||
+      String(c.dbId) === String(competencia.value)
+    );
+
+    const compId = comp?.dbId || comp?.id;
+
+    if (!compId) {
+      alert('Selecione uma competição.');
+      return;
+    }
+
+    salvar.disabled = true;
+    salvar.textContent = 'SALVANDO...';
+
+    try {
+      const { data: atuais, error } = await supabaseClient
+        .from('competicao_equipes')
+        .select('equipe_id')
+        .eq('competicao_id', compId);
+
+      if (error) throw error;
+
+      const atuaisIds = new Set(
+        (atuais || []).map(v => String(v.equipe_id))
+      );
+
+      const novas = [...selecionadas]
+        .filter(id => !atuaisIds.has(id));
+
+      const removidas = [...atuaisIds]
+        .filter(id => !selecionadas.has(id));
+
+      if (removidas.length) {
+        for (const id of removidas) {
+          const { error: erroExcluir } = await supabaseClient
+            .from('competicao_equipes')
+            .delete()
+            .eq('competicao_id', compId)
+            .eq('equipe_id', id);
+
+          if (erroExcluir) throw erroExcluir;
+        }
+      }
+
+      if (novas.length) {
+        const registros = novas.map(id => ({
+          competicao_id: compId,
+          equipe_id: id,
+          status: 'ativa'
+        }));
+
+        const { error: erroInserir } = await supabaseClient
+          .from('competicao_equipes')
+          .insert(registros);
+
+        if (erroInserir) throw erroInserir;
+      }
+
+      alert('Equipes participantes salvas com sucesso!');
+
+      await carregarEquipes();
+
+    } catch (erro) {
+      console.error('Erro ao salvar equipes:', erro);
+      alert('Erro ao salvar equipes: ' + erro.message);
+    } finally {
+      salvar.disabled = false;
+      salvar.textContent = 'SALVAR EQUIPES NA COMPETIÇÃO';
+    }
+  });
+
+  if (competencia.value) carregarEquipes();
+})();
+</script>
 </body>
 </html>
