@@ -3689,74 +3689,48 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TVFP Escalações">
+
 <style>
-/* PADRÃO DOS PAINÉIS ADMINISTRATIVOS TVFP */
+/* PADRÃO DEFINITIVO DOS PAINÉIS ADMINISTRATIVOS TVFP */
 
-/* TRÊS PAINÉIS PRINCIPAIS */
+/* SOMENTE ESTES TRÊS FICAM GRANDES */
 #painelTransmissoesAdminTVFP > summary,
 #painelGerenciarPatrocinadoresTVFP > summary,
 #painelGerenciarOperadoresTVFP > summary {
-  min-height:58px;
-  padding:18px 20px;
-  font-size:16px;
-  box-sizing:border-box;
+  min-height: 58px !important;
+  padding: 17px 20px !important;
+  font-size: 15px !important;
+  box-sizing: border-box;
 }
 
-/* TODOS OS OUTROS PAINÉIS MENORES */
-.tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary {
-  min-height:42px;
-  padding:10px 14px;
-  font-size:13px;
-  box-sizing:border-box;
-}
-
-/* ESCONDER TÍTULO DUPLICADO DA ESCALAÇÃO */
-#tvfpModuloEscalacoes > summary {
-  display:none !important;
-}
-
-/* CONTEÚDO DOS PAINÉIS MENORES */
-.tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > .tvfp-admin-conteudo {
-  padding:12px;
-}
-</style>
-  <style>
-/* TVFP — PADRÃO FINAL DOS PAINÉIS */
-
-/* TRÊS PAINÉIS PRINCIPAIS */
-#painelTransmissoesAdminTVFP > summary,
-#painelGerenciarPatrocinadoresTVFP > summary,
-#painelGerenciarOperadoresTVFP > summary {
-  min-height:58px !important;
-  padding:16px 20px !important;
-  font-size:15px !important;
-}
-
-/* DEMAIS PAINÉIS ADMINISTRATIVOS */
+/* TODOS OS OUTROS PAINÉIS FICAM PEQUENOS */
+#painelAdminTVFP details:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary,
 .tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary,
 .tvfp-modulo > summary {
-  min-height:40px !important;
-  padding:9px 13px !important;
-  font-size:12px !important;
+  min-height: 38px !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  box-sizing: border-box;
 }
 
 /* CONTEÚDO DOS PAINÉIS MENORES */
+#painelAdminTVFP details:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) .tvfp-admin-conteudo,
 .tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > .tvfp-admin-conteudo {
-  padding:12px !important;
+  padding: 10px !important;
 }
 
-/* ESCALAÇÕES: UM ÚNICO ACESSO PELO BOTÃO */
-#tvfpModuloEscalacoes > summary {
-  display:none !important;
+/* ESPAÇAMENTO COMPACTO */
+.tvfp-admin-painel {
+  margin: 7px 0 !important;
 }
 
-/* PADRÃO DOS 12 BOTÕES */
+/* BOTÕES DOS 12 MÓDULOS */
 #tvfpCentralComandos .tvfp-comando {
-  height:52px !important;
-  border-radius:9px !important;
-  font-size:12px !important;
+  min-height: 48px !important;
+  font-size: 12px !important;
 }
-  </style>
+</style>
+
 </head>
 <body>
   
