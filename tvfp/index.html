@@ -3745,7 +3745,36 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   }
 }
 </style>
+<style>
+/* PADRÃO DOS TRÊS PAINÉIS EXTRAS */
+#tvfpModuloEscalacoes > summary,
+#tvfpModuloGolArte > summary,
+#tvfpModuloSubstituicoes > summary {
+  width:100%;
+  min-height:56px;
+  padding:8px 12px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border:1px solid #b99a50;
+  border-radius:10px;
+  background:linear-gradient(135deg,#252525,#101010);
+  color:#f0d58c;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
 
+@media(max-width:700px) {
+  #tvfpModuloEscalacoes > summary,
+  #tvfpModuloGolArte > summary,
+  #tvfpModuloSubstituicoes > summary {
+    min-height:52px;
+    font-size:11px;
+  }
+}
+</style>
 </head>
 <body>
   
@@ -4533,7 +4562,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 
 <!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
 <details class="tvfp-admin-painel" id="tvfpModuloEscalacoes">
-<summary style="min-height:38px !important;height:auto !important;padding:8px 12px !important;font-size:12px !important;">⚽ CENTRAL DE ESCALAÇÕES</summary>
+<summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
   <div class="tvfp-admin-conteudo">
    <!-- CENTRAL DE ESCALAÇÕES TVFP -->
 <section id="painelEscalacoesTVFP" class="wrap">
@@ -5921,8 +5950,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     
 <!-- MÓDULO DE GOLS TVFP -->
 <details id="tvfpModuloGolArte" class="tvfp-admin-painel">
-<summary style="min-height:38px !important;height:auto !important;padding:8px 12px !important;font-size:12px !important;">🎨 CRIAÇÃO DA ARTE DO GOL</summary>
-<div class="tvfp-admin-conteudo" style="
+<summary>🎨 CRIAÇÃO DA ARTE DO GOL</summary>
+  <div class="tvfp-admin-conteudo" style="
   margin-top:20px;
   padding:18px;
   background:#101010;
@@ -6320,7 +6349,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 </style>
     <!-- MÓDULO DE SUBSTITUIÇÕES TVFP -->
 <details id="tvfpModuloSubstituicoes" class="tvfp-admin-painel">
-  <summary style="min-height:38px !important;height:auto !important;padding:8px 12px !important;font-size:12px !important;">
+<summary>🔄 CENTRAL DE SUBSTITUIÇÕES TVFP</summary>
   <div class="tvfp-admin-conteudo">
 
   <h3 style="text-align:center;color:#d7b96c">
