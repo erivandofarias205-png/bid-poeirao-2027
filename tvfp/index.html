@@ -3689,6 +3689,37 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TVFP Escalações">
+<style>
+/* PADRÃO DOS PAINÉIS ADMINISTRATIVOS TVFP */
+
+/* TRÊS PAINÉIS PRINCIPAIS */
+#painelTransmissoesAdminTVFP > summary,
+#painelGerenciarPatrocinadoresTVFP > summary,
+#painelGerenciarOperadoresTVFP > summary {
+  min-height:58px;
+  padding:18px 20px;
+  font-size:16px;
+  box-sizing:border-box;
+}
+
+/* TODOS OS OUTROS PAINÉIS MENORES */
+.tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary {
+  min-height:42px;
+  padding:10px 14px;
+  font-size:13px;
+  box-sizing:border-box;
+}
+
+/* ESCONDER TÍTULO DUPLICADO DA ESCALAÇÃO */
+#tvfpModuloEscalacoes > summary {
+  display:none !important;
+}
+
+/* CONTEÚDO DOS PAINÉIS MENORES */
+.tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > .tvfp-admin-conteudo {
+  padding:12px;
+}
+</style>
 </head>
 <body>
   
