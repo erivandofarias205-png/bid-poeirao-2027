@@ -4860,52 +4860,198 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     <option value="vertical">Vertical — 1080 × 1920</option>
   </select>
 
-  <label>CATEGORIA DE MODELOS</label>
-  <select id="tvfpCategoriaPlacar" style="width:100%;padding:12px;margin:8px 0 16px">
-    <option value="todos">Todos os modelos</option>
-    <option value="nacional">Nacionais</option>
-    <option value="internacional">Internacionais</option>
-    <option value="tvfp">Exclusivos TVFP</option>
-  </select>
+<label>CATEGORIA DE MODELOS</label>
+<select id="tvfpCategoriaPlacar">
+  <option value="todos">🌎 Todas as categorias</option>
+  <option value="brasil">🇧🇷 Futebol brasileiro</option>
+  <option value="estaduais">🏆 Campeonatos estaduais</option>
+  <option value="sulamerica">🌎 América do Sul</option>
+  <option value="europa">🇪🇺 Ligas europeias</option>
+  <option value="selecoes">🌍 Seleções</option>
+  <option value="tvfp">📺 Modelos exclusivos de emissoras</option>
+</select>
 
-  <div id="tvfpGaleriaModelos" style="
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
-    gap:12px;
-  ">
+<div id="tvfpGaleriaModelos" style="
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+">
 
-    <div class="tvfp-modelo-card" data-categoria="nacional">
-      <strong>BRASIL CLÁSSICO</strong>
-      <div>Placar esportivo tradicional</div>
+  <!-- BRASIL -->
+  <div class="tvfp-modelo-card" data-categoria="brasil" data-modelo="brasileirao">
+    <strong>BRASILEIRÃO</strong>
+    <div style="background:#087b43;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
     </div>
-
-    <div class="tvfp-modelo-card" data-categoria="nacional">
-      <strong>BRASIL MODERNO</strong>
-      <div>Visual de transmissão nacional</div>
-    </div>
-
-    <div class="tvfp-modelo-card" data-categoria="internacional">
-      <strong>CHAMPIONS STYLE</strong>
-      <div>Visual europeu sofisticado</div>
-    </div>
-
-    <div class="tvfp-modelo-card" data-categoria="internacional">
-      <strong>PREMIER STYLE</strong>
-      <div>Visual inglês moderno</div>
-    </div>
-
-    <div class="tvfp-modelo-card" data-categoria="internacional">
-      <strong>FIFA STYLE</strong>
-      <div>Visual internacional</div>
-    </div>
-
-    <div class="tvfp-modelo-card" data-categoria="tvfp">
-      <strong>TVFP PREMIUM</strong>
-      <div>Identidade exclusiva TVFP</div>
-    </div>
-
+    <small>Modelo nacional</small>
   </div>
 
+  <div class="tvfp-modelo-card" data-categoria="brasil" data-modelo="copa-brasil">
+    <strong>COPA DO BRASIL</strong>
+    <div style="background:#164b9a;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo copa</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="brasil" data-modelo="serie-b">
+    <strong>SÉRIE B</strong>
+    <div style="background:#222;padding:12px;border-radius:7px;color:#f5ce55!important;width:90%">
+      CASA &nbsp; <b>0 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo compacto</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="brasil" data-modelo="serie-c">
+    <strong>SÉRIE C</strong>
+    <div style="background:#a52b20;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>3 × 2</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo esportivo</small>
+  </div>
+
+  <!-- ESTADUAIS -->
+  <div class="tvfp-modelo-card" data-categoria="estaduais" data-modelo="cearense">
+    <strong>CAMPEONATO CEARENSE</strong>
+    <div style="background:#17633b;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo estadual</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="estaduais" data-modelo="paulista">
+    <strong>PAULISTÃO</strong>
+    <div style="background:#222;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo estadual</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="estaduais" data-modelo="carioca">
+    <strong>CARIOCA</strong>
+    <div style="background:#a51e2b;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo estadual</small>
+  </div>
+
+  <!-- AMÉRICA DO SUL -->
+  <div class="tvfp-modelo-card" data-categoria="sulamerica" data-modelo="libertadores">
+    <strong>LIBERTADORES</strong>
+    <div style="background:#183d82;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo continental</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="sulamerica" data-modelo="sulamericana">
+    <strong>SUL-AMERICANA</strong>
+    <div style="background:#b65b18;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo continental</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="sulamerica" data-modelo="argentina">
+    <strong>LIGA ARGENTINA</strong>
+    <div style="background:#2875a9;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>0 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo de liga</small>
+  </div>
+
+  <!-- EUROPA -->
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="champions">
+    <strong>CHAMPIONS LEAGUE</strong>
+    <div style="background:#101b55;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo europeu</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="premier">
+    <strong>PREMIER LEAGUE</strong>
+    <div style="background:#49205e;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>3 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo inglês</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="laliga">
+    <strong>LA LIGA</strong>
+    <div style="background:#9e2929;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo espanhol</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="seriea">
+    <strong>SERIE A ITALIANA</strong>
+    <div style="background:#174b91;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 2</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo italiano</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="bundesliga">
+    <strong>BUNDESLIGA</strong>
+    <div style="background:#b51e27;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>4 × 2</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo alemão</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="ligue1">
+    <strong>LIGUE 1</strong>
+    <div style="background:#172c58;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo francês</small>
+  </div>
+
+  <!-- SELEÇÕES -->
+  <div class="tvfp-modelo-card" data-categoria="selecoes" data-modelo="copa-mundo">
+    <strong>COPA DO MUNDO</strong>
+    <div style="background:#14744d;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo de seleções</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="selecoes" data-modelo="euro">
+    <strong>EUROCOPA</strong>
+    <div style="background:#183e80;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo de seleções</small>
+  </div>
+
+  <!-- EMISSORAS -->
+  <div class="tvfp-modelo-card" data-categoria="tvfp" data-modelo="tvfp-premium">
+    <strong>TVFP PREMIUM</strong>
+    <div style="background:#090909;border:1px solid #d7b96c;padding:12px;border-radius:7px;color:#e5c36b!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Identidade personalizável</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="tvfp" data-modelo="tvfp-gold">
+    <strong>TVFP GOLD</strong>
+    <div style="background:#5b4214;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Identidade dourada</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="tvfp" data-modelo="emissora-personalizada">
+    <strong>MINHA EMISSORA</strong>
+    <div style="background:#242424;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>0 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Logo da sua TV</small>
+  </div>
+
+</div>
   <p id="tvfpModeloSelecionado" style="color:#e5c36b;text-align:center">
     Nenhum modelo selecionado.
   </p>
@@ -4952,6 +5098,36 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     color:#fff;
   "
 >
+  <!-- LOGO DA EMISSORA -->
+<div style="
+  margin:12px 0;
+  padding:12px;
+  border:1px solid #b99a50;
+  border-radius:8px;
+  background:#111;
+">
+  <label for="tvfpLogoEmissora" style="
+    display:block;
+    color:#e5c36b;
+    font-weight:bold;
+    margin-bottom:8px;
+  ">
+    📺 LOGO DA EMISSORA (OBRIGATÓRIA)
+  </label>
+
+  <input
+    type="file"
+    id="tvfpLogoEmissora"
+    accept="image/png,image/jpeg,image/webp"
+    required
+    style="width:100%;color:white"
+  >
+
+  <small style="color:#aaa">
+    Envie a logo da TVFP ou da emissora responsável pela transmissão.
+  </small>
+</div>
+  
 <div style="
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -5012,14 +5188,14 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   font-weight:900;
   letter-spacing:1px;
 ">
-  <span style="color:#fff">TVFP ESPORTES</span>
-  <span
-  id="tvfpPreviewCompeticao"
+ <img
+  id="tvfpPreviewLogoEmissora"
+  alt="Logo da emissora"
   style="
-    color:#f0d27b;
-    text-align:center;
-    flex:1;
-    font-size:inherit;
+    width:75px;
+    height:35px;
+    object-fit:contain;
+    display:none;
   "
 >
   COMPETIÇÃO
@@ -9889,6 +10065,7 @@ document
   sincronizar();
 })();
 </script>
+
 <script>
 // APLICAÇÃO DOS VISUAIS DOS MODELOS DE PLACAR TVFP
 (function () {
@@ -9897,73 +10074,70 @@ document
 
   if (!galeria || !preview) return;
 
-  const modelos = {
-    'BRASIL CLÁSSICO': {
-      fundo: 'linear-gradient(110deg,#064b2b,#087b42,#064b2b)',
-      borda: '#d8b85c',
-      destaque: '#ffffff'
-    },
-    'BRASIL MODERNO': {
-      fundo: 'linear-gradient(110deg,#071c3c,#123d70,#071c3c)',
-      borda: '#42a5f5',
-      destaque: '#ffffff'
-    },
-    'CHAMPIONS STYLE': {
-      fundo: 'linear-gradient(110deg,#07102e,#25245c,#07102e)',
-      borda: '#a99aff',
-      destaque: '#ffffff'
-    },
-    'PREMIER STYLE': {
-      fundo: 'linear-gradient(110deg,#241044,#552080,#241044)',
-      borda: '#e5a6ff',
-      destaque: '#ffffff'
-    },
-    'FIFA STYLE': {
-      fundo: 'linear-gradient(110deg,#07345b,#087ca8,#07345b)',
-      borda: '#73d8ff',
-      destaque: '#ffffff'
-    },
-    'TVFP PREMIUM': {
-      fundo: 'linear-gradient(110deg,#080808,#292318,#080808)',
-      borda: '#e5c36b',
-      destaque: '#f4d47d'
-    }
+  const estilos = {
+    brasileirao: ['linear-gradient(110deg,#064b2b,#087b42,#064b2b)', '#d8b85c', '#ffffff'],
+    'copa-brasil': ['linear-gradient(110deg,#071c3c,#164b9a,#071c3c)', '#42a5f5', '#ffffff'],
+    'serie-b': ['linear-gradient(110deg,#111,#333,#111)', '#d8b85c', '#ffffff'],
+    'serie-c': ['linear-gradient(110deg,#641a17,#a52b20,#641a17)', '#ffb5a8', '#ffffff'],
+    cearense: ['linear-gradient(110deg,#064b2b,#17633b,#064b2b)', '#e5c36b', '#ffffff'],
+    paulista: ['linear-gradient(110deg,#111,#444,#111)', '#eeeeee', '#ffffff'],
+    carioca: ['linear-gradient(110deg,#64101c,#a51e2b,#64101c)', '#ffffff', '#ffffff'],
+    libertadores: ['linear-gradient(110deg,#07102e,#183d82,#07102e)', '#e5c36b', '#ffffff'],
+    sulamericana: ['linear-gradient(110deg,#71330c,#b65b18,#71330c)', '#ffd18b', '#ffffff'],
+    argentina: ['linear-gradient(110deg,#16466b,#2875a9,#16466b)', '#ffffff', '#ffffff'],
+    champions: ['linear-gradient(110deg,#07102e,#25245c,#07102e)', '#a99aff', '#ffffff'],
+    premier: ['linear-gradient(110deg,#241044,#552080,#241044)', '#e5a6ff', '#ffffff'],
+    laliga: ['linear-gradient(110deg,#651515,#9e2929,#651515)', '#ffd0a0', '#ffffff'],
+    seriea: ['linear-gradient(110deg,#102d64,#174b91,#102d64)', '#80c7ff', '#ffffff'],
+    bundesliga: ['linear-gradient(110deg,#75131b,#b51e27,#75131b)', '#ffffff', '#ffffff'],
+    ligue1: ['linear-gradient(110deg,#101c3d,#172c58,#101c3d)', '#9cc8ff', '#ffffff'],
+    'copa-mundo': ['linear-gradient(110deg,#07543a,#14744d,#07543a)', '#e5c36b', '#ffffff'],
+    euro: ['linear-gradient(110deg,#102d64,#183e80,#102d64)', '#ffffff', '#ffffff'],
+    'tvfp-premium': ['linear-gradient(110deg,#080808,#292318,#080808)', '#e5c36b', '#f4d47d'],
+    'tvfp-gold': ['linear-gradient(110deg,#332308,#8b671c,#332308)', '#ffe08a', '#ffffff'],
+    'emissora-personalizada': ['linear-gradient(110deg,#111,#333,#111)', '#ffffff', '#ffffff']
   };
 
   function aplicarModelo(card) {
-    const nome = card.querySelector('strong')?.textContent.trim();
-    const estilo = modelos[nome];
-
+    const estilo = estilos[card.dataset.modelo];
     if (!estilo) return;
 
-    preview.style.background = estilo.fundo;
-    preview.style.border = '2px solid ' + estilo.borda;
-    preview.style.boxShadow = '0 0 18px ' + estilo.borda + '55';
+    const [fundo, borda, destaque] = estilo;
 
-    ['tvfpPreviewNomeCasa', 'tvfpPreviewNomeVisitante'].forEach(id => {
-      const elemento = document.getElementById(id);
-      if (elemento) elemento.style.color = estilo.destaque;
+    preview.style.background = fundo;
+    preview.style.border = '2px solid ' + borda;
+    preview.style.boxShadow = '0 0 18px ' + borda + '55';
+
+    ['tvfpPreviewNomeCasa', 'tvfpPreviewNomeVisitante',
+     'tvfpPreviewRelogio'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.color = destaque;
     });
 
-    ['tvfpPreviewGolCasa', 'tvfpPreviewGolVisitante'].forEach(id => {
-      const elemento = document.getElementById(id);
-      if (elemento) elemento.style.color = estilo.borda;
+    ['tvfpPreviewGolCasa', 'tvfpPreviewGolVisitante',
+     'tvfpPreviewPeriodo', 'tvfpPreviewCompeticao'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.color = borda;
     });
 
-    const relogio = document.getElementById('tvfpPreviewRelogio');
-    if (relogio) relogio.style.color = estilo.destaque;
+    document.querySelectorAll('.tvfp-modelo-card').forEach(item => {
+      item.classList.toggle('tvfp-modelo-ativo', item === card);
+    });
 
-    const periodo = document.getElementById('tvfpPreviewPeriodo');
-    if (periodo) periodo.style.color = estilo.borda;
+    const selecionado = document.getElementById('tvfpModeloSelecionado');
+    if (selecionado) {
+      selecionado.textContent =
+        'MODELO SELECIONADO: ' +
+        card.querySelector('strong').textContent;
+    }
   }
 
   galeria.querySelectorAll('.tvfp-modelo-card').forEach(card => {
-    card.addEventListener('click', function () {
-      aplicarModelo(this);
-    });
+    card.addEventListener('click', () => aplicarModelo(card));
   });
 })();
 </script>
+
 <script>
 // SINCRONIZAR NOME DA COMPETIÇÃO COM A PRÉVIA
 (function () {
