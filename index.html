@@ -16842,6 +16842,15 @@ const person=r.second?matching[1]:matching[0];
 </div>
 </div>
 </div>`;
+// MOVE A COMISSÃO TÉCNICA PARA A PRIMEIRA FOLHA
+const primeiraFolha = out.querySelector('.sheet-page-one');
+const comissaoTecnica = out.querySelector('.sheet-personnel-grid');
+const rodapePrimeira = primeiraFolha?.querySelector('.sheet-page-footer');
+
+if (primeiraFolha && comissaoTecnica && rodapePrimeira) {
+  primeiraFolha.insertBefore(comissaoTecnica, rodapePrimeira);
+}
+
  }$('loadSheet')?.addEventListener('click',buildMatchSheet);
  $('sheetMatch')?.addEventListener('change',buildMatchSheet);
   $('sheetCompetition')?.addEventListener('change',()=>{
@@ -16963,7 +16972,48 @@ const person=r.second?matching[1]:matching[0];
           border: 1px solid #777 !important;
           box-sizing: border-box !important;
         }
+/* COMISSÃO TÉCNICA NA PRIMEIRA FOLHA */
+#matchSheet .sheet-page-one .sheet-personnel-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 2mm !important;
+  width: 100% !important;
+  margin: 2mm 0 0 !important;
+  font-size: 7pt !important;
+}
 
+#matchSheet .sheet-page-one .sheet-personnel-grid section {
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#matchSheet .sheet-page-one .sheet-personnel-grid h3 {
+  margin: 0 !important;
+  padding: 1mm !important;
+  font-size: 7pt !important;
+  line-height: 1.1 !important;
+}
+
+#matchSheet .sheet-page-one .sheet-director-line {
+  display: flex !important;
+  align-items: center !important;
+  gap: 1mm !important;
+  height: 4mm !important;
+  min-height: 4mm !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 7pt !important;
+  line-height: 1 !important;
+  overflow: hidden !important;
+}
+
+#matchSheet .sheet-page-one .sheet-director-photo {
+  width: 3.5mm !important;
+  height: 3.5mm !important;
+  min-width: 3.5mm !important;
+  object-fit: cover !important;
+}
         button, .actions {
           display: none !important;
         }
