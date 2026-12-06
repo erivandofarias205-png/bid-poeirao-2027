@@ -1828,24 +1828,24 @@ overflow: visible !important;
 
 #matchSheet .sheet-team th:nth-child(1),
 #matchSheet .sheet-team td:nth-child(1) {
-  width:6%!important;
+  width: 3% !important;
 }
 
 #matchSheet .sheet-team th:nth-child(2),
 #matchSheet .sheet-team td:nth-child(2) {
-  width:7%!important;
-  padding:1px!important;
+  width: 3.5% !important;
+  padding: 0 !important;
 }
 
 #matchSheet .sheet-team th:nth-child(3),
 #matchSheet .sheet-team td:nth-child(3) {
-  width:60%!important;
-  padding:2px 3px!important;
+  width: 86% !important;
+  padding: 2px 3px !important;
 }
 
 #matchSheet .sheet-team th:nth-child(4),
 #matchSheet .sheet-team td:nth-child(4) {
-  width:15%!important;
+  width: 7.5% !important;
 }
 
 #matchSheet .sheet-rosters.two-rosters {
@@ -1855,10 +1855,11 @@ overflow: visible !important;
 #matchSheet .sheet-player-photo,
 #matchSheet .sheet-player-photo img,
 #matchSheet .sheet-player-photo-empty {
-  width:5mm!important;
-  height:5mm!important;
-  min-width:5mm!important;
-  object-fit:cover!important;
+  width: 2.5mm !important;
+  height: 2.5mm !important;
+  min-width: 2.5mm !important;
+  min-height: 2.5mm !important;
+  object-fit: cover !important;
 }
 
 </style>  
@@ -17194,47 +17195,46 @@ out.querySelector('.sheet-personnel-grid')?.remove();
       ${estilos}
 
       <style>
-    @page {
-    size: A4 portrait;
-    margin: 0;
-  }
+@page {
+  size: A4 portrait;
+  margin: 5mm;
+}
 
-  * {
-    box-sizing: border-box !important;
-    font-family: Cambria, Georgia, serif !important;
-  }
+* {
+  box-sizing: border-box !important;
+  font-family: Cambria, Georgia, serif !important;
+}
 
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 210mm !important;
-    background: #fff !important;
-  }
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 200mm !important;
+  background: #fff !important;
+}
 
-  #matchSheet,
-  #matchSheet .official-sheet {
-    display: block !important;
-    width: 210mm !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
+#matchSheet,
+#matchSheet .official-sheet {
+  display: block !important;
+  width: 200mm !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
 
-  #matchSheet .sheet-page {
-    position: relative !important;
-    display: block !important;
-    box-sizing: border-box !important;
-    width: 210mm !important;
-    height: 297mm !important;
-    min-height: 297mm !important;
-    max-height: 297mm !important;
-    margin: 0 !important;
-    padding: 3mm 3mm 23mm !important;
-    overflow: hidden !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  #matchSheet .sheet-page-one {
+#matchSheet .sheet-page {
+  position: relative !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 200mm !important;
+  height: 287mm !important;
+  min-height: 287mm !important;
+  max-height: 287mm !important;
+  margin: 0 !important;
+  padding: 3mm 3mm 23mm !important;
+  overflow: hidden !important;
+  break-inside: avoid !important;
+  page-break-inside: avoid !important;
+}
+    #matchSheet .sheet-page-one {
     break-after: page !important;
     page-break-after: always !important;
   }
@@ -17274,7 +17274,44 @@ out.querySelector('.sheet-personnel-grid')?.remove();
     height: 5mm !important;
     vertical-align: middle !important;
 }
+/* LARGURA DEFINITIVA DAS COLUNAS NA IMPRESSÃO */
+#matchSheet .sheet-page-one .sheet-team table {
+  width: 100% !important;
+  table-layout: fixed !important;
+}
 
+#matchSheet .sheet-page-one .sheet-team th:nth-child(1),
+#matchSheet .sheet-page-one .sheet-team td:nth-child(1) {
+  width: 3% !important;
+}
+
+#matchSheet .sheet-page-one .sheet-team th:nth-child(2),
+#matchSheet .sheet-page-one .sheet-team td:nth-child(2) {
+  width: 3.5% !important;
+  padding: 0 !important;
+}
+
+#matchSheet .sheet-page-one .sheet-team th:nth-child(3),
+#matchSheet .sheet-page-one .sheet-team td:nth-child(3) {
+  width: 86% !important;
+}
+
+#matchSheet .sheet-page-one .sheet-team th:nth-child(4),
+#matchSheet .sheet-page-one .sheet-team td:nth-child(4) {
+  width: 7.5% !important;
+}
+
+/* FOTO REDUZIDA NA IMPRESSÃO */
+#matchSheet .sheet-page-one .sheet-player-photo,
+#matchSheet .sheet-page-one .sheet-player-photo img,
+#matchSheet .sheet-page-one .sheet-photo-empty {
+  width: 2.5mm !important;
+  height: 2.5mm !important;
+  min-width: 2.5mm !important;
+  min-height: 2.5mm !important;
+  object-fit: cover !important;
+}
+  
   /* COMISSÕES */
   #matchSheet .sheet-page-one .sheet-personnel-grid {
     display: grid !important;
@@ -27685,7 +27722,7 @@ max-height: 2.7mm !important;
     table-layout: fixed !important;
     border-collapse: collapse !important;
   }
-  
+
 /* NÚMERO */
   #matchSheet .sheet-page-one .sheet-team th:nth-child(1),
 #matchSheet .sheet-page-one .sheet-team td.shirt-cell {
