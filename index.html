@@ -1818,51 +1818,50 @@ overflow: visible !important;
   }
 }
 </style>
-<style>/* AJUSTE DAS COLUNAS E FOTOS DOS ATLETAS */
-@media print{
-  #matchSheet .sheet-team table{
-    width:100%!important;
-    table-layout:fixed!important;
-  }
+<style id="sumula-colunas-tela-impressao">
 
-  #matchSheet .sheet-team th:nth-child(1),
-#matchSheet .sheet-team td:nth-child(1){
-  width:3%!important;
-  padding-left:0!important;
-  padding-right:0!important;
+/* MESMAS LARGURAS NO SISTEMA E NA IMPRESSÃO */
+#matchSheet .sheet-team table {
+  width:100%!important;
+  table-layout:fixed!important;
 }
 
-  #matchSheet .sheet-team th:nth-child(2),
-  #matchSheet .sheet-team td:nth-child(2){
-    width:7%!important;
-    padding:1px!important;
-  }
+#matchSheet .sheet-team th:nth-child(1),
+#matchSheet .sheet-team td:nth-child(1) {
+  width:6%!important;
+}
 
-  #matchSheet .sheet-team th:nth-child(3),
-  #matchSheet .sheet-team td:nth-child(3){
-    width:60%!important;
-    padding:2px 3px!important;
-  }
+#matchSheet .sheet-team th:nth-child(2),
+#matchSheet .sheet-team td:nth-child(2) {
+  width:7%!important;
+  padding:1px!important;
+}
 
-  #matchSheet .sheet-rosters.two-rosters{
-    gap:1mm!important;
-  }
+#matchSheet .sheet-team th:nth-child(3),
+#matchSheet .sheet-team td:nth-child(3) {
+  width:60%!important;
+  padding:2px 3px!important;
+}
 
-  #matchSheet .sheet-team th:nth-child(4),
-  #matchSheet .sheet-team td:nth-child(4){
-    width:15%!important;
-  }
+#matchSheet .sheet-team th:nth-child(4),
+#matchSheet .sheet-team td:nth-child(4) {
+  width:15%!important;
+}
 
-  #matchSheet .sheet-player-photo,
-  #matchSheet .sheet-player-photo img,
-  #matchSheet .sheet-player-photo-empty{
-    width:5mm!important;
-    height:5mm!important;
-    min-width:5mm!important;
-    object-fit:cover!important;
-  }
-}</style>
-  
+#matchSheet .sheet-rosters.two-rosters {
+  gap:1mm!important;
+}
+
+#matchSheet .sheet-player-photo,
+#matchSheet .sheet-player-photo img,
+#matchSheet .sheet-player-photo-empty {
+  width:5mm!important;
+  height:5mm!important;
+  min-width:5mm!important;
+  object-fit:cover!important;
+}
+
+</style>  
 
 <style id="sumula-compactacao-a4">
 
@@ -1900,6 +1899,12 @@ overflow: visible !important;
   padding: 0.1mm !important;
   font-size: 5pt !important;
   line-height: 1 !important;
+}
+/* AUMENTAR SOMENTE O NOME DOS ATLETAS */
+#matchSheet .sheet-page-one .sheet-team td.player-name {
+  font-size: 6.5pt !important;
+  font-weight: bold !important;
+  line-height: 1.1 !important;
 }
 @media print {
 
@@ -20443,6 +20448,15 @@ min-height:297mm!important;
  #matchSheet .sheet-page-two .sheet-report h3,
  #matchSheet .sheet-page-title {background:#f2c94c!important;color:#111!important}
  #matchSheet .sheet-page-two .sheet-substitution-grid {display:grid!important}
+}
+#matchSheet .sheet-staff b,
+#matchSheet .sheet-staff strong,
+#matchSheet .sheet-staff .commission-title {
+  background: #f3d77f !important;
+  color: #171717 !important;
+  border-color: #c49a32 !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
 </style>
 <div aria-label="Regulamento da competição" aria-modal="true" id="regulationViewer" role="dialog">
