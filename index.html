@@ -27620,5 +27620,149 @@ header h1 {
   if (competencia.value) carregarEquipes();
 })();
 </script>
+<style id="sumula-ajuste-final-primeira-pagina">
+@media print {
+
+  /* GARANTIR IMPRESSÃO DAS CORES */
+  #matchSheet,
+  #matchSheet * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* DOURADO CLARO NOS DADOS DA PARTIDA */
+  #matchSheet .sheet-page-one .sheet-meta span {
+    background: #fff4cf !important;
+    border: 1px solid #d6ad36 !important;
+  }
+
+  /* CABEÇALHOS DAS DUAS EQUIPES */
+  #matchSheet .sheet-page-one .sheet-team h3 {
+    background: #f3d77f !important;
+    color: #171717 !important;
+    border: 1px solid #c49a32 !important;
+    font-weight: bold !important;
+  }
+
+  /* CABEÇALHOS DAS COLUNAS */
+  #matchSheet .sheet-page-one .sheet-team th {
+    background: #f7e9bd !important;
+    color: #171717 !important;
+    border: 1px solid #c49a32 !important;
+  }
+
+  /* COMISSÃO TÉCNICA EM DOURADO */
+  #matchSheet .sheet-page-one .sheet-personnel-grid section {
+    border: 1px solid #c49a32 !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-personnel-grid h3 {
+    background: #f3d77f !important;
+    color: #171717 !important;
+    border: 1px solid #c49a32 !important;
+    padding: 1mm !important;
+    margin: 0 !important;
+    font-weight: bold !important;
+  }
+
+  /* LINHAS DOS 30 ATLETAS — TODAS IGUAIS */
+  #matchSheet .sheet-page-one .sheet-team tr,
+  #matchSheet .sheet-page-one .sheet-team th,
+  #matchSheet .sheet-page-one .sheet-team td {
+    height: 2.7mm !important;
+    min-height: 2.7mm !important;
+    max-height: 2.7mm !important;
+    padding: 0.1mm 0.25mm !important;
+    box-sizing: border-box !important;
+    line-height: 1 !important;
+  }
+
+  /* COLUNAS: NÚMERO, FOTO, NOME E BID */
+  #matchSheet .sheet-page-one .sheet-team table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-team th:nth-child(1),
+  #matchSheet .sheet-page-one .sheet-team td.shirt-cell {
+    width: 6mm !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-team th:nth-child(2),
+  #matchSheet .sheet-page-one .sheet-team td.sheet-player-photo {
+    width: 6mm !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-team th:nth-child(4),
+  #matchSheet .sheet-page-one .sheet-team td.bid-cell {
+    width: 11mm !important;
+  }
+
+  /* MAIS ESPAÇO PARA O NOME COMPLETO */
+  #matchSheet .sheet-page-one .sheet-team td.player-name {
+    width: auto !important;
+    white-space: nowrap !important;
+    font-size: 5pt !important;
+    overflow: hidden !important;
+    padding-left: 0.5mm !important;
+  }
+
+  /* GOLS E CARTÕES MAIS JUNTOS DO NOME */
+  #matchSheet .sheet-page-one .sheet-team td.player-name span {
+    font-size: 6px !important;
+    letter-spacing: -0.3px !important;
+  }
+
+  /* FOTOS UNIFORMES */
+  #matchSheet .sheet-page-one .sheet-player-photo img,
+  #matchSheet .sheet-page-one .sheet-photo-empty {
+    width: 2.7mm !important;
+    height: 2.7mm !important;
+    min-width: 2.7mm !important;
+    min-height: 2.7mm !important;
+    object-fit: cover !important;
+  }
+
+  /* CINCO/SEIS LINHAS DA COMISSÃO MAIS COMPACTAS */
+  #matchSheet .sheet-page-one .sheet-director-line {
+    height: 3.5mm !important;
+    min-height: 3.5mm !important;
+    padding: 0.1mm 0.4mm !important;
+    margin: 0 !important;
+    font-size: 5.5pt !important;
+    line-height: 1 !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-director-photo {
+    width: 2.8mm !important;
+    height: 2.8mm !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-personnel-grid {
+    gap: 1mm !important;
+    margin-top: 1mm !important;
+  }
+
+  /* LIBERAR ESPAÇO PARA A COMISSÃO */
+  #matchSheet .sheet-page-one {
+    padding-bottom: 13mm !important;
+  }
+
+  /* RODAPÉ MAIS BAIXO E MENOR */
+  #matchSheet .sheet-page-one .sheet-page-footer {
+    bottom: 0.5mm !important;
+    height: 11mm !important;
+    padding: 0.5mm !important;
+    gap: 0.3mm !important;
+    font-size: 5.5pt !important;
+    line-height: 1 !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-page-footer strong {
+    font-size: 7pt !important;
+  }
+}
+</style>
 </body>
 </html>
