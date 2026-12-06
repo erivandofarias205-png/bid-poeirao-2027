@@ -72,6 +72,7 @@ module.exports = async function handler(req, res) {
       );
     }
 
+    
     // RECEBER RETORNO DO GOOGLE
     if (codigo) {
       if (!validarState(state)) {
@@ -134,13 +135,45 @@ module.exports = async function handler(req, res) {
         });
       }
 
+      const canal = dadosCanal.items[0];
+
+      const respostaSupabase = await fetch(
+        `${process.env.SUPABASE_URL}/rest/v1/tvfp_youtube_tokens`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+            Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify({
+            id: 1,
+            refresh_token: tokens.refresh_token,
+            channel_id: canal.id,
+            channel_name: canal.snippet.title,
+            updated_at: new Date().toISOString()
+          })
+        }
+      );
+
+      if (!respostaSupabase.ok) {
+        console.error(
+          'Erro ao salvar autorização no Supabase:',
+          await respostaSupabase.text()
+        );
+
+        return res.status(500).json({
+          sucesso: false,
+          erro: 'O canal foi autorizado, mas não foi possível salvar a conexão no banco de dados.'
+        });
+      }
+
       return res.status(200).json({
         sucesso: true,
-        mensagem: 'Canal YouTube conectado com sucesso.',
-        canal: dadosCanal.items[0].snippet.title,
-        canal_id: dadosCanal.items[0].id,
-        refresh_token: tokens.refresh_token,
-        proximo_passo: 'Copie o refresh_token e cadastre na Vercel como YOUTUBE_REFRESH_TOKEN.'
+        mensagem: 'Canal YouTube conectado e autorização salva com segurança.',
+        canal: canal.snippet.title,
+        canal_id: canal.id
       });
     }
 
