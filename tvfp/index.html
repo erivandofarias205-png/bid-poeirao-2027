@@ -425,7 +425,7 @@ section{padding:28px 0 42px}
 .about{
   background:linear-gradient(120deg,#123361,#081b37);
   border:1px solid #31547d;border-radius:10px;
-  padding:25px;line-height:1.7;color:#d8e5f5
+  padding:25px;line-height:1.7;color:#d8e5f53
 }
 .about strong{color:#fff}
 .footer{
@@ -3689,6 +3689,126 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TVFP Escalações">
+
+<style>
+/* PADRÃO DEFINITIVO DOS PAINÉIS ADMINISTRATIVOS TVFP */
+
+/* SOMENTE ESTES TRÊS FICAM GRANDES */
+#painelTransmissoesAdminTVFP > summary,
+#painelGerenciarPatrocinadoresTVFP > summary,
+#painelGerenciarOperadoresTVFP > summary {
+  min-height: 58px !important;
+  padding: 17px 20px !important;
+  font-size: 15px !important;
+  box-sizing: border-box;
+}
+
+/* TODOS OS OUTROS PAINÉIS FICAM PEQUENOS */
+#painelAdminTVFP details:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary,
+.tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > summary,
+.tvfp-modulo > summary {
+  min-height: 38px !important;
+  padding: 8px 12px !important;
+  font-size: 12px !important;
+  box-sizing: border-box;
+}
+
+/* CONTEÚDO DOS PAINÉIS MENORES */
+#painelAdminTVFP details:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) .tvfp-admin-conteudo,
+.tvfp-admin-painel:not(#painelTransmissoesAdminTVFP):not(#painelGerenciarPatrocinadoresTVFP):not(#painelGerenciarOperadoresTVFP) > .tvfp-admin-conteudo {
+  padding: 10px !important;
+}
+
+/* ESPAÇAMENTO COMPACTO */
+.tvfp-admin-painel {
+  margin: 7px 0 !important;
+}
+
+/* BOTÕES DOS MÓDULOS TVFP */
+#tvfpCentralComandos > div {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+#tvfpCentralComandos .tvfp-comando {
+  min-height: 64px !important;
+  padding: 14px 8px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+
+/* CELULAR E APLICATIVO */
+@media (max-width: 700px) {
+  #tvfpCentralComandos > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+</style>
+<style>
+/* PADRÃO DOS TRÊS PAINÉIS EXTRAS */
+#tvfpModuloEscalacoes > summary,
+#tvfpModuloGolArte > summary,
+#tvfpModuloSubstituicoes > summary {
+  width:100%;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border:1px solid #b99a50;
+  border-radius:10px;
+  background:linear-gradient(135deg,#252525,#101010);
+  color:#f0d58c;
+  font-weight:800;
+  cursor:pointer;
+}
+
+@media(max-width:700px) {
+  #tvfpModuloEscalacoes > summary,
+  #tvfpModuloGolArte > summary,
+  #tvfpModuloSubstituicoes > summary {
+    min-height:52px;
+    font-size:11px;
+  }
+}
+  /* PADRONIZAR OS 3 PAINÉIS MENORES */
+#tvfpModuloEscalacoes > summary,
+#tvfpModuloGolArte > summary,
+#tvfpModuloSubstituicoes > summary {
+  line-height: normal !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+}
+</style>
+  <style>
+/* TVFP — DEIXAR OS 3 PAINÉIS RESTANTES PEQUENOS */
+#tvfpModuloEscalacoes > summary,
+#tvfpModuloGolArte > summary,
+#tvfpModuloSubstituicoes > summary {
+  line-height: 20px !important;
+  box-sizing: border-box !important;
+}
+
+/* MANTER OS 3 PAINÉIS PRINCIPAIS GRANDES */
+#painelTransmissoesAdminTVFP > summary,
+#painelGerenciarPatrocinadoresTVFP > summary,
+#painelGerenciarOperadoresTVFP > summary {
+  min-height: 58px !important;
+  height: auto !important;
+  padding: 16px 20px !important;
+  font-size: 15px !important;
+}
+  </style>
+  <style>
+/* PADRONIZAR OS 3 PAINÉIS COM OS 12 BOTÕES */
+
+#tvfpModuloEscalacoes > summary,
+#tvfpModuloGolArte > summary,
+#tvfpModuloSubstituicoes > summary {
+  box-sizing:border-box !important;
+}
+  </style>
 </head>
 <body>
   
@@ -4272,10 +4392,17 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     font-size: 13px !important;
   }
 }
-/* OCULTAR MÓDULOS ATÉ A AUTENTICAÇÃO */
+/* OCULTAR PAINÉIS DO ESTÚDIO ANTES DO LOGIN */
+#tvfpCentralComandos,
 #tvfpModuloGolArte,
-#tvfpModuloGIF {
-  display: none !important;
+#tvfpModuloGIF,
+#tvfpModuloSubstituicoes,
+#tvfpModuloEntrevistas,
+#tvfpModuloArtes,
+#tvfpModulo3D,
+#tvfpModuloConfiguracoes,
+#tvfpModuloModelos {
+  display: none;
 }
 </style>
 
@@ -4469,8 +4596,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 
 <!-- PAINEL 3 — CENTRAL DE ESCALAÇÕES -->
 <details class="tvfp-admin-painel" id="tvfpModuloEscalacoes">
-  <summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
-
+<summary>⚽ CENTRAL DE ESCALAÇÕES</summary>
   <div class="tvfp-admin-conteudo">
    <!-- CENTRAL DE ESCALAÇÕES TVFP -->
 <section id="painelEscalacoesTVFP" class="wrap">
@@ -4612,67 +4738,23 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   </div>
 </details>
 
-<!-- PAINEL 4 — ESTÚDIO TVFP OVERLAYS -->
-<details class="tvfp-admin-painel" id="painelEstudioTVFP">
+<!-- FERRAMENTAS DE PRODUÇÃO TVFP -->
+<div id="painelEstudioTVFP">
 
-  <summary>🎬 ESTÚDIO TVFP OVERLAYS</summary>
-
-  <div class="tvfp-admin-conteudo">
-
-    <h3 style="color:#d7b96c">
-      🎬 CENTRAL DE PRODUÇÃO TVFP
-    </h3>
-
+<div class="tvfp-admin-conteudo">
     <p>
       Ambiente de criação, edição e operação de elementos
       gráficos para as transmissões da TVFP SPORTS.
     </p>
 
-    <div id="estudioTVFPStatus"
-         style="
-           padding:18px;
-           margin:15px 0;
-           background:#101820;
-           border:1px solid #d7b96c;
-           border-radius:12px;
-           color:#ffffff;
-         ">
-
-      <strong>ESTÚDIO TVFP OVERLAYS</strong>
-
-      <p>
-        Estrutura inicial do estúdio criada.
-        Os módulos serão integrados individualmente.
-      </p>
-
-      <span style="color:#d7b96c">
-        SISTEMA EM CONFIGURAÇÃO
-      </span>
-
-    </div>
-
+  <div id="estudioTVFPStatus" style="display:none;"></div>
    <div id="estudioTVFPConteudo">
 
-<!-- CENTRAL DE COMANDOS DO ESTÚDIO TVFP -->
-<div id="tvfpCentralComandos" style="
-  margin:20px 0;
-  padding:18px;
-  background:#090909;
-  border:1px solid #b99a50;
-  border-radius:16px;
-  color:#fff;
-">
-  <h3 style="text-align:center;color:#d7b96c;margin-top:0">
-    🎬 CENTRAL DE COMANDOS TVFP
-  </h3>
-
-  <p style="text-align:center;color:#aaa;font-size:12px">
-    SELECIONE O MÓDULO DE PRODUÇÃO
-  </p>
-
+<!-- BOTÕES INDIVIDUAIS DE PRODUÇÃO TVFP -->
+<div id="tvfpCentralComandos">
   <div style="
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
     gap:10px;
   ">
     <button type="button" class="tvfp-comando" data-alvo="tvfpPlacarEletronico">⚽ PLACAR</button>
@@ -4681,37 +4763,62 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloSubstituicoes">🔄 SUBSTITUIÇÕES</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEntrevistas">🎤 ENTREVISTAS</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEscalacoes">👥 ESCALAÇÕES</button>
-    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloEscudos">🛡️ ESCUDOS E MASCOTES</button>
+<button type="button" class="tvfp-comando" data-alvo="tvfpModuloGIF">🛡️ ESCUDOS E MASCOTES</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloModelos">🎨 MODELOS E CORES</button>
-    <button type="button" class="tvfp-comando" data-alvo="tvfpModulo3D">✨ ENTRADA 3D</button>
-    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloArtes">🖼️ ARTES PNG</button>
-    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloOBS">📺 PAINEL OBS</button>
-    <button type="button" class="tvfp-comando" data-alvo="tvfpModuloConfiguracoes">⚙️ CONFIGURAÇÕES</button>
+<button type="button" class="tvfp-comando" data-alvo="tvfpModulo3D">✨ ENTRADA 3D</button>
+<button type="button" class="tvfp-comando" data-alvo="tvfpModuloArtes">🖼️ ARTES PNG</button>
+<button type="button" class="tvfp-comando" data-alvo="tvfpModuloOBS">📺 PAINEL OBS</button>
+<button type="button" class="tvfp-comando" data-alvo="tvfpModuloConfiguracoes">⚙️ CONFIGURAÇÕES</button>
   </div>
 </div>
 
 <style>
+<style>
+#tvfpCentralComandos {
+  width:100%;
+  margin:15px 0;
+}
+
+#tvfpCentralComandos > div {
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:10px !important;
+}
+
 #tvfpCentralComandos .tvfp-comando {
-  min-height:48px;
-  padding:10px 7px;
-  border:1px solid #9b8045;
-  border-radius:9px;
-  background:linear-gradient(135deg,#252525,#101010);
-  color:#f0d58c;
-  font-weight:800;
-  font-size:12px;
+  width:100% !important;
+  min-width:0 !important;
+  height:56px !important;
+  padding:8px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  border:1px solid #b99a50 !important;
+  border-radius:10px !important;
+  background:linear-gradient(135deg,#252525,#101010) !important;
+  color:#f0d58c !important;
+  font-family:inherit !important;
+  font-size:12px !important;
+  font-weight:800 !important;
+  line-height:1.2 !important;
+  text-align:center !important;
   cursor:pointer;
 }
+
 #tvfpCentralComandos .tvfp-comando:hover {
-  background:#8f7135;
-  color:#fff;
+  background:#8f7135 !important;
+  color:#fff !important;
 }
-@media(max-width:480px) {
-  #tvfpCentralComandos {
-    padding:12px;
+
+@media(max-width:700px) {
+  #tvfpCentralComandos > div {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
   }
+
   #tvfpCentralComandos .tvfp-comando {
-    font-size:10px;
+    height:52px !important;
+    font-size:11px !important;
   }
 }
 </style>
@@ -4860,52 +4967,198 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     <option value="vertical">Vertical — 1080 × 1920</option>
   </select>
 
-  <label>CATEGORIA DE MODELOS</label>
-  <select id="tvfpCategoriaPlacar" style="width:100%;padding:12px;margin:8px 0 16px">
-    <option value="todos">Todos os modelos</option>
-    <option value="nacional">Nacionais</option>
-    <option value="internacional">Internacionais</option>
-    <option value="tvfp">Exclusivos TVFP</option>
-  </select>
+<label>CATEGORIA DE MODELOS</label>
+<select id="tvfpCategoriaPlacar">
+  <option value="todos">🌎 Todas as categorias</option>
+  <option value="brasil">🇧🇷 Futebol brasileiro</option>
+  <option value="estaduais">🏆 Campeonatos estaduais</option>
+  <option value="sulamerica">🌎 América do Sul</option>
+  <option value="europa">🇪🇺 Ligas europeias</option>
+  <option value="selecoes">🌍 Seleções</option>
+  <option value="tvfp">📺 Modelos exclusivos de emissoras</option>
+</select>
 
-  <div id="tvfpGaleriaModelos" style="
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
-    gap:12px;
-  ">
+<div id="tvfpGaleriaModelos" style="
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+">
 
-    <div class="tvfp-modelo-card" data-categoria="nacional">
-      <strong>BRASIL CLÁSSICO</strong>
-      <div>Placar esportivo tradicional</div>
+  <!-- BRASIL -->
+  <div class="tvfp-modelo-card" data-categoria="brasil" data-modelo="brasileirao">
+    <strong>BRASILEIRÃO</strong>
+    <div style="background:#087b43;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
     </div>
-
-    <div class="tvfp-modelo-card" data-categoria="nacional">
-      <strong>BRASIL MODERNO</strong>
-      <div>Visual de transmissão nacional</div>
-    </div>
-
-    <div class="tvfp-modelo-card" data-categoria="internacional">
-      <strong>CHAMPIONS STYLE</strong>
-      <div>Visual europeu sofisticado</div>
-    </div>
-
-    <div class="tvfp-modelo-card" data-categoria="internacional">
-      <strong>PREMIER STYLE</strong>
-      <div>Visual inglês moderno</div>
-    </div>
-
-    <div class="tvfp-modelo-card" data-categoria="internacional">
-      <strong>FIFA STYLE</strong>
-      <div>Visual internacional</div>
-    </div>
-
-    <div class="tvfp-modelo-card" data-categoria="tvfp">
-      <strong>TVFP PREMIUM</strong>
-      <div>Identidade exclusiva TVFP</div>
-    </div>
-
+    <small>Modelo nacional</small>
   </div>
 
+  <div class="tvfp-modelo-card" data-categoria="brasil" data-modelo="copa-brasil">
+    <strong>COPA DO BRASIL</strong>
+    <div style="background:#164b9a;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo copa</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="brasil" data-modelo="serie-b">
+    <strong>SÉRIE B</strong>
+    <div style="background:#222;padding:12px;border-radius:7px;color:#f5ce55!important;width:90%">
+      CASA &nbsp; <b>0 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo compacto</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="brasil" data-modelo="serie-c">
+    <strong>SÉRIE C</strong>
+    <div style="background:#a52b20;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>3 × 2</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo esportivo</small>
+  </div>
+
+  <!-- ESTADUAIS -->
+  <div class="tvfp-modelo-card" data-categoria="estaduais" data-modelo="cearense">
+    <strong>CAMPEONATO CEARENSE</strong>
+    <div style="background:#17633b;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo estadual</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="estaduais" data-modelo="paulista">
+    <strong>PAULISTÃO</strong>
+    <div style="background:#222;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo estadual</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="estaduais" data-modelo="carioca">
+    <strong>CARIOCA</strong>
+    <div style="background:#a51e2b;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo estadual</small>
+  </div>
+
+  <!-- AMÉRICA DO SUL -->
+  <div class="tvfp-modelo-card" data-categoria="sulamerica" data-modelo="libertadores">
+    <strong>LIBERTADORES</strong>
+    <div style="background:#183d82;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo continental</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="sulamerica" data-modelo="sulamericana">
+    <strong>SUL-AMERICANA</strong>
+    <div style="background:#b65b18;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo continental</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="sulamerica" data-modelo="argentina">
+    <strong>LIGA ARGENTINA</strong>
+    <div style="background:#2875a9;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>0 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo de liga</small>
+  </div>
+
+  <!-- EUROPA -->
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="champions">
+    <strong>CHAMPIONS LEAGUE</strong>
+    <div style="background:#101b55;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo europeu</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="premier">
+    <strong>PREMIER LEAGUE</strong>
+    <div style="background:#49205e;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>3 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo inglês</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="laliga">
+    <strong>LA LIGA</strong>
+    <div style="background:#9e2929;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo espanhol</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="seriea">
+    <strong>SERIE A ITALIANA</strong>
+    <div style="background:#174b91;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 2</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo italiano</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="bundesliga">
+    <strong>BUNDESLIGA</strong>
+    <div style="background:#b51e27;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>4 × 2</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo alemão</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="europa" data-modelo="ligue1">
+    <strong>LIGUE 1</strong>
+    <div style="background:#172c58;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo francês</small>
+  </div>
+
+  <!-- SELEÇÕES -->
+  <div class="tvfp-modelo-card" data-categoria="selecoes" data-modelo="copa-mundo">
+    <strong>COPA DO MUNDO</strong>
+    <div style="background:#14744d;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>2 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo de seleções</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="selecoes" data-modelo="euro">
+    <strong>EUROCOPA</strong>
+    <div style="background:#183e80;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Modelo de seleções</small>
+  </div>
+
+  <!-- EMISSORAS -->
+  <div class="tvfp-modelo-card" data-categoria="tvfp" data-modelo="tvfp-premium">
+    <strong>TVFP PREMIUM</strong>
+    <div style="background:#090909;border:1px solid #d7b96c;padding:12px;border-radius:7px;color:#e5c36b!important;width:90%">
+      CASA &nbsp; <b>2 × 1</b> &nbsp; VISITANTE
+    </div>
+    <small>Identidade personalizável</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="tvfp" data-modelo="tvfp-gold">
+    <strong>TVFP GOLD</strong>
+    <div style="background:#5b4214;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>1 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Identidade dourada</small>
+  </div>
+
+  <div class="tvfp-modelo-card" data-categoria="tvfp" data-modelo="emissora-personalizada">
+    <strong>MINHA EMISSORA</strong>
+    <div style="background:#242424;padding:12px;border-radius:7px;color:white!important;width:90%">
+      CASA &nbsp; <b>0 × 0</b> &nbsp; VISITANTE
+    </div>
+    <small>Logo da sua TV</small>
+  </div>
+
+</div>
   <p id="tvfpModeloSelecionado" style="color:#e5c36b;text-align:center">
     Nenhum modelo selecionado.
   </p>
@@ -4952,6 +5205,36 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     color:#fff;
   "
 >
+  <!-- LOGO DA EMISSORA -->
+<div style="
+  margin:12px 0;
+  padding:12px;
+  border:1px solid #b99a50;
+  border-radius:8px;
+  background:#111;
+">
+  <label for="tvfpLogoEmissora" style="
+    display:block;
+    color:#e5c36b;
+    font-weight:bold;
+    margin-bottom:8px;
+  ">
+    📺 LOGO DA EMISSORA (OBRIGATÓRIA)
+  </label>
+
+  <input
+    type="file"
+    id="tvfpLogoEmissora"
+    accept="image/png,image/jpeg,image/webp"
+    required
+    style="width:100%;color:white"
+  >
+
+  <small style="color:#aaa">
+    Envie a logo da TVFP ou da emissora responsável pela transmissão.
+  </small>
+</div>
+  
 <div style="
   display:grid;
   grid-template-columns:1fr 1fr;
@@ -5012,14 +5295,14 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   font-weight:900;
   letter-spacing:1px;
 ">
-  <span style="color:#fff">TVFP ESPORTES</span>
-  <span
-  id="tvfpPreviewCompeticao"
+ <img
+  id="tvfpPreviewLogoEmissora"
+  alt="Logo da emissora"
   style="
-    color:#f0d27b;
-    text-align:center;
-    flex:1;
-    font-size:inherit;
+    width:75px;
+    height:35px;
+    object-fit:contain;
+    display:none;
   "
 >
   COMPETIÇÃO
@@ -5701,9 +5984,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     
 <!-- MÓDULO DE GOLS TVFP -->
 <details id="tvfpModuloGolArte" class="tvfp-admin-painel">
-  <summary>🎨 CRIAÇÃO DA ARTE DO GOL</summary>
-
-<div class="tvfp-admin-conteudo" style="
+<summary>🎨 CRIAÇÃO DA ARTE DO GOL</summary>
+  <div class="tvfp-admin-conteudo" style="
   margin-top:20px;
   padding:18px;
   background:#101010;
@@ -5835,7 +6117,6 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   </div>
 </details>
 <!-- FIM MÓDULO DE GOLS TVFP -->
-</details>
 <style>
 /* ===== ESTÚDIO DE SUBSTITUIÇÕES TVFP ===== */
 
@@ -6102,8 +6383,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 </style>
     <!-- MÓDULO DE SUBSTITUIÇÕES TVFP -->
 <details id="tvfpModuloSubstituicoes" class="tvfp-admin-painel">
-  <summary>🔄 CENTRAL DE SUBSTITUIÇÕES TVFP</summary>
-
+<summary>🔄 CENTRAL DE SUBSTITUIÇÕES TVFP</summary>
   <div class="tvfp-admin-conteudo">
 
   <h3 style="text-align:center;color:#d7b96c">
@@ -6548,6 +6828,671 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   </div>
 </details>
 <!-- FIM MÓDULO GIF ANIMADO TVFP -->
+    <!-- PAINEL ARTES PNG TVFP -->
+<details id="tvfpModuloArtes" class="tvfp-modulo">
+  <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
+    🖼️ CENTRAL DE ARTES PNG — TVFP
+  </summary>
+
+  <div style="background:#101010;color:white;padding:20px;border-radius:12px;">
+
+    <h2 style="text-align:center;color:#e5bd61;">CRIADOR DE ARTES TVFP</h2>
+
+    <label>ESCUDO OU LOGO</label>
+    <input type="file" id="tvfpArteLogo" accept="image/*">
+
+    <label style="display:block;margin-top:12px;">NOME DA EQUIPE</label>
+    <input id="tvfpArteNome" type="text" placeholder="NOME DA EQUIPE">
+
+    <label style="display:block;margin-top:12px;">TEXTO PRINCIPAL</label>
+    <input id="tvfpArteTitulo" type="text" value="DIA DE JOGO">
+
+    <label style="display:block;margin-top:12px;">TEXTO SECUNDÁRIO</label>
+    <input id="tvfpArteSubtitulo" type="text" value="TVFP SPORTS">
+
+    <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:15px;">
+      <label>COR DE FUNDO
+        <input type="color" id="tvfpArteFundo" value="#111111">
+      </label>
+
+      <label>COR DOS TEXTOS
+        <input type="color" id="tvfpArteTexto" value="#d7b96c">
+      </label>
+    </div>
+
+    <label style="display:block;margin-top:15px;">MODELO DA ARTE</label>
+    <select id="tvfpArteModelo" style="padding:10px;width:100%;">
+      <option value="quadrado">QUADRADO — 1080 × 1080</option>
+      <option value="paisagem">PAISAGEM — 1920 × 1080</option>
+      <option value="vertical">VERTICAL — 1080 × 1920</option>
+    </select>
+
+    <div style="margin-top:20px;background:#222;padding:10px;text-align:center;">
+      <canvas id="tvfpArteCanvas"
+        width="1080" height="1080"
+        style="width:100%;max-width:650px;height:auto;"></canvas>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+      <button type="button" id="tvfpArteAtualizar">ATUALIZAR ARTE</button>
+      <button type="button" id="tvfpArteBaixar">⬇ BAIXAR PNG</button>
+      <button type="button" id="tvfpArteLimpar">LIMPAR</button>
+    </div>
+
+    <p id="tvfpArteStatus" style="color:#d7b96c;"></p>
+
+  </div>
+</details>
+
+<script>
+(function(){
+  const canvas = document.getElementById('tvfpArteCanvas');
+  if(!canvas || canvas.dataset.iniciado) return;
+  canvas.dataset.iniciado = 'sim';
+
+  const ctx = canvas.getContext('2d');
+  const ids = id => document.getElementById(id);
+
+  let logo = null;
+  let logoURL = '';
+
+  function desenhar(){
+    const modelo = ids('tvfpArteModelo').value;
+
+    const tamanhos = {
+      quadrado:[1080,1080],
+      paisagem:[1920,1080],
+      vertical:[1080,1920]
+    };
+
+    [canvas.width,canvas.height] = tamanhos[modelo];
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const fundo = ids('tvfpArteFundo').value;
+    const cor = ids('tvfpArteTexto').value;
+
+    ctx.fillStyle = fundo;
+    ctx.fillRect(0,0,w,h);
+
+    // Moldura da arte
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = 12;
+    ctx.strokeRect(35,35,w-70,h-70);
+
+    // Nome da equipe
+    ctx.textAlign = 'center';
+    ctx.fillStyle = cor;
+    ctx.font = 'bold 58px Arial';
+    ctx.fillText(
+      (ids('tvfpArteNome').value || 'SUA EQUIPE').toUpperCase(),
+      w/2,h*0.18,
+      w-120
+    );
+
+    // Escudo
+    if(logo){
+      const max = Math.min(w*0.38,h*0.32);
+      const proporcao = Math.min(max/logo.width,max/logo.height);
+      const iw = logo.width*proporcao;
+      const ih = logo.height*proporcao;
+      ctx.drawImage(logo,(w-iw)/2,(h-ih)/2-40,iw,ih);
+    }
+
+    // Título principal
+    ctx.fillStyle = cor;
+    ctx.font = 'bold 90px Arial';
+    ctx.fillText(
+      (ids('tvfpArteTitulo').value || 'DIA DE JOGO').toUpperCase(),
+      w/2,h*0.79,
+      w-100
+    );
+
+    // Rodapé
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 42px Arial';
+    ctx.fillText(
+      (ids('tvfpArteSubtitulo').value || 'TVFP SPORTS').toUpperCase(),
+      w/2,h*0.88,
+      w-100
+    );
+  }
+
+  ids('tvfpArteLogo').addEventListener('change',e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+
+    if(logoURL) URL.revokeObjectURL(logoURL);
+    logoURL = URL.createObjectURL(file);
+
+    const img = new Image();
+    img.onload = ()=>{
+      logo = img;
+      desenhar();
+    };
+    img.src = logoURL;
+  });
+
+  ids('tvfpArteAtualizar').addEventListener('click',()=>{
+    desenhar();
+    ids('tvfpArteStatus').textContent = 'ARTE ATUALIZADA!';
+  });
+
+  ids('tvfpArteModelo').addEventListener('change',desenhar);
+
+  ids('tvfpArteBaixar').addEventListener('click',()=>{
+    desenhar();
+    const link = document.createElement('a');
+    link.download = 'arte-tvfp.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    ids('tvfpArteStatus').textContent = 'PNG GERADO COM SUCESSO!';
+  });
+
+  ids('tvfpArteLimpar').addEventListener('click',()=>{
+    logo = null;
+    if(logoURL) URL.revokeObjectURL(logoURL);
+    logoURL = '';
+    ids('tvfpArteLogo').value = '';
+    ids('tvfpArteNome').value = '';
+    ids('tvfpArteTitulo').value = 'DIA DE JOGO';
+    ids('tvfpArteSubtitulo').value = 'TVFP SPORTS';
+    desenhar();
+    ids('tvfpArteStatus').textContent = 'ARTE LIMPA!';
+  });
+
+  desenhar();
+})();
+</script>
+<!-- FIM PAINEL ARTES PNG TVFP -->
+<!-- PAINEL DE ENTRADA 3D TVFP -->
+<details id="tvfpModulo3D" class="tvfp-modulo">
+  <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
+    ✨ ENTRADA 3D — TVFP SPORTS
+  </summary>
+
+  <div style="background:#101010;color:white;padding:20px;border-radius:12px;">
+
+    <h2 style="text-align:center;color:#e5bd61;">ESTÚDIO DE ENTRADA 3D</h2>
+
+    <label>ESCUDO OU MASCOTE</label>
+    <input type="file" id="tvfp3DImagem" accept="image/*">
+
+    <label style="display:block;margin-top:15px;">NOME DA EQUIPE</label>
+    <input type="text" id="tvfp3DNome"
+      placeholder="DIGITE O NOME DA EQUIPE"
+      style="width:100%;padding:12px;box-sizing:border-box;">
+
+    <label style="display:block;margin-top:15px;">ESTILO DE ENTRADA</label>
+    <select id="tvfp3DModelo" style="width:100%;padding:12px;">
+      <option value="giro">GIRO 3D</option>
+      <option value="impacto">IMPACTO</option>
+      <option value="lateral">ENTRADA LATERAL</option>
+    </select>
+
+    <div id="tvfp3DPalco">
+      <div id="tvfp3DConteudo">
+        <img id="tvfp3DPreviewImagem" alt="">
+        <h2 id="tvfp3DPreviewNome">TVFP SPORTS</h2>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+      <button type="button" id="tvfp3DReproduzir">▶ REPRODUZIR ENTRADA</button>
+      <button type="button" id="tvfp3DLimpar">LIMPAR</button>
+    </div>
+
+    <p id="tvfp3DStatus" style="color:#e5bd61;"></p>
+  </div>
+</details>
+
+<style>
+#tvfpModulo3D #tvfp3DPalco {
+  min-height:320px;
+  margin-top:20px;
+  background:radial-gradient(circle,#333 0%,#080808 75%);
+  border:2px solid #b99a48;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  perspective:1000px;
+}
+
+#tvfpModulo3D #tvfp3DConteudo {
+  text-align:center;
+  opacity:0;
+  transform:scale(.2) rotateY(180deg);
+}
+
+#tvfpModulo3D #tvfp3DPreviewImagem {
+  display:none;
+  max-width:190px;
+  max-height:190px;
+  object-fit:contain;
+  filter:drop-shadow(0 0 18px #d7b96c);
+}
+
+#tvfpModulo3D #tvfp3DPreviewNome {
+  color:#e5bd61;
+  font-size:30px;
+  font-weight:900;
+  text-shadow:0 3px 12px #000;
+}
+
+#tvfpModulo3D #tvfp3DConteudo.tvfp3d-giro {
+  animation:tvfp3DGiro 2s ease-out forwards;
+}
+
+#tvfpModulo3D #tvfp3DConteudo.tvfp3d-impacto {
+  animation:tvfp3DImpacto 1.5s ease-out forwards;
+}
+
+#tvfpModulo3D #tvfp3DConteudo.tvfp3d-lateral {
+  animation:tvfp3DLateral 1.5s ease-out forwards;
+}
+
+@keyframes tvfp3DGiro {
+  to {opacity:1;transform:scale(1) rotateY(0);}
+}
+
+@keyframes tvfp3DImpacto {
+  0% {opacity:0;transform:scale(2.5);}
+  70% {opacity:1;transform:scale(.9);}
+  100% {opacity:1;transform:scale(1);}
+}
+
+@keyframes tvfp3DLateral {
+  from {opacity:0;transform:translateX(600px) rotateY(90deg);}
+  to {opacity:1;transform:translateX(0) rotateY(0);}
+}
+</style>
+
+<script>
+(function(){
+  const painel = document.getElementById('tvfpModulo3D');
+  if(!painel || painel.dataset.iniciado) return;
+  painel.dataset.iniciado = 'sim';
+
+  const arquivo = document.getElementById('tvfp3DImagem');
+  const nome = document.getElementById('tvfp3DNome');
+  const imagem = document.getElementById('tvfp3DPreviewImagem');
+  const titulo = document.getElementById('tvfp3DPreviewNome');
+  const conteudo = document.getElementById('tvfp3DConteudo');
+  const modelo = document.getElementById('tvfp3DModelo');
+  const status = document.getElementById('tvfp3DStatus');
+
+  let imagemURL = '';
+
+  arquivo.addEventListener('change',()=>{
+    if(imagemURL) URL.revokeObjectURL(imagemURL);
+    const file = arquivo.files[0];
+    if(!file) return;
+
+    imagemURL = URL.createObjectURL(file);
+    imagem.src = imagemURL;
+    imagem.style.display = 'inline-block';
+  });
+
+  nome.addEventListener('input',()=>{
+    titulo.textContent = nome.value || 'TVFP SPORTS';
+  });
+
+  document.getElementById('tvfp3DReproduzir').addEventListener('click',()=>{
+    conteudo.className = '';
+    void conteudo.offsetWidth;
+
+    const efeitos = {
+      giro:'tvfp3d-giro',
+      impacto:'tvfp3d-impacto',
+      lateral:'tvfp3d-lateral'
+    };
+
+    conteudo.classList.add(efeitos[modelo.value]);
+    status.textContent = 'ANIMAÇÃO EM REPRODUÇÃO';
+  });
+
+  document.getElementById('tvfp3DLimpar').addEventListener('click',()=>{
+    conteudo.className = '';
+    arquivo.value = '';
+    nome.value = '';
+    imagem.removeAttribute('src');
+    imagem.style.display = 'none';
+    titulo.textContent = 'TVFP SPORTS';
+    status.textContent = 'PAINEL LIMPO';
+    if(imagemURL) URL.revokeObjectURL(imagemURL);
+    imagemURL = '';
+  });
+})();
+</script>
+<!-- FIM PAINEL DE ENTRADA 3D TVFP -->
+    <!-- PAINEL CONFIGURAÇÕES TVFP -->
+<details id="tvfpModuloConfiguracoes" class="tvfp-modulo">
+  <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
+    ⚙️ CONFIGURAÇÕES GERAIS TVFP
+  </summary>
+
+  <div style="background:#101010;color:white;padding:20px;border-radius:12px;">
+
+    <h2 style="color:#e5bd61;text-align:center;">IDENTIDADE DA TRANSMISSÃO</h2>
+
+    <label>NOME DA EMISSORA</label>
+    <input id="tvfpConfigNome" type="text" value="TVFP SPORTS"
+      style="width:100%;padding:12px;box-sizing:border-box;">
+
+    <label style="display:block;margin-top:15px;">LOGOTIPO DA EMISSORA</label>
+    <input id="tvfpConfigLogo" type="file" accept="image/*">
+
+    <div style="margin:20px auto;text-align:center;background:#222;padding:20px;border-radius:10px;">
+      <img id="tvfpConfigPreview" alt="Prévia do logotipo"
+        style="max-width:220px;max-height:130px;object-fit:contain;display:none;">
+      <p id="tvfpConfigSemLogo" style="color:#aaa;">NENHUM LOGOTIPO SELECIONADO</p>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" id="tvfpConfigSalvar">💾 SALVAR CONFIGURAÇÕES</button>
+      <button type="button" id="tvfpConfigRemover">🗑️ REMOVER LOGOTIPO</button>
+    </div>
+
+    <p id="tvfpConfigStatus" style="color:#8fda8f;"></p>
+  </div>
+</details>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const nome = $('tvfpConfigNome');
+  const arquivo = $('tvfpConfigLogo');
+  const preview = $('tvfpConfigPreview');
+  const semLogo = $('tvfpConfigSemLogo');
+  const status = $('tvfpConfigStatus');
+
+  if(!nome || nome.dataset.iniciado) return;
+  nome.dataset.iniciado = 'sim';
+
+  let logoAtual = '';
+
+  function mostrarLogo(src){
+    logoAtual = src || '';
+    preview.src = logoAtual;
+    preview.style.display = logoAtual ? 'inline-block' : 'none';
+    semLogo.style.display = logoAtual ? 'none' : 'block';
+  }
+
+  try {
+    const salvo = JSON.parse(localStorage.getItem('tvfpConfiguracoesGerais') || '{}');
+    nome.value = salvo.nome || 'TVFP SPORTS';
+    mostrarLogo(salvo.logo || '');
+  } catch(e) {
+    mostrarLogo('');
+  }
+
+  arquivo.addEventListener('change',()=>{
+    const file = arquivo.files[0];
+    if(!file) return;
+
+    if(!file.type.startsWith('image/')){
+      status.textContent = 'SELECIONE UM ARQUIVO DE IMAGEM.';
+      return;
+    }
+
+    const leitor = new FileReader();
+    leitor.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const canvas = document.createElement('canvas');
+        const escala = Math.min(500/img.width,500/img.height,1);
+        canvas.width = Math.round(img.width*escala);
+        canvas.height = Math.round(img.height*escala);
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        mostrarLogo(canvas.toDataURL('image/png'));
+        status.textContent = 'LOGOTIPO CARREGADO. SALVE PARA CONFIRMAR.';
+      };
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(file);
+  });
+
+  $('tvfpConfigSalvar').addEventListener('click',()=>{
+    try {
+      localStorage.setItem('tvfpConfiguracoesGerais',JSON.stringify({
+        nome: nome.value.trim() || 'TVFP SPORTS',
+        logo: logoAtual
+      }));
+      status.textContent = 'CONFIGURAÇÕES SALVAS NESTE NAVEGADOR!';
+    } catch(e) {
+      status.textContent = 'ERRO AO SALVAR. A IMAGEM PODE SER MUITO GRANDE.';
+    }
+  });
+
+  $('tvfpConfigRemover').addEventListener('click',()=>{
+    mostrarLogo('');
+    arquivo.value = '';
+    status.textContent = 'LOGOTIPO REMOVIDO. SALVE PARA CONFIRMAR.';
+  });
+})();
+</script>
+<!-- FIM PAINEL CONFIGURAÇÕES TVFP -->
+    <!-- PAINEL MODELOS E CORES TVFP -->
+<details id="tvfpModuloModelos" class="tvfp-modulo">
+  <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
+    🎨 MODELOS E CORES — PERSONALIZAÇÃO TVFP
+  </summary>
+
+  <div style="padding:20px;background:#101010;color:white;border-radius:10px;">
+
+    <h2 style="color:#e5bd61;text-align:center;">
+      CENTRAL DE CORES TVFP
+    </h2>
+
+    <p style="text-align:center;color:#bbb;">
+      Escolha as cores principais para personalizar as artes.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;">
+
+      <label style="display:grid;gap:8px;">
+        COR PRINCIPAL
+        <input type="color" id="tvfpCorPrincipal" value="#d7b96c"
+          style="width:100%;height:55px;">
+      </label>
+
+      <label style="display:grid;gap:8px;">
+        COR SECUNDÁRIA
+        <input type="color" id="tvfpCorSecundaria" value="#111111"
+          style="width:100%;height:55px;">
+      </label>
+
+      <label style="display:grid;gap:8px;">
+        COR DE DESTAQUE
+        <input type="color" id="tvfpCorDestaque" value="#ffffff"
+          style="width:100%;height:55px;">
+      </label>
+
+    </div>
+
+    <h3 style="color:#e5bd61;margin-top:25px;">MODELOS DE CORES</h3>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+
+      <button type="button" data-tvfp-paleta="dourado"
+        class="tvfp-paleta">PRETO E DOURADO</button>
+
+      <button type="button" data-tvfp-paleta="azul"
+        class="tvfp-paleta">AZUL E BRANCO</button>
+
+      <button type="button" data-tvfp-paleta="vermelho"
+        class="tvfp-paleta">VERMELHO E PRETO</button>
+
+      <button type="button" data-tvfp-paleta="verde"
+        class="tvfp-paleta">VERDE E BRANCO</button>
+
+      <button type="button" data-tvfp-paleta="roxo"
+        class="tvfp-paleta">ROXO E PRETO</button>
+
+    </div>
+
+    <div id="tvfpPreviaCores"
+      style="margin-top:20px;padding:30px;text-align:center;border-radius:12px;background:#111;border:2px solid #d7b96c;">
+
+      <h2 style="margin:0;color:#d7b96c;">TVFP SPORTS</h2>
+      <p style="color:white;">PRÉVIA DAS CORES SELECIONADAS</p>
+
+    </div>
+
+    <button type="button" id="tvfpSalvarCores"
+      style="margin-top:18px;padding:13px 22px;background:#d7b96c;color:#111;border:0;border-radius:8px;font-weight:bold;cursor:pointer;">
+      💾 SALVAR MINHAS CORES
+    </button>
+
+    <span id="tvfpStatusCores" style="margin-left:10px;color:#8fda8f;"></span>
+
+  </div>
+</details>
+
+</div>
+    
+<style>
+.tvfp-paleta {
+  padding:12px;
+  border:1px solid #d7b96c;
+  border-radius:7px;
+  background:#222;
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+}
+.tvfp-paleta:hover {
+  background:#d7b96c;
+  color:#111;
+}
+</style>
+
+<style>
+/* PAINÉIS INTERNOS DO ESTÚDIO TVFP */
+
+#tvfpModuloArtes,
+#tvfpModulo3D,
+#tvfpModuloConfiguracoes,
+#tvfpModuloModelos {
+  
+  margin: 12px 0 !important;
+  padding: 0 !important;
+  border: 1px solid #d7b96c !important;
+  border-radius: 14px !important;
+  background: #171717 !important;
+  color: #fff;
+  overflow: hidden;
+}
+
+#tvfpModuloArtes > summary,
+#tvfpModulo3D > summary,
+#tvfpModuloConfiguracoes > summary,
+#tvfpModuloModelos > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px !important;
+  color: #ffd84d !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+  cursor: pointer;
+  list-style: none;
+}
+
+#tvfpModuloArtes > summary::-webkit-details-marker,
+#tvfpModulo3D > summary::-webkit-details-marker,
+#tvfpModuloConfiguracoes > summary::-webkit-details-marker,
+#tvfpModuloModelos > summary::-webkit-details-marker {
+  display: none;
+}
+
+#tvfpModuloArtes > summary::after,
+#tvfpModulo3D > summary::after,
+#tvfpModuloConfiguracoes > summary::after,
+#tvfpModuloModelos > summary::after {
+  content: "+";
+  font-size: 25px;
+  font-weight: 900;
+  color: #ffd84d;
+  flex-shrink: 0;
+}
+
+#tvfpModuloArtes[open] > summary::after,
+#tvfpModulo3D[open] > summary::after,
+#tvfpModuloConfiguracoes[open] > summary::after,
+#tvfpModuloModelos[open] > summary::after {
+  content: "−";
+}
+</style>
+
+<script>
+(function(){
+  const principal = document.getElementById('tvfpCorPrincipal');
+  const secundaria = document.getElementById('tvfpCorSecundaria');
+  const destaque = document.getElementById('tvfpCorDestaque');
+  const previa = document.getElementById('tvfpPreviaCores');
+  const status = document.getElementById('tvfpStatusCores');
+
+  if (!principal || principal.dataset.iniciado) return;
+  principal.dataset.iniciado = 'sim';
+
+  const paletas = {
+    dourado: ['#d7b96c','#111111','#ffffff'],
+    azul: ['#1687e8','#ffffff','#111111'],
+    vermelho: ['#e32636','#111111','#ffffff'],
+    verde: ['#159447','#ffffff','#111111'],
+    roxo: ['#873de0','#111111','#ffffff']
+  };
+
+  function atualizar(){
+    previa.style.background = secundaria.value;
+    previa.style.borderColor = principal.value;
+    previa.querySelector('h2').style.color = principal.value;
+    previa.querySelector('p').style.color = destaque.value;
+  }
+
+  [principal,secundaria,destaque].forEach(campo=>{
+    campo.addEventListener('input',atualizar);
+  });
+
+  document.querySelectorAll('[data-tvfp-paleta]').forEach(botao=>{
+    botao.addEventListener('click',()=>{
+      const cores = paletas[botao.dataset.tvfpPaleta];
+      principal.value = cores[0];
+      secundaria.value = cores[1];
+      destaque.value = cores[2];
+      atualizar();
+    });
+  });
+
+  document.getElementById('tvfpSalvarCores').addEventListener('click',()=>{
+    const cores = {
+      principal:principal.value,
+      secundaria:secundaria.value,
+      destaque:destaque.value
+    };
+
+    localStorage.setItem('tvfpCoresPersonalizadas',JSON.stringify(cores));
+    status.textContent = 'CORES SALVAS!';
+  });
+
+  const salvas = localStorage.getItem('tvfpCoresPersonalizadas');
+  if(salvas){
+    try{
+      const cores = JSON.parse(salvas);
+      principal.value = cores.principal;
+      secundaria.value = cores.secundaria;
+      destaque.value = cores.destaque;
+    }catch(e){}
+  }
+
+  atualizar();
+})();
+</script>
+<!-- FIM PAINEL MODELOS E CORES TVFP -->
     <!-- BIBLIOTECA DE GERAÇÃO GIF -->
 <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
 
@@ -7766,31 +8711,8 @@ if (
       perfilEstudio.ativo === true;
 
     const statusEstudio =
-      document.getElementById('estudioTVFPStatus');
-
-    if (!perfilEstudio || perfilEstudio.ativo !== true) {
-
-  statusEstudio.textContent =
-    'ESTÚDIO TVFP: perfil não cadastrado ou inativo.';
-
-} else if (perfilEstudio.perfil === 'proprietario') {
-
-      statusEstudio.textContent =
-        'PROPRIETÁRIO — ACESSO TOTAL AO ESTÚDIO TVFP.';
-
-    } else {
-
-      const liberadas = Object.keys(
-        perfilEstudio.permissoes || {}
-      ).filter(chave =>
-        perfilEstudio.permissoes[chave] === true &&
-        chave !== 'todos'
-      );
-
-      statusEstudio.textContent = liberadas.length
-        ? 'OPERADOR — MÓDULOS LIBERADOS: ' + liberadas.join(', ')
-        : 'OPERADOR — AGUARDANDO LIBERAÇÃO DE MÓDULOS.';
-    }
+  document.getElementById('estudioTVFPStatus');
+    
     // ACESSO AOS MÓDULOS DO ESTÚDIO TVFP
 const ehOperador =
   perfilEstudio.perfil === 'operador' &&
@@ -7801,19 +8723,23 @@ document.querySelectorAll(
 ).forEach(botao => {
 
   const alvoId = botao.dataset.alvo;
-  const modulo = document.getElementById(alvoId);
 
-  // OPERADOR ACESSA TODOS OS MÓDULOS DE PRODUÇÃO
-  // CONFIGURAÇÕES FICAM EXCLUSIVAS DO PROPRIETÁRIO
   const liberado =
     ehProprietario ||
     (ehOperador && alvoId !== 'tvfpModuloConfiguracoes');
 
-  botao.style.display = liberado ? '' : 'none';
+// CONTROLA A EXIBIÇÃO DOS BOTÕES E DOS PAINÉIS
+botao.style.display = liberado ? '' : 'none';
 
-  if (modulo) {
-    modulo.style.display = liberado ? '' : 'none';
+const modulo = document.getElementById(alvoId);
+
+if (modulo) {
+  modulo.style.display = 'none';
+
+  if (modulo.tagName === 'DETAILS') {
+    modulo.open = false;
   }
+}
 });
  // LIBERAR MÓDULOS DO PROPRIETÁRIO
 const moduloArteGol =
@@ -7852,6 +8778,12 @@ if (painelGerenciarOperadores) {
 }
         document.getElementById('tvfpLoginBox').style.display = 'none';
     document.getElementById('painelAdminTVFP').style.display = 'block';
+    document.getElementById('tvfpCentralComandos').style.display = 'block';
+    document.querySelectorAll(
+  '#tvfpModuloGolArte, #tvfpModuloGIF, #tvfpModuloSubstituicoes, #tvfpModuloEntrevistas, #tvfpModuloArtes, #tvfpModulo3D, #tvfpModuloConfiguracoes, #tvfpModuloModelos'
+).forEach(modulo => {
+  modulo.style.display = 'none';
+});
 
     if (ehProprietario) {
   await carregarListasAdminTVFP();
@@ -7886,6 +8818,7 @@ document.getElementById('btnSairTVFP')
 
     document.getElementById('painelAdminTVFP').style.display = 'none';
     document.getElementById('tvfpLoginBox').style.display = 'block';
+    document.getElementById('tvfpCentralComandos').style.display = 'none';
 
     document.getElementById('tvfpEmail').value = '';
     document.getElementById('tvfpSenha').value = '';
@@ -8576,10 +9509,11 @@ async function carregarListasAdminTVFP() {
   });
 })();
 </script>
-
 <script>
-// NAVEGAÇÃO E RECOLHIMENTO DOS MÓDULOS TVFP
+// NAVEGAÇÃO DIRETA DOS MÓDULOS TVFP
 (function () {
+
+  const central = document.getElementById('tvfpCentralComandos');
 
   const botoes = document.querySelectorAll(
     '#tvfpCentralComandos .tvfp-comando'
@@ -8592,7 +9526,7 @@ async function carregarListasAdminTVFP() {
     'tvfpModuloSubstituicoes',
     'tvfpModuloEntrevistas',
     'tvfpModuloEscalacoes',
-    'tvfpModuloEscudos',
+    'tvfpModuloGIF',
     'tvfpModuloModelos',
     'tvfpModulo3D',
     'tvfpModuloArtes',
@@ -8600,52 +9534,85 @@ async function carregarListasAdminTVFP() {
     'tvfpModuloConfiguracoes'
   ];
 
-  function recolherModulos() {
+  function fecharTodos() {
     modulos.forEach(id => {
-      const elemento = document.getElementById(id);
+      const modulo = document.getElementById(id);
+      if (!modulo) return;
 
-      if (!elemento) return;
+      modulo.style.display = 'none';
 
-      elemento.style.display = 'none';
-
-      if (elemento.tagName === 'DETAILS') {
-        elemento.open = false;
+      if (modulo.tagName === 'DETAILS') {
+        modulo.open = false;
       }
     });
   }
 
-  recolherModulos();
+  function voltarCentral() {
+    fecharTodos();
+    central.style.display = 'block';
+    central.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+
+  fecharTodos();
 
   botoes.forEach(botao => {
+
     botao.addEventListener('click', function () {
 
-      recolherModulos();
-
-      const alvoId = this.dataset.alvo;
-      const alvo = document.getElementById(alvoId);
+      const alvo = document.getElementById(this.dataset.alvo);
 
       if (!alvo) {
-        alert('Módulo não encontrado: ' + alvoId);
+        alert('Módulo não encontrado.');
         return;
       }
 
-      // Se cartões estiver dentro do placar,
-      // primeiro libera o painel do placar.
-      const placar = document.getElementById(
-        'tvfpPlacarEletronico'
-      );
+      fecharTodos();
 
-      if (
-        alvoId === 'tvfpPainelCartoes' &&
-        placar
-      ) {
-        placar.style.display = 'block';
-      }
+      central.style.display = 'none';
 
-      alvo.style.display = '';
+      alvo.style.display = 'block';
 
       if (alvo.tagName === 'DETAILS') {
         alvo.open = true;
+      }
+
+      let voltar = alvo.querySelector('.tvfp-voltar-central');
+
+      if (!voltar) {
+        voltar = document.createElement('button');
+        voltar.type = 'button';
+        voltar.className = 'tvfp-voltar-central';
+        voltar.textContent = '← VOLTAR AOS MÓDULOS';
+
+        voltar.style.cssText = `
+          display:block;
+          width:100%;
+          padding:14px;
+          margin:0 0 18px;
+          border:1px solid #b99a50;
+          border-radius:10px;
+          background:#171717;
+          color:#f0d58c;
+          font-weight:800;
+          cursor:pointer;
+        `;
+
+        voltar.addEventListener('click', voltarCentral);
+
+        if (
+          alvo.tagName === 'DETAILS' &&
+          alvo.querySelector('summary')
+        ) {
+          alvo.insertBefore(
+            voltar,
+            alvo.querySelector('summary').nextSibling
+          );
+        } else {
+          alvo.insertBefore(voltar, alvo.firstChild);
+        }
       }
 
       alvo.scrollIntoView({
@@ -8654,10 +9621,11 @@ async function carregarListasAdminTVFP() {
       });
 
     });
+
   });
 
 })();
-</script>
+    </script>
 <script>
 // FUNCIONAMENTO DO MÓDULO DE GOLS TVFP
 (function () {
@@ -9889,6 +10857,7 @@ document
   sincronizar();
 })();
 </script>
+
 <script>
 // APLICAÇÃO DOS VISUAIS DOS MODELOS DE PLACAR TVFP
 (function () {
@@ -9897,73 +10866,70 @@ document
 
   if (!galeria || !preview) return;
 
-  const modelos = {
-    'BRASIL CLÁSSICO': {
-      fundo: 'linear-gradient(110deg,#064b2b,#087b42,#064b2b)',
-      borda: '#d8b85c',
-      destaque: '#ffffff'
-    },
-    'BRASIL MODERNO': {
-      fundo: 'linear-gradient(110deg,#071c3c,#123d70,#071c3c)',
-      borda: '#42a5f5',
-      destaque: '#ffffff'
-    },
-    'CHAMPIONS STYLE': {
-      fundo: 'linear-gradient(110deg,#07102e,#25245c,#07102e)',
-      borda: '#a99aff',
-      destaque: '#ffffff'
-    },
-    'PREMIER STYLE': {
-      fundo: 'linear-gradient(110deg,#241044,#552080,#241044)',
-      borda: '#e5a6ff',
-      destaque: '#ffffff'
-    },
-    'FIFA STYLE': {
-      fundo: 'linear-gradient(110deg,#07345b,#087ca8,#07345b)',
-      borda: '#73d8ff',
-      destaque: '#ffffff'
-    },
-    'TVFP PREMIUM': {
-      fundo: 'linear-gradient(110deg,#080808,#292318,#080808)',
-      borda: '#e5c36b',
-      destaque: '#f4d47d'
-    }
+  const estilos = {
+    brasileirao: ['linear-gradient(110deg,#064b2b,#087b42,#064b2b)', '#d8b85c', '#ffffff'],
+    'copa-brasil': ['linear-gradient(110deg,#071c3c,#164b9a,#071c3c)', '#42a5f5', '#ffffff'],
+    'serie-b': ['linear-gradient(110deg,#111,#333,#111)', '#d8b85c', '#ffffff'],
+    'serie-c': ['linear-gradient(110deg,#641a17,#a52b20,#641a17)', '#ffb5a8', '#ffffff'],
+    cearense: ['linear-gradient(110deg,#064b2b,#17633b,#064b2b)', '#e5c36b', '#ffffff'],
+    paulista: ['linear-gradient(110deg,#111,#444,#111)', '#eeeeee', '#ffffff'],
+    carioca: ['linear-gradient(110deg,#64101c,#a51e2b,#64101c)', '#ffffff', '#ffffff'],
+    libertadores: ['linear-gradient(110deg,#07102e,#183d82,#07102e)', '#e5c36b', '#ffffff'],
+    sulamericana: ['linear-gradient(110deg,#71330c,#b65b18,#71330c)', '#ffd18b', '#ffffff'],
+    argentina: ['linear-gradient(110deg,#16466b,#2875a9,#16466b)', '#ffffff', '#ffffff'],
+    champions: ['linear-gradient(110deg,#07102e,#25245c,#07102e)', '#a99aff', '#ffffff'],
+    premier: ['linear-gradient(110deg,#241044,#552080,#241044)', '#e5a6ff', '#ffffff'],
+    laliga: ['linear-gradient(110deg,#651515,#9e2929,#651515)', '#ffd0a0', '#ffffff'],
+    seriea: ['linear-gradient(110deg,#102d64,#174b91,#102d64)', '#80c7ff', '#ffffff'],
+    bundesliga: ['linear-gradient(110deg,#75131b,#b51e27,#75131b)', '#ffffff', '#ffffff'],
+    ligue1: ['linear-gradient(110deg,#101c3d,#172c58,#101c3d)', '#9cc8ff', '#ffffff'],
+    'copa-mundo': ['linear-gradient(110deg,#07543a,#14744d,#07543a)', '#e5c36b', '#ffffff'],
+    euro: ['linear-gradient(110deg,#102d64,#183e80,#102d64)', '#ffffff', '#ffffff'],
+    'tvfp-premium': ['linear-gradient(110deg,#080808,#292318,#080808)', '#e5c36b', '#f4d47d'],
+    'tvfp-gold': ['linear-gradient(110deg,#332308,#8b671c,#332308)', '#ffe08a', '#ffffff'],
+    'emissora-personalizada': ['linear-gradient(110deg,#111,#333,#111)', '#ffffff', '#ffffff']
   };
 
   function aplicarModelo(card) {
-    const nome = card.querySelector('strong')?.textContent.trim();
-    const estilo = modelos[nome];
-
+    const estilo = estilos[card.dataset.modelo];
     if (!estilo) return;
 
-    preview.style.background = estilo.fundo;
-    preview.style.border = '2px solid ' + estilo.borda;
-    preview.style.boxShadow = '0 0 18px ' + estilo.borda + '55';
+    const [fundo, borda, destaque] = estilo;
 
-    ['tvfpPreviewNomeCasa', 'tvfpPreviewNomeVisitante'].forEach(id => {
-      const elemento = document.getElementById(id);
-      if (elemento) elemento.style.color = estilo.destaque;
+    preview.style.background = fundo;
+    preview.style.border = '2px solid ' + borda;
+    preview.style.boxShadow = '0 0 18px ' + borda + '55';
+
+    ['tvfpPreviewNomeCasa', 'tvfpPreviewNomeVisitante',
+     'tvfpPreviewRelogio'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.color = destaque;
     });
 
-    ['tvfpPreviewGolCasa', 'tvfpPreviewGolVisitante'].forEach(id => {
-      const elemento = document.getElementById(id);
-      if (elemento) elemento.style.color = estilo.borda;
+    ['tvfpPreviewGolCasa', 'tvfpPreviewGolVisitante',
+     'tvfpPreviewPeriodo', 'tvfpPreviewCompeticao'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.color = borda;
     });
 
-    const relogio = document.getElementById('tvfpPreviewRelogio');
-    if (relogio) relogio.style.color = estilo.destaque;
+    document.querySelectorAll('.tvfp-modelo-card').forEach(item => {
+      item.classList.toggle('tvfp-modelo-ativo', item === card);
+    });
 
-    const periodo = document.getElementById('tvfpPreviewPeriodo');
-    if (periodo) periodo.style.color = estilo.borda;
+    const selecionado = document.getElementById('tvfpModeloSelecionado');
+    if (selecionado) {
+      selecionado.textContent =
+        'MODELO SELECIONADO: ' +
+        card.querySelector('strong').textContent;
+    }
   }
 
   galeria.querySelectorAll('.tvfp-modelo-card').forEach(card => {
-    card.addEventListener('click', function () {
-      aplicarModelo(this);
-    });
+    card.addEventListener('click', () => aplicarModelo(card));
   });
 })();
 </script>
+
 <script>
 // SINCRONIZAR NOME DA COMPETIÇÃO COM A PRÉVIA
 (function () {
@@ -10429,6 +11395,26 @@ window.tvfpOverlayControlador = {
   }
 })();
 </script>
+ <style>
+/* FORÇAR PADRÃO VISUAL DOS 3 PAINÉIS */
+#painelAdminTVFP #tvfpModuloEscalacoes > summary,
+#painelAdminTVFP #tvfpModuloGolArte > summary,
+#painelAdminTVFP #tvfpModuloSubstituicoes > summary {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 14px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: linear-gradient(135deg,#252525,#101010) !important;
+    border: 1px solid #b99a50 !important;
+    border-radius: 10px !important;
+    color: #f0d58c !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    box-sizing: border-box !important;
+}
+ </style>
 </body>
 </html>
 
