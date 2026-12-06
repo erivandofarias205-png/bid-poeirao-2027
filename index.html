@@ -17313,7 +17313,27 @@ min-width: 4.5mm !important;
 min-height: 4.5mm !important;
   object-fit: cover !important;
 }
-  
+  /* APROXIMAR OS DOIS PAINÉIS DAS EQUIPES */
+#matchSheet .sheet-page-one .sheet-rosters.two-rosters {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0mm !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+}
+
+#matchSheet .sheet-page-one .sheet-team {
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#matchSheet .sheet-page-one .sheet-team h3 {
+  font-size: 6.5pt !important;
+  padding: 0.5mm !important;
+  gap: 1mm !important;
+}
+
   /* COMISSÕES */
   #matchSheet .sheet-page-one .sheet-personnel-grid {
     display: grid !important;
@@ -27710,9 +27730,9 @@ header h1 {
   #matchSheet .sheet-page-one .sheet-team tr,
   #matchSheet .sheet-page-one .sheet-team th,
   #matchSheet .sheet-page-one .sheet-team td {
-    height: 3mm !important;
-min-height: 3mm !important;
-max-height: 3mm !important;
+    height: 3.2mm !important;
+min-height: 3.2mm !important;
+max-height: 3.2mm !important;
     padding: 0.1mm 0.25mm !important;
     box-sizing: border-box !important;
     line-height: 1 !important;
@@ -27748,7 +27768,7 @@ min-width: 6mm !important;
   #matchSheet .sheet-page-one .sheet-team td.player-name {
     width: auto !important;
     white-space: nowrap !important;
-    font-size: 7pt !important;
+    font-size: 6pt !important;
     overflow: hidden !important;
     padding-left: 0.5mm !important;
   }
@@ -27807,6 +27827,39 @@ min-width: 6mm !important;
   #matchSheet .sheet-page-one .sheet-page-footer strong {
     font-size: 7pt !important;
   }
+}
+</style>
+<style id="sumula-ajuste-previa-paineis">
+@media screen {
+  #matchSheet .sheet-page-one .sheet-rosters.two-rosters {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0mm !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 0 !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-team {
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #matchSheet .sheet-page-one .sheet-team h3 {
+    font-size: 6.5pt !important;
+    padding: 0.5mm !important;
+    gap: 1mm !important;
+  }
+}
+/* ALTURA DAS LINHAS DOS ATLETAS NA PRÉVIA */
+#matchSheet .sheet-page-one .sheet-team tr,
+#matchSheet .sheet-page-one .sheet-team th,
+#matchSheet .sheet-page-one .sheet-team td {
+  height: 3.2mm !important;
+  min-height: 3.2mm !important;
+  max-height: 3.2mm !important;
+  box-sizing: border-box !important;
+  line-height: 1 !important;
 }
 </style>
 </body>
