@@ -16717,6 +16717,8 @@ function getSheetPlayerStats(player, team){
     const photo = person?.photo || person?.foto_url ||
       person?.photoUrl || person?.foto || '';
     const name = person?.name || person?.nome || '';
+   
+    if (!person) return '';
 
     return `<tr class="commission-row">
       <td class="sheet-player-photo">
@@ -17271,7 +17273,7 @@ html, body {
     font-weight: normal !important;
     line-height: 1 !important;
     padding: 0.5mm !important;
-    height: 3mm !important;
+    height: 5mm !important;
     vertical-align: middle !important;
 }
 /* LARGURA DEFINITIVA DAS COLUNAS NA IMPRESSÃO */
@@ -27732,8 +27734,8 @@ min-width: 4mm !important;
 /* FOTO */
  #matchSheet .sheet-page-one .sheet-team th:nth-child(2),
 #matchSheet .sheet-page-one .sheet-team td.sheet-player-photo {
-  width: 4mm !important;
-min-width: 4mm !important;
+  width: 6mm !important;
+min-width: 6mm !important;
 }
 
  /* BID */
@@ -27760,10 +27762,10 @@ min-width: 4mm !important;
   /* FOTOS UNIFORMES */
   #matchSheet .sheet-page-one .sheet-player-photo img,
   #matchSheet .sheet-page-one .sheet-photo-empty {
-    width: 2.7mm !important;
-    height: 2.7mm !important;
-    min-width: 2.7mm !important;
-    min-height: 2.7mm !important;
+    width: 4.5mm !important;
+    height: 4.5mm !important;
+    min-width: 4.5mm !important;
+    min-height: 4.5mm !important;
     object-fit: cover !important;
   }
 
