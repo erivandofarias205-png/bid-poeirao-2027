@@ -37,6 +37,198 @@ function validarState(state) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+async function buscarTokenAtualizado() {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceKey) {
+    throw new Error('Configuração do Supabase ausente na Vercel.');
+  }
+
+  const respostaBanco = await fetch(
+    `${supabaseUrl}/rest/v1/tvfp_youtube_tokens?id=eq.1&select=refresh_token,channel_id,channel_name`,
+    {
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`
+      }
+    }
+  );
+
+  const registros = await respostaBanco.json();
+
+  if (!respostaBanco.ok || !registros.length) {
+    throw new Error('Autorização do YouTube não encontrada no Supabase.');
+  }
+
+  const refreshToken = registros[0].refresh_token;
+
+  const respostaGoogle = await fetch(
+    'https://oauth2.googleapis.com/token',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: new URLSearchParams({
+        client_id: process.env.YOUTUBE_CLIENT_ID,
+        client_secret: process.env.YOUTUBE_CLIENT_SECRET,
+        refresh_token: refreshToken,
+        grant_type: 'refresh_token'
+      })
+    }
+  );
+
+  const dadosToken = await respostaGoogle.json();
+
+  if (!respostaGoogle.ok) {
+    throw new Error(
+      dadosToken.error_description || 'Não foi possível renovar o acesso ao YouTube.'
+    );
+  }
+
+  return {
+    accessToken: dadosToken.access_token,
+    canalId: registros[0].channel_id,
+    canalNome: registros[0].channel_name
+  };
+}
+
+async function youtubeGet(url, accessToken) {
+  const resposta = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`
+    }
+  });
+
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(
+      dados.error?.message || 'Erro ao consultar a API do YouTube.'
+    );
+  }
+
+  return dados;
+}
+
+async function monitorarYoutube(req, res) {
+  const conexao = await buscarTokenAtualizado();
+
+  // Localiza as transmissões do canal autenticado.
+  const urlTransmissoes = new URL(
+    'https://www.googleapis.com/youtube/v3/liveBroadcasts'
+  );
+
+  urlTransmissoes.searchParams.set(
+    'part',
+    'snippet,status,statistics'
+  );
+  urlTransmissoes.searchParams.set('mine', 'true');
+  urlTransmissoes.searchParams.set('maxResults', '50');
+
+  const dadosTransmissoes = await youtubeGet(
+    urlTransmissoes.toString(),
+    conexao.accessToken
+  );
+
+  const transmissao = (dadosTransmissoes.items || []).find(
+    item => item.status?.lifeCycleStatus === 'live'
+  );
+
+  if (!transmissao) {
+    return res.status(200).json({
+      sucesso: true,
+      conectado: true,
+      ao_vivo: false,
+      canal: conexao.canalNome,
+      mensagem: 'Nenhuma transmissão ao vivo encontrada neste canal.'
+    });
+  }
+
+  const videoId = transmissao.id;
+  const liveChatId = transmissao.snippet?.liveChatId || null;
+
+  // Busca visualizações e curtidas do vídeo.
+  const urlVideo = new URL(
+    'https://www.googleapis.com/youtube/v3/videos'
+  );
+
+  urlVideo.searchParams.set('part', 'snippet,statistics');
+  urlVideo.searchParams.set('id', videoId);
+
+  const dadosVideo = await youtubeGet(
+    urlVideo.toString(),
+    conexao.accessToken
+  );
+
+  const video = dadosVideo.items?.[0];
+
+  // Busca mensagens do chat, respeitando a paginação do YouTube.
+  let mensagens = [];
+  let proximoPageToken = null;
+  let intervaloConsulta = 5000;
+
+  if (liveChatId) {
+    const urlChat = new URL(
+      'https://www.googleapis.com/youtube/v3/liveChat/messages'
+    );
+
+    urlChat.searchParams.set('part', 'snippet,authorDetails');
+    urlChat.searchParams.set('liveChatId', liveChatId);
+    urlChat.searchParams.set('maxResults', '200');
+
+    if (req.query?.pageToken) {
+      urlChat.searchParams.set('pageToken', req.query.pageToken);
+    }
+
+    const dadosChat = await youtubeGet(
+      urlChat.toString(),
+      conexao.accessToken
+    );
+
+    mensagens = (dadosChat.items || []).map(item => ({
+      id: item.id,
+      autor: item.authorDetails?.displayName || 'Usuário',
+      foto: item.authorDetails?.profileImageUrl || null,
+      mensagem: item.snippet?.displayMessage || '',
+      horario: item.snippet?.publishedAt || null,
+      tipo: item.snippet?.type || 'textMessageEvent'
+    }));
+
+    proximoPageToken = dadosChat.nextPageToken || null;
+    intervaloConsulta = dadosChat.pollingIntervalMillis || 5000;
+  }
+
+  return res.status(200).json({
+    sucesso: true,
+    conectado: true,
+    ao_vivo: true,
+    canal: conexao.canalNome,
+    canal_id: conexao.canalId,
+    transmissao: {
+      id: videoId,
+      titulo: video?.snippet?.title || transmissao.snippet?.title || '',
+      inicio: transmissao.snippet?.actualStartTime || null,
+      espectadores: transmissao.statistics?.concurrentViewers
+        ? Number(transmissao.statistics.concurrentViewers)
+        : null,
+      visualizacoes: video?.statistics?.viewCount
+        ? Number(video.statistics.viewCount)
+        : null,
+      curtidas: video?.statistics?.likeCount
+        ? Number(video.statistics.likeCount)
+        : null
+    },
+    chat: {
+      disponivel: Boolean(liveChatId),
+      mensagens,
+      proximo_page_token: proximoPageToken,
+      intervalo_consulta_ms: intervaloConsulta
+    }
+  });
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -72,7 +264,6 @@ module.exports = async function handler(req, res) {
       );
     }
 
-    
     // RECEBER RETORNO DO GOOGLE
     if (codigo) {
       if (!validarState(state)) {
@@ -175,6 +366,11 @@ module.exports = async function handler(req, res) {
         canal: canal.snippet.title,
         canal_id: canal.id
       });
+    }
+
+    // MONITOR DA TRANSMISSÃO DO YOUTUBE
+    if (acao === 'monitor-youtube') {
+      return await monitorarYoutube(req, res);
     }
 
     // MANTER CONSULTA DA SÉRIE C
