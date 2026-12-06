@@ -16894,11 +16894,42 @@ body+=`<tr>
       flex-direction:column!important;
     }
 
-    #matchSheet .sheet-page-two .report-line {
-      height:5.2mm!important;
-      min-height:5.2mm!important;
-      border-bottom:1px solid #aaa!important;
+    #matchSheet .sheet-page-two .entry-grid {
+      grid-template-rows:repeat(5,6mm)!important;
+    }
+
+    #matchSheet .sheet-page-two .entry {
+      height:6mm!important;
+      padding:1mm!important;
+      font-size:6.5pt!important;
+    }
+
+    #matchSheet .sheet-page-two .control-grid {
+      gap:1.5mm!important;
+    }
+
+    #matchSheet .sheet-page-two .control-box {
+      flex:0 0 auto!important;
+    }
+
+    #matchSheet .sheet-page-two .report {
+      min-height:48mm!important;
+      height:auto!important;
+      flex:1 0 48mm!important;
+      display:flex!important;
+      flex-direction:column!important;
+    }
+
+    #matchSheet .sheet-page-two .report-lines {
+      min-height:42mm!important;
       flex:1!important;
+    }
+
+    #matchSheet .sheet-page-two .report-line {
+      height:5mm!important;
+      min-height:5mm!important;
+      border-bottom:1px solid #888!important;
+      flex:1 0 5mm!important;
     }
 
     #matchSheet .sheet-page-two .sheet-page-footer {
