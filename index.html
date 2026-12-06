@@ -8995,7 +8995,7 @@ async function buscarJogosEquipeProfissional() {
       grid-template-columns: 1fr;
     }
     }
-    
+
 /* Ocultar instalação quando o BID estiver aberto como aplicativo */
 @media (display-mode: standalone) {
   .install-app-banner {
@@ -16782,137 +16782,191 @@ body+=`<tr>
 </div>
   </div>
   
-   <div class="sheet-page sheet-page-two">
-<div class="sheet-page-title">${esc(comp?.name||db.competition||'COMPETIÇÃO')} — CONTROLE DA PARTIDA</div>
+ <div class="sheet-page sheet-page-two">
+  <style>
+    #matchSheet .sheet-page-two .control-title,
+    #matchSheet .sheet-page-two .control-head,
+    #matchSheet .sheet-page-two .ref-head,
+    #matchSheet .sheet-page-two .report-head {
+      background:#efc64b!important;
+      color:#171717!important;
+      border:1px solid #333!important;
+      text-align:center!important;
+      font-family:Georgia,serif!important;
+      font-weight:bold!important;
+    }
 
-<div class="sheet-personnel-grid">
-  ${[
-    {team:home,label:'MANDANTE'},
-    {team:away,label:'VISITANTE'}
-  ].map(({team,label})=>{
-    const roles=[
-  {key:'treinador',label:'TREINADOR'},
-  {key:'auxiliar',label:'AUXILIAR'},
-  {key:'massagista',label:'MASSAGISTA'},
-  {key:'diretor',label:'DIRETOR'},
-  {key:'diretor',label:'2º DIRETOR',second:true},
-  {key:'musa',label:'MUSA'}
-];
+    #matchSheet .sheet-page-two .control-title {
+      padding:2mm!important;
+      font-size:10px!important;
+      margin-bottom:3mm!important;
+    }
 
-    const people=team?.players||[];
+    #matchSheet .sheet-page-two .control-grid {
+      display:flex!important;
+      flex-direction:column!important;
+      gap:2mm!important;
+    }
 
-    const normalizeRole = p => {
-  const role = String(
-    p?.role || p?.funcao || p?.function || p?.cargo || p?.position || ''
-  ).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-   .toLowerCase().trim();
+    #matchSheet .sheet-page-two .control-box,
+    #matchSheet .sheet-page-two .referee,
+    #matchSheet .sheet-page-two .report {
+      border:1px solid #444!important;
+      background:#fff!important;
+    }
 
-  if (role.includes('diretor') || role.includes('dirigente') ||
-      role.includes('presidente') || role.includes('representante')) {
-    return 'diretor';
-  }
-  if (role.includes('treinador') || role.includes('tecnico')) return 'treinador';
-  if (role.includes('auxiliar')) return 'auxiliar';
-  if (role.includes('massagista')) return 'massagista';
-  if (role.includes('musa')) return 'musa';
+    #matchSheet .sheet-page-two .control-head {
+      padding:1.4mm!important;
+      font-size:8pt!important;
+    }
 
-  return role;
-};
+    #matchSheet .sheet-page-two .event-teams {
+      display:grid!important;
+      grid-template-columns:1fr 1fr!important;
+    }
 
-    return `<section>
-      <h3>EQUIPE PESSOAL — ${label}</h3>
-      ${roles.map(r=>{
-        const matching=people.filter(p=>normalizeRole(p)===r.key);
-const person=r.second?matching[1]:matching[0];
-        const photo=person?.photo||person?.foto_url||person?.photoUrl||person?.foto||'';
-        const name=person?(person.name||person.nome||''):'';
+    #matchSheet .sheet-page-two .event-team:first-child {
+      border-right:1px solid #777!important;
+    }
 
-        return `<div class="sheet-director-line">
-          ${photo
-            ? `<img class="sheet-director-photo" src="${esc(photo)}" alt="">`
-            : `<span class="sheet-director-photo sheet-director-photo-empty"></span>`
-          }
-          <span class="sheet-director-name">${esc(name)}</span>
-          <span class="sheet-director-function">${r.label}</span>
-        </div>`;
-      }).join('')}
-    </section>`;
-  }).join('')}
-</div>
+    #matchSheet .sheet-page-two .event-team-title {
+      text-align:center!important;
+      font-size:7pt!important;
+      font-weight:bold!important;
+      padding:1mm!important;
+      background:#f5f5f5!important;
+      border-bottom:1px solid #aaa!important;
+    }
 
-<div class="sheet-event-grid">
-  <section>
-    <h3>GOLS — MANDANTE</h3>
-    ${Array.from({length:5},(_,i)=>`<div class="event-pair"><span><b>${i+1}.</b> Nº camisa: ____ Min.: ____</span><span><b>${i+6}.</b> Nº camisa: ____ Min.: ____</span></div>`).join('')}
-  </section>
-  <section>
-    <h3>GOLS — VISITANTE</h3>
-    ${Array.from({length:5},(_,i)=>`<div class="event-pair"><span><b>${i+1}.</b> Nº camisa: ____ Min.: ____</span><span><b>${i+6}.</b> Nº camisa: ____ Min.: ____</span></div>`).join('')}
-  </section>
-  <section>
-    <h3>CARTÕES AMARELOS — MANDANTE</h3>
-    ${Array.from({length:5},(_,i)=>`<div class="event-pair"><span><b>${i+1}.</b> Nº camisa: ____ Min.: ____</span><span><b>${i+6}.</b> Nº camisa: ____ Min.: ____</span></div>`).join('')}
-  </section>
-  <section>
-    <h3>CARTÕES AMARELOS — VISITANTE</h3>
-    ${Array.from({length:5},(_,i)=>`<div class="event-pair"><span><b>${i+1}.</b> Nº camisa: ____ Min.: ____</span><span><b>${i+6}.</b> Nº camisa: ____ Min.: ____</span></div>`).join('')}
-  </section>
-  <section>
-    <h3>CARTÕES VERMELHOS — MANDANTE</h3>
-    ${Array.from({length:5},(_,i)=>`<div class="event-pair"><span><b>${i+1}.</b> Nº camisa: ____ Min.: ____</span><span><b>${i+6}.</b> Nº camisa: ____ Min.: ____</span></div>`).join('')}
-  </section>
-  <section>
-    <h3>CARTÕES VERMELHOS — VISITANTE</h3>
-    ${Array.from({length:5},(_,i)=>`<div class="event-pair"><span><b>${i+1}.</b> Nº camisa: ____ Min.: ____</span><span><b>${i+6}.</b> Nº camisa: ____ Min.: ____</span></div>`).join('')}
-  </section>
-</div>
-  <div class="sheet-substitution-grid">
-  <section>
-    <h3>SUBSTITUIÇÕES — MANDANTE</h3>
-    ${Array.from({length:3},(_,i)=>`
-      <div class="event-line">
-        <b>${i+1}.</b> Sai nº: ____ Entra nº: ____ Min.: ____
-      </div>
+    #matchSheet .sheet-page-two .entry-grid {
+      display:grid!important;
+      grid-template-columns:1fr 1fr!important;
+      grid-template-rows:repeat(5,7mm)!important;
+      grid-auto-flow:column!important;
+    }
+
+    #matchSheet .sheet-page-two .entry {
+      height:7mm!important;
+      border-bottom:1px solid #aaa!important;
+      padding:1.6mm 1.2mm!important;
+      font:500 7pt Arial,sans-serif!important;
+      white-space:nowrap!important;
+    }
+
+    #matchSheet .sheet-page-two .entry:nth-child(-n+5) {
+      border-right:1px solid #bbb!important;
+    }
+
+    #matchSheet .sheet-page-two .referee {
+      margin-top:3mm!important;
+    }
+
+    #matchSheet .sheet-page-two .ref-head,
+    #matchSheet .sheet-page-two .report-head {
+      padding:2mm!important;
+      font-size:9px!important;
+    }
+
+    #matchSheet .sheet-page-two .ref-row {
+      display:grid!important;
+      grid-template-columns:1.1fr 1.5fr .38fr!important;
+      min-height:5mm!important;
+      border-bottom:1px solid #bbb!important;
+    }
+
+    #matchSheet .sheet-page-two .ref-row div {
+      padding:.6mm 1.2mm!important;
+      font-size:8px!important;
+      border-right:1px solid #bbb!important;
+    }
+
+    #matchSheet .sheet-page-two .report {
+      margin-top:2mm!important;
+      min-height:65mm!important;
+      display:flex!important;
+      flex-direction:column!important;
+      flex:1!important;
+    }
+
+    #matchSheet .sheet-page-two .report-lines {
+      flex:1!important;
+      display:flex!important;
+      flex-direction:column!important;
+    }
+
+    #matchSheet .sheet-page-two .report-line {
+      height:5.2mm!important;
+      min-height:5.2mm!important;
+      border-bottom:1px solid #aaa!important;
+      flex:1!important;
+    }
+
+    #matchSheet .sheet-page-two .sheet-page-footer {
+      margin-top:auto!important;
+      padding-top:3mm!important;
+      text-align:center!important;
+      font-size:7px!important;
+      line-height:1.5!important;
+      border-top:1px solid #b58a18!important;
+    }
+  </style>
+
+  <div class="control-title">
+    ${esc(comp?.name||db.competition||'COMPETIÇÃO')} — CONTROLE DA PARTIDA
+  </div>
+
+  <div class="control-grid">
+    ${[
+      {title:'GOLS',id:'goals'},
+      {title:'CARTÕES AMARELOS',id:'yellow'},
+      {title:'CARTÕES VERMELHOS',id:'red'},
+      {title:'SUBSTITUIÇÕES',id:'subs'}
+    ].map(item=>`
+      <section class="control-box">
+        <div class="control-head">${item.title}</div>
+        <div class="event-teams">
+          ${['MANDANTE','VISITANTE'].map(team=>`
+            <div class="event-team">
+              <div class="event-team-title">${team}</div>
+              <div class="entry-grid">
+                ${Array.from({length:10},(_,i)=>`
+                  <div class="entry">
+                    ${i+1}. Nº CAMISA: ____ &nbsp; MIN.: ____
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
     `).join('')}
-  </section>
-  <section>
-    <h3>SUBSTITUIÇÕES — VISITANTE</h3>
-    ${Array.from({length:3},(_,i)=>`
-      <div class="event-line">
-        <b>${i+1}.</b> Sai nº: ____ Entra nº: ____ Min.: ____
-      </div>
+  </div>
+
+  <div class="referee">
+    <div class="ref-head">ARBITRAGEM — IDENTIFICAÇÃO E ASSINATURAS</div>
+    <div class="ref-row" style="background:#f7f7f7;font-weight:bold">
+      <div>FUNÇÃO</div><div>NOME</div><div>ASSINATURA</div>
+    </div>
+    ${['ÁRBITRO PRINCIPAL','ASSISTENTE 1','ASSISTENTE 2','QUARTO ÁRBITRO','REPRESENTANTE'].map(role=>`
+      <div class="ref-row"><div>${role}</div><div></div><div></div></div>
     `).join('')}
-  </section>
-</div>
+  </div>
 
-<!-- ARBITRAGEM E ASSINATURAS -->
-<div class="sheet-referee-grid">
-  <h3>ARBITRAGEM — IDENTIFICAÇÃO E ASSINATURAS</h3>
-  <div>Árbitro principal: __________________________________ Assinatura: __________________</div>
-  <div>Assistente 1: ______________________________________ Assinatura: __________________</div>
-  <div>Assistente 2: ______________________________________ Assinatura: __________________</div>
-  <div>Quarto árbitro: ____________________________________ Assinatura: __________________</div>
-</div>
+  <div class="report">
+    <div class="report-head">RELATÓRIO DO ÁRBITRO</div>
+    <div class="report-lines">
+      ${Array.from({length:12},()=>'<div class="report-line"></div>').join('')}
+    </div>
+  </div>
 
-<!-- RELATÓRIO DO ÁRBITRO -->
-<div class="sheet-report">
-  <h3>RELATÓRIO DO ÁRBITRO — OCORRÊNCIAS DA PARTIDA</h3>
-  ${Array.from({length:22},()=>'<div class="report-line"></div>').join('')}
-</div>
-
-<!-- ASSINATURAS FINAIS -->
-<div class="sheet-sign-row">
-  <span>Árbitro principal: __________________________________________________________________________</span>
-</div>
-
-<div class="sheet-page-footer">
-  <strong>BID FUTEBOL AMADOR - TVFP SPORTS</strong>
-  <span>Erivando Farias | WhatsApp: (88) 99662-3259</span>
-  <span>https://bidgeralfutebolamador.vercel.app/</span>
-</div>
-</div>
+  <div class="sheet-page-footer">
+    <strong>BID FUTEBOL AMADOR - TVFP SPORTS</strong>
+    <span>ERIVANDO FARIAS | WHATSAPP: (88) 99662-3259</span>
+    <span>BID GERAL FUTEBOL AMADOR • TVFP ESPORTES | bidgeralfutebolamador.vercel.app</span>
+  </div>
 </div>
 </div>`;
+
 out.querySelector('.sheet-personnel-grid')?.remove();
  }$('loadSheet')?.addEventListener('click',buildMatchSheet);
  $('sheetMatch')?.addEventListener('change',buildMatchSheet);
