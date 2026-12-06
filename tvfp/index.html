@@ -6218,6 +6218,177 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   </div>
 </details>
 <!-- FIM DO MONITOR YOUTUBE -->
+    
+<script>
+(function () {
+  const painel = document.getElementById('tvfpMonitorYoutube');
+  if (!painel || painel.dataset.monitorIniciado === 'sim') return;
+
+  painel.dataset.monitorIniciado = 'sim';
+
+  const canal = document.getElementById('tvfpYoutubeCanal');
+  const status = document.getElementById('tvfpYoutubeStatus');
+  const assistindo = document.getElementById('tvfpYoutubeAssistindo');
+  const visualizacoes = document.getElementById('tvfpYoutubeVisualizacoes');
+  const curtidas = document.getElementById('tvfpYoutubeCurtidas');
+  const comentarios = document.getElementById('tvfpYoutubeComentarios');
+  const chat = document.getElementById('tvfpYoutubeChat');
+
+  let temporizador = null;
+  let paginaSeguinte = '';
+  let mensagensVistas = new Set();
+  let totalMensagens = 0;
+  let consultando = false;
+
+  function pararMonitor() {
+    if (temporizador) {
+      clearTimeout(temporizador);
+      temporizador = null;
+    }
+  }
+
+  function mostrarMensagem(mensagem) {
+    if (!mensagem.id || mensagensVistas.has(mensagem.id)) return;
+
+    mensagensVistas.add(mensagem.id);
+    totalMensagens++;
+
+    const item = document.createElement('div');
+    item.style.cssText =
+      'display:flex;gap:9px;padding:10px 0;border-bottom:1px solid #333;align-items:flex-start;';
+
+    if (mensagem.foto) {
+      const foto = document.createElement('img');
+      foto.src = mensagem.foto;
+      foto.alt = '';
+      foto.style.cssText =
+        'width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;';
+      foto.onerror = function () {
+        this.style.display = 'none';
+      };
+      item.appendChild(foto);
+    }
+
+    const conteudo = document.createElement('div');
+    conteudo.style.cssText = 'min-width:0;';
+
+    const autor = document.createElement('strong');
+    autor.textContent = mensagem.autor || 'Usuário';
+    autor.style.cssText = 'display:block;color:#d7b96c;font-size:12px;';
+
+    const texto = document.createElement('div');
+    texto.textContent = mensagem.mensagem || '';
+    texto.style.cssText =
+      'color:#fff;font-size:13px;overflow-wrap:anywhere;margin-top:3px;';
+
+    conteudo.appendChild(autor);
+    conteudo.appendChild(texto);
+    item.appendChild(conteudo);
+    chat.appendChild(item);
+
+    comentarios.textContent = totalMensagens.toLocaleString('pt-BR');
+
+    while (chat.children.length > 100) {
+      chat.removeChild(chat.firstChild);
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  async function atualizarMonitor() {
+    if (!painel.open || consultando) return;
+
+    consultando = true;
+
+    try {
+      let endereco = '/api/teste-cbf?acao=monitor-youtube';
+
+      if (paginaSeguinte) {
+        endereco += '&pageToken=' + encodeURIComponent(paginaSeguinte);
+      }
+
+      const resposta = await fetch(endereco, {
+        cache: 'no-store'
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok || !dados.sucesso) {
+        throw new Error(dados.erro || 'Falha ao consultar o YouTube.');
+      }
+
+      canal.textContent = dados.canal || 'TVFP SPORTS';
+
+      if (!dados.ao_vivo) {
+        status.textContent = 'NENHUMA TRANSMISSÃO AO VIVO';
+        status.style.color = '#ffb74d';
+        assistindo.textContent = '--';
+        visualizacoes.textContent = '--';
+        curtidas.textContent = '--';
+        paginaSeguinte = '';
+        temporizador = setTimeout(atualizarMonitor, 15000);
+        return;
+      }
+
+      status.textContent = '● TRANSMISSÃO AO VIVO';
+      status.style.color = '#4ade80';
+
+      const dadosLive = dados.transmissao || {};
+
+      assistindo.textContent =
+        dadosLive.espectadores == null
+          ? '--'
+          : Number(dadosLive.espectadores).toLocaleString('pt-BR');
+
+      visualizacoes.textContent =
+        dadosLive.visualizacoes == null
+          ? '--'
+          : Number(dadosLive.visualizacoes).toLocaleString('pt-BR');
+
+      curtidas.textContent =
+        dadosLive.curtidas == null
+          ? '--'
+          : Number(dadosLive.curtidas).toLocaleString('pt-BR');
+
+      if (dados.chat?.disponivel) {
+        (dados.chat.mensagens || []).forEach(mostrarMensagem);
+        paginaSeguinte = dados.chat.proximo_page_token || '';
+        status.textContent = '● AO VIVO — CHAT CONECTADO';
+      } else {
+        status.textContent = '● AO VIVO — CHAT INDISPONÍVEL';
+      }
+
+      const intervalo = Number(dados.chat?.intervalo_consulta_ms) || 5000;
+
+      // Aguarda pelo menos 5 segundos para evitar consultas excessivas.
+      temporizador = setTimeout(
+        atualizarMonitor,
+        Math.max(5000, intervalo)
+      );
+
+    } catch (erro) {
+      console.error('Monitor YouTube:', erro);
+      status.textContent = 'ERRO NA CONEXÃO — TENTANDO NOVAMENTE';
+      status.style.color = '#ff7777';
+      temporizador = setTimeout(atualizarMonitor, 15000);
+
+    } finally {
+      consultando = false;
+    }
+  }
+
+  painel.addEventListener('toggle', function () {
+    if (painel.open) {
+      if (!temporizador) atualizarMonitor();
+    } else {
+      pararMonitor();
+    }
+  });
+
+  if (painel.open) atualizarMonitor();
+})();
+</script>
+
 <!-- FIM MÓDULO DE GOLS TVFP -->
 <style>
 /* ===== ESTÚDIO DE SUBSTITUIÇÕES TVFP ===== */
