@@ -16905,7 +16905,12 @@ body+=`<tr>
     }
 
     #matchSheet .sheet-page-two .control-grid {
-      gap:1.5mm!important;
+      gap:0!important;
+    }
+
+    #matchSheet .sheet-page-two .control-box {
+      margin:0!important;
+      border-radius:0!important;
     }
 
     #matchSheet .sheet-page-two .control-box {
@@ -16913,9 +16918,9 @@ body+=`<tr>
     }
 
     #matchSheet .sheet-page-two .report {
-      min-height:48mm!important;
+      min-height:75mm!important;
       height:auto!important;
-      flex:1 0 48mm!important;
+      flex:1 0 75mm!important;
       display:flex!important;
       flex-direction:column!important;
     }
@@ -23604,28 +23609,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* RODAPÉ IGUAL NAS DUAS FOLHAS */
-  #matchSheet .sheet-page::after {
-    content: "BID GERAL FUTEBOL AMADOR • TVFP ESPORTES  |  WHATSAPP: (88) 99662-3259  |  bidgeralfutebolamador.vercel.app";
-    position: absolute !important;
-    left: 5mm !important;
-    right: 5mm !important;
-    bottom: 3mm !important;
-    height: 5mm !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-top: 0.3mm solid #d6ad36 !important;
-    border-bottom: 0.3mm solid #d6ad36 !important;
-    color: #222 !important;
-    background: #fff !important;
-    font-family: Arial, sans-serif !important;
-    font-size: 5pt !important;
-    font-weight: 700 !important;
-    text-align: center !important;
-    white-space: nowrap !important;
-  }
-
-  button,
+    button,
   .actions {
     display: none !important;
   }
