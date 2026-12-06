@@ -16686,6 +16686,7 @@ function getSheetPlayerStats(player, team){
     { key: 'massagista', label: 'MASSAGISTA' },
     { key: 'diretor', label: 'DIRETOR' },
     { key: 'diretor', label: '2º DIRETOR', second: true },
+    { key: 'diretor', label: 'DIRETOR', blank: true },
     { key: 'musa', label: 'MUSA' }
   ];
 
@@ -16718,7 +16719,7 @@ function getSheetPlayerStats(player, team){
       person?.photoUrl || person?.foto || '';
     const name = person?.name || person?.nome || '';
    
-    if (!person) return '';
+    if (!person && !r.blank) return '';
 
     return `<tr class="commission-row">
       <td class="sheet-player-photo">
@@ -17144,15 +17145,14 @@ body+=`<tr>
   <div class="report">
     <div class="report-head">RELATÓRIO DO ÁRBITRO</div>
     <div class="report-lines">
-      ${Array.from({length:12},()=>'<div class="report-line"></div>').join('')}
+      ${Array.from({length:13},()=>'<div class="report-line"></div>').join('')}
     </div>
   </div>
 
   <div class="sheet-page-footer">
-    <strong>BID FUTEBOL AMADOR - TVFP SPORTS</strong>
-    <span>ERIVANDO FARIAS | WHATSAPP: (88) 99662-3259</span>
-    <span>BID GERAL FUTEBOL AMADOR • TVFP ESPORTES | bidgeralfutebolamador.vercel.app</span>
-  </div>
+  <span>ERIVANDO FARIAS | WHATSAPP: (88) 99662-3259</span>
+  <span class="footer-endereco">https://bidgeralfutebolamador.vercel.app</span>
+</div>
 </div>
 </div>`;
 
@@ -17339,7 +17339,7 @@ min-height: 4.5mm !important;
   padding: 0.5mm !important;
   gap: 1mm !important;
 }
-  
+
 /* REDUZIR ESCUDOS DOS CABEÇALHOS */
 #matchSheet .sheet-page-one .sheet-team-logo {
   width: 6mm !important;
@@ -17434,6 +17434,11 @@ min-height: 4.5mm !important;
     font-size: 8pt !important;
     line-height: 1.2 !important;
   }
+
+#matchSheet .sheet-page-footer .footer-endereco {
+  font-size: 5pt !important;
+  line-height: 1 !important;
+}
 
   #matchSheet .sheet-page-footer img {
     max-height: 8mm !important;
