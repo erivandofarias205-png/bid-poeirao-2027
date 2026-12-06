@@ -16673,6 +16673,56 @@ function getSheetPlayerStats(player, team){
   const staffNames=(team,keys)=>{for(const k of keys){const v=team?.[k];if(typeof v==='string'&&v.trim())return esc(v);if(Array.isArray(v)&&v.length)return esc(v.map(x=>typeof x==='string'?x:(x.name||x.nome||'')).filter(Boolean).join(', '));}
     if(keys.some(k=>['director','dirigente','president','presidente','representative'].includes(k))){const ds=(team?.players||[]).filter(p=>{const r=String(p?.role||p?.funcao||p?.function||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();return r.includes('diretor')||r.includes('dirigente')||r.includes('representante')||r.includes('presidente');}).map(p=>p.name||p.nome).filter(Boolean);if(ds.length)return esc(ds.join(', '));}
     return '________________________________';};
+  const commissionRows = team => {
+  const roles = [
+    { key: 'treinador', label: 'TREINADOR' },
+    { key: 'auxiliar', label: 'AUXILIAR' },
+    { key: 'massagista', label: 'MASSAGISTA' },
+    { key: 'diretor', label: 'DIRETOR' },
+    { key: 'diretor', label: '2º DIRETOR', second: true },
+    { key: 'musa', label: 'MUSA' }
+  ];
+
+  const normalizeRole = p => {
+    const role = String(
+      p?.role || p?.funcao || p?.function || p?.cargo || p?.position || ''
+    ).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+     .toLowerCase().trim();
+
+    if (role.includes('diretor') || role.includes('dirigente') ||
+        role.includes('presidente') || role.includes('representante')) return 'diretor';
+    if (role.includes('treinador') || role.includes('tecnico')) return 'treinador';
+    if (role.includes('auxiliar')) return 'auxiliar';
+    if (role.includes('massagista')) return 'massagista';
+    if (role.includes('musa')) return 'musa';
+
+    return role;
+  };
+
+  return `<tr class="commission-divider">
+  <td colspan="4" style="text-align:center!important;background:#e5e5e5!important;color:#111!important;font-weight:bold!important;font-size:9px!important;padding:3px!important">
+    COMISSÃO TÉCNICA
+  </td>
+</tr>` + roles.map(r => {
+    const matching = (team?.players || []).filter(
+      p => normalizeRole(p) === r.key
+    );
+    const person = r.second ? matching[1] : matching[0];
+    const photo = person?.photo || person?.foto_url ||
+      person?.photoUrl || person?.foto || '';
+    const name = person?.name || person?.nome || '';
+
+    return `<tr class="commission-row">
+      <td class="sheet-player-photo">
+        ${photo ? `<img src="${esc(photo)}" alt="">` : ''}
+      </td>
+      <td colspan="3" class="player-name">
+        ${esc(name)}
+        <span class="commission-function">${r.label}</span>
+      </td>
+    </tr>`;
+  }).join('');
+};
   const roster=(team,side,fallback)=>{
     const roleText=p=>[p?.role,p?.funcao,p?.function,p?.tipo,p?.tipoCadastro,p?.categoria,p?.position,p?.cargo,p?.perfil].filter(Boolean).join(' ').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
     const isMusa=p=>{const r=roleText(p);const bid=String(p?.id||p?.bid||p?.bidNumber||p?.numero_bid||'').replace(/[^0-9]/g,'');return r.includes('musa')||bid==='23'||bid==='023'||bid==='0023';};
@@ -16710,7 +16760,7 @@ body+=`<tr>
   </td>
   <td class="bid-cell">${p?esc(p.id||p.bid||p.bidNumber||''):''}</td>
 </tr>`;
-    }return `<section class="sheet-team"><h3>${teamLogo(team)?`<img class="sheet-team-logo" src="${teamLogo(team)}" alt="">`:''}<span>${esc(teamName(team,fallback))} — ${side==='home'?'MANDANTE':'VISITANTE'}</span></h3><table><thead><tr><th>Nº</th><th>FOTO</th><th>NOME DO ATLETA</th><th>BID</th></tr></thead><tbody>${body}</tbody></table><div class="sheet-staff"><div class="sheet-captain-line"><b>CAPITÃO:</b> __________________________ &nbsp; <b>Nº:</b> _______</div></div></section>`;
+    }return `<section class="sheet-team"><h3>${teamLogo(team)?`<img class="sheet-team-logo" src="${teamLogo(team)}" alt="">`:''}<span>${esc(teamName(team,fallback))} — ${side==='home'?'MANDANTE':'VISITANTE'}</span></h3><table><thead><tr><th>Nº</th><th>FOTO</th><th>NOME DO ATLETA</th><th>BID</th></tr></thead><tbody>${body}${commissionRows(team)}</tbody></table><div class="sheet-staff"><div class="sheet-captain-line"><b>CAPITÃO:</b> __________________________ &nbsp; <b>Nº:</b> _______</div></div></section>`;
   };
   const safeDate=dateBR(m.date);
   out.innerHTML=`<div class="official-sheet">
@@ -16859,15 +16909,7 @@ const person=r.second?matching[1]:matching[0];
 </div>
 </div>
 </div>`;
-// MOVE A COMISSÃO TÉCNICA PARA A PRIMEIRA FOLHA
-const primeiraFolha = out.querySelector('.sheet-page-one');
-const comissaoTecnica = out.querySelector('.sheet-personnel-grid');
-const rodapePrimeira = primeiraFolha?.querySelector('.sheet-page-footer');
-
-if (primeiraFolha && comissaoTecnica && rodapePrimeira) {
-  primeiraFolha.insertBefore(comissaoTecnica, rodapePrimeira);
-}
-
+out.querySelector('.sheet-personnel-grid')?.remove();
  }$('loadSheet')?.addEventListener('click',buildMatchSheet);
  $('sheetMatch')?.addEventListener('change',buildMatchSheet);
   $('sheetCompetition')?.addEventListener('change',()=>{
@@ -19993,6 +20035,38 @@ if (gameView) {
 .official-sheet th:last-child,.official-sheet td:last-child{width:14mm!important}
 .sheet-player-photo{text-align:center}
 .sheet-player-photo img,.sheet-photo-empty{width:7mm;height:7mm;object-fit:cover;display:inline-block;border:1px solid #999;background:#f5f5f5}
+#matchSheet .commission-divider td{
+  background:#efc64b!important;
+  color:#171717!important;
+  text-align:center!important;
+  font-family:Georgia,serif!important;
+  font-weight:bold!important;
+  font-size:6.5pt!important;
+  padding:1mm!important;
+  border-top:1px solid #333!important;
+  border-bottom:1px solid #333!important;
+  height:4mm!important;
+}
+
+#matchSheet .commission-row td{
+  height:4.2mm!important;
+  padding:.3mm!important;
+  font-size:6.5pt!important;
+  background:#fff!important;
+  color:#111!important;
+}
+
+#matchSheet .commission-row .sheet-player-photo img{
+  width:3.2mm!important;
+  height:3.2mm!important;
+}
+
+#matchSheet .commission-function{
+  float:right;
+  font-size:5.5pt!important;
+  font-weight:bold!important;
+  color:#555!important;
+}
 .sheet-staff,.sheet-subs{padding:2mm!important;line-height:1.65!important;border:1px solid #555;font-size:7pt}
 .sheet-subs{border-top:0}
 .sheet-sign-row{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin-top:3mm;font-size:7pt}
