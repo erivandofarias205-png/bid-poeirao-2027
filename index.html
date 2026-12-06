@@ -4107,7 +4107,7 @@ function voltarAoBIDPublico() {
 </div>
 <div class="panel" id="cardControlPanel"><div class="ph"><h3>CONTROLE DE CARTÕES</h3><span class="pill">Amarelos e vermelhos por atleta</span></div><div class="pad"><div class="front-grid"><div class="box"><h4>🟨 Cartões amarelos</h4><div class="scorers" id="yellowCardsList"><div class="empty">Nenhum cartão amarelo registrado.</div></div></div><div class="box"><h4>🟥 Cartões vermelhos</h4><div class="scorers" id="redCardsList"><div class="empty">Nenhum cartão vermelho registrado.</div></div></div></div><p class="small muted">Os totais são exibidos a partir dos cartões registrados nas fichas dos atletas.</p></div></div>
 <div class="panel" id="teamPanel"><div class="ph"><h3>EQUIPES DA COMPETIÇÃO POEIRÃO</h3><span class="pill">Clique para abrir</span></div><div class="teams" id="teamList"></div></div>
-<div class="panel" id="rosterPanel"><div class="ph"><h3 id="rosterTitle">Boletim da equipe</h3><span class="pill" id="rosterDataStatus">Dados do Supabase</span></div><div class="search"><input id="q" placeholder="Buscar atleta ou número BID"/><select id="filter"><option value="">Todas as situações</option><option value="free">Pode transferir</option><option value="played">Já atuou</option></select></div><div class="tablewrap"><table><thead><tr><th>Foto</th><th>Nº BID</th><th>Atleta</th><th>Nascimento</th><th>Naturalidade / Cidade</th><th>CPF mascarado</th><th>Atuou?</th><th>Transferência</th><th>🟨</th><th>🟥</th><th>Gols</th><th>Ficha</th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty hidden" id="noRows">Nenhum atleta encontrado.</div></div>
+<div class="panel" id="rosterPanel"><div class="ph"><h3 id="rosterTitle">Boletim da equipe</h3><span class="pill" id="rosterDataStatus">Dados do Supabase</span></div><div class="search"><input id="q" placeholder="Buscar atleta ou número BID"/><select id="filter"><option value="">Todas as situações</option><option value="free">Pode transferir</option><option value="played">Já atuou</option></select></div><div class="tablewrap"><table><thead><tr><th>FT</th><th>Nº BID</th><th>Atleta</th><th>Nascimento</th><th>Naturalidade / Cidade</th><th>CPF mascarado</th><th>Atuou?</th><th>Transferência</th><th>🟨</th><th>🟥</th><th>Gols</th><th>Ficha</th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty hidden" id="noRows">Nenhum atleta encontrado.</div></div>
 </section>
 <section class="hidden" id="classificationView"></section>
 <section class="hidden" id="teamsView"></section>
@@ -16765,7 +16765,7 @@ body+=`<tr>
   </td>
   <td class="bid-cell">${p?esc(p.id||p.bid||p.bidNumber||''):''}</td>
 </tr>`;
-    }return `<section class="sheet-team"><h3>${teamLogo(team)?`<img class="sheet-team-logo" src="${teamLogo(team)}" alt="">`:''}<span>${esc(teamName(team,fallback))} — ${side==='home'?'MANDANTE':'VISITANTE'}</span></h3><table><thead><tr><th>Nº</th><th>FOTO</th><th>NOME DO ATLETA</th><th>BID</th></tr></thead><tbody>${body}${commissionRows(team)}</tbody></table><div class="sheet-staff"><div class="sheet-captain-line"><b>CAPITÃO:</b> __________________________ &nbsp; <b>Nº:</b> _______</div></div></section>`;
+    }return `<section class="sheet-team"><h3>${teamLogo(team)?`<img class="sheet-team-logo" src="${teamLogo(team)}" alt="">`:''}<span>${esc(teamName(team,fallback))} — ${side==='home'?'MANDANTE':'VISITANTE'}</span></h3><table><thead><tr><th>Nº</th><th>FT</th><th>NOME DO ATLETA</th><th>BID</th></tr></thead><tbody>${body}${commissionRows(team)}</tbody></table><div class="sheet-staff"><div class="sheet-captain-line"><b>CAPITÃO:</b> __________________________ &nbsp; <b>Nº:</b> _______</div></div></section>`;
   };
   const safeDate=dateBR(m.date);
   out.innerHTML=`<div class="official-sheet">
@@ -17194,9 +17194,9 @@ out.querySelector('.sheet-personnel-grid')?.remove();
       ${estilos}
 
       <style>
-  @page {
+    @page {
     size: A4 portrait;
-    margin: 8mm;
+    margin: 0;
   }
 
   * {
@@ -17207,14 +17207,14 @@ out.querySelector('.sheet-personnel-grid')?.remove();
   html, body {
     margin: 0 !important;
     padding: 0 !important;
-    width: 100% !important;
+    width: 210mm !important;
     background: #fff !important;
   }
 
   #matchSheet,
   #matchSheet .official-sheet {
     display: block !important;
-    width: 194mm !important;
+    width: 210mm !important;
     margin: 0 !important;
     padding: 0 !important;
   }
@@ -17222,10 +17222,11 @@ out.querySelector('.sheet-personnel-grid')?.remove();
   #matchSheet .sheet-page {
     position: relative !important;
     display: block !important;
-    width: 194mm !important;
-    height: 281mm !important;
-    min-height: 281mm !important;
-    max-height: 281mm !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
     margin: 0 !important;
     padding: 3mm 3mm 23mm !important;
     overflow: hidden !important;
@@ -27686,14 +27687,14 @@ max-height: 2.7mm !important;
   }
 
   #matchSheet .sheet-page-one .sheet-team th:nth-child(1),
-  #matchSheet .sheet-page-one .sheet-team td.shirt-cell {
-    width: 6mm !important;
-  }
+#matchSheet .sheet-page-one .sheet-team td.shirt-cell {
+  width: 4mm !important;
+}
 
   #matchSheet .sheet-page-one .sheet-team th:nth-child(2),
-  #matchSheet .sheet-page-one .sheet-team td.sheet-player-photo {
-    width: 6mm !important;
-  }
+#matchSheet .sheet-page-one .sheet-team td.sheet-player-photo {
+  width: 3mm !important;
+}
 
   #matchSheet .sheet-page-one .sheet-team th:nth-child(4),
   #matchSheet .sheet-page-one .sheet-team td.bid-cell {
