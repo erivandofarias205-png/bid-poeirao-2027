@@ -11644,10 +11644,10 @@ document
       this.classList.add('tvfp-modelo-ativo');
 
 const modeloEscolhido = this.dataset.modelo;
-const previa = document.getElementById('tvfpPlacarPreviewVisual');
+const arte = document.getElementById('tvfpArtePlacarOBS');
 
-if (previa) {
-  previa.dataset.modelo = modeloEscolhido;
+if (arte) {
+  arte.dataset.modelo = modeloEscolhido;
 }
 
 const nome = this.querySelector('strong').textContent;
@@ -11680,6 +11680,65 @@ const nome = this.querySelector('strong').textContent;
 })();
 </script>
 <script>
+
+// APLICAR IDENTIDADE VISUAL DO CAMPEONATO NA ARTE OBS
+(function () {
+  const galeria = document.getElementById('tvfpGaleriaModelos');
+  const arte = document.getElementById('tvfpArtePlacarOBS');
+
+  if (!galeria || !arte) return;
+
+  const estilos = {
+    brasileirao: ['#087b43', '#d8b85c'],
+    'copa-brasil': ['#164b9a', '#42a5f5'],
+    'serie-b': ['#222222', '#d8b85c'],
+    'serie-c': ['#a52b20', '#ffb5a8'],
+    cearense: ['#17633b', '#e5c36b'],
+    paulista: ['#292929', '#eeeeee'],
+    carioca: ['#a51e2b', '#ffffff'],
+    libertadores: ['#183d82', '#e5c36b'],
+    sulamericana: ['#b65b18', '#ffd18b'],
+    argentina: ['#2875a9', '#ffffff'],
+    champions: ['#25245c', '#a99aff'],
+    premier: ['#552080', '#e5a6ff'],
+    laliga: ['#9e2929', '#ffd0a0'],
+    seriea: ['#174b91', '#80c7ff'],
+    bundesliga: ['#b51e27', '#ffffff'],
+    ligue1: ['#172c58', '#9cc8ff'],
+    'copa-mundo': ['#14744d', '#e5c36b'],
+    euro: ['#183e80', '#ffffff'],
+    'tvfp-premium': ['#171717', '#e5c36b'],
+    'tvfp-gold': ['#8b671c', '#ffe08a'],
+    'emissora-personalizada': ['#333333', '#ffffff']
+  };
+
+  function aplicar(modelo) {
+    const estilo = estilos[modelo];
+    if (!estilo) return;
+
+    const [cor, destaque] = estilo;
+
+    arte.style.background =
+      `linear-gradient(110deg,#080808,${cor},#080808)`;
+
+    arte.style.borderColor = destaque;
+    arte.style.borderLeftColor = destaque;
+
+    arte.querySelectorAll('.tvfp-obs-resultado div span')
+      .forEach(item => item.style.color = destaque);
+
+    arte.querySelector('.tvfp-obs-assinatura')
+      .style.color = destaque;
+
+    arte.dataset.modelo = modelo;
+  }
+
+  galeria.addEventListener('click', function (evento) {
+    const card = evento.target.closest('.tvfp-modelo-card');
+    if (card) aplicar(card.dataset.modelo);
+  });
+})();
+
 // SINCRONIZAÇÃO DA PRÉVIA COM O PLACAR TVFP
 (function () {
   const ids = {
