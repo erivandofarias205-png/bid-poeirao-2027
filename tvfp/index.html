@@ -11726,6 +11726,7 @@ aplicarFormatoPlacar();
 (function () {
   const galeria = document.getElementById('tvfpGaleriaModelos');
   const arte = document.getElementById('tvfpArtePlacarOBS');
+  const preview = document.getElementById('tvfpPlacarPreviewVisual');
 
   if (!galeria || !arte) return;
 
@@ -11772,6 +11773,20 @@ aplicarFormatoPlacar();
       .style.color = destaque;
 
     arte.dataset.modelo = modelo;
+    if (preview) {
+  preview.style.background =
+    `linear-gradient(110deg,#080808,${cor},#080808)`;
+
+  preview.style.borderColor = destaque;
+
+  preview.querySelectorAll(
+    '#tvfpPreviewGolCasa, #tvfpPreviewGolVisitante'
+  ).forEach(item => {
+    item.style.color = destaque;
+  });
+
+  preview.dataset.modelo = modelo;
+}
   }
 
   const formatoTransmissao = document.getElementById('tvfpFormatoPlacar');
