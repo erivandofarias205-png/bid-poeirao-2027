@@ -4916,15 +4916,10 @@ display:block;
 </details>
 <!-- FIM PAINEL DE CONEXÃO TVFP -->
 
-     <details id="painelRecolhivelPlacar" class="tvfp-admin-painel" open>
+<details id="painelRecolhivelPlacar" class="tvfp-admin-painel" open>
   <summary>⚽ PLACAR ELETRÔNICO</summary>
 
   <div id="tvfpPlacarEletronico" class="tvfp-admin-conteudo" style="
-    background:#101010;
-    border-radius:0;
-    color:#fff;
-  ">
-    
     background:#101010;
     border:1px solid #b99a50;
     border-radius:16px;
@@ -5320,8 +5315,7 @@ display:block;
     display:none;
   "
 >
-  COMPETIÇÃO
-</span>
+     <span id="tvfpPreviewCompeticao">COMPETIÇÃO</span>
   <span style="
     background:#c71919;
     color:#fff;
@@ -5340,10 +5334,26 @@ display:block;
     ">
 
       <div>
-        <div id="tvfpPreviewNomeCasa"
-          style="font-size:clamp(12px,2vw,24px);font-weight:900">
-          TIME DA CASA
-        </div>
+      <span id="tvfpPreviewExpulsaoCasa" style="
+  display:none;
+  width:12px;
+  height:18px;
+  background:#e00000;
+  border-radius:2px;
+  margin:0 auto 4px;
+"></span>
+<span id="tvfpPreviewExpulsaoVisitante" style="
+  display:none;
+  width:12px;
+  height:18px;
+  background:#e00000;
+  border-radius:2px;
+  margin:0 auto 4px;
+"></span>
+<div id="tvfpPreviewNomeVisitante"
+  style="font-size:clamp(12px,2vw,24px);font-weight:900">
+  TIME VISITANTE
+</div>
         <img
   id="tvfpPreviewEscudoCasa"
   alt="Escudo do time da casa"
@@ -5355,11 +5365,6 @@ display:block;
     display:none;
   "
 >
-<div style="display:flex;justify-content:center;gap:10px;margin:4px 0">
-  <span>🟨 <b id="tvfpPreviewAmarelosCasa">0</b></span>
-  <span>🟥 <b id="tvfpPreviewVermelhosCasa">0</b></span>
-</div>
-
         <div id="tvfpPreviewGolCasa"
           style="font-size:clamp(30px,6vw,58px);font-weight:900;color:#f0cf72">
           0
@@ -5395,11 +5400,6 @@ display:block;
     margin:5px auto;
     display:none;
   "
->
-<div style="display:flex;justify-content:center;gap:10px;margin:4px 0">
-  <span>🟨 <b id="tvfpPreviewAmarelosVisitante">0</b></span>
-  <span>🟥 <b id="tvfpPreviewVermelhosVisitante">0</b></span>
-</div>
 
         <div id="tvfpPreviewGolVisitante"
           style="font-size:clamp(30px,6vw,58px);font-weight:900;color:#f0cf72">
@@ -9696,11 +9696,21 @@ async function carregarListasAdminTVFP() {
   }
 
   if (visorPreview) {
-  visorPreview.textContent = quantidade;
+    visorPreview.textContent = quantidade;
+    visorPreview.parentElement.style.display =
+      quantidade > 0 ? 'inline' : 'none';
+  }
 
-  visorPreview.parentElement.style.display =
-    quantidade > 0 ? 'inline' : 'none';
-}
+  const expulsaoCasa = document.getElementById('tvfpPreviewExpulsaoCasa');
+  const expulsaoVisitante = document.getElementById('tvfpPreviewExpulsaoVisitante');
+
+  if (grupo[0] === 'tvfpVermelhosCasa' && expulsaoCasa) {
+    expulsaoCasa.style.display = quantidade > 0 ? 'block' : 'none';
+  }
+
+  if (grupo[0] === 'tvfpVermelhosVisitante' && expulsaoVisitante) {
+    expulsaoVisitante.style.display = quantidade > 0 ? 'block' : 'none';
+  }
 }
 
     mais.addEventListener('click', function () {
@@ -11119,11 +11129,17 @@ document
     });
 
     const selecionado = document.getElementById('tvfpModeloSelecionado');
-    if (selecionado) {
-      selecionado.textContent =
-        'MODELO SELECIONADO: ' +
-        card.querySelector('strong').textContent;
-    }
+if (selecionado) {
+  const formato = document.getElementById('tvfpFormatoPlacar');
+  const orientacao = formato?.value === 'horizontal'
+    ? 'Horizontal — 1920 × 1080'
+    : 'Vertical — 1080 × 1920';
+
+  selecionado.textContent =
+    'MODELO SELECIONADO: ' +
+    card.querySelector('strong').textContent +
+    ' | FORMATO: ' + orientacao;
+}
   }
 
   galeria.querySelectorAll('.tvfp-modelo-card').forEach(card => {
