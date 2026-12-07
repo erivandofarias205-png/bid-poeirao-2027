@@ -3546,101 +3546,195 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   margin: 0 auto !important;
 }
 
-/* ARTE DE TRANSMISSÃO — TVFP SPORTS */
+
+/* ARTE DE TRANSMISSÃO — MODELO PROFISSIONAL TVFP */
 #tvfpArtePlacarOBS {
   width: 100%;
-  max-width: 850px;
-  min-height: 125px;
+  max-width: 1100px;
+  min-height: 190px;
   margin: 20px auto;
-  padding: 15px 22px;
+  padding: 48px 0 12px;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 1fr 1.2fr 1fr;
+  grid-template-columns: 1fr 1.15fr 1fr;
   align-items: center;
-  gap: 12px;
+  gap: 0;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   color: #fff;
-  text-align: center;
-  background: linear-gradient(110deg, #080808, #242424, #080808);
-  border: 1px solid #c5a653;
-  border-left: 5px solid #d7b96c;
-  border-radius: 12px;
-  box-shadow: 0 8px 25px #0009;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#tvfpArtePlacarOBS::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: 65px;
+  height: 105px;
+  background: linear-gradient(90deg,#087ac0,#0752a0,#087ac0);
 }
 
 .tvfp-obs-equipe {
   min-width: 0;
+  height: 105px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(110deg,#087ac0,#087ac0);
+}
+
+.tvfp-obs-equipe:first-child {
+  padding-left: 5px;
+}
+
+.tvfp-obs-equipe:last-of-type {
+  flex-direction: row-reverse;
+  padding-right: 5px;
 }
 
 .tvfp-obs-equipe img {
-  display: none;
-  width: 52px;
-  height: 52px;
+  display: block;
+  flex: 0 0 100px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 5px #000);
+  background: #07152e;
+  border: 5px solid #111;
+  box-shadow: 0 0 0 3px #d6b65b;
 }
 
 .tvfp-obs-equipe strong {
-  color: #fff;
-  font-size: clamp(10px, 2vw, 15px);
+  color: #050505;
+  font-family: Arial,sans-serif;
+  font-size: clamp(22px,3vw,48px);
   font-weight: 900;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tvfp-obs-resultado {
+  height: 105px;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 0;
+  position: relative;
+  z-index: 3;
+  background: linear-gradient(90deg,#061b49,#102c68,#061b49);
+  clip-path: polygon(15% 0,85% 0,100% 100%,0 100%);
 }
 
 .tvfp-obs-resultado div {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 18px;
 }
 
 .tvfp-obs-resultado div span {
-  color: #f0cf72;
-  font-size: clamp(30px, 5vw, 48px);
-  font-weight: 900;
+  color: #fff;
+  font-size: clamp(42px,5vw,76px);
+  font-weight: 500;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .tvfp-obs-resultado div b {
   color: #fff;
-  font-size: 19px;
+  font-size: clamp(30px,4vw,58px);
+  font-weight: 400;
 }
 
 #tvfpObsRelogio {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 190px;
+  padding: 5px 12px;
   color: #fff;
-  font-size: 17px;
+  background: #061b49;
+  font-size: 32px;
   font-weight: 900;
-  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 #tvfpObsPeriodo {
-  color: #e6c66f;
-  font-size: 10px;
+  position: absolute;
+  top: -27px;
+  right: 12%;
+  color: #fff;
+  font-size: 15px;
   font-weight: 900;
-  letter-spacing: 1px;
 }
 
 .tvfp-obs-assinatura {
-  position: absolute;
-  right: 10px;
-  bottom: 3px;
-  color: #d7b96c;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 2px;
+  display: none;
+}
+
+@media (max-width: 650px) {
+  #tvfpArtePlacarOBS {
+    min-height: 125px;
+    padding-top: 35px;
+  }
+
+  #tvfpArtePlacarOBS::before {
+    top: 48px;
+    height: 75px;
+  }
+
+  .tvfp-obs-equipe {
+    height: 75px;
+    gap: 5px;
+  }
+
+  .tvfp-obs-equipe img {
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
+    border-width: 3px;
+  }
+
+  .tvfp-obs-equipe strong {
+    font-size: clamp(11px,2.5vw,20px);
+  }
+
+  .tvfp-obs-resultado {
+    height: 75px;
+  }
+
+  .tvfp-obs-resultado div {
+    gap: 5px;
+  }
+
+  .tvfp-obs-resultado div span {
+    font-size: 32px;
+  }
+
+  .tvfp-obs-resultado div b {
+    font-size: 22px;
+  }
+
+  #tvfpObsRelogio {
+    min-width: 95px;
+    font-size: 19px;
+  }
+
+  #tvfpObsPeriodo {
+    font-size: 9px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -6035,6 +6129,7 @@ display:block;
       ">CASA</div>
 
       <img id="tvfpPreviewEscudoCasa" alt="Escudo da casa" style="
+      display:none;
         width:clamp(28px,5vw,65px);
         height:clamp(28px,5vw,65px);
         object-fit:contain;
@@ -6078,6 +6173,7 @@ display:block;
       "></span>
 
       <img id="tvfpPreviewEscudoVisitante" alt="Escudo visitante" style="
+      display:none;
         width:clamp(28px,5vw,65px);
         height:clamp(28px,5vw,65px);
         object-fit:contain;
