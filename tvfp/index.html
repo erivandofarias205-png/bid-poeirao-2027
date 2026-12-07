@@ -11662,19 +11662,60 @@ const nome = this.querySelector('strong').textContent;
 
   categoria.addEventListener('change', aplicarFiltro);
 
-  formato.addEventListener('change', function () {
-    const ativo = galeria.querySelector('.tvfp-modelo-ativo');
+  
+function aplicarFormatoPlacar() {
+  const preview = document.getElementById('tvfpPlacarPreviewVisual');
+  if (!preview) return;
 
-    if (ativo) {
-      const nome = ativo.querySelector('strong').textContent;
-      const orientacao = formato.value === 'horizontal'
-        ? 'Horizontal — 1920 × 1080'
-        : 'Vertical — 1080 × 1920';
+  const conteudo = preview.children[1];
+  if (!conteudo) return;
 
-      selecionado.textContent =
-        'MODELO: ' + nome + ' | FORMATO: ' + orientacao;
-    }
-  });
+  if (formato.value === 'vertical') {
+    preview.style.aspectRatio = '9 / 16';
+    preview.style.width = 'min(100%, 260px)';
+    preview.style.minHeight = '420px';
+    preview.style.maxHeight = 'none';
+
+    conteudo.style.gridTemplateColumns = '1fr';
+    conteudo.style.gap = '22px';
+    conteudo.style.padding = '45px 12px 35px';
+
+    Array.from(conteudo.children).forEach(item => {
+      item.style.justifyContent = 'center';
+      item.style.textAlign = 'center';
+    });
+  } else {
+    preview.style.aspectRatio = '3.1 / 1';
+    preview.style.width = '100%';
+    preview.style.minHeight = '110px';
+    preview.style.maxHeight = '190px';
+
+    conteudo.style.gridTemplateColumns = '1fr auto 1fr';
+    conteudo.style.gap = '5px';
+    conteudo.style.padding = '20px 10px 5px';
+
+    Array.from(conteudo.children).forEach(item => {
+      item.style.justifyContent = '';
+      item.style.textAlign = '';
+    });
+  }
+
+  const ativo = galeria.querySelector('.tvfp-modelo-ativo');
+
+  if (ativo) {
+    const nome = ativo.querySelector('strong').textContent;
+    const orientacao = formato.value === 'horizontal'
+      ? 'Horizontal — 1920 × 1080'
+      : 'Vertical — 1080 × 1920';
+
+    selecionado.textContent =
+      'MODELO: ' + nome + ' | FORMATO: ' + orientacao;
+  }
+}
+
+formato.addEventListener('change', aplicarFormatoPlacar);
+aplicarFormatoPlacar();
+
 
   aplicarFiltro();
 })();
@@ -11731,6 +11772,35 @@ const nome = this.querySelector('strong').textContent;
       .style.color = destaque;
 
     arte.dataset.modelo = modelo;
+  }
+
+  const formatoTransmissao = document.getElementById('tvfpFormatoPlacar');
+
+  function aplicarFormatoOBS() {
+    if (!formatoTransmissao) return;
+
+    if (formatoTransmissao.value === 'vertical') {
+      arte.style.setProperty('width', 'min(320px, 100%)');
+      arte.style.setProperty('max-width', '320px');
+      arte.style.setProperty('min-height', '500px');
+      arte.style.setProperty('grid-template-columns', '1fr');
+      arte.style.setProperty('grid-template-rows', '1fr auto 1fr');
+      arte.style.setProperty('gap', '25px');
+      arte.style.setProperty('padding', '25px 15px');
+    } else {
+      arte.style.setProperty('width', '100%');
+      arte.style.setProperty('max-width', '850px');
+      arte.style.setProperty('min-height', '125px');
+      arte.style.setProperty('grid-template-columns', '1fr 1.2fr 1fr');
+      arte.style.setProperty('grid-template-rows', 'none');
+      arte.style.setProperty('gap', '12px');
+      arte.style.setProperty('padding', '15px 22px');
+    }
+  }
+
+  if (formatoTransmissao) {
+    formatoTransmissao.addEventListener('change', aplicarFormatoOBS);
+    aplicarFormatoOBS();
   }
 
   galeria.addEventListener('click', function (evento) {
