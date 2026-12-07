@@ -11643,7 +11643,14 @@ document
 
       this.classList.add('tvfp-modelo-ativo');
 
-      const nome = this.querySelector('strong').textContent;
+const modeloEscolhido = this.dataset.modelo;
+const previa = document.getElementById('tvfpPlacarPreviewVisual');
+
+if (previa) {
+  previa.dataset.modelo = modeloEscolhido;
+}
+
+const nome = this.querySelector('strong').textContent;
       const orientacao = formato.value === 'horizontal'
         ? 'Horizontal — 1920 × 1080'
         : 'Vertical — 1080 × 1920';
@@ -11762,153 +11769,235 @@ document
 </script>
 
 
-<script>
-// MINIATURAS REAIS DOS MODELOS DE PLACAR — TVFP
+
+// MINIATURAS INDIVIDUAIS DOS MODELOS DE PLACAR — TVFP
 (function () {
   const galeria = document.getElementById('tvfpGaleriaModelos');
   if (!galeria) return;
 
-  const estilos = {
-    brasileirao: ['#087b43','#d8b85c','2 X 1'],
-    'copa-brasil': ['#164b9a','#42a5f5','1 X 0'],
-    'serie-b': ['#222222','#d8b85c','0 X 0'],
-    'serie-c': ['#a52b20','#ffb5a8','3 X 2'],
-    cearense: ['#17633b','#e5c36b','2 X 0'],
-    paulista: ['#292929','#eeeeee','1 X 1'],
-    carioca: ['#a51e2b','#ffffff','2 X 1'],
-    libertadores: ['#183d82','#e5c36b','2 X 1'],
-    sulamericana: ['#b65b18','#ffd18b','1 X 0'],
-    argentina: ['#2875a9','#ffffff','0 X 0'],
-    champions: ['#25245c','#a99aff','2 X 1'],
-    premier: ['#552080','#e5a6ff','3 X 1'],
-    laliga: ['#9e2929','#ffd0a0','1 X 0'],
-    seriea: ['#174b91','#80c7ff','2 X 2'],
-    bundesliga: ['#b51e27','#ffffff','4 X 2'],
-    ligue1: ['#172c58','#9cc8ff','1 X 1'],
-    'copa-mundo': ['#14744d','#e5c36b','2 X 0'],
-    euro: ['#183e80','#ffffff','1 X 1'],
-    'tvfp-premium': ['#171717','#e5c36b','2 X 1'],
-    'tvfp-gold': ['#8b671c','#ffe08a','3 X 2'],
-    'emissora-personalizada': ['#333333','#ffffff','0 X 0']
+  const modelos = {
+    brasileirao: {
+      cor:'#087b43', luz:'#d8b85c', fundo:'#062b20',
+      formato:'brasil', descricao:'Brasileirão — faixa verde recortada'
+    },
+    'copa-brasil': {
+      cor:'#164b9a', luz:'#42a5f5', fundo:'#071a3a',
+      formato:'copa', descricao:'Copa do Brasil — azul em camadas'
+    },
+    'serie-b': {
+      cor:'#292929', luz:'#d8b85c', fundo:'#080808',
+      formato:'compacto', descricao:'Série B — placar compacto'
+    },
+    'serie-c': {
+      cor:'#a52b20', luz:'#ffb5a8', fundo:'#3b1010',
+      formato:'vermelho', descricao:'Série C — faixa esportiva vermelha'
+    },
+    cearense: {
+      cor:'#17633b', luz:'#e5c36b', fundo:'#052719',
+      formato:'estadual', descricao:'Campeonato Cearense'
+    },
+    paulista: {
+      cor:'#292929', luz:'#eeeeee', fundo:'#080808',
+      formato:'prata', descricao:'Paulistão — acabamento prateado'
+    },
+    carioca: {
+      cor:'#a51e2b', luz:'#ffffff', fundo:'#350912',
+      formato:'vermelho', descricao:'Carioca — faixa rubro-negra'
+    },
+    libertadores: {
+      cor:'#183d82', luz:'#e5c36b', fundo:'#071634',
+      formato:'continental', descricao:'Libertadores — identidade continental'
+    },
+    sulamericana: {
+      cor:'#b65b18', luz:'#ffd18b', fundo:'#351906',
+      formato:'laranja', descricao:'Sul-Americana — faixa laranja'
+    },
+    argentina: {
+      cor:'#2875a9', luz:'#ffffff', fundo:'#09243b',
+      formato:'listrado', descricao:'Campeonato Argentino'
+    },
+    champions: {
+      cor:'#25245c', luz:'#a99aff', fundo:'#090923',
+      formato:'champions', descricao:'Champions League — azul noturno'
+    },
+    premier: {
+      cor:'#552080', luz:'#e5a6ff', fundo:'#19092b',
+      formato:'premium', descricao:'Premier League — roxo'
+    },
+    laliga: {
+      cor:'#9e2929', luz:'#ffd0a0', fundo:'#351010',
+      formato:'espanha', descricao:'La Liga — vermelho e dourado'
+    },
+    seriea: {
+      cor:'#174b91', luz:'#80c7ff', fundo:'#071b38',
+      formato:'italia', descricao:'Serie A — azul italiano'
+    },
+    bundesliga: {
+      cor:'#b51e27', luz:'#ffffff', fundo:'#35080c',
+      formato:'alemanha', descricao:'Bundesliga — vermelho e branco'
+    },
+    ligue1: {
+      cor:'#172c58', luz:'#9cc8ff', fundo:'#071329',
+      formato:'franca', descricao:'Ligue 1 — azul francês'
+    },
+    'copa-mundo': {
+      cor:'#14744d', luz:'#e5c36b', fundo:'#05271c',
+      formato:'mundial', descricao:'Copa do Mundo — verde e dourado'
+    },
+    euro: {
+      cor:'#183e80', luz:'#ffffff', fundo:'#071632',
+      formato:'euro', descricao:'Euro — azul europeu'
+    },
+    'tvfp-premium': {
+      cor:'#171717', luz:'#e5c36b', fundo:'#050505',
+      formato:'tvfp', descricao:'TVFP Premium — preto e dourado'
+    },
+    'tvfp-gold': {
+      cor:'#8b671c', luz:'#ffe08a', fundo:'#241a05',
+      formato:'gold', descricao:'TVFP Gold — dourado metálico'
+    },
+    'emissora-personalizada': {
+      cor:'#333333', luz:'#ffffff', fundo:'#090909',
+      formato:'personalizado', descricao:'Modelo de emissora personalizada'
+    }
   };
 
   galeria.querySelectorAll('.tvfp-modelo-card').forEach(card => {
-    const modelo = card.dataset.modelo;
-    const estilo = estilos[modelo];
+    const id = card.dataset.modelo;
+    const estilo = modelos[id];
     if (!estilo) return;
 
-    const [cor, destaque, placar] = estilo;
-    const titulo = card.querySelector('strong')?.textContent || modelo;
-    const descricao = card.querySelector('small')?.textContent || 'Modelo de transmissão';
+    const titulo = card.querySelector('strong')?.textContent || id;
+    const descricao = estilo.descricao;
+    const placares = {
+      brasileirao:'2 : 1', 'copa-brasil':'1 : 0',
+      'serie-b':'0 : 0', 'serie-c':'3 : 2',
+      cearense:'2 : 0', paulista:'1 : 1',
+      carioca:'2 : 1', libertadores:'2 : 1',
+      sulamericana:'1 : 0', argentina:'0 : 0',
+      champions:'2 : 1', premier:'3 : 1',
+      laliga:'1 : 0', seriea:'2 : 2',
+      bundesliga:'4 : 2', ligue1:'1 : 1',
+      'copa-mundo':'2 : 0', euro:'1 : 1',
+      'tvfp-premium':'2 : 1', 'tvfp-gold':'3 : 2',
+      'emissora-personalizada':'0 : 0'
+    };
 
-   card.innerHTML = `
-  <strong>${titulo}</strong>
+    const p = placares[id] || '0 : 0';
+    const c = estilo.cor;
+    const l = estilo.luz;
+    const f = estilo.fundo;
 
-  <div style="
-    width:100%;
-    aspect-ratio:3.1 / 1;
-    min-height:85px;
-    box-sizing:border-box;
-    position:relative;
-    overflow:hidden;
-    border:1px solid ${destaque};
-    border-radius:8px;
-    background:linear-gradient(110deg,#080b10,${cor},#080b10);
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    padding:15px 12px 10px;
-    box-shadow:0 4px 12px #0008;
-  ">
-    <div style="
-      position:absolute;
-      top:0;
-      left:0;
-      right:0;
-      height:4px;
-      background:${destaque};
-    "></div>
+    let desenho = '';
 
-    <div style="
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      color:#fff;
-      font-size:9px;
-      font-weight:900;
-      margin-bottom:8px;
-    ">
-<img src="../public/logos/tvfp-sports.png" alt="TVFP SPORTS" style="width:24px;height:24px;object-fit:contain;">
-      <span style="color:${destaque}">AO VIVO</span>
-      <span>00:00 | 1º TEMPO</span>
-    </div>
+    if (estilo.formato === 'champions') {
+      desenho = `
+        <div style="position:absolute;inset:0;background:
+          radial-gradient(circle at 50% 50%,#514a9c 0,transparent 48%),
+          linear-gradient(110deg,#080824,#25245c,#080824);"></div>
+        <div style="position:absolute;left:0;top:0;bottom:0;width:18%;
+          background:linear-gradient(120deg,#514a9c,#171644);
+          clip-path:polygon(0 0,100% 0,72% 100%,0 100%);"></div>
+        <div style="position:absolute;right:0;top:0;bottom:0;width:18%;
+          background:linear-gradient(240deg,#514a9c,#171644);
+          clip-path:polygon(0 0,100% 0,100% 100%,28% 100%);"></div>`;
+    } else if (estilo.formato === 'brasil' || estilo.formato === 'estadual') {
+      desenho = `
+        <div style="position:absolute;inset:0;background:linear-gradient(105deg,${f},${c},${f});"></div>
+        <div style="position:absolute;left:0;top:0;bottom:0;width:27%;
+          background:${c};clip-path:polygon(0 0,100% 0,75% 100%,0 100%);"></div>
+        <div style="position:absolute;right:0;top:0;bottom:0;width:27%;
+          background:${c};clip-path:polygon(0 0,100% 0,100% 100%,25% 100%);"></div>`;
+    } else if (estilo.formato === 'copa' || estilo.formato === 'continental') {
+      desenho = `
+        <div style="position:absolute;inset:0;background:linear-gradient(90deg,${f},${c},${f});"></div>
+        <div style="position:absolute;left:30%;top:0;width:40%;height:100%;
+          background:linear-gradient(180deg,${c},${f});
+          clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);"></div>`;
+    } else if (estilo.formato === 'tvfp' || estilo.formato === 'gold') {
+      desenho = `
+        <div style="position:absolute;inset:0;background:linear-gradient(100deg,#050505,${c},#050505);"></div>
+        <div style="position:absolute;inset:5px;border:1px solid ${l};
+          border-radius:9px;pointer-events:none;"></div>
+        <div style="position:absolute;left:0;top:0;bottom:0;width:9px;background:${l};"></div>`;
+    } else {
+      desenho = `
+        <div style="position:absolute;inset:0;background:linear-gradient(105deg,${f},${c},${f});"></div>
+        <div style="position:absolute;left:0;top:0;bottom:0;width:20%;
+          background:${c};clip-path:polygon(0 0,100% 0,75% 100%,0 100%);"></div>
+        <div style="position:absolute;right:0;top:0;bottom:0;width:20%;
+          background:${c};clip-path:polygon(0 0,100% 0,100% 100%,25% 100%);"></div>`;
+    }
 
-    <div style="
-      display:grid;
-      grid-template-columns:1fr auto 1fr;
-      align-items:center;
-      gap:8px;
-    ">
+    card.innerHTML = `
+      <strong>${titulo}</strong>
       <div style="
+        width:100%;
+        aspect-ratio:3.1 / 1;
+        min-height:100px;
+        position:relative;
+        overflow:hidden;
+        isolation:isolate;
+        border:1px solid ${l};
+        border-radius:13px;
+        background:${f};
+        box-shadow:0 5px 16px #000a;
         display:flex;
         align-items:center;
-        justify-content:flex-end;
-        gap:6px;
-        min-width:0;
+        justify-content:space-between;
+        padding:12px 4%;
+        box-sizing:border-box;
       ">
-        <b style="color:#fff;font-size:clamp(8px,1.2vw,11px);letter-spacing:.5px">MANDANTE</b>
-        <div style="
-  width:27px;height:30px;
-  background:linear-gradient(145deg,#fff,#d8d8d8);
-  color:${cor};
-  border:2px solid ${destaque};
-  clip-path:polygon(50% 0,100% 15%,90% 75%,50% 100%,10% 75%,0 15%);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:10px;
-  font-weight:900;
-">M</div>
+        ${desenho}
+
+        <div style="position:absolute;z-index:2;top:7px;left:13px;
+          color:${l};font-size:clamp(7px,.8vw,10px);font-weight:900;
+          letter-spacing:1px;">${titulo}</div>
+
+        <div style="position:absolute;z-index:2;top:7px;right:13px;
+          color:#fff;font-size:clamp(8px,.9vw,11px);font-weight:900;">
+          00:00 <span style="color:${l}">| 1T</span>
+        </div>
+
+        <div style="z-index:2;width:25%;display:flex;align-items:center;
+          justify-content:center;gap:7px;">
+          <div style="width:clamp(23px,3vw,39px);height:clamp(23px,3vw,39px);
+            border-radius:50%;background:linear-gradient(145deg,#fff,#bfc8d4);
+            border:2px solid ${l};display:flex;align-items:center;
+            justify-content:center;color:${c};font-size:clamp(9px,1vw,13px);
+            font-weight:1000;">M</div>
+          <b style="color:#fff;font-size:clamp(8px,1vw,13px);">CASA</b>
+        </div>
+
+        <div style="z-index:3;min-width:25%;text-align:center;
+          padding:5px 12px;border-radius:9px;
+          background:linear-gradient(180deg,#080808,#171717);
+          border:1px solid ${l};
+          box-shadow:0 3px 10px #0009;
+          color:${l};font-size:clamp(17px,2.5vw,30px);
+          font-weight:1000;letter-spacing:3px;white-space:nowrap;">
+          ${p}
+        </div>
+
+        <div style="z-index:2;width:25%;display:flex;align-items:center;
+          justify-content:center;gap:7px;">
+          <b style="color:#fff;font-size:clamp(8px,1vw,13px);">FORA</b>
+          <div style="width:clamp(23px,3vw,39px);height:clamp(23px,3vw,39px);
+            border-radius:50%;background:linear-gradient(145deg,#fff,#bfc8d4);
+            border:2px solid ${l};display:flex;align-items:center;
+            justify-content:center;color:${c};font-size:clamp(9px,1vw,13px);
+            font-weight:1000;">V</div>
+        </div>
       </div>
+      <small>${descricao}</small>
+    `;
 
-      <div style="
-        background:#080808;
-        border:1px solid ${destaque};
-        border-radius:5px;
-        padding:4px 10px;
-        color:${destaque};
-font-size:clamp(14px,2vw,22px);
-        font-weight:1000;
-        white-space:nowrap;
-        letter-spacing:2px;
-      ">${placar}</div>
-
-      <div style="
-        display:flex;
-        align-items:center;
-        justify-content:flex-start;
-        gap:6px;
-        min-width:0;
-      ">
-        <div style="
-  width:27px;height:30px;
-  background:linear-gradient(145deg,#fff,#d8d8d8);
-  color:${cor};
-  border:2px solid ${destaque};
-  clip-path:polygon(50% 0,100% 15%,90% 75%,50% 100%,10% 75%,0 15%);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:10px;
-  font-weight:900;
-">V</div>
-        <b style="color:#fff;font-size:clamp(8px,1.2vw,11px);letter-spacing:.5px">VISITANTE</b>
-      </div>
-    </div>
-  </div>
-
-  <small>${descricao}</small>
-`;
+    card.style.display = 'flex';
+    card.style.flexDirection = 'column';
+    card.style.gap = '8px';
+    card.style.padding = '10px';
+    card.style.borderRadius = '13px';
+    card.style.overflow = 'hidden';
   });
 })();
 </script>
