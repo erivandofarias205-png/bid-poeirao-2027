@@ -5446,44 +5446,40 @@ display:block;
 }
 
 .tvfp-modelo-card {
-  min-height: 105px;
-  padding: 15px 10px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 9px;
-  text-align: center;
-  cursor: pointer;
-  border: 1px solid #75613a;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #292d32, #101215);
-  color: #fff;
-  transition: .2s ease;
+  min-height:125px;
+  padding:15px 10px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  text-align:center;
+  cursor:pointer;
+  border:2px solid #75613a;
+  border-radius:12px;
+  background:linear-gradient(145deg,#292d32,#101215);
+  color:#fff;
+  transition:all .2s ease;
+  user-select:none;
 }
 
 .tvfp-modelo-card strong {
-  color: #e5c36b;
-  font-size: 13px;
-  letter-spacing: .5px;
-}
-
-.tvfp-modelo-card div {
-  color: #c5c9ce;
-  font-size: 11px;
+  color:#e5c36b;
+  font-size:13px;
+  font-weight:900;
 }
 
 .tvfp-modelo-card:hover {
-  transform: translateY(-3px);
-  border-color: #f0d17b;
-  box-shadow: 0 5px 16px #d6ad4c30;
+  border-color:#e5c36b;
+  transform:translateY(-3px);
 }
 
 .tvfp-modelo-card.tvfp-modelo-ativo {
-  border: 2px solid #f0d17b;
-  background: linear-gradient(145deg, #514326, #17130b);
-  box-shadow: 0 0 15px #e5c36b55;
+  border:3px solid #e5c36b;
+  background:linear-gradient(145deg,#514326,#17130b);
+  box-shadow:0 0 18px #e5c36b88;
+  transform:scale(1.02);
 }
 
 @media(max-width:520px) {
