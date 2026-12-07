@@ -4757,7 +4757,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
     gap:10px;
   ">
-    <button type="button" class="tvfp-comando" data-alvo="tvfpPlacarEletronico">⚽ PLACAR</button>
+<button type="button" class="tvfp-comando" data-alvo="painelRecolhivelPlacar">⚽ PLACAR</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloGols">🥅 GOLS</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpPainelCartoes">🟨 CARTÕES</button>
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloSubstituicoes">🔄 SUBSTITUIÇÕES</button>
@@ -4767,7 +4767,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     <button type="button" class="tvfp-comando" data-alvo="tvfpModuloModelos">🎨 MODELOS E CORES</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModulo3D">✨ ENTRADA 3D</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloArtes">🖼️ ARTES PNG</button>
-<button type="button" class="tvfp-comando" data-alvo="tvfpModuloOBS">📺 PAINEL OBS</button>
+<button type="button" class="tvfp-comando" data-alvo="painelRecolhivelOBS">📺 PAINEL OBS</button>
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloConfiguracoes">⚙️ CONFIGURAÇÕES</button>
   </div>
 </div>
@@ -4825,8 +4825,11 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 <!-- FIM CENTRAL DE COMANDOS TVFP -->
 
   <!-- PAINEL DE CONEXÃO ENTRE DISPOSITIVOS TVFP -->
+<details id="painelRecolhivelOBS" class="tvfp-admin-painel">
+  <summary>📺 PAINEL OBS — CONEXÃO TVFP</summary>
+  <div class="tvfp-admin-conteudo">
 <section id="tvfpModuloOBS" style="
-  display:none;
+display:block;
   margin:20px 0;
   padding:20px;
   background:#090909;
@@ -4906,9 +4909,18 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     </button>
   </div>
 </section>
+  </div>
+</details>
 <!-- FIM PAINEL DE CONEXÃO TVFP -->
 
-     <div id="tvfpPlacarEletronico" style="
+     <details id="painelRecolhivelPlacar" class="tvfp-admin-painel" open>
+  <summary>⚽ PLACAR ELETRÔNICO</summary>
+
+  <div id="tvfpPlacarEletronico" class="tvfp-admin-conteudo" style="
+    background:#101010;
+    border-radius:0;
+    color:#fff;
+  ">
     
     background:#101010;
     border:1px solid #b99a50;
@@ -5618,10 +5630,13 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
       <button type="button" id="tvfpZerarRelogio">↺ ZERAR</button>
 
     </div>
-
+  </div>
+</details>
 
 <!-- CONTROLE DE CARTÕES TVFP -->
-<div id="tvfpPainelCartoes" style="
+<details id="tvfpPainelCartoes" class="tvfp-admin-painel">
+  <summary>🟨 CARTÕES DA PARTIDA</summary>
+  <div class="tvfp-admin-conteudo">
   margin-top:18px;
   padding:15px;
   background:#090909;
@@ -5813,7 +5828,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     font-weight:900;
   ">ACRÉSCIMO: +0 MIN</p>
 </div>
-
+  </div>
+</details>
 
     <p style="text-align:center;color:#aaa;font-size:12px;margin-bottom:0">
       PLACAR OFICIAL — TVFP SPORTS
@@ -5823,7 +5839,6 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 
 </div>
 
-  </div>
 <!-- MÓDULO DE GOLS — ESTÚDIO TVFP -->
 <details id="tvfpModuloGols" class="tvfp-admin-painel">
   <summary>🥅 CENTRAL DE GOLS — TVFP SPORTS</summary>
@@ -6749,7 +6764,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 }
 </style>
 
-<details id="tvfpModuloGIF" class="tvfp-modulo">
+<details id="tvfpModuloGIF" class="tvfp-admin-painel">
   <summary style="cursor:pointer;color:#e5bd61;font-weight:bold;font-size:17px;">
     🎬 GIF ANIMADO — ESCUDOS E MASCOTES
   </summary>
@@ -6829,8 +6844,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 </details>
 <!-- FIM MÓDULO GIF ANIMADO TVFP -->
     <!-- PAINEL ARTES PNG TVFP -->
-<details id="tvfpModuloArtes" class="tvfp-modulo">
-  <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
+<details id="tvfpModuloArtes" class="tvfp-admin-painel">
+    <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
     🖼️ CENTRAL DE ARTES PNG — TVFP
   </summary>
 
@@ -7006,8 +7021,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 </script>
 <!-- FIM PAINEL ARTES PNG TVFP -->
 <!-- PAINEL DE ENTRADA 3D TVFP -->
-<details id="tvfpModulo3D" class="tvfp-modulo">
-  <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
+<details id="tvfpModulo3D" class="tvfp-admin-painel">
+    <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
     ✨ ENTRADA 3D — TVFP SPORTS
   </summary>
 
@@ -7168,8 +7183,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 </script>
 <!-- FIM PAINEL DE ENTRADA 3D TVFP -->
     <!-- PAINEL CONFIGURAÇÕES TVFP -->
-<details id="tvfpModuloConfiguracoes" class="tvfp-modulo">
-  <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
+<details id="tvfpModuloConfiguracoes" class="tvfp-admin-painel">
+    <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
     ⚙️ CONFIGURAÇÕES GERAIS TVFP
   </summary>
 
@@ -7275,8 +7290,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 </script>
 <!-- FIM PAINEL CONFIGURAÇÕES TVFP -->
     <!-- PAINEL MODELOS E CORES TVFP -->
-<details id="tvfpModuloModelos" class="tvfp-modulo">
-  <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
+<details id="tvfpModuloModelos" class="tvfp-admin-painel">
+    <summary style="color:#e5bd61;font-weight:bold;font-size:17px;">
     🎨 MODELOS E CORES — PERSONALIZAÇÃO TVFP
   </summary>
 
@@ -9510,68 +9525,19 @@ async function carregarListasAdminTVFP() {
 })();
 </script>
 <script>
-// NAVEGAÇÃO DIRETA DOS MÓDULOS TVFP
+
+/
+// NAVEGAÇÃO DOS MÓDULOS TVFP
 (function () {
-
-  const central = document.getElementById('tvfpCentralComandos');
-
   const botoes = document.querySelectorAll(
     '#tvfpCentralComandos .tvfp-comando'
   );
 
-  const modulos = [
-    'tvfpPlacarEletronico',
-    'tvfpModuloGols',
-    'tvfpPainelCartoes',
-    'tvfpModuloSubstituicoes',
-    'tvfpModuloEntrevistas',
-    'tvfpModuloEscalacoes',
-    'tvfpModuloGIF',
-    'tvfpModuloModelos',
-    'tvfpModulo3D',
-    'tvfpModuloArtes',
-    'tvfpModuloOBS',
-    'tvfpModuloConfiguracoes'
-  ];
-
-  function fecharTodos() {
-    modulos.forEach(id => {
-      const modulo = document.getElementById(id);
-      if (!modulo) return;
-
-      modulo.style.display = 'none';
-
-      if (modulo.tagName === 'DETAILS') {
-        modulo.open = false;
-      }
-    });
-  }
-
-  function voltarCentral() {
-    fecharTodos();
-    central.style.display = 'block';
-    central.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
-  }
-
-  fecharTodos();
-
   botoes.forEach(botao => {
-
     botao.addEventListener('click', function () {
-
       const alvo = document.getElementById(this.dataset.alvo);
 
-      if (!alvo) {
-        alert('Módulo não encontrado.');
-        return;
-      }
-
-      fecharTodos();
-
-      central.style.display = 'none';
+      if (!alvo) return;
 
       alvo.style.display = 'block';
 
@@ -9579,52 +9545,14 @@ async function carregarListasAdminTVFP() {
         alvo.open = true;
       }
 
-      let voltar = alvo.querySelector('.tvfp-voltar-central');
-
-      if (!voltar) {
-        voltar = document.createElement('button');
-        voltar.type = 'button';
-        voltar.className = 'tvfp-voltar-central';
-        voltar.textContent = '← VOLTAR AOS MÓDULOS';
-
-        voltar.style.cssText = `
-          display:block;
-          width:100%;
-          padding:14px;
-          margin:0 0 18px;
-          border:1px solid #b99a50;
-          border-radius:10px;
-          background:#171717;
-          color:#f0d58c;
-          font-weight:800;
-          cursor:pointer;
-        `;
-
-        voltar.addEventListener('click', voltarCentral);
-
-        if (
-          alvo.tagName === 'DETAILS' &&
-          alvo.querySelector('summary')
-        ) {
-          alvo.insertBefore(
-            voltar,
-            alvo.querySelector('summary').nextSibling
-          );
-        } else {
-          alvo.insertBefore(voltar, alvo.firstChild);
-        }
-      }
-
       alvo.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
       });
-
     });
-
   });
-
 })();
+
     </script>
 <script>
 // FUNCIONAMENTO DO MÓDULO DE GOLS TVFP
