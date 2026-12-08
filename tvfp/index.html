@@ -12540,6 +12540,65 @@ window.tvfpOverlayControlador = {
 
       dados.style.display = 'block';
       status.textContent = 'Transmissão criada! Código válido por 5 minutos.';
+      // LISTAR APARELHOS CONECTADOS
+if (window.tvfpListaDispositivosTimer) {
+  clearInterval(window.tvfpListaDispositivosTimer);
+}
+
+const listaDispositivos = document.getElementById(
+  'tvfpListaDispositivos'
+);
+
+async function atualizarListaDispositivos() {
+  if (!listaDispositivos || !window.tvfpOverlayControlador) return;
+
+  const { data, error } = await tvfpSupabase.rpc(
+    'tvfp_listar_dispositivos_overlay',
+    {
+      p_id: window.tvfpOverlayControlador.id
+    }
+  );
+
+  if (error) {
+    console.error('Erro ao listar aparelhos TVFP:', error);
+    return;
+  }
+
+  listaDispositivos.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    listaDispositivos.textContent =
+      'Nenhum aparelho conectado no momento.';
+    return;
+  }
+
+  data.forEach((aparelho, indice) => {
+    const item = document.createElement('div');
+
+    item.style.cssText =
+      'padding:10px;margin:8px 0;background:#222;' +
+      'border:1px solid #b99a50;border-radius:8px;color:#fff;';
+
+    const nome = document.createElement('strong');
+    nome.textContent = '📱 APARELHO ' + (indice + 1);
+
+    const sinal = document.createElement('p');
+    sinal.style.margin = '5px 0 0';
+    sinal.style.color = '#7CFC98';
+    sinal.textContent = '● CONECTADO';
+
+    item.appendChild(nome);
+    item.appendChild(sinal);
+    listaDispositivos.appendChild(item);
+  });
+}
+
+atualizarListaDispositivos();
+
+window.tvfpListaDispositivosTimer = setInterval(
+  atualizarListaDispositivos,
+  5000
+);
       botao.textContent = 'GERAR NOVA CONEXÃO';
 
     } catch (erro) {
@@ -12588,23 +12647,60 @@ window.tvfpOverlayControlador = {
 
       if (error) throw error;
 
-      window.tvfpOverlayReceptor = {
-        id: id,
-        codigo: chave,
-        estado: data
-      };
+      const { data: dispositivo, error: erroRegistro } =
+  await tvfpSupabase.rpc(
+    'tvfp_registrar_dispositivo_overlay',
+    {
+      p_id: id,
+      p_codigo: chave
+    }
+  );
+
+if (erroRegistro) throw erroRegistro;
+
+window.tvfpOverlayReceptor = {
+  id: id,
+  codigo: chave,
+  dispositivoId: dispositivo.dispositivo_id,
+  estado: data
+};
+
+console.log(
+  'TVFP: aparelho registrado:',
+  dispositivo.dispositivo_id
+);
       // SINCRONIZAÇÃO AUTOMÁTICA DO APARELHO RECEPTOR
       if (window.tvfpOverlayPolling) {
         clearInterval(window.tvfpOverlayPolling);
       }
 
       let buscandoOverlay = false;
+      let ultimoSinalDispositivo = 0;
 
       window.tvfpOverlayPolling = setInterval(async () => {
         if (buscandoOverlay) return;
         buscandoOverlay = true;
 
         try {
+        if (
+  window.tvfpOverlayReceptor?.dispositivoId &&
+  Date.now() - ultimoSinalDispositivo >= 10000
+) {
+  const { error: erroSinal } = await tvfpSupabase.rpc(
+    'tvfp_sinal_dispositivo_overlay',
+    {
+      p_dispositivo_id: window.tvfpOverlayReceptor.dispositivoId,
+      p_id: id,
+      p_codigo: chave
+    }
+  );
+
+  if (erroSinal) {
+    console.warn('TVFP: erro no sinal do aparelho:', erroSinal);
+  } else {
+    ultimoSinalDispositivo = Date.now();
+  }
+}
           const { data: estado, error } = await tvfpSupabase.rpc(
             'tvfp_ler_overlay',
             {
@@ -12707,6 +12803,81 @@ window.tvfpOverlayControlador = {
   }
 })();
 </script>
+
+<script>
+// TVFP — DESCONECTAR APARELHO
+(function () {
+  const botao = document.getElementById('tvfpDesconectarAparelho');
+
+  if (!botao) return;
+
+  botao.addEventListener('click', async function () {
+    // Parar sincronização do receptor
+    if (window.tvfpOverlayPolling) {
+      clearInterval(window.tvfpOverlayPolling);
+      window.tvfpOverlayPolling = null;
+    }
+
+    // Cancelar envios pendentes
+    if (window.tvfpEnvioOverlayTimer) {
+      clearTimeout(window.tvfpEnvioOverlayTimer);
+      window.tvfpEnvioOverlayTimer = null;
+    }
+
+    // Registrar desconexão no Supabase
+const receptor = window.tvfpOverlayReceptor;
+
+if (receptor?.dispositivoId) {
+  const { error } = await tvfpSupabase.rpc(
+    'tvfp_desconectar_dispositivo_overlay',
+    {
+      p_dispositivo_id: receptor.dispositivoId,
+      p_id: receptor.id,
+      p_codigo: receptor.codigo
+    }
+  );
+
+  if (error) {
+    console.error('Erro ao desconectar aparelho:', error);
+  }
+}
+
+// Limpar conexões locais
+window.tvfpOverlayReceptor = null;
+window.tvfpOverlayControlador = null;
+
+// Parar atualização da lista
+if (window.tvfpListaDispositivosTimer) {
+  clearInterval(window.tvfpListaDispositivosTimer);
+  window.tvfpListaDispositivosTimer = null;
+}
+
+    // Remover parâmetros de conexão automática
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tvfp-overlay-receber');
+    url.searchParams.delete('chave');
+
+    window.history.replaceState({}, '', url.toString());
+
+    // Atualizar painel
+    const status = document.getElementById('tvfpStatusConexao');
+    const lista = document.getElementById('tvfpListaDispositivos');
+
+    if (status) {
+      status.textContent = 'APARELHO DESCONECTADO.';
+    }
+
+    if (lista) {
+      lista.innerHTML =
+        '<p style="color:#aaa">Este aparelho foi desconectado.</p>';
+    }
+
+    botao.textContent = 'DESCONECTADO';
+    console.log('TVFP: aparelho desconectado.');
+  });
+})();
+</script>
+
  <style>
 /* FORÇAR PADRÃO VISUAL DOS 3 PAINÉIS */
 #painelAdminTVFP #tvfpModuloEscalacoes > summary,
