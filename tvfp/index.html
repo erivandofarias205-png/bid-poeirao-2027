@@ -4947,8 +4947,8 @@ display:block;
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px">
 
     <div style="padding:16px;background:#151515;border:1px solid #8f7135;border-radius:12px">
-      <h4 style="color:#e5c36b">📲 CRIAR TRANSMISSÃO</h4>
-      <p>Este aparelho será o controlador.</p>
+      <h4 style="color:#e5c36b">🎮 APARELHO CONTROLADOR</h4>
+<p>Comanda o placar, nomes, gols e escudos.</p>
 
       <button type="button" id="tvfpCriarConexao" class="tvfp-comando">
         GERAR CONEXÃO
@@ -4981,8 +4981,8 @@ display:block;
     </div>
 
     <div style="padding:16px;background:#151515;border:1px solid #8f7135;border-radius:12px">
-      <h4 style="color:#e5c36b">📺 RECEBER TRANSMISSÃO</h4>
-      <p>Conecte este aparelho usando o código ou link recebido.</p>
+      <h4 style="color:#e5c36b">📺 APARELHO CONTROLADO (RECEPTOR)</h4>
+<p>Recebe automaticamente os comandos do controlador.</p>
 
       <input id="tvfpCodigoRecepcao" type="text"
         placeholder="Digite os 6 dígitos ou cole o link"
@@ -4998,7 +4998,7 @@ display:block;
   </div>
 
   <div style="margin-top:18px;padding:15px;background:#151515;border:1px solid #555;border-radius:12px">
-    <h4 style="color:#e5c36b">📱 APARELHOS CONECTADOS</h4>
+    <h4 style="color:#e5c36b">📺 APARELHOS CONTROLADOS (RECEPTORES)</h4>
     <div id="tvfpListaDispositivos">
       <p style="color:#aaa">Nenhum aparelho conectado ainda.</p>
     </div>
@@ -12498,11 +12498,19 @@ pai.style.setProperty('padding', '0', 'important');
       const { data: sessao, error: erroSessao } =
         await tvfpSupabase.rpc('tvfp_criar_sessao_overlay');
 
-      if (erroSessao) throw erroSessao;
-window.tvfpOverlayControlador = {
+      window.tvfpOverlayControlador = {
   id: sessao.id,
   codigo: sessao.codigo_controle
 };
+
+// IMPEDIR QUE O CONTROLADOR TAMBÉM FUNCIONE COMO RECEPTOR
+if (window.tvfpOverlayPolling) {
+  clearInterval(window.tvfpOverlayPolling);
+  window.tvfpOverlayPolling = null;
+}
+
+window.tvfpOverlayReceptor = null;
+
       const { data: pareamento, error: erroPareamento } =
         await tvfpSupabase.rpc('tvfp_gerar_pareamento_overlay', {
           p_id: sessao.id
@@ -12633,8 +12641,15 @@ window.tvfpListaDispositivosTimer = setInterval(
   if (!botao || !campo || typeof tvfpSupabase === 'undefined') return;
 
   async function conectar(id, chave) {
-    status.textContent = 'Verificando transmissão...';
-    botao.disabled = true;
+
+  // NÃO PERMITIR QUE O CONTROLADOR ENTRE COMO RECEPTOR
+  if (window.tvfpOverlayControlador) {
+    console.warn('TVFP: este aparelho já é o controlador.');
+    return;
+  }
+
+  status.textContent = 'Verificando transmissão...';
+  botao.disabled = true;
 
     try {
       const { data, error } = await tvfpSupabase.rpc(
