@@ -3542,7 +3542,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico > * {
 
 body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   display: grid !important;
-  width: min(850px, 100vw) !important;
+  width: min(1100px, 100vw) !important;
+  max-width: 1100px !important;
   margin: 0 auto !important;
 }
 
@@ -11856,8 +11857,7 @@ aplicarFormatoPlacar();
 
     const [cor, destaque] = estilo;
 
-    arte.style.background =
-      `linear-gradient(110deg,#080808,${cor},#080808)`;
+    arte.style.background = 'transparent';
 
     arte.style.borderColor = destaque;
     arte.style.borderLeftColor = destaque;
