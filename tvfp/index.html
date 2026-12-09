@@ -3906,7 +3906,67 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   box-sizing:border-box !important;
 }
   </style>
+
+
+<style>
+/* TVFP - UNIFICAR OS TRES MODULOS INFERIORES */
+
+#tvfpModuloGolArte,
+#tvfpMonitorYoutube,
+#tvfpModuloSubstituicoes {
+  display: block;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border: 1px solid #B58B24 !important;
+  border-radius: 0 !important;
+  background: #171717 !important;
+}
+
+/* PRIMEIRO MODULO */
+#tvfpModuloGolArte {
+  border-top: 1px solid #B58B24 !important;
+  border-radius: 12px 12px 0 0 !important;
+}
+
+/* SEGUNDO E TERCEIRO MODULOS */
+#tvfpMonitorYoutube,
+#tvfpModuloSubstituicoes {
+  border-top: 0 !important;
+}
+
+/* ULTIMO MODULO */
+#tvfpModuloSubstituicoes {
+  border-radius: 0 0 12px 12px !important;
+}
+
+/* TITULOS NO MESMO PADRAO DOS COMANDOS */
+#tvfpModuloGolArte > summary,
+#tvfpMonitorYoutube > summary,
+#tvfpModuloSubstituicoes > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: 58px !important;
+  padding: 18px !important;
+  box-sizing: border-box !important;
+  background: linear-gradient(
+    135deg,
+    #171717,
+    #292929
+  ) !important;
+  color: #E8C653 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+</style>
 </head>
+
 <body>
   
 
