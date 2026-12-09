@@ -12915,6 +12915,120 @@ if (window.tvfpListaDispositivosTimer) {
     box-sizing: border-box !important;
 }
  </style>
+
+<style>
+/* ==========================================
+   TVFP SPORTS — PADRÃO DEFINITIVO DOS BOTÕES
+   CENTRAL DE COMANDOS
+========================================== */
+
+/* ÁREA GERAL */
+#tvfpCentralComandos {
+  display: block !important;
+  width: 100% !important;
+  margin: 18px 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* GRADE DOS BOTÕES */
+#tvfpCentralComandos > div {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* TODOS OS BOTÕES */
+#tvfpCentralComandos .tvfp-comando {
+  display: flex !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 72px !important;
+  min-height: 72px !important;
+
+  margin: 0 !important;
+  padding: 10px !important;
+
+  align-items: center !important;
+  justify-content: center !important;
+
+  box-sizing: border-box !important;
+
+  background: linear-gradient(
+    135deg,
+    #252525 0%,
+    #101010 100%
+  ) !important;
+
+  color: #F0D58C !important;
+
+  border: 1px solid #B99A50 !important;
+  border-radius: 10px !important;
+
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+
+  text-align: center !important;
+  text-transform: uppercase !important;
+
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+
+  cursor: pointer !important;
+
+  box-shadow: 0 3px 8px rgba(0,0,0,.25) !important;
+
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    color .2s ease !important;
+}
+
+/* EFEITO AO PASSAR O MOUSE */
+#tvfpCentralComandos .tvfp-comando:hover {
+  background: linear-gradient(
+    135deg,
+    #8F7135,
+    #5F4820
+  ) !important;
+
+  color: #FFFFFF !important;
+  border-color: #E8C653 !important;
+}
+
+/* CLIQUE */
+#tvfpCentralComandos .tvfp-comando:active {
+  transform: scale(.98);
+}
+
+/* FOCO DE TECLADO */
+#tvfpCentralComandos .tvfp-comando:focus-visible {
+  outline: 2px solid #E8C653 !important;
+  outline-offset: 3px !important;
+}
+
+/* CELULAR E APLICATIVO */
+@media (max-width: 700px) {
+
+  #tvfpCentralComandos > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  #tvfpCentralComandos .tvfp-comando {
+    height: 68px !important;
+    min-height: 68px !important;
+    font-size: 12px !important;
+    padding: 8px !important;
+  }
+
+}
+</style>
 </body>
 </html>
+
 
