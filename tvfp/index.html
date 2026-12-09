@@ -12917,10 +12917,7 @@ if (window.tvfpListaDispositivosTimer) {
  </style>
 
 <style>
-/* ==========================================
-   TVFP SPORTS
-   BOTÕES NO PADRÃO DOS PAINÉIS ADMINISTRATIVOS
-========================================== */
+/* TVFP SPORTS - PADRÃO ÚNICO E DEFINITIVO */
 
 #tvfpCentralComandos {
   display: block !important;
@@ -12929,15 +12926,15 @@ if (window.tvfpListaDispositivosTimer) {
   box-sizing: border-box !important;
 }
 
-/* UMA FAIXA POR BOTÃO */
+/* TODOS JUNTOS EM UMA COLUNA */
 #tvfpCentralComandos > div {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 12px !important;
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
   width: 100% !important;
 }
 
-/* PADRÃO IGUAL AO GERENCIAR TRANSMISSÕES */
+/* PADRÃO DOS PAINÉIS ADMINISTRATIVOS */
 #tvfpCentralComandos .tvfp-comando {
   appearance: none !important;
   -webkit-appearance: none !important;
@@ -12970,60 +12967,59 @@ if (window.tvfpListaDispositivosTimer) {
   font-family: inherit !important;
   font-size: 15px !important;
   font-weight: 900 !important;
-  line-height: 1.2 !important;
 
   text-align: left !important;
   text-transform: uppercase !important;
 
-  white-space: nowrap !important;
   cursor: pointer !important;
 }
 
-/* SINAL DE + IGUAL AOS PAINÉIS */
+/* SINAL DE MAIS */
 #tvfpCentralComandos .tvfp-comando::after {
   content: "+" !important;
   display: block !important;
   flex-shrink: 0 !important;
   margin-left: 15px !important;
+  color: #E8C653 !important;
   font-size: 22px !important;
   font-weight: 900 !important;
-  color: #E8C653 !important;
 }
 
-/* EFEITO AO PASSAR O MOUSE */
-#tvfpCentralComandos .tvfp-comando:hover {
+/* NÃO MUDAR A COR AO PASSAR O MOUSE */
+#tvfpCentralComandos .tvfp-comando:hover,
+#tvfpCentralComandos .tvfp-comando:focus,
+#tvfpCentralComandos .tvfp-comando:active {
   background: linear-gradient(
     135deg,
-    #25282c,
-    #414850
+    #17191c,
+    #343a40
   ) !important;
 
-  color: #FFFFFF !important;
-  border-color: #E8C653 !important;
+  color: #E8C653 !important;
+  border-color: #c0a04d !important;
+  outline: none !important;
+  transform: none !important;
 }
 
-#tvfpCentralComandos .tvfp-comando:hover::after {
-  color: #FFFFFF !important;
+#tvfpCentralComandos .tvfp-comando:hover::after,
+#tvfpCentralComandos .tvfp-comando:focus::after,
+#tvfpCentralComandos .tvfp-comando:active::after {
+  color: #E8C653 !important;
 }
 
 /* CELULAR */
 @media(max-width:700px) {
-  #tvfpCentralComandos > div {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 10px !important;
-  }
-
   #tvfpCentralComandos .tvfp-comando {
-    height: 58px !important;
-    min-height: 58px !important;
-    max-height: 58px !important;
-    padding: 12px 14px !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    max-height: 62px !important;
     font-size: 13px !important;
   }
 }
 </style>
 </body>
 </html>
+
 
 
 
