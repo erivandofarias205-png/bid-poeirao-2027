@@ -12552,14 +12552,19 @@ pai.style.setProperty('padding', '0', 'important');
       window.tvfpEnvioOverlayTimer = setTimeout(async () => {
         const conexao = window.tvfpOverlayControlador;
 
-        const estado = {
-          nomeCasa: elementos.nomeCasa.value.trim(),
-          nomeVisitante: elementos.nomeVisitante.value.trim(),
-          golsCasa: elementos.golsCasa.textContent,
-          golsVisitante: elementos.golsVisitante.textContent,
-          relogio: elementos.relogio.textContent,
-          periodo: elementos.periodo.textContent
-        };
+        
+const estado = {
+  nomeCasa: elementos.nomeCasa.value.trim(),
+  nomeVisitante: elementos.nomeVisitante.value.trim(),
+  golsCasa: elementos.golsCasa.textContent,
+  golsVisitante: elementos.golsVisitante.textContent,
+  relogio: elementos.relogio.textContent,
+  periodo: elementos.periodo.textContent,
+
+  escudoCasa: elementos.escudoCasa.src,
+  escudoVisitante: elementos.escudoVisitante.src
+};
+
 
         const { error } = await tvfpSupabase.rpc(
           'tvfp_atualizar_overlay',
@@ -12639,6 +12644,7 @@ window.tvfpOverlayReceptor = null;
       link.hash = '';
       link.searchParams.set('tvfp-overlay-receber', sessao.id);
       link.searchParams.set('chave', sessao.codigo_recepcao);
+      link.searchParams.set('tvfp-placar-obs', '1');
 
       codigoEl.textContent = pareamento.codigo;
       linkEl.value = link.toString();
@@ -12864,7 +12870,33 @@ console.log(
           if (golsVisitante) golsVisitante.textContent = estado.golsVisitante ?? '0';
           if (relogio) relogio.textContent = estado.relogio || '';
           if (periodo) periodo.textContent = estado.periodo || '';
+// RECEBER ESCUDOS DOS DOIS TIMES
+const escudoCasa = document.getElementById('tvfpEscudoCasaPreview');
+const escudoVisitante = document.getElementById('tvfpEscudoVisitantePreview');
 
+if (escudoCasa) {
+  if (estado.escudoCasa) {
+    if (escudoCasa.src !== estado.escudoCasa) {
+      escudoCasa.src = estado.escudoCasa;
+    }
+    escudoCasa.style.display = 'block';
+  } else {
+    escudoCasa.removeAttribute('src');
+    escudoCasa.style.display = 'none';
+  }
+}
+
+if (escudoVisitante) {
+  if (estado.escudoVisitante) {
+    if (escudoVisitante.src !== estado.escudoVisitante) {
+      escudoVisitante.src = estado.escudoVisitante;
+    }
+    escudoVisitante.style.display = 'block';
+  } else {
+    escudoVisitante.removeAttribute('src');
+    escudoVisitante.style.display = 'none';
+  }
+}
         } catch (erro) {
           console.error('Erro ao receber atualização TVFP:', erro);
         } finally {
@@ -13132,5 +13164,17 @@ if (window.tvfpListaDispositivosTimer) {
   }
 }
 </style>
+
+<script>
+// TVFP — ATIVAR TELA DE TRANSMISSÃO NO RECEPTOR
+(function () {
+  const parametros = new URLSearchParams(window.location.search);
+
+  if (parametros.has('tvfp-overlay-receber')) {
+    document.body.classList.add('tvfp-modo-obs');
+  }
+})();
+</script>
+
 </body>
 </html>
