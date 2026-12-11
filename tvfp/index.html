@@ -3514,8 +3514,14 @@ body {
   box-sizing: border-box;
 }
 /* MODO EXCLUSIVO DE TRANSMISSÃO OBS */
+html,
+html:has(body.tvfp-modo-obs),
 body.tvfp-modo-obs {
   background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.tvfp-modo-obs {
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
@@ -12900,26 +12906,16 @@ console.log(
           if (relogio) relogio.textContent = estado.relogio || '';
           if (periodo) periodo.textContent = estado.periodo || '';
 
-          // RECEBER ESCUDOS DOS DOIS TIMES
-// APLICAR ESCUDOS RECEBIDOS
+          // RECEBER E APLICAR ESCUDOS NA PRÉVIA E NA ARTE OBS
 const escudoCasa = document.getElementById('tvfpEscudoCasaPreview');
 const escudoVisitante = document.getElementById('tvfpEscudoVisitantePreview');
 
-if (escudoCasa && estado.escudoCasa) {
-  escudoCasa.src = estado.escudoCasa;
-  escudoCasa.style.display = 'block';
-}
+const arteEscudoCasa = document.getElementById('tvfpObsEscudoCasa');
+const arteEscudoVisitante = document.getElementById('tvfpObsEscudoVisitante');
 
-if (escudoVisitante && estado.escudoVisitante) {
-  escudoVisitante.src = estado.escudoVisitante;
-  escudoVisitante.style.display = 'block';
-}
-          
 if (escudoCasa) {
   if (estado.escudoCasa) {
-    if (escudoCasa.src !== estado.escudoCasa) {
-      escudoCasa.src = estado.escudoCasa;
-    }
+    escudoCasa.src = estado.escudoCasa;
     escudoCasa.style.display = 'block';
   } else {
     escudoCasa.removeAttribute('src');
@@ -12929,14 +12925,22 @@ if (escudoCasa) {
 
 if (escudoVisitante) {
   if (estado.escudoVisitante) {
-    if (escudoVisitante.src !== estado.escudoVisitante) {
-      escudoVisitante.src = estado.escudoVisitante;
-    }
+    escudoVisitante.src = estado.escudoVisitante;
     escudoVisitante.style.display = 'block';
   } else {
     escudoVisitante.removeAttribute('src');
     escudoVisitante.style.display = 'none';
   }
+}
+
+if (arteEscudoCasa) {
+  arteEscudoCasa.src = estado.escudoCasa || '';
+  arteEscudoCasa.style.display = estado.escudoCasa ? 'block' : 'none';
+}
+
+if (arteEscudoVisitante) {
+  arteEscudoVisitante.src = estado.escudoVisitante || '';
+  arteEscudoVisitante.style.display = estado.escudoVisitante ? 'block' : 'none';
 }
         } catch (erro) {
           console.error('Erro ao receber atualização TVFP:', erro);
