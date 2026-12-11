@@ -12010,244 +12010,136 @@ aplicarFormatoPlacar();
 })();
 </script>
 <script>
-
-// APLICAR IDENTIDADE VISUAL DO CAMPEONATO NA ARTE OBS
+// IDENTIDADE VISUAL DOS MODELOS — ARTE OBS TVFP
 (function () {
   const galeria = document.getElementById('tvfpGaleriaModelos');
   const arte = document.getElementById('tvfpArtePlacarOBS');
-  const preview = document.getElementById('tvfpPlacarPreviewVisual');
+  const formato = document.getElementById('tvfpFormatoPlacar');
 
   if (!galeria || !arte) return;
 
-  const estilos = {
-    brasileirao: ['#087b43', '#d8b85c'],
-    'copa-brasil': ['#164b9a', '#42a5f5'],
-    'serie-b': ['#222222', '#d8b85c'],
-    'serie-c': ['#a52b20', '#ffb5a8'],
-    cearense: ['#17633b', '#e5c36b'],
-    paulista: ['#292929', '#eeeeee'],
-    carioca: ['#a51e2b', '#ffffff'],
-    libertadores: ['#183d82', '#e5c36b'],
-    sulamericana: ['#b65b18', '#ffd18b'],
-    argentina: ['#2875a9', '#ffffff'],
-    champions: ['#25245c', '#a99aff'],
-    premier: ['#552080', '#e5a6ff'],
-    laliga: ['#9e2929', '#ffd0a0'],
-    seriea: ['#174b91', '#80c7ff'],
-    bundesliga: ['#b51e27', '#ffffff'],
-    ligue1: ['#172c58', '#9cc8ff'],
-    'copa-mundo': ['#14744d', '#e5c36b'],
-    euro: ['#183e80', '#ffffff'],
-    'tvfp-premium': ['#171717', '#e5c36b'],
-    'tvfp-gold': ['#8b671c', '#ffe08a'],
-    'emissora-personalizada': ['#333333', '#ffffff']
+  const temas = {
+    brasileirao: ['#063d2b', '#087b43', '#d8b85c'],
+    'copa-brasil': ['#102c60', '#164b9a', '#42a5f5'],
+    'serie-b': ['#111111', '#292929', '#d8b85c'],
+    'serie-c': ['#651b18', '#a52b20', '#ffb5a8'],
+    cearense: ['#103b25', '#17633b', '#e5c36b'],
+    paulista: ['#111111', '#292929', '#eeeeee'],
+    carioca: ['#641321', '#a51e2b', '#ffffff'],
+    libertadores: ['#101e4b', '#183d82', '#e5c36b'],
+    sulamericana: ['#71320d', '#b65b18', '#ffd18b'],
+    argentina: ['#164d75', '#2875a9', '#ffffff'],
+    champions: ['#17153d', '#25245c', '#a99aff'],
+    premier: ['#35104d', '#552080', '#e5a6ff'],
+    laliga: ['#641b1b', '#9e2929', '#ffd0a0'],
+    seriea: ['#102d60', '#174b91', '#80c7ff'],
+    bundesliga: ['#68151b', '#b51e27', '#ffffff'],
+    ligue1: ['#101c3c', '#172c58', '#9cc8ff'],
+    'copa-mundo': ['#104b32', '#14744d', '#e5c36b'],
+    euro: ['#10234e', '#183e80', '#ffffff'],
+    'tvfp-premium': ['#050505', '#171717', '#e5c36b'],
+    'tvfp-gold': ['#49330b', '#8b671c', '#ffe08a'],
+    'emissora-personalizada': ['#151515', '#333333', '#ffffff']
   };
 
-  
-function aplicar(modelo) {
-  const card = galeria.querySelector(
-    '.tvfp-modelo-card[data-modelo="' + modelo + '"]'
-  );
+  function aplicarFormato() {
+    const vertical = formato?.value === 'vertical';
 
-  if (!card) return;
+    arte.dataset.formato = vertical ? 'vertical' : 'horizontal';
 
-  const visualModelo = card.children[1];
-  if (!visualModelo) return;
+    arte.style.setProperty(
+      'grid-template-columns',
+      vertical ? '1fr' : '1fr 1.2fr 1fr'
+    );
 
-  const clone = visualModelo.cloneNode(true);
+    arte.style.setProperty(
+      'grid-template-rows',
+      vertical ? 'auto auto auto' : 'none'
+    );
 
-  // IDENTIFICAR O MODELO ATIVO
-  arte.dataset.modelo = modelo;
+    arte.style.setProperty(
+      'width',
+      vertical ? 'min(320px, 100%)' : '100%'
+    );
 
-  // COPIAR O VISUAL COMPLETO DO MODELO
-  const estiloModelo = visualModelo.getAttribute('style') || '';
+    arte.style.setProperty(
+      'max-width',
+      vertical ? '320px' : '850px'
+    );
 
-  arte.style.cssText = `
-    ${estiloModelo}
-    width: 100%;
-    max-width: 1100px;
-    min-height: 145px;
-    margin: 0 auto;
-    box-sizing: border-box;
-    position: relative;
-    overflow: visible;
-    background: transparent;
-  `;
+    arte.style.setProperty(
+      'min-height',
+      vertical ? '500px' : '145px'
+    );
 
-  // PRESERVAR A TRANSPARÊNCIA EXTERNA
-  clone.style.width = '100%';
-  clone.style.height = '100%';
-  clone.style.maxWidth = '100%';
-  clone.style.boxSizing = 'border-box';
-
-  // SUBSTITUIR NOMES E PLACAR DE DEMONSTRAÇÃO
-  const textos = clone.querySelectorAll('span, strong, b, small');
-
-  textos.forEach(item => {
-    const texto = item.textContent.trim();
-
-    if (texto === 'CASA') {
-      item.textContent =
-        document.getElementById('tvfpTimeCasa')?.value || 'TIME DA CASA';
-    }
-
-    if (texto === 'FORA') {
-      item.textContent =
-        document.getElementById('tvfpTimeVisitante')?.value || 'TIME VISITANTE';
-    }
-
-    if (texto === '00:00') {
-      item.textContent =
-        document.getElementById('tvfpRelogioPlacar')?.textContent || '00:00';
-    }
-
-    if (texto === '1º TEMPO') {
-      item.textContent =
-        document.getElementById('tvfpPeriodoPlacar')?.textContent || '1º TEMPO';
-    }
-  });
-
-  // ATUALIZAR O RESULTADO
-  const resultado = clone.querySelector('strong');
-
-  if (resultado) {
-    resultado.textContent =
-      (document.getElementById('tvfpGolsCasa')?.textContent || '0') +
-      ' X ' +
-      (document.getElementById('tvfpGolsVisitante')?.textContent || '0');
+    arte.style.setProperty('margin', '0 auto');
+    arte.style.setProperty('box-sizing', 'border-box');
+    arte.style.setProperty('overflow', 'visible');
+    arte.style.setProperty('gap', vertical ? '18px' : '12px');
+    arte.style.setProperty('padding', vertical ? '20px 15px' : '15px 22px');
   }
 
-  // APLICAR O VISUAL NA ARTE
-  arte.replaceChildren(clone);
+  function aplicar(modelo) {
+    if (!temas[modelo]) return;
 
-  // REGISTRAR O MODELO SELECIONADO
-  arte.dataset.modelo = modelo;
-}
+    const [fundo, principal, destaque] = temas[modelo];
 
+    arte.dataset.modelo = modelo;
 
-  const formatoTransmissao = document.getElementById('tvfpFormatoPlacar');
+    arte.style.setProperty('--tvfp-fundo', fundo);
+    arte.style.setProperty('--tvfp-principal', principal);
+    arte.style.setProperty('--tvfp-destaque', destaque);
 
-  function aplicarFormatoOBS() {
-    if (!formatoTransmissao) return;
+    arte.style.setProperty('background', 'transparent');
+    arte.style.setProperty('border', '0');
+    arte.style.setProperty('box-shadow', 'none');
 
-    if (formatoTransmissao.value === 'vertical') {
-      arte.style.setProperty('width', 'min(320px, 100%)');
-      arte.style.setProperty('max-width', '320px');
-      arte.style.setProperty('min-height', '500px');
-      arte.style.setProperty('grid-template-columns', '1fr');
-      arte.style.setProperty('grid-template-rows', '1fr auto 1fr');
-      arte.style.setProperty('gap', '25px');
-      arte.style.setProperty('padding', '25px 15px');
-    } else {
-      arte.style.setProperty('width', '100%');
-      arte.style.setProperty('max-width', '850px');
-      arte.style.setProperty('min-height', '125px');
-      arte.style.setProperty('grid-template-columns', '1fr 1.2fr 1fr');
-      arte.style.setProperty('grid-template-rows', 'none');
-      arte.style.setProperty('gap', '12px');
-      arte.style.setProperty('padding', '15px 22px');
+    arte.querySelectorAll('.tvfp-obs-equipe').forEach(equipe => {
+      equipe.style.background =
+        `linear-gradient(135deg, ${fundo}, ${principal})`;
+
+      equipe.style.borderColor = destaque;
+    });
+
+    arte.querySelector('.tvfp-obs-resultado')
+      ?.style.setProperty('color', destaque);
+
+    arte.querySelectorAll('.tvfp-obs-resultado span')
+      .forEach(gol => {
+        gol.style.color = destaque;
+      });
+
+    const assinatura = arte.querySelector('.tvfp-obs-assinatura');
+
+    if (assinatura) {
+      assinatura.style.color = destaque;
+    }
+
+    aplicarFormato();
+
+    const preview = document.getElementById('tvfpPlacarPreviewVisual');
+
+    if (preview) {
+      preview.dataset.modelo = modelo;
     }
   }
 
-  if (formatoTransmissao) {
-    formatoTransmissao.addEventListener('change', aplicarFormatoOBS);
-    aplicarFormatoOBS();
-  }
-
-  galeria.addEventListener('click', function (evento) {
+  galeria.addEventListener('click', evento => {
     const card = evento.target.closest('.tvfp-modelo-card');
     if (card) aplicar(card.dataset.modelo);
   });
-})();
 
-// SINCRONIZAÇÃO DA PRÉVIA COM O PLACAR TVFP
-(function () {
-  const ids = {
-    casa: 'tvfpTimeCasa',
-    visitante: 'tvfpTimeVisitante',
-    golsCasa: 'tvfpGolsCasa',
-    golsVisitante: 'tvfpGolsVisitante',
-    relogio: 'tvfpRelogioPlacar',
-    periodo: 'tvfpPeriodoPlacar',
-    formato: 'tvfpFormatoPlacar'
-  };
+  formato?.addEventListener('change', aplicarFormato);
 
-  const obter = id => document.getElementById(id);
+  const modeloInicial =
+    galeria.querySelector('.tvfp-modelo-ativo')?.dataset.modelo;
 
-  const preview = obter('tvfpPlacarPreviewVisual');
+  if (modeloInicial) aplicar(modeloInicial);
+  else aplicarFormato();
 
-  if (!preview) return;
-
-  function sincronizar() {
-    const casa = obter(ids.casa);
-    const visitante = obter(ids.visitante);
-    const golsCasa = obter(ids.golsCasa);
-    const golsVisitante = obter(ids.golsVisitante);
-    const relogio = obter(ids.relogio);
-    const periodo = obter(ids.periodo);
-    const formato = obter(ids.formato);
-
-    obter('tvfpPreviewNomeCasa').textContent =
-      casa?.value.trim() || 'TIME DA CASA';
-
-    obter('tvfpPreviewNomeVisitante').textContent =
-      visitante?.value.trim() || 'TIME VISITANTE';
-
-    obter('tvfpPreviewGolCasa').textContent =
-      golsCasa?.textContent || '0';
-
-    obter('tvfpPreviewGolVisitante').textContent =
-      golsVisitante?.textContent || '0';
-
-    obter('tvfpPreviewRelogio').textContent =
-      relogio?.textContent || '00:00';
-
-    obter('tvfpPreviewPeriodo').textContent =
-      periodo?.textContent || '1º TEMPO';
-
-    if (formato?.value === 'vertical') {
-      preview.style.aspectRatio = '9 / 16';
-      preview.style.maxWidth = '180px';
-      preview.style.maxHeight = '320px';
-    } else {
-      preview.style.aspectRatio = '16 / 9';
-      preview.style.maxWidth = '100%';
-      preview.style.maxHeight = '300px';
-    }
-  }
-
-  ['tvfpTimeCasa', 'tvfpTimeVisitante'].forEach(id => {
-    const campo = obter(id);
-    if (campo) campo.addEventListener('input', sincronizar);
-  });
-
-  [
-    'tvfpCasaMais',
-    'tvfpCasaMenos',
-    'tvfpVisitanteMais',
-    'tvfpVisitanteMenos',
-    'tvfpIniciarRelogio',
-    'tvfpPausarRelogio',
-    'tvfpZerarRelogio'
-  ].forEach(id => {
-    const botao = obter(id);
-    if (botao) botao.addEventListener('click', sincronizar);
-  });
-
-  document.querySelectorAll('#tvfpBotoesPeriodo button')
-    .forEach(botao => {
-      botao.addEventListener('click', sincronizar);
-    });
-
-  const formato = obter(ids.formato);
-  if (formato) formato.addEventListener('change', sincronizar);
-
-  setInterval(sincronizar, 500);
-
-  sincronizar();
+  window.tvfpAplicarModeloOBS = aplicar;
 })();
 </script>
-
 
 <script>
 // MINIATURAS INDIVIDUAIS DOS MODELOS DE PLACAR — TVFP
@@ -12615,39 +12507,56 @@ if (!arquivo) {
 
   if (Object.values(elementos).some(item => !item) ||
       Object.values(arte).some(item => !item)) return;
-        if (new URLSearchParams(window.location.search).has('tvfp-placar-obs')) {
-    document.body.classList.add('tvfp-modo-obs');
-  }
+       // MODO DE SAÍDA LIVRE TVFP
+const parametrosOBS = new URLSearchParams(window.location.search);
+const arteOBS = parametrosOBS.get('tvfp-arte-obs');
+
+if (arteOBS) {
+  document.body.classList.add('tvfp-modo-obs');
+  document.body.dataset.tvfpArteObs = arteOBS;
+}
+
+// VISUALIZAÇÃO OBS — SELEÇÃO DA ARTE
 if (document.body.classList.contains('tvfp-modo-obs')) {
-  const painel = document.getElementById('tvfpPlacarEletronico');
-  const painelAdmin = document.getElementById('painelAdminTVFP');
+  const tipo = document.body.dataset.tvfpArteObs;
 
-if (painelAdmin) {
-  painelAdmin.style.setProperty('display', 'block', 'important');
+  const alvos = {
+  placar: document.getElementById('tvfpArtePlacarOBS'),
+  entrevista: document.getElementById('tvfpEntPreview'),
+  substituicao: document.getElementById('tvfpSubPreview')
+};
+
+  document.body.style.setProperty('background', 'transparent', 'important');
+  document.body.style.setProperty('margin', '0', 'important');
+  document.body.style.setProperty('padding', '0', 'important');
+  document.body.style.setProperty('overflow', 'hidden', 'important');
+
+  Object.entries(alvos).forEach(([nome, elemento]) => {
+    if (!elemento) return;
+
+    elemento.style.setProperty(
+      'display',
+      nome === tipo ? 'block' : 'none',
+      'important'
+    );
+
+    if (nome === tipo) {
+  const modulo = elemento.closest('details');
+  if (modulo) modulo.open = true;
 }
-  const detalhes = painel.closest('details');
-if (detalhes) detalhes.open = true;
-  let atual = painel;
+  });
 
-  while (atual && atual !== document.body) {
-    const pai = atual.parentElement;
+  if (tipo === 'placar') {
+  alvos.placar.style.setProperty('display', 'grid', 'important');
+  alvos.placar.style.setProperty('background', 'transparent', 'important');
+}
 
-    if (pai) {
-     pai.style.setProperty('background', 'transparent', 'important');
-pai.style.setProperty('border', '0', 'important');
-pai.style.setProperty('box-shadow', 'none', 'important');
-pai.style.setProperty('margin', '0', 'important');
-pai.style.setProperty('padding', '0', 'important');
-      Array.from(pai.children).forEach(filho => {
-        if (filho !== atual) {
-          filho.style.setProperty('display', 'none', 'important');
-        }
-      });
-    }
-
-    atual = pai;
+  if (tipo === 'entrevista') {
+    document.getElementById('tvfpEntPreview')
+      ?.style.setProperty('display', 'flex', 'important');
   }
 }
+    
   function atualizar() {
     arte.nomeCasa.textContent =
       elementos.nomeCasa.value.trim() || 'TIME DA CASA';
@@ -12783,7 +12692,7 @@ window.tvfpOverlayReceptor = null;
       link.hash = '';
       link.searchParams.set('tvfp-overlay-receber', sessao.id);
       link.searchParams.set('chave', sessao.codigo_recepcao);
-      link.searchParams.set('tvfp-placar-obs', '1');
+      link.searchParams.set('tvfp-arte-obs', 'placar');
 
       codigoEl.textContent = pareamento.codigo;
       linkEl.value = link.toString();
