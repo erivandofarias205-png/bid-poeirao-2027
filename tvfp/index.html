@@ -3811,6 +3811,47 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   clip-path: none !important;
   border-radius: 20px !important;
 }
+  /* ESCUDOS PNG LIVRES — TVFP SPORTS */
+
+/* ESCUDOS DA PRÉVIA */
+.tvfp-placar-escudo {
+  width: 110px !important;
+  height: 110px !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* ESCUDOS DA ARTE OBS */
+.tvfp-obs-equipe {
+  height: 135px !important;
+  overflow: visible !important;
+}
+
+.tvfp-obs-equipe img {
+  flex: 0 0 125px !important;
+  width: 125px !important;
+  height: 125px !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+#tvfpArtePlacarOBS {
+  min-height: 175px !important;
+  overflow: visible !important;
+}
+
+#tvfpArtePlacarOBS::before {
+  height: 135px !important;
+}
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -12002,39 +12043,87 @@ aplicarFormatoPlacar();
     'emissora-personalizada': ['#333333', '#ffffff']
   };
 
-  function aplicar(modelo) {
-    const estilo = estilos[modelo];
-    if (!estilo) return;
+  
+function aplicar(modelo) {
+  const card = galeria.querySelector(
+    '.tvfp-modelo-card[data-modelo="' + modelo + '"]'
+  );
 
-    const [cor, destaque] = estilo;
+  if (!card) return;
 
-    arte.style.background = 'transparent';
+  const visualModelo = card.children[1];
+  if (!visualModelo) return;
 
-    arte.style.borderColor = destaque;
-    arte.style.borderLeftColor = destaque;
+  const clone = visualModelo.cloneNode(true);
 
-    arte.querySelectorAll('.tvfp-obs-resultado div span')
-      .forEach(item => item.style.color = destaque);
+  // IDENTIFICAR O MODELO ATIVO
+  arte.dataset.modelo = modelo;
 
-    arte.querySelector('.tvfp-obs-assinatura')
-      .style.color = destaque;
+  // COPIAR O VISUAL COMPLETO DO MODELO
+  const estiloModelo = visualModelo.getAttribute('style') || '';
 
-    arte.dataset.modelo = modelo;
-    if (preview) {
-  preview.style.background =
-    `linear-gradient(110deg,#080808,${cor},#080808)`;
+  arte.style.cssText = `
+    ${estiloModelo}
+    width: 100%;
+    max-width: 1100px;
+    min-height: 145px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    position: relative;
+    overflow: visible;
+    background: transparent;
+  `;
 
-  preview.style.borderColor = destaque;
+  // PRESERVAR A TRANSPARÊNCIA EXTERNA
+  clone.style.width = '100%';
+  clone.style.height = '100%';
+  clone.style.maxWidth = '100%';
+  clone.style.boxSizing = 'border-box';
 
-  preview.querySelectorAll(
-    '#tvfpPreviewGolCasa, #tvfpPreviewGolVisitante'
-  ).forEach(item => {
-    item.style.color = destaque;
+  // SUBSTITUIR NOMES E PLACAR DE DEMONSTRAÇÃO
+  const textos = clone.querySelectorAll('span, strong, b, small');
+
+  textos.forEach(item => {
+    const texto = item.textContent.trim();
+
+    if (texto === 'CASA') {
+      item.textContent =
+        document.getElementById('tvfpTimeCasa')?.value || 'TIME DA CASA';
+    }
+
+    if (texto === 'FORA') {
+      item.textContent =
+        document.getElementById('tvfpTimeVisitante')?.value || 'TIME VISITANTE';
+    }
+
+    if (texto === '00:00') {
+      item.textContent =
+        document.getElementById('tvfpRelogioPlacar')?.textContent || '00:00';
+    }
+
+    if (texto === '1º TEMPO') {
+      item.textContent =
+        document.getElementById('tvfpPeriodoPlacar')?.textContent || '1º TEMPO';
+    }
   });
 
-  preview.dataset.modelo = modelo;
-}
+  // ATUALIZAR O RESULTADO
+  const resultado = clone.querySelector('strong');
+
+  if (resultado) {
+    resultado.textContent =
+      (document.getElementById('tvfpGolsCasa')?.textContent || '0') +
+      ' X ' +
+      (document.getElementById('tvfpGolsVisitante')?.textContent || '0');
   }
+
+  // APLICAR O VISUAL NA ARTE
+  arte.replaceChildren(clone);
+
+  // REGISTRAR O MODELO SELECIONADO
+  arte.dataset.modelo = modelo;
+}
+
 
   const formatoTransmissao = document.getElementById('tvfpFormatoPlacar');
 
