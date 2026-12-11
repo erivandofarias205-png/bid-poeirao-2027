@@ -3775,7 +3775,36 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
     font-size: 13px;
   }
 }
+/* AJUSTE VISUAL — PLACAR OBS TVFP */
+#tvfpArtePlacarOBS {
+  min-height: 145px !important;
+  padding: 15px 0 !important;
+  gap: 0 !important;
+}
 
+#tvfpArtePlacarOBS::before {
+  top: 15px !important;
+  height: 105px !important;
+  border-radius: 22px !important;
+}
+
+.tvfp-obs-equipe {
+  height: 105px !important;
+}
+
+.tvfp-obs-equipe:first-child {
+  border-radius: 22px 0 0 22px !important;
+}
+
+.tvfp-obs-equipe:last-of-type {
+  border-radius: 0 22px 22px 0 !important;
+}
+
+.tvfp-obs-resultado {
+  height: 105px !important;
+  clip-path: none !important;
+  border-radius: 20px !important;
+}
   </style>
  <link rel="manifest" href="/tvfp/manifest-tvfp.json">
  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
