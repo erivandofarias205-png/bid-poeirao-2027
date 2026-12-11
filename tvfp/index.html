@@ -12590,8 +12590,8 @@ const estado = {
   relogio: elementos.relogio.textContent,
   periodo: elementos.periodo.textContent,
 
-  escudoCasa: elementos.escudoCasa.src,
-  escudoVisitante: elementos.escudoVisitante.src
+  escudoCasa: elementos.escudoCasa.getAttribute('src') || '',
+escudoVisitante: elementos.escudoVisitante.getAttribute('src') || ''
 };
 
 
@@ -12674,7 +12674,7 @@ window.tvfpOverlayReceptor = null;
       link.searchParams.set('tvfp-overlay-receber', sessao.id);
       link.searchParams.set('chave', sessao.codigo_recepcao);
       link.searchParams.set('tvfp-placar-obs', '1');
-      
+
       codigoEl.textContent = pareamento.codigo;
       linkEl.value = link.toString();
 
@@ -12899,10 +12899,22 @@ console.log(
           if (golsVisitante) golsVisitante.textContent = estado.golsVisitante ?? '0';
           if (relogio) relogio.textContent = estado.relogio || '';
           if (periodo) periodo.textContent = estado.periodo || '';
-// RECEBER ESCUDOS DOS DOIS TIMES
+
+          // RECEBER ESCUDOS DOS DOIS TIMES
+// APLICAR ESCUDOS RECEBIDOS
 const escudoCasa = document.getElementById('tvfpEscudoCasaPreview');
 const escudoVisitante = document.getElementById('tvfpEscudoVisitantePreview');
 
+if (escudoCasa && estado.escudoCasa) {
+  escudoCasa.src = estado.escudoCasa;
+  escudoCasa.style.display = 'block';
+}
+
+if (escudoVisitante && estado.escudoVisitante) {
+  escudoVisitante.src = estado.escudoVisitante;
+  escudoVisitante.style.display = 'block';
+}
+          
 if (escudoCasa) {
   if (estado.escudoCasa) {
     if (escudoCasa.src !== estado.escudoCasa) {
