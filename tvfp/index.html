@@ -12504,7 +12504,7 @@ if (!arquivo) {
     relogio: $('tvfpObsRelogio'),
     periodo: $('tvfpObsPeriodo')
   };
-// ATIVAR MODO OBS PELO LINK
+  // ATIVAR MODO OBS PELO LINK
 const parametrosOBS = new URLSearchParams(window.location.search);
 const arteOBS = parametrosOBS.get('tvfp-arte-obs');
 
@@ -12512,7 +12512,7 @@ if (arteOBS) {
   document.body.classList.add('tvfp-modo-obs');
   document.body.dataset.tvfpArteObs = arteOBS;
 }
-  
+
 // VISUALIZAÇÃO OBS — SELEÇÃO DA ARTE
 if (document.body.classList.contains('tvfp-modo-obs')) {
   const tipo = document.body.dataset.tvfpArteObs;
