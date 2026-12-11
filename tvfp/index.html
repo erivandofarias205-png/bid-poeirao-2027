@@ -12596,6 +12596,9 @@ const estado = {
   relogio: elementos.relogio.textContent,
   periodo: elementos.periodo.textContent,
 
+  formatoPlacar: document.getElementById('tvfpFormatoPlacar')?.value || 'horizontal',
+modeloPlacar: document.querySelector('.tvfp-modelo-ativo')?.dataset.modelo || 'brasileirao',
+
   escudoCasa: elementos.escudoCasa.getAttribute('src') || '',
 escudoVisitante: elementos.escudoVisitante.getAttribute('src') || ''
 };
@@ -12907,6 +12910,7 @@ console.log(
           if (periodo) periodo.textContent = estado.periodo || '';
 
           // RECEBER E APLICAR ESCUDOS NA PRÉVIA E NA ARTE OBS
+
 const escudoCasa = document.getElementById('tvfpEscudoCasaPreview');
 const escudoVisitante = document.getElementById('tvfpEscudoVisitantePreview');
 
@@ -12914,23 +12918,13 @@ const arteEscudoCasa = document.getElementById('tvfpObsEscudoCasa');
 const arteEscudoVisitante = document.getElementById('tvfpObsEscudoVisitante');
 
 if (escudoCasa) {
-  if (estado.escudoCasa) {
-    escudoCasa.src = estado.escudoCasa;
-    escudoCasa.style.display = 'block';
-  } else {
-    escudoCasa.removeAttribute('src');
-    escudoCasa.style.display = 'none';
-  }
+  escudoCasa.src = estado.escudoCasa || '';
+  escudoCasa.style.display = estado.escudoCasa ? 'block' : 'none';
 }
 
 if (escudoVisitante) {
-  if (estado.escudoVisitante) {
-    escudoVisitante.src = estado.escudoVisitante;
-    escudoVisitante.style.display = 'block';
-  } else {
-    escudoVisitante.removeAttribute('src');
-    escudoVisitante.style.display = 'none';
-  }
+  escudoVisitante.src = estado.escudoVisitante || '';
+  escudoVisitante.style.display = estado.escudoVisitante ? 'block' : 'none';
 }
 
 if (arteEscudoCasa) {
@@ -12942,6 +12936,7 @@ if (arteEscudoVisitante) {
   arteEscudoVisitante.src = estado.escudoVisitante || '';
   arteEscudoVisitante.style.display = estado.escudoVisitante ? 'block' : 'none';
 }
+
         } catch (erro) {
           console.error('Erro ao receber atualização TVFP:', erro);
         } finally {
