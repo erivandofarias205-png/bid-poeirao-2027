@@ -12505,17 +12505,7 @@ if (!arquivo) {
     periodo: $('tvfpObsPeriodo')
   };
 
-  if (Object.values(elementos).some(item => !item) ||
-      Object.values(arte).some(item => !item)) return;
-       // MODO DE SAÍDA LIVRE TVFP
-const parametrosOBS = new URLSearchParams(window.location.search);
-const arteOBS = parametrosOBS.get('tvfp-arte-obs');
-
-if (arteOBS) {
-  document.body.classList.add('tvfp-modo-obs');
-  document.body.dataset.tvfpArteObs = arteOBS;
-}
-
+  
 // VISUALIZAÇÃO OBS — SELEÇÃO DA ARTE
 if (document.body.classList.contains('tvfp-modo-obs')) {
   const tipo = document.body.dataset.tvfpArteObs;
@@ -12556,7 +12546,9 @@ if (document.body.classList.contains('tvfp-modo-obs')) {
       ?.style.setProperty('display', 'flex', 'important');
   }
 }
-    
+ if (Object.values(elementos).some(item => !item) ||
+    Object.values(arte).some(item => !item)) return;
+       
   function atualizar() {
     arte.nomeCasa.textContent =
       elementos.nomeCasa.value.trim() || 'TIME DA CASA';
