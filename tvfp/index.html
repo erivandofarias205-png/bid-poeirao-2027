@@ -12908,6 +12908,45 @@ console.log(
           if (golsVisitante) golsVisitante.textContent = estado.golsVisitante ?? '0';
           if (relogio) relogio.textContent = estado.relogio || '';
           if (periodo) periodo.textContent = estado.periodo || '';
+          // APLICAR MODELO E FORMATO RECEBIDOS
+const artePlacar = document.getElementById('tvfpArtePlacarOBS');
+
+if (artePlacar) {
+  if (
+  estado.modeloPlacar &&
+  artePlacar.dataset.modelo !== estado.modeloPlacar
+) {
+  const cartaoModelo = document.querySelector(
+    '#tvfpGaleriaModelos .tvfp-modelo-card[data-modelo="' +
+    estado.modeloPlacar +
+    '"]'
+  );
+
+  if (cartaoModelo) {
+    cartaoModelo.click();
+  } else {
+    artePlacar.dataset.modelo = estado.modeloPlacar;
+  }
+}
+
+  if (estado.formatoPlacar === 'vertical') {
+    artePlacar.style.setProperty('width', 'min(320px, 100%)');
+    artePlacar.style.setProperty('max-width', '320px');
+    artePlacar.style.setProperty('min-height', '500px');
+    artePlacar.style.setProperty('grid-template-columns', '1fr');
+    artePlacar.style.setProperty('grid-template-rows', '1fr auto 1fr');
+    artePlacar.style.setProperty('gap', '25px');
+    artePlacar.style.setProperty('padding', '25px 15px');
+  } else {
+    artePlacar.style.setProperty('width', '100%');
+    artePlacar.style.setProperty('max-width', '850px');
+    artePlacar.style.setProperty('min-height', '125px');
+    artePlacar.style.setProperty('grid-template-columns', '1fr 1.2fr 1fr');
+    artePlacar.style.setProperty('grid-template-rows', 'none');
+    artePlacar.style.setProperty('gap', '12px');
+    artePlacar.style.setProperty('padding', '15px 22px');
+  }
+}
 
           // RECEBER E APLICAR ESCUDOS NA PRÉVIA E NA ARTE OBS
 
