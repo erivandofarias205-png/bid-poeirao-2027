@@ -12555,6 +12555,21 @@ if (document.body.classList.contains('tvfp-modo-obs')) {
     document.getElementById('tvfpEntPreview')
       ?.style.setProperty('display', 'flex', 'important');
   }
+// ISOLAR A ARTE ESCOLHIDA PARA O OBS
+let atual = alvos[tipo];
+
+while (atual && atual !== document.body) {
+  const pai = atual.parentElement;
+  if (!pai) break;
+
+  Array.from(pai.children).forEach(filho => {
+    if (filho !== atual) {
+      filho.style.setProperty('display', 'none', 'important');
+    }
+  });
+
+  atual = pai;
+}
 }
     
   function atualizar() {
