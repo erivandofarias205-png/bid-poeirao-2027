@@ -12673,6 +12673,7 @@ window.tvfpOverlayReceptor = null;
       link.hash = '';
       link.searchParams.set('tvfp-overlay-receber', sessao.id);
       link.searchParams.set('chave', sessao.codigo_recepcao);
+      link.searchParams.set('tvfp-placar-obs', '1');
       
       codigoEl.textContent = pareamento.codigo;
       linkEl.value = link.toString();
