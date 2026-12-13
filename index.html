@@ -25537,12 +25537,23 @@ async function registrarAssinaturaPush() {
     throw new Error('Este navegador não oferece suporte a notificações Push.');
   }
 
-  if (Notification.permission !== 'granted') {
-    const permissao = await Notification.requestPermission();
-    if (permissao !== 'granted') {
-      throw new Error('Permissão de notificações não concedida.');
-    }
+  const permissaoAntes = Notification.permission;
+
+console.log('PUSH - Permissão antes:', permissaoAntes);
+
+if (permissaoAntes !== 'granted') {
+  const permissao = await Notification.requestPermission();
+
+  console.log('PUSH - Permissão depois:', permissao);
+
+  if (permissao !== 'granted') {
+    throw new Error(
+      `Permissão não concedida. Antes: ${permissaoAntes}. Depois: ${permissao}.`
+    );
   }
+} else {
+  console.log('PUSH - Permissão já autorizada.');
+}
 
   const { data: chave, error: erroChave } =
     await supabaseClient.functions.invoke('bid-registrar-push', {
