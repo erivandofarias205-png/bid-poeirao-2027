@@ -8653,7 +8653,9 @@ async function buscarJogosEquipeProfissional() {
 </div>
 <div class="hidden" id="adminProtected">
 
-<div id="painelEnviarPush" style="display:block !important;visibility:visible !important;margin:20px 0;border:2px solid #d4af37;border-radius:12px;overflow:hidden">
+
+<div id="painelEnviarPush" style="margin:20px 0;border:2px solid #d4af37;border-radius:12px;overflow:hidden">
+
   <div class="ph" style="background:#d4af37;color:#111;padding:16px">
     <h3>🔔 CENTRAL DE NOTIFICAÇÕES PUSH</h3>
     <span class="pill">ENVIO AOS APARELHOS</span>
@@ -8688,6 +8690,12 @@ async function buscarJogosEquipeProfissional() {
       🔔 ENVIAR NOTIFICAÇÃO PARA TODOS
     </button>
   </div>
+
+  <p id="bidPushStatus" aria-live="polite"
+    style="margin:15px;font-weight:700"></p>
+
+  <div id="bidPushResultado" style="margin:12px"></div>
+
 </div>
     <p id="bidPushStatus" aria-live="polite"
       style="margin-top:15px;font-weight:700"></p>
@@ -24580,8 +24588,17 @@ if (pm) pm.classList.add('admv2-gone');
     var s6 = step(6, 'Fases eliminatórias (mata-mata, semi, 3º lugar e final)', B.ko, 'comp');
     var s7 = step(7, 'Súmula oficial da partida', [$('officialMatchSheetPanel')], 'comp');
 
-    [s1, s2, s3, s4, s5, s6, s7].forEach(function (s) { b1.appendChild(s); });
-    p1.appendChild(b1);
+    [s1, s2, s3, s4, s5, s6, s7].forEach(function (s) {
+  b1.appendChild(s);
+});
+
+/* Oculta o painel original: seus conteúdos já foram distribuídos
+   nas etapas do novo painel administrativo. */
+if (pm) {
+  pm.classList.add('admv2-gone');
+}
+
+p1.appendChild(b1);
 
     /* PAINEL 2 */
     var p2 = el('details', 'admv2-top');
