@@ -1,74 +1,147 @@
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const CACHE_NAME = 'bid-futebol-amador-shell-v4';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-};
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/manifest.json'
+];
 
-Deno.serve(async (req) => {
-  const responder = (dados: unknown, status = 200) =>
-    new Response(JSON.stringify(dados), {
-      status,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+// INSTALAÇÃO
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_SHELL))
+      .catch(error => {
+        console.error('Erro ao preparar cache:', error);
+      })
+  );
 
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+  self.skipWaiting();
+});
+
+// ATIVAÇÃO
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys
+          .filter(key => key !== CACHE_NAME)
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+// CACHE
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+
+  if (request.method !== 'GET') return;
+
+  // Não armazenar requisições do Supabase
+  if (
+    url.hostname.includes('supabase.co') ||
+    url.pathname.includes('/functions/')
+  ) {
+    return;
   }
 
-  try {
-    const publicKey = Deno.env.get("VAPID_PUBLIC_KEY");
+  if (url.origin !== self.location.origin) return;
 
-    if (!publicKey) throw new Error("Chave pública VAPID não configurada.");
-
-    if (req.method === "GET") {
-      return responder({ publicKey });
-    }
-
-    if (req.method !== "POST") {
-      return responder({ error: "Método não permitido." }, 405);
-    }
-
-    const url = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-
-    if (!url || !serviceKey) {
-      throw new Error("Configuração do Supabase não encontrada.");
-    }
-
-    const supabase = createClient(url, serviceKey);
-    const { installation_id, subscription, dispositivo } = await req.json();
-
-    if (
-      !installation_id ||
-      !subscription?.endpoint ||
-      !subscription?.keys?.p256dh ||
-      !subscription?.keys?.auth
-    ) {
-      return responder({ error: "Assinatura Push inválida." }, 400);
-    }
-
-    const { error } = await supabase
-      .from("app_push_subscriptions")
-      .upsert({
-        installation_id,
-        endpoint: subscription.endpoint,
-        subscription,
-        dispositivo: dispositivo || "Não identificado",
-        ativo: true,
-        atualizado_em: new Date().toISOString(),
-      }, { onConflict: "installation_id" });
-
-    if (error) throw error;
-
-    return responder({ ok: true, message: "Aparelho cadastrado." });
-
-  } catch (erro) {
-    console.error("Erro no BID Push:", erro);
-    return responder({
-      error: erro instanceof Error ? erro.message : "Erro interno."
-    }, 500);
+  // Navegação: tenta a rede primeiro
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        return await caches.match('/index.html') ||
+          await caches.match('/');
+      })
+    );
+    return;
   }
+
+  // Arquivos locais: cache primeiro
+  event.respondWith(
+    caches.match(request).then(cached => {
+      if (cached) return cached;
+
+      return fetch(request).then(response => {
+        if (response.ok) {
+          const copia = response.clone();
+
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(request, copia);
+          });
+        }
+
+        return response;
+      });
+    })
+  );
+});
+
+// RECEBER NOTIFICAÇÃO PUSH
+self.addEventListener('push', event => {
+  let dados = {
+    titulo: 'BID FUTEBOL AMADOR',
+    mensagem: 'Tem novidade da sua equipe!',
+    url: '/'
+  };
+
+  if (event.data) {
+    try {
+      dados = {
+        ...dados,
+        ...event.data.json()
+      };
+    } catch {
+      dados.mensagem = event.data.text();
+    }
+  }
+
+  const opcoes = {
+    body: dados.mensagem,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    data: {
+      url: dados.url || '/'
+    },
+    vibrate: [200, 100, 200],
+    tag: dados.tag || 'bid-futebol-amador',
+    renotify: true
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(
+      dados.titulo,
+      opcoes
+    )
+  );
+});
+
+// CLIQUE NA NOTIFICAÇÃO
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  const destino = new URL(
+    event.notification.data?.url || '/',
+    self.location.origin
+  ).href;
+
+  event.waitUntil(
+    self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    }).then(clientes => {
+      for (const cliente of clientes) {
+        if (cliente.url.startsWith(self.location.origin)) {
+          return cliente.navigate(destino)
+            .then(() => cliente.focus());
+        }
+      }
+
+      return self.clients.openWindow(destino);
+    })
+  );
 });
