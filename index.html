@@ -8668,35 +8668,22 @@ async function buscarJogosEquipeProfissional() {
     <input id="bidPushTitulo" type="text"
       maxlength="80"
       value="BID FUTEBOL AMADOR"
-      placeholder="Digite o título"
-      style="width:100%;padding:13px;margin:8px 0 15px">
+      placeholder="Digite o título">
 
     <label for="bidPushMensagem">MENSAGEM</label>
     <textarea id="bidPushMensagem"
       maxlength="250"
       rows="4"
-      placeholder="Digite a mensagem que será enviada"
-      style="width:100%;padding:13px;margin:8px 0 15px"></textarea>
+      placeholder="Digite a mensagem que será enviada"></textarea>
 
     <label for="bidPushDestino">DESTINO AO CLICAR NA NOTIFICAÇÃO</label>
-    <input id="bidPushDestino" type="text"
-      value="/"
-      placeholder="/"
-      style="width:100%;padding:13px;margin:8px 0 15px">
+    <input id="bidPushDestino" type="text" value="/" placeholder="/">
 
-    <button type="button" id="bidPushEnviar"
-      class="gold"
+    <button type="button" id="bidPushEnviar" class="gold"
       style="width:100%;padding:16px;font-weight:900">
       🔔 ENVIAR NOTIFICAÇÃO PARA TODOS
     </button>
-  </div>
 
-  <p id="bidPushStatus" aria-live="polite"
-    style="margin:15px;font-weight:700"></p>
-
-  <div id="bidPushResultado" style="margin:12px"></div>
-
-</div>
     <p id="bidPushStatus" aria-live="polite"
       style="margin-top:15px;font-weight:700"></p>
 
@@ -8704,8 +8691,8 @@ async function buscarJogosEquipeProfissional() {
   </div>
 </div>
 
-<div class="note"><b>Aviso:</b> o acesso administrativo agora exige login do Supabase. As equipes e atletas com vínculo ao Supabase podem ser sincronizados conforme as políticas do banco. Competições extras e prévias de mídia desta versão de teste ficam localmente neste navegador; ainda precisam de tabelas/políticas de Storage para sincronizar entre aparelhos.</div>
-<!-- PAINEL 1 — GERENCIAMENTO DA COMPETIÇÃO -->
+
+  <!-- PAINEL 1 — GERENCIAMENTO DA COMPETIÇÃO -->
 <details class="panel" id="painelPrincipalCompeticao">
   <summary class="ph" style="cursor:pointer">
     <h3>🏆 GERENCIAMENTO DA COMPETIÇÃO</h3>
@@ -24636,22 +24623,46 @@ var t10 = step(10, 'TVFP SPORTS — Gerenciamento de votações', [
 var t11 = step(11, 'NGN SPORTS — Gerenciamento de votações', [
   $('adminNGNPanel')
 ], 'site');
-var t12 = step(12, 'Central de Notificações Push', [
-  $('painelEnviarPush')
-], 'site');
 
-[t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12].forEach(function (s) {
+[t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11].forEach(function (s) {
   if (s) b2.appendChild(s);
 });
 
 p2.appendChild(b2);
 
-    [p1, p2].forEach(function (p) {
-      p.addEventListener('toggle', function () {
-        if (!p.open) return;
-        [p1, p2].forEach(function (o) { if (o !== p) o.open = false; });
-      });
+/* PAINEL 3 — CENTRAL PUSH INDEPENDENTE */
+var p3 = el('details', 'admv2-top');
+p3.id = 'admV2Push';
+
+p3.innerHTML =
+  '<summary><span>🔔 3. CENTRAL DE NOTIFICAÇÕES PUSH' +
+  '<small>Enviar avisos para os aparelhos cadastrados</small></span></summary>';
+
+var b3 = el('div', 'admv2-body');
+var painelPush = $('painelEnviarPush');
+
+if (painelPush) {
+  b3.appendChild(painelPush);
+}
+
+p3.appendChild(b3);
+
+/* APENAS UM DOS TRÊS PAINÉIS ABERTO POR VEZ */
+[p1, p2, p3].forEach(function (p) {
+  p.addEventListener('toggle', function () {
+    if (!p.open) return;
+
+    [p1, p2, p3].forEach(function (o) {
+      if (o !== p) o.open = false;
     });
+  });
+});
+
+/* ADICIONA OS TRÊS PAINÉIS */
+root.appendChild(p1);
+root.appendChild(p2);
+root.appendChild(p3);
+
 
     root.appendChild(p1); root.appendChild(p2);
 
