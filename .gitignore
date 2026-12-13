@@ -1,0 +1,12 @@
+node_modules/
+.gradle/
+build/
+app/build/
+local.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+*.idsig
+.DS_Store
+Thumbs.db
