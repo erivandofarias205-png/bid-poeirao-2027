@@ -8652,6 +8652,49 @@ async function buscarJogosEquipeProfissional() {
 </div>
 </div>
 <div class="hidden" id="adminProtected">
+
+<div class="panel" id="painelEnviarPush" style="margin:20px 0;border:2px solid #d4af37;border-radius:12px;overflow:hidden">
+  <div class="ph" style="background:#d4af37;color:#111;padding:16px">
+    <h3>🔔 CENTRAL DE NOTIFICAÇÕES PUSH</h3>
+    <span class="pill">ENVIO AOS APARELHOS</span>
+  </div>
+
+  <div class="pad">
+    <p>Envie avisos de jogos, resultados, gols e novidades para quem ativou as notificações do BID.</p>
+
+    <label for="bidPushTitulo">TÍTULO DA NOTIFICAÇÃO</label>
+    <input id="bidPushTitulo" type="text"
+      maxlength="80"
+      value="BID FUTEBOL AMADOR"
+      placeholder="Digite o título"
+      style="width:100%;padding:13px;margin:8px 0 15px">
+
+    <label for="bidPushMensagem">MENSAGEM</label>
+    <textarea id="bidPushMensagem"
+      maxlength="250"
+      rows="4"
+      placeholder="Digite a mensagem que será enviada"
+      style="width:100%;padding:13px;margin:8px 0 15px"></textarea>
+
+    <label for="bidPushDestino">DESTINO AO CLICAR NA NOTIFICAÇÃO</label>
+    <input id="bidPushDestino" type="text"
+      value="/"
+      placeholder="/"
+      style="width:100%;padding:13px;margin:8px 0 15px">
+
+    <button type="button" id="bidPushEnviar"
+      class="gold"
+      style="width:100%;padding:16px;font-weight:900">
+      🔔 ENVIAR NOTIFICAÇÃO PARA TODOS
+    </button>
+
+    <p id="bidPushStatus" aria-live="polite"
+      style="margin-top:15px;font-weight:700"></p>
+
+    <div id="bidPushResultado" style="margin-top:12px"></div>
+  </div>
+</div>
+
 <div class="note"><b>Aviso:</b> o acesso administrativo agora exige login do Supabase. As equipes e atletas com vínculo ao Supabase podem ser sincronizados conforme as políticas do banco. Competições extras e prévias de mídia desta versão de teste ficam localmente neste navegador; ainda precisam de tabelas/políticas de Storage para sincronizar entre aparelhos.</div>
 <!-- PAINEL 1 — GERENCIAMENTO DA COMPETIÇÃO -->
 <details class="panel" id="painelPrincipalCompeticao">
@@ -27952,5 +27995,79 @@ min-width: 6mm !important;
   line-height: 1 !important;
 }
 </style>
+
+<script>
+(function iniciarCentralPushBID() {
+  const botao = document.getElementById('bidPushEnviar');
+
+  if (!botao || botao.dataset.iniciado === 'sim') return;
+  botao.dataset.iniciado = 'sim';
+
+  botao.addEventListener('click', async function() {
+    const titulo = document.getElementById('bidPushTitulo').value.trim();
+    const mensagem = document.getElementById('bidPushMensagem').value.trim();
+    const destino = document.getElementById('bidPushDestino').value.trim() || '/';
+    const status = document.getElementById('bidPushStatus');
+    const resultado = document.getElementById('bidPushResultado');
+
+    if (window.__BID_ADMIN_VERIFIED !== true) {
+      status.textContent = 'Faça login como administrador para enviar.';
+      return;
+    }
+
+    if (!titulo || !mensagem) {
+      status.textContent = 'Preencha o título e a mensagem.';
+      return;
+    }
+
+    if (!destino.startsWith('/') || destino.startsWith('//')) {
+      status.textContent = 'O destino deve ser um caminho interno do BID, começando com /.';
+      return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = 'ENVIANDO...';
+    status.textContent = 'Enviando notificações...';
+    resultado.innerHTML = '';
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        'bid-enviar-push',
+        {
+          body: {
+            titulo,
+            mensagem,
+            url: destino
+          }
+        }
+      );
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      status.textContent = data.ok
+        ? 'ENVIO CONCLUÍDO!'
+        : 'Não foi possível concluir o envio.';
+
+      resultado.innerHTML = `
+        <div style="padding:15px;background:#101827;border:1px solid #d4af37;border-radius:10px;color:white">
+          <p>📱 Aparelhos cadastrados: <strong>${data.aparelhos ?? 0}</strong></p>
+          <p>✅ Envios aceitos: <strong>${data.enviados ?? 0}</strong></p>
+          <p>⚠️ Assinaturas expiradas: <strong>${data.expirados ?? 0}</strong></p>
+          <p>❌ Falhas: <strong>${data.falhas ?? 0}</strong></p>
+        </div>
+      `;
+
+    } catch (erro) {
+      console.error('Erro no envio Push BID:', erro);
+      status.textContent = 'ERRO NO ENVIO: ' + (erro.message || 'Erro desconhecido.');
+    } finally {
+      botao.disabled = false;
+      botao.textContent = '🔔 ENVIAR NOTIFICAÇÃO PARA TODOS';
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
