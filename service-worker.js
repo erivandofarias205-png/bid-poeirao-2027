@@ -1,92 +1,74 @@
 
-const CACHE_NAME = 'bid-futebol-amador-shell-v3';
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const APP_SHELL = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
-];
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
 
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
+Deno.serve(async (req) => {
+  const responder = (dados: unknown, status = 200) =>
+    new Response(JSON.stringify(dados), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
 
-// Instala a nova versão e prepara os arquivos principais
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
-  );
-});
-
-// Ativa a nova versão e limpa caches antigos
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) =>
-              key.startsWith('bid-futebol-amador-shell-') &&
-              key !== CACHE_NAME
-            )
-            .map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
-  );
-});
-
-// Busca sempre a versão mais recente dos arquivos
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-
-  if (url.origin !== self.location.origin) return;
-
-  // Nunca armazenar respostas do Supabase no cache do app
-  if (
-    url.pathname.includes('/rest/v1/') ||
-    url.pathname.includes('/auth/v1/') ||
-    url.pathname.includes('/storage/v1/')
-  ) return;
-
-  // Páginas: prioriza a versão publicada na Vercel
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req, { cache: 'no-store' })
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME)
-              .then((cache) => cache.put('./index.html', copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
   }
 
-  // Outros arquivos: rede primeiro, cache como alternativa
-  event.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then((response) => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then((cache) => cache.put(req, copy));
-        }
-        return response;
-      })
-      .catch(() => caches.match(req))
-  );
+  try {
+    const publicKey = Deno.env.get("VAPID_PUBLIC_KEY");
+
+    if (!publicKey) throw new Error("Chave pública VAPID não configurada.");
+
+    if (req.method === "GET") {
+      return responder({ publicKey });
+    }
+
+    if (req.method !== "POST") {
+      return responder({ error: "Método não permitido." }, 405);
+    }
+
+    const url = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    if (!url || !serviceKey) {
+      throw new Error("Configuração do Supabase não encontrada.");
+    }
+
+    const supabase = createClient(url, serviceKey);
+    const { installation_id, subscription, dispositivo } = await req.json();
+
+    if (
+      !installation_id ||
+      !subscription?.endpoint ||
+      !subscription?.keys?.p256dh ||
+      !subscription?.keys?.auth
+    ) {
+      return responder({ error: "Assinatura Push inválida." }, 400);
+    }
+
+    const { error } = await supabase
+      .from("app_push_subscriptions")
+      .upsert({
+        installation_id,
+        endpoint: subscription.endpoint,
+        subscription,
+        dispositivo: dispositivo || "Não identificado",
+        ativo: true,
+        atualizado_em: new Date().toISOString(),
+      }, { onConflict: "installation_id" });
+
+    if (error) throw error;
+
+    return responder({ ok: true, message: "Aparelho cadastrado." });
+
+  } catch (erro) {
+    console.error("Erro no BID Push:", erro);
+    return responder({
+      error: erro instanceof Error ? erro.message : "Erro interno."
+    }, 500);
+  }
 });

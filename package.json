@@ -1,6 +1,7 @@
 {
   "private": true,
   "dependencies": {
-    "campeonato-brasileiro-api": "github:ezefranca/campeonato-brasileiro-api"
+    "campeonato-brasileiro-api": "github:ezefranca/campeonato-brasileiro-api",
+    "web-push": "^4.0.0"
   }
 }

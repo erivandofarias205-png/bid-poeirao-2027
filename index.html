@@ -25443,18 +25443,87 @@ internacional.addEventListener('change', () => {
     modal.style.display = 'none';
   });
 
-  $('bidMeuFutebolSim').addEventListener('click', async () => {
-    try {
-      if ('Notification' in window &&
-          Notification.permission === 'default') {
-        await Notification.requestPermission();
-      }
-      await salvar('aceitou');
-    } catch (erro) {
-      console.error(erro);
-      status.textContent = 'Não foi possível salvar as preferências.';
+function chaveVapidParaBytes(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding)
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+
+  const raw = atob(base64);
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+
+async function registrarAssinaturaPush() {
+  if (!('serviceWorker' in navigator) ||
+      !('PushManager' in window) ||
+      !('Notification' in window)) {
+    throw new Error('Este navegador não oferece suporte a notificações Push.');
+  }
+
+  if (Notification.permission !== 'granted') {
+    const permissao = await Notification.requestPermission();
+    if (permissao !== 'granted') {
+      throw new Error('Permissão de notificações não concedida.');
     }
-  });
+  }
+
+  const { data: chave, error: erroChave } =
+    await supabaseClient.functions.invoke('bid-registrar-push', {
+      method: 'GET'
+    });
+
+  if (erroChave) throw erroChave;
+  if (!chave?.publicKey) throw new Error('Chave pública VAPID não recebida.');
+
+  const registration = await navigator.serviceWorker.ready;
+
+  let subscription = await registration.pushManager.getSubscription();
+
+  if (!subscription) {
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: chaveVapidParaBytes(chave.publicKey)
+    });
+  }
+
+  const dispositivo = /android/i.test(navigator.userAgent)
+    ? 'Android'
+    : /iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? 'iPhone/iPad'
+      : /Windows/i.test(navigator.userAgent)
+        ? 'Windows'
+        : 'Outro';
+
+  const { error } = await supabaseClient.functions.invoke(
+    'bid-registrar-push',
+    {
+      body: {
+        installation_id: idInstalacao(),
+        subscription: subscription.toJSON(),
+        dispositivo
+      }
+    }
+  );
+
+  if (error) throw error;
+}
+
+  
+$('bidMeuFutebolSim').addEventListener('click', async () => {
+  try {
+    status.textContent = 'Ativando notificações...';
+
+    await registrarAssinaturaPush();
+
+    await salvar('aceitou');
+
+  } catch (erro) {
+    console.error('Erro ao ativar Push:', erro);
+    status.textContent =
+      'Não foi possível ativar notificações: ' + erro.message;
+  }
+});
+
 
   $('bidMeuFutebolNao').addEventListener('click', () => {
     salvar('recusou').catch(erro => {
