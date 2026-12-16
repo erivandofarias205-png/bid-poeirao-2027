@@ -10,3 +10,5 @@ local.properties
 *.idsig
 .DS_Store
 Thumbs.db
+.vercel
+.env*
