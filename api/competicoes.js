@@ -885,7 +885,7 @@ const escudo = Array.from(
   };
 }
 
-if (chave === 'brasileirao-a') {
+else if (chave === 'brasileirao-a') {
   const caminhoJogos = rodada
   ? `/api/ge-serie-a-jogos?rodada=${encodeURIComponent(rodada)}`
   : '/api/ge-serie-a-jogos';
