@@ -22,7 +22,8 @@ async function testar() {
 
   console.log('Caracteres extraídos:', dados.text.length);
   console.log('\nINÍCIO DO DOCUMENTO:\n');
-  console.log(dados.text.slice(0, 12000));
+  require('fs').writeFileSync('copinha-extraido.txt', dados.text, 'utf8');
+console.log('Arquivo copinha-extraido.txt criado com sucesso!');
 }
 
 testar().catch(erro => console.error('ERRO:', erro));
