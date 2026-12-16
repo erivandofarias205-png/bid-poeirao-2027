@@ -9525,7 +9525,7 @@ async function buscarJogosEquipeProfissional() {
 </section>
 <!-- FIM VOTAÇÃO PÚBLICA TVFP -->
 
-<div class="admin-only" style="margin:20px 0;padding:15px;background:#101827;border:1px solid #d4af37;border-radius:10px">
+<div class="admin-only" id="controleCompeticoesContainer" style="margin:20px 0;padding:15px;background:#101827;border:1px solid #d4af37;border-radius:10px">
 
   <button
     onclick="abrirControleCompeticoes()"
@@ -24602,8 +24602,9 @@ p1.appendChild(b1);
     var t3 = step(3, 'Registrar evento da partida', [panelByTitle('Registrar evento da partida')], 'site');
     var t4 = step(4, 'Eventos registrados', [panelByTitle('Eventos registrados')], 'site');
     var t5 = step(5, 'Competições no site (profissionais e amadoras)', [
-      $('painelControleCompeticoes'), $('painelAtualizacaoProfissional')
-    ], 'site');
+  $('controleCompeticoesContainer'),
+  $('painelAtualizacaoProfissional')
+], 'site');
     var t6 = step(6, 'Equipes e atletas', [
       panelByTitle('Cadastrar equipe'), panelByTitle('Cadastrar atleta'), $('adminListPanel')
     ], 'site');
