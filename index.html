@@ -5025,65 +5025,82 @@ const gruposCopinha = [
   ['Ibrachina - Capital', 'Ibrachina FC|Paysandu SC|Atlético Goianiense SAF|Brasiliense SAF']
 ];
 
-    area.innerHTML = `
-      <div style="padding:12px">
-        <h2 style="color:#b58a28;text-align:center">
-          🏆 COPINHA SIL 2027
-        </h2>
-        <p style="text-align:center">
-          32 GRUPOS · 128 CLUBES · 57ª EDIÇÃO
-        </p>
-        <label for="copinhaGrupo">SELECIONE O GRUPO</label>
-        <select id="copinhaGrupo"
-          style="width:100%;padding:12px;margin:10px 0;border-radius:8px">
-          ${gruposCopinha.map((g,i) =>
-            `<option value="${i}">GRUPO ${String(i+1).padStart(2,'0')} - ${g[0]}</option>`
-          ).join('')}
-        </select>
-        <div id="copinhaTabelaGrupo"></div>
-      </div>
-    `;
 
-    const mostrarGrupo = () => {
-      const indice = Number(document.getElementById('copinhaGrupo').value);
-      const grupo = gruposCopinha[indice];
-      const clubes = grupo[1].split('|');
+area.innerHTML = `
+  <div style="padding:12px">
+    <h2 style="color:#b58a28;text-align:center">
+      🏆 COPINHA SIL 2027
+    </h2>
+    <p style="text-align:center">32 GRUPOS · 128 CLUBES · 57ª EDIÇÃO</p>
 
-      document.getElementById('copinhaTabelaGrupo').innerHTML = `
-        <h3 style="color:#b58a28">
-          GRUPO ${String(indice+1).padStart(2,'0')} · ${grupo[0]}
-        </h3>
-        <div style="overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;font-size:13px">
-            <thead>
-              <tr style="background:#171717;color:#e5bd48">
-                <th style="padding:9px">CLUBE</th>
-                <th>J</th><th>V</th><th>E</th><th>D</th>
-                <th>GP</th><th>GC</th><th>SG</th><th>PTS</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${clubes.map(clube => `
-                <tr style="border-bottom:1px solid #ddd">
-                  <td style="padding:10px;font-weight:700">${clube}</td>
-                  <td>0</td><td>0</td><td>0</td><td>0</td>
-                  <td>0</td><td>0</td><td>0</td><td><b>0</b></td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-        <p style="font-size:12px;color:#777">
-          Classificação inicial. Os resultados serão atualizados após os jogos.
-          Os dois primeiros colocados avançam.
-        </p>
-      `;
-    };
+    <h3 style="color:#b58a28">ESCOLHA UM GRUPO</h3>
 
-    document.getElementById('copinhaGrupo')
-      .addEventListener('change', mostrarGrupo);
+    <div id="copinhaBotoesGrupos"
+      style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+      ${gruposCopinha.map((g,i) => `
+        <button type="button"
+          data-copinha-grupo="${i}"
+          style="padding:13px 5px;border:1px solid #c9a43b;
+          border-radius:8px;background:#101d38;color:#fff;
+          font-weight:900;cursor:pointer">
+          GRUPO ${String(i+1).padStart(2,'0')}
+        </button>
+      `).join('')}
+    </div>
 
-    mostrarGrupo();
+    <div id="copinhaTabelaGrupo" style="margin-top:20px"></div>
+  </div>
+`;
+
+const mostrarGrupo = (indice) => {
+  const grupo = gruposCopinha[indice];
+  const clubes = grupo.slice(1);
+
+  document.querySelectorAll('[data-copinha-grupo]').forEach(botao => {
+    const ativo = Number(botao.dataset.copinhaGrupo) === indice;
+    botao.style.background = ativo ? '#d4af37' : '#101d38';
+    botao.style.color = ativo ? '#111' : '#fff';
+  });
+
+  document.getElementById('copinhaTabelaGrupo').innerHTML = `
+    <h3 style="color:#b58a28">
+      GRUPO ${String(indice+1).padStart(2,'0')} · ${grupo[0]}
+    </h3>
+
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="background:#17396d;color:#fff">
+            <th style="padding:10px;text-align:left">CLUBE</th>
+            <th>J</th><th>V</th><th>E</th><th>D</th>
+            <th>GP</th><th>GC</th><th>SG</th><th>PTS</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${clubes.map(clube => `
+            <tr style="border-bottom:1px solid #ddd">
+              <td style="padding:10px;font-weight:700">${clube}</td>
+              <td>0</td><td>0</td><td>0</td><td>0</td>
+              <td>0</td><td>0</td><td>0</td><td><b>0</b></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;color:#777">
+      Classificação inicial. Os resultados serão atualizados após os jogos.
+    </p>
+  `;
+};
+
+document.querySelectorAll('[data-copinha-grupo]').forEach(botao => {
+  botao.addEventListener('click', () => {
+    mostrarGrupo(Number(botao.dataset.copinhaGrupo));
+  });
+});
+
+mostrarGrupo(0);
+
 
     if (areaJogos) {
       areaJogos.innerHTML = `
