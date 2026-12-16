@@ -13698,7 +13698,10 @@ if (window.tvfpListaDispositivosTimer) {
    const result=id
     ? await tvfpSupabase.from('tvfp_reportagens').update(payload).eq('id',id)
     : await tvfpSupabase.from('tvfp_reportagens').insert({...payload,criado_por:user.user.id});
-   if(result.error)throw result.error;
+   if(result.error){
+  console.error('ERRO AO PUBLICAR REPORTAGEM:', result.error);
+  throw result.error;
+   }
    if(file&&id&&imagemPath)await tvfpSupabase.storage.from('tvfp-midias').remove([imagemPath]);
    msg.textContent=id?'Reportagem atualizada!':'Reportagem publicada!';
    limpar();await carregarAdmin();await carregarPublicas();
