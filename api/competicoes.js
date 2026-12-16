@@ -863,7 +863,10 @@ const escudo = Array.from(
    let rodadaFinal = Number(rodada) || null;
    
 
-  if (chave === 'brasileirao-a') {
+  if (chave === 'copinha') {
+  throw new Error('Integração oficial da Copinha FPF 2027 será inserida aqui.');
+}
+if (chave === 'brasileirao-a') {
   const caminhoJogos = rodada
   ? `/api/ge-serie-a-jogos?rodada=${encodeURIComponent(rodada)}`
   : '/api/ge-serie-a-jogos';
