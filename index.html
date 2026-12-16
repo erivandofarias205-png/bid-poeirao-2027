@@ -4945,7 +4945,9 @@ const painelJogosSeparado = document
 
 if (painelJogosSeparado) {
   painelJogosSeparado.style.display =
-    competicao === 'LIGA DAS NACOES' ? 'none' : '';
+    ['LIGA DAS NACOES', 'COPINHA'].includes(competicao)
+      ? 'none'
+      : '';
 }
 
 const painelTabela = document
