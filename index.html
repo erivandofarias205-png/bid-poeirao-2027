@@ -5052,50 +5052,130 @@ if (!ocultarArtilharia) {
           0
         );
 
-      function montarJogos(grupo, rodada) {
-        const partidas = (grupo.jogos || []).filter(jogo => {
-          const numero = numeroRodada(jogo);
-          return numero === rodada;
-        });
+      
+function montarJogos(grupo, rodada) {
+  const partidas = (grupo.jogos || []).filter(jogo => {
+    const numero = numeroRodada(jogo);
+    return numero === rodada;
+  });
 
-        if (!partidas.length) {
-          return `
-            <p style="background:#fff;color:#555;padding:15px;text-align:center;border-radius:8px">
-              Jogos desta rodada ainda não disponibilizados pela fonte oficial.
-            </p>
-          `;
-        }
+  if (!partidas.length) {
+    return `
+      <div style="background:#fff;padding:22px;text-align:center;color:#777;border-radius:10px">
+        Jogos desta rodada ainda não disponíveis.
+      </div>
+    `;
+  }
+
+  return `
+    <div style="
+      background:#111;
+      border:1px solid #c99b32;
+      border-radius:0 0 12px 12px;
+      padding:12px;
+    ">
+      <h4 style="
+        color:#e4bd43;
+        font-size:16px;
+        font-weight:900;
+        margin:2px 0 14px;
+        text-align:left;
+      ">⚽ JOGOS E RESULTADOS</h4>
+
+      ${partidas.map((jogo, indice) => {
+        const casa = jogo.equipes?.mandante || jogo.mandante || {};
+        const fora = jogo.equipes?.visitante || jogo.visitante || {};
+
+        const nomeCasa = nomeEquipe(casa);
+        const nomeFora = nomeEquipe(fora);
+
+        const temPlacar =
+          jogo.placar_oficial_mandante != null &&
+          jogo.placar_oficial_visitante != null;
+
+        const data = jogo.data_realizacao || jogo.data || '';
+        const hora = jogo.hora_realizacao || jogo.hora || '';
+        const sede = jogo.sede?.nome_popular ||
+                     jogo.estadio || grupo.sede || '';
 
         return `
-          <div style="background:#fff;color:#171717;border-radius:8px;padding:8px 12px">
-            ${partidas.map(jogo => {
-              const casa = jogo.equipes?.mandante || jogo.mandante || {};
-              const fora = jogo.equipes?.visitante || jogo.visitante || {};
-
-              const temPlacar =
-                jogo.placar_oficial_mandante != null &&
-                jogo.placar_oficial_visitante != null;
-
-              return `
-                <div style="display:grid;grid-template-columns:1fr 65px 1fr;align-items:center;gap:8px;padding:14px 3px;border-bottom:1px solid #ddd">
-                  <strong style="font-size:12px">${escapar(nomeEquipe(casa))}</strong>
-                  <strong style="text-align:center;font-size:18px">
-                    ${temPlacar
-                      ? `${jogo.placar_oficial_mandante} x ${jogo.placar_oficial_visitante}`
-                      : ' x '}
-                  </strong>
-                  <strong style="font-size:12px;text-align:right">${escapar(nomeEquipe(fora))}</strong>
-                  <small style="grid-column:1/4;text-align:center;color:#777">
-                    ${escapar(jogo.data_realizacao || '')}
-                    ${escapar(jogo.hora_realizacao || '')}
-                    · ${escapar(jogo.sede?.nome_popular || '')}
-                  </small>
+          <div style="
+            background:#fff;
+            color:#171717;
+            border-radius:10px;
+            padding:16px 12px;
+            margin-bottom:10px;
+            box-shadow:0 3px 10px rgba(0,0,0,.18);
+          ">
+            <div style="
+              display:grid;
+              grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);
+              align-items:center;
+              gap:8px;
+            ">
+              <div style="text-align:center;min-width:0">
+                ${casa.escudo ? `
+                  <img src="${escapar(casa.escudo)}"
+                    alt=""
+                    style="width:42px;height:42px;object-fit:contain;margin-bottom:5px">
+                ` : ''}
+                <div style="font-size:12px;font-weight:900;overflow-wrap:anywhere">
+                  ${escapar(nomeCasa)}
                 </div>
-              `;
-            }).join('')}
+              </div>
+
+              <div style="text-align:center">
+                <div style="
+                  font-size:21px;
+                  font-weight:1000;
+                  color:#111;
+                  white-space:nowrap;
+                ">
+                  ${temPlacar
+                    ? `${jogo.placar_oficial_mandante} X ${jogo.placar_oficial_visitante}`
+                    : 'VS'}
+                </div>
+                <div style="
+                  font-size:10px;
+                  color:#a77b16;
+                  font-weight:900;
+                  margin-top:5px;
+                ">
+                  ${escapar(hora)}
+                </div>
+              </div>
+
+              <div style="text-align:center;min-width:0">
+                ${fora.escudo ? `
+                  <img src="${escapar(fora.escudo)}"
+                    alt=""
+                    style="width:42px;height:42px;object-fit:contain;margin-bottom:5px">
+                ` : ''}
+                <div style="font-size:12px;font-weight:900;overflow-wrap:anywhere">
+                  ${escapar(nomeFora)}
+                </div>
+              </div>
+            </div>
+
+            <div style="
+              border-top:1px solid #e5e5e5;
+              margin-top:12px;
+              padding-top:9px;
+              text-align:center;
+              color:#777;
+              font-size:10px;
+              font-weight:700;
+            ">
+              ${escapar(data)}
+              ${hora ? ' · ' + escapar(hora) : ''}
+              ${sede ? ' · ' + escapar(sede) : ''}
+            </div>
           </div>
         `;
-      }
+      }).join('')}
+    </div>
+  `;
+}
 
       area.innerHTML = `
         <div style="padding:12px">
