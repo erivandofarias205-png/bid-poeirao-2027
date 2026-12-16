@@ -9362,6 +9362,18 @@ display:block;
     "sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN"
   );
 </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const tvfpSupabase = window.supabase.createClient(
+  'SUA_URL_DO_SUPABASE',
+  'SUA_CHAVE_PUBLICA'
+);
+</script>
+
+<!-- COLE AQUI O SCRIPT INTEIRO DAS REPORTAGENS -->
+
+<script>
 <script>
 // CARREGAR FAIXAS PÚBLICAS TVFP
 async function carregarFaixaTVFP(tipo, idTrilho) {
