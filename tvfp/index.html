@@ -4283,40 +4283,6 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 })();
 </script>
 
-
-=== INTEGRAÇÃO DO LOGIN ===
-IMPLEMENTAÇÃO REPORTAGENS TVFP — INSTRUÇÕES
-
-ARQUIVOS:
-1. tvfp_reportagens.sql — executar no Supabase SQL Editor.
-2. tvfp_reportagens_index_patch.txt — trechos para inserir no tvfp/index.html.
-
-IMPORTANTE:
-- Faça primeiro uma cópia de segurança do tvfp/index.html.
-- Não substitua o index inteiro pelos trechos.
-- O SQL usa a tabela/perfil já existente tvfp_estudio_permissoes e o bucket tvfp-midias.
-- O painel usa perfil 'proprietario' ativo. Garanta que somente as duas contas administradoras tenham esse perfil.
-- Visitantes podem ler matérias e comentar sem login.
-- Comentários são publicados imediatamente.
-- Somente proprietários ativos podem cadastrar/editar/excluir matérias e excluir comentários.
-- Matérias não expiram. Ao excluir uma matéria, os comentários relacionados são excluídos pelo ON DELETE CASCADE.
-
-PONTOS DE INSERÇÃO NO tvfp/index.html:
-A) CSS: inserir o conteúdo da seção CSS dentro de um novo <style> antes de </head>.
-B) REPORTAGENS PÚBLICAS: inserir o HTML público imediatamente antes de <!-- PLAYER PRINCIPAL TVFP -->.
-C) PAINEL ADMIN: inserir o HTML administrativo imediatamente antes de <!-- PAINEL 3 — GERENCIAR OPERADORES -->.
-D) SCRIPT: inserir o script de funções antes de </body>, depois dos scripts que carregam o Supabase e tratam o login.
-
-INTEGRAÇÃO COM O LOGIN EXISTENTE:
-Dentro do evento de login, depois de validar perfilAutenticado e definir ehProprietario, acrescente:
-  window.tvfpDefinirPermissaoReportagens(ehProprietario);
-
-No logout, antes de exibir a tela de login, acrescente:
-  window.tvfpDefinirPermissaoReportagens(false);
-
-NOTA:
-O código público lê comentários sem login e permite inserir comentários anônimos. A moderação de conteúdo não é automática; qualquer visitante pode publicar. Se houver abuso, os administradores podem excluir comentários.
-
 </head>
 
 <style>
