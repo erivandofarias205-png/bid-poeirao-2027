@@ -13730,8 +13730,12 @@ if (window.tvfpListaDispositivosTimer) {
   if(ehProprietario)carregarAdmin();
   carregarPublicas();
  };
- carregarPublicas();
+ carregarPublicas().catch(function(erro){
+  console.error('ERRO AO CARREGAR REPORTAGENS:', erro);
+  const lista = document.getElementById('tvfpReportagensLista');
+  if(lista) lista.textContent = 'ERRO AO CARREGAR: ' + (erro.message || erro);
+});
 })();
-               </script>
+</script>
 </body>
 </html>
