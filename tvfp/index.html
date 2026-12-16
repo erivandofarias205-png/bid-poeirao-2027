@@ -4272,7 +4272,7 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
   const painel=$('painelReportagensAdminTVFP');
   if(painel)painel.style.display=ehProprietario?'':'none';
   if(ehProprietario)carregarAdmin();
-  carregarPublicas();
+  setTimeout(carregarPublicas, 1500);
  };
  window.addEventListener('load', carregarPublicas);
 })();
