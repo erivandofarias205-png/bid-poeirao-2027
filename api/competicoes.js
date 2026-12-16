@@ -2282,122 +2282,184 @@ console.log(
     }))
   );
 
-  const jogosEncontrados = [];
 
-  gruposGE.forEach(grupo => {
-    (grupo.lista_jogos || []).forEach(jogo => {
+const jogosEncontrados = [];
+
+gruposGE.forEach(grupo => {
+  (grupo.lista_jogos || []).forEach(jogo => {
+    jogosEncontrados.push(jogo);
+  });
+});
+
+(dados.secao || []).forEach(secao => {
+  const chaves = Array.isArray(secao.chave)
+    ? secao.chave
+    : secao.chave ? [secao.chave] : [];
+
+  chaves.forEach(chaveGE => {
+    (chaveGE.jogos || []).forEach(jogo => {
       jogosEncontrados.push(jogo);
     });
   });
+});
 
-  (dados.secao || []).forEach(secao => {
-    (secao.chave || []).forEach(chaveGE => {
-      (chaveGE.jogos || []).forEach(jogo => {
-        jogosEncontrados.push(jogo);
-      });
-    });
-  });
+(dados.lista_jogos || []).forEach(jogo => {
+  jogosEncontrados.push(jogo);
+});
 
-  (dados.lista_jogos || []).forEach(jogo => {
-    jogosEncontrados.push(jogo);
-  });
+const infoRodada =
+  (dados.rodada && dados.rodada.ultima ? dados.rodada : null) ||
+  gruposGE.map(grupo => grupo.rodada).find(r => r && r.ultima) ||
+  null;
 
-  const jogosUnicos = [
-    ...new Map(
-      jogosEncontrados.map((jogo, indice) => [
-        jogo.id || `${jogo.data_realizacao || ''}-${indice}`,
-        jogo
-      ])
-    ).values()
-  ];
+const totalRodadas = Math.max(
+  Number(infoRodada?.ultima || infoRodada?.atual || 0),
+  ...gruposGE.map(grupo =>
+    Number(grupo.rodada?.ultima || grupo.rodada?.atual || 0)
+  )
+);
 
-  const infoRodada =
-    (dados.rodada && dados.rodada.ultima ? dados.rodada : null) ||
-    gruposGE.map(grupo => grupo.rodada).find(r => r && r.ultima) ||
-    null;
+let jogosComRodada = jogosEncontrados.map(jogo => ({
+  ...jogo,
+  rodada_numero: Number(
+    jogo.rodada_numero ||
+    jogo.rodada?.numero ||
+    jogo.rodada?.ordem ||
+    jogo.numero_rodada ||
+    0
+  )
+}));
 
+const rodadasConsultar = rodada
+  ? [Number(rodada)]
+  : Array.from(
+      { length: totalRodadas },
+      (_, indice) => indice + 1
+    );
 
-let listaJogosFinal = jogosUnicos;
+if (resourceId && rodadasConsultar.length) {
+  const consultasRodadas = await Promise.all(
+    rodadasConsultar.map(async numero => {
+      const urlRodada =
+        `https://api.globoesporte.globo.com/tabela/${resourceId}/fase/${encodeURIComponent(slugSolicitado)}/rodada/${String(numero).padStart(2, '0')}/jogos/`;
 
-// Em fases de grupos, busca todas as rodadas,
-// não apenas os dois jogos da rodada atual.
-if (gruposGE.length > 0 && !rodada && infoRodada) {
-  const totalRodadas = Number(
-    infoRodada.ultima || infoRodada.atual || 0
-  );
-
-  if (totalRodadas > 0) {
-    const consultasRodadas = await Promise.all(
-      Array.from({ length: totalRodadas }, (_, indice) => {
-        const numero = indice + 1;
-
-        const urlRodada =
-          `https://api.globoesporte.globo.com/tabela/${resourceId}/fase/${encodeURIComponent(slugSolicitado)}/rodada/${String(numero).padStart(2, '0')}/jogos/`;
-
-        return fetch(urlRodada, {
+      try {
+        const resposta = await fetch(urlRodada, {
           headers: {
             'User-Agent': 'Mozilla/5.0',
             'Accept': 'application/json'
           }
-        })
-          .then(async resposta => {
-            if (!resposta.ok) return [];
+        });
 
-            const retorno = await resposta.json();
+        if (!resposta.ok) {
+          console.error(
+            `[GE ${config.nome}] Erro HTTP na rodada ${numero}:`,
+            resposta.status
+          );
+          return [];
+        }
 
-            return Array.isArray(retorno)
-              ? retorno
-              : retorno.jogos || [];
-          })
-          .catch(erro => {
-            console.error(
-              `[GE ${config.nome}] Erro na rodada ${numero}:`,
-              erro.message
-            );
-            return [];
-          });
-      })
-    );
+        const retorno = await resposta.json();
 
-    const todosJogosRodadas = consultasRodadas.flat();
+        const lista = Array.isArray(retorno)
+          ? retorno
+          : retorno.jogos || [];
 
-    listaJogosFinal = [
-      ...new Map(
-        [...jogosUnicos, ...todosJogosRodadas].map((jogo, indice) => [
-          jogo.id || `${jogo.data_realizacao || ''}-${jogo.equipes?.mandante?.id || ''}-${jogo.equipes?.visitante?.id || ''}-${indice}`,
-          jogo
-        ])
-      ).values()
-    ];
+        return lista.map(jogo => ({
+          ...jogo,
+          rodada_numero: numero
+        }));
+      } catch (erro) {
+        console.error(
+          `[GE ${config.nome}] Erro na rodada ${numero}:`,
+          erro.message
+        );
+        return [];
+      }
+    })
+  );
 
-    console.log(`[GE ${config.nome}] JOGOS POR TODAS AS RODADAS:`, {
-      totalRodadas,
-      totalJogos: listaJogosFinal.length
+  jogosComRodada = [
+    ...jogosComRodada,
+    ...consultasRodadas.flat()
+  ];
+}
+
+const mapaJogos = new Map();
+
+jogosComRodada.forEach((jogo, indice) => {
+  const id = String(
+    jogo.id ||
+    `${jogo.data_realizacao || ''}-${jogo.equipes?.mandante?.id || ''}-${jogo.equipes?.visitante?.id || ''}-${indice}`
+  );
+
+  const existente = mapaJogos.get(id);
+
+  if (!existente || jogo.rodada_numero) {
+    mapaJogos.set(id, jogo);
+  }
+});
+
+let listaJogosFinal = Array.from(mapaJogos.values());
+
+grupos = gruposGE.map(grupo => {
+  const equipesGrupo = new Set(
+    (grupo.classificacao || []).map(equipe =>
+      String(
+        equipe.equipe_id ||
+        equipe.equipe?.id ||
+        equipe.time?.id ||
+        equipe.id ||
+        ''
+      )
+    ).filter(Boolean)
+  );
+
+  const jogosGrupo = listaJogosFinal
+    .filter(jogo => {
+      const mandante = String(jogo.equipes?.mandante?.id || '');
+      const visitante = String(jogo.equipes?.visitante?.id || '');
+
+      return equipesGrupo.has(mandante) &&
+             equipesGrupo.has(visitante);
+    })
+    .map(jogo => ({
+      ...jogo,
+      nome_grupo: grupo.nome_grupo || grupo.nome || '',
+      grupo: grupo.nome_grupo || grupo.nome || ''
+    }))
+    .sort((a, b) => {
+      const rodadaA = Number(a.rodada_numero || 0);
+      const rodadaB = Number(b.rodada_numero || 0);
+
+      if (rodadaA !== rodadaB) return rodadaA - rodadaB;
+
+      return String(a.data_realizacao || '').localeCompare(
+        String(b.data_realizacao || '')
+      );
     });
-  }
-}
 
-// Se o usuário solicitar uma rodada específica,
-// mantém o comportamento de consultar somente aquela rodada.
-if (rodada && infoRodada) {
-  const urlRodada =
-    `https://api.globoesporte.globo.com/tabela/${resourceId}/fase/${encodeURIComponent(slugSolicitado)}/rodada/${String(rodada).padStart(2, '0')}/jogos/`;
+  return {
+    nome: grupo.nome_grupo || grupo.nome || '',
+    classificacao: grupo.classificacao || [],
+    jogos: jogosGrupo,
+    rodada: grupo.rodada || {}
+  };
+});
 
-  const respostaRodada = await fetch(urlRodada, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0',
-      'Accept': 'application/json'
-    }
-  });
+listaJogosFinal = grupos.flatMap(grupo => grupo.jogos);
 
-  if (respostaRodada.ok) {
-    const retornoRodada = await respostaRodada.json();
+const infoRodadaFinal = infoRodada || {};
 
-    listaJogosFinal = Array.isArray(retornoRodada)
-      ? retornoRodada
-      : retornoRodada.jogos || [];
-  }
-}
+console.log(`[GE ${config.nome}] JOGOS DISTRIBUÍDOS POR GRUPO:`, {
+  grupos: grupos.length,
+  rodadas: rodadasConsultar,
+  totalJogos: listaJogosFinal.length,
+  jogosPorGrupo: grupos.map(grupo => ({
+    grupo: grupo.nome,
+    jogos: grupo.jogos.length
+  }))
+});
 
 
   jogos = listaJogosFinal.map(jogo => {
