@@ -4987,136 +4987,147 @@ if (!ocultarArtilharia) {
 
   if (!serie) {
 
-  // COPINHA SIL 2027 — GRUPOS OFICIAIS
+  
+  // COPINHA SIL 2027 — GRUPOS ABERTOS E JOGOS POR RODADA
   if (competicao === 'COPINHA') {
-    
-const gruposCopinha = [
-  ['Votuporanga', 'CA Votuporanguense|Paulistano FC|Fortaleza EC|Mirassol FC'],
-  ['José Bonifácio', 'José Bonifácio FC|Olímpico EC|América FC|Guarani FC'],
-  ['São José do Rio Preto', 'América FC|Athletic Club SAF|Grêmio FBPA|Araucária SAF'],
-  ['Olímpia', 'Olímpia FC|Juventude Samas|Goiás EC|Red Bull Bragantino'],
-  ['Assis', 'EC Vitória SAF|CSA|VOCEM|Fluminense EC'],
-  ['Presidente Prudente', 'A Chapecoense F|Bangu AC|Grêmio Prudente|Rio Branco AC SAF'],
-  ['Embu das Artes', 'Referência FC SAF|Monte Roraima FC|América FC SAF|Sertãozinho FC'],
-  ['Sorocaba', 'Real Soccer|SAF CFA Tirol|SC Corinthians PTA|Cerrado EC'],
-  ['Franca', 'Clube Atlético Mineiro|AA Ponte Preta|AA Francana|União Atlético Clube'],
-  ['Patrocínio Paulista', 'Meia Noite SAF|CSE|Cuiabá EC|Coimbra EC SAF'],
-  ['Jaú', 'EC XV de Jaú|Ji-Paraná FC|EC Bahia SAF|Grêmio Novorizontino'],
-  ['Tietê', 'Comercial FC (Tietê)|EC Macapá|Náutico Capibaribe|Ituano FC'],
-  ['Ribeirão Preto', 'Comercial FC RP|QFC SAF|SAF Botafogo|Capivariano FC SAF'],
-  ['Cravinhos', 'Coritiba FC SAF|Botafogo F S/A|JS FC|EC União / ABC'],
-  ['São Carlos', 'Grêmio São-Carlense|Capitão Poço EC|São Paulo FC|Quixadá FC'],
-  ['Paulínia', 'SC Paulinense|EC São José|Avaí FC|EC Noroeste'],
-  ['Cosmópolis', 'Cosmopolitano Sports|Madureira EC|Clube do Remo|EC Água Santa'],
-  ['Araras', 'Santos FC|Olímpica de Itabaiana|União São João|Porto Vitória FC'],
-  ['Guarulhos', 'AA Flamengo|EC Campo Grande|Ceará SC|EC XV de Piracicaba'],
-  ['Terceiro Milênio - Capital', 'Terceiro Milênio|Taquaritinga EC|Retrô FC|Portuguesa SAF'],
-  ['Mogi das Cruzes', 'União Mogi das Cruzes FC|Barra FC Ltda.|Vasco da Gama SAF|SC Camaçariense'],
-  ['Itaquaquecetuba', 'Itaquaquecetuba AC|Sobradinho EC|América FC SAF|Ferroviária SAF'],
-  ['Taubaté', 'SC Internacional|Independência FC|EC Taubaté|Sam Gampaio'],
-  ['Guaratinguetá', 'Atlético Guaratinguetá SAF|Rio Grande SAF|Vila Nova FC|São José EC SAF'],
-  ['Barueri', 'Santa Cruz FC|FC Cascavel|SE Palmeiras|Pinheiro AC'],
-  ['Santana de Parnaíba', 'EC Juventude|Fluminense de Feira FC|Sfera SAF|São Paulo FC do Amapá'],
-  ['Osasco', 'Osasco Sporting|Batalhão FC|Fluminense FC|Nacional Fast Clube'],
-  ['Centro Olímpico - Capital', 'AD Centro Olímpico|Sampaio Corrêa FE|CRB|AA Portuguesa'],
-  ['Nacional - Capital', 'Nacional AC|Patriotas FC|Sport Recife|São Bernardo FC SAF'],
-  ['Juventus - Capital', 'CA Juventus|Canaã EC|Criciúma EC|EC São Bernardo SAF'],
-  ['Santo André', 'Cruzeiro EC SAF|Treze FC|EC Santo André|Amandense EC'],
-  ['Ibrachina - Capital', 'Ibrachina FC|Paysandu SC|Atlético Goianiense SAF|Brasiliense SAF']
-];
 
+    const gruposCopinha = [
+      ['Votuporanga', 'CA Votuporanguense|Paulistano FC|Fortaleza EC|Mirassol FC'],
+      ['José Bonifácio', 'José Bonifácio FC|Olímpico EC|América FC|Guarani FC'],
+      ['São José do Rio Preto', 'América FC|Athletic Club SAF|Grêmio FBPA|Araucária SAF'],
+      ['Olímpia', 'Olímpia FC|Juventude Samas|Goiás EC|Red Bull Bragantino'],
+      ['Assis', 'EC Vitória SAF|CSA|VOCEM|Fluminense EC'],
+      ['Presidente Prudente', 'A Chapecoense F|Bangu AC|Grêmio Prudente|Rio Branco AC SAF'],
+      ['Embu das Artes', 'Referência FC SAF|Monte Roraima FC|América FC SAF|Sertãozinho FC'],
+      ['Sorocaba', 'Real Soccer|SAF CFA Tirol|SC Corinthians PTA|Cerrado EC'],
+      ['Franca', 'Clube Atlético Mineiro|AA Ponte Preta|AA Francana|União Atlético Clube'],
+      ['Patrocínio Paulista', 'Meia Noite SAF|CSE|Cuiabá EC|Coimbra EC SAF'],
+      ['Jaú', 'EC XV de Jaú|Ji-Paraná FC|EC Bahia SAF|Grêmio Novorizontino'],
+      ['Tietê', 'Comercial FC (Tietê)|EC Macapá|Náutico Capibaribe|Ituano FC'],
+      ['Ribeirão Preto', 'Comercial FC RP|QFC SAF|SAF Botafogo|Capivariano FC SAF'],
+      ['Cravinhos', 'Coritiba FC SAF|Botafogo F S/A|JS FC|EC União / ABC'],
+      ['São Carlos', 'Grêmio São-Carlense|Capitão Poço EC|São Paulo FC|Quixadá FC'],
+      ['Paulínia', 'SC Paulinense|EC São José|Avaí FC|EC Noroeste'],
+      ['Cosmópolis', 'Cosmopolitano Sports|Madureira EC|Clube do Remo|EC Água Santa'],
+      ['Araras', 'Santos FC|Olímpica de Itabaiana|União São João|Porto Vitória FC'],
+      ['Guarulhos', 'AA Flamengo|EC Campo Grande|Ceará SC|EC XV de Piracicaba'],
+      ['Terceiro Milênio - Capital', 'Terceiro Milênio|Taquaritinga EC|Retrô FC|Portuguesa SAF'],
+      ['Mogi das Cruzes', 'União Mogi das Cruzes FC|Barra FC Ltda.|Vasco da Gama SAF|SC Camaçariense'],
+      ['Itaquaquecetuba', 'Itaquaquecetuba AC|Sobradinho EC|América FC SAF|Ferroviária SAF'],
+      ['Taubaté', 'SC Internacional|Independência FC|EC Taubaté|Sam Gampaio'],
+      ['Guaratinguetá', 'Atlético Guaratinguetá SAF|Rio Grande SAF|Vila Nova FC|São José EC SAF'],
+      ['Barueri', 'Santa Cruz FC|FC Cascavel|SE Palmeiras|Pinheiro AC'],
+      ['Santana de Parnaíba', 'EC Juventude|Fluminense de Feira FC|Sfera SAF|São Paulo FC do Amapá'],
+      ['Osasco', 'Osasco Sporting|Batalhão FC|Fluminense FC|Nacional Fast Clube'],
+      ['Centro Olímpico - Capital', 'AD Centro Olímpico|Sampaio Corrêa FE|CRB|AA Portuguesa'],
+      ['Nacional - Capital', 'Nacional AC|Patriotas FC|Sport Recife|São Bernardo FC SAF'],
+      ['Juventus - Capital', 'CA Juventus|Canaã EC|Criciúma EC|EC São Bernardo SAF'],
+      ['Santo André', 'Cruzeiro EC SAF|Treze FC|EC Santo André|Amandense EC'],
+      ['Ibrachina - Capital', 'Ibrachina FC|Paysandu SC|Atlético Goianiense SAF|Brasiliense SAF']
+    ];
 
-area.innerHTML = `
-  <div style="padding:12px">
-    <h2 style="color:#b58a28;text-align:center">
-      🏆 COPINHA SIL 2027
-    </h2>
-    <p style="text-align:center">32 GRUPOS · 128 CLUBES · 57ª EDIÇÃO</p>
+    const confrontosCopinha = [
+      [[0,1],[2,3]],
+      [[0,3],[1,2]],
+      [[1,3],[0,2]]
+    ];
 
-    <h3 style="color:#b58a28">ESCOLHA UM GRUPO</h3>
+    const escapeCopinha = v => String(v).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    })[c]);
 
-    <div id="copinhaBotoesGrupos"
-      style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
-      ${gruposCopinha.map((g,i) => `
-        <button type="button"
-          data-copinha-grupo="${i}"
-          style="padding:13px 5px;border:1px solid #c9a43b;
-          border-radius:8px;background:#101d38;color:#fff;
-          font-weight:900;cursor:pointer">
-          GRUPO ${String(i+1).padStart(2,'0')}
-        </button>
-      `).join('')}
-    </div>
-
-    <div id="copinhaTabelaGrupo" style="margin-top:20px"></div>
-  </div>
-`;
-
-const mostrarGrupo = (indice) => {
-  const grupo = gruposCopinha[indice];
-  const clubes = grupo.slice(1);
-
-  document.querySelectorAll('[data-copinha-grupo]').forEach(botao => {
-    const ativo = Number(botao.dataset.copinhaGrupo) === indice;
-    botao.style.background = ativo ? '#d4af37' : '#101d38';
-    botao.style.color = ativo ? '#111' : '#fff';
-  });
-
-  document.getElementById('copinhaTabelaGrupo').innerHTML = `
-    <h3 style="color:#b58a28">
-      GRUPO ${String(indice+1).padStart(2,'0')} · ${grupo[0]}
-    </h3>
-
-    <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead>
-          <tr style="background:#17396d;color:#fff">
-            <th style="padding:10px;text-align:left">CLUBE</th>
-            <th>J</th><th>V</th><th>E</th><th>D</th>
-            <th>GP</th><th>GC</th><th>SG</th><th>PTS</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${clubes.map(clube => `
-            <tr style="border-bottom:1px solid #ddd">
-              <td style="padding:10px;font-weight:700">${clube}</td>
-              <td>0</td><td>0</td><td>0</td><td>0</td>
-              <td>0</td><td>0</td><td>0</td><td><b>0</b></td>
-            </tr>
+    function jogosGrupoCopinha(indice, rodada) {
+      const clubes = gruposCopinha[indice][1].split('|');
+      return `
+        <div style="background:#fff;color:#171717;border-radius:8px;padding:8px 12px">
+          ${confrontosCopinha[rodada-1].map(([casa,fora]) => `
+            <div style="display:grid;grid-template-columns:1fr 65px 1fr;align-items:center;gap:8px;padding:14px 3px;border-bottom:1px solid #ddd">
+              <strong style="font-size:12px">${escapeCopinha(clubes[casa])}</strong>
+              <strong style="text-align:center;font-size:18px">— x —</strong>
+              <strong style="font-size:12px;text-align:right">${escapeCopinha(clubes[fora])}</strong>
+            </div>
           `).join('')}
-        </tbody>
-      </table>
-    </div>
-    <p style="font-size:12px;color:#777">
-      Classificação inicial. Os resultados serão atualizados após os jogos.
-    </p>
-  `;
-};
-
-document.querySelectorAll('[data-copinha-grupo]').forEach(botao => {
-  botao.addEventListener('click', () => {
-    mostrarGrupo(Number(botao.dataset.copinhaGrupo));
-  });
-});
-
-mostrarGrupo(0);
-
-
-    if (areaJogos) {
-      areaJogos.innerHTML = `
-        <h3 style="color:#b58a28">📅 JOGOS DA COPINHA 2027</h3>
-        <p>Os confrontos e resultados serão conectados à tabela oficial.</p>
-        <a href="https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33717"
-           target="_blank" rel="noopener noreferrer">
-          Consultar tabela oficial da Federação Paulista
-        </a>
+          <p style="text-align:center;font-size:11px;color:#777">
+            Datas, horários e resultados aguardando integração oficial.
+          </p>
+        </div>
       `;
     }
 
+    area.innerHTML = `
+      <div style="padding:12px">
+        <h2 style="text-align:center;color:#b58a28">🏆 COPINHA SIL 2027</h2>
+        <p style="text-align:center">32 GRUPOS · 128 CLUBES</p>
+
+        <div style="display:flex;flex-direction:column;gap:18px">
+          ${gruposCopinha.map((grupo,i) => {
+            const clubes = grupo[1].split('|');
+            return `
+              <section style="border:1px solid #d4af37;border-radius:10px;overflow:hidden;background:#fff;color:#171717">
+                <h3 style="background:#111;color:#e4bd43;padding:13px;margin:0">
+                  GRUPO ${String(i+1).padStart(2,'0')} — ${escapeCopinha(grupo[0])}
+                </h3>
+
+                <div style="padding:10px">
+                  <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:center">
+                    <thead>
+                      <tr style="background:#17396d;color:white">
+                        <th>POS</th><th style="text-align:left">CLUBE</th>
+                        <th>PTS</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${clubes.map((clube,pos) => `
+                        <tr style="border-bottom:1px solid #ddd">
+                          <td>${pos+1}</td>
+                          <td style="text-align:left;font-weight:800;padding:10px 3px">${escapeCopinha(clube)}</td>
+                          <td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div style="background:#111;border:1px solid #d4af37;border-radius:9px;padding:10px;margin:0 9px 10px">
+                  <h4 style="color:#e4bd43;text-align:center;margin:0 0 10px">
+                    JOGOS — GRUPO ${String(i+1).padStart(2,'0')}
+                  </h4>
+
+                  <label style="display:block;color:#e4bd43;font-size:11px;font-weight:900;margin-bottom:5px">
+                    ESCOLHA A RODADA
+                  </label>
+
+                  <select data-copinha-rodada="${i}"
+                    style="width:180px;max-width:100%;height:36px;padding:5px 9px;background:#202020;color:#fff;border:1px solid #d4af37;border-radius:7px;font-size:12px;font-weight:900">
+                    <option value="1">1ª RODADA</option>
+                    <option value="2">2ª RODADA</option>
+                    <option value="3">3ª RODADA</option>
+                  </select>
+
+                  <div id="copinha-jogos-${i}" style="margin-top:10px">
+                    ${jogosGrupoCopinha(i,1)}
+                  </div>
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll('[data-copinha-rodada]').forEach(select => {
+      select.addEventListener('change', () => {
+        const indice = Number(select.dataset.copinhaRodada);
+        document.getElementById(`copinha-jogos-${indice}`).innerHTML =
+          jogosGrupoCopinha(indice,Number(select.value));
+      });
+    });
+
+    if (areaJogos) areaJogos.innerHTML = '';
+
     const artilharia = document.getElementById('profissionalArtilharia');
     if (artilharia) {
-      artilharia.innerHTML =
-        '<p>A artilharia será atualizada conforme os gols registrados na competição.</p>';
+      artilharia.innerHTML = '<p>Artilharia aguardando dados oficiais.</p>';
     }
 
     return;
