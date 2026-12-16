@@ -4497,7 +4497,13 @@ O código público lê comentários sem login e permite inserir comentários an�
   </div>
 </section>
 
- <!-- PLAYER PRINCIPAL TVFP -->
+    <!-- REPORTAGENS TVFP — ENTRE PRÓXIMAS TRANSMISSÕES E TVFP AO VIVO -->
+<section id="tvfpReportagensPublicas" aria-label="Reportagens TVFP">
+ <div class="tvfp-reportagens-titulo">📰 REPORTAGENS TVFP</div>
+ <div id="tvfpReportagensLista"><div class="tvfp-reportagem-vazio">Carregando reportagens...</div></div>
+</section>
+
+    <!-- PLAYER PRINCIPAL TVFP -->
 <section class="wrap" id="ao-vivo">
 
   <div class="section-head">
@@ -5074,7 +5080,30 @@ O código público lê comentários sem login e permite inserir comentários an�
   </div>
 </details>
 
-
+<!-- PAINEL ADMINISTRATIVO DE REPORTAGENS -->
+<details class="tvfp-admin-painel" id="painelReportagensAdminTVFP" style="display:none">
+ <summary>📰 REPORTAGENS — CADASTRAR E EDITAR MATÉRIAS</summary>
+ <div class="tvfp-admin-conteudo">
+  <h3 id="tituloFormularioReportagemTVFP">NOVA REPORTAGEM</h3>
+  <input type="hidden" id="reportagemIdTVFP">
+  <label for="reportagemTituloTVFP">TÍTULO</label>
+  <input class="tvfp-reportagem-campo" id="reportagemTituloTVFP" maxlength="140" placeholder="Digite o título">
+  <label for="reportagemSubtituloTVFP">SUBTÍTULO</label>
+  <input class="tvfp-reportagem-campo" id="reportagemSubtituloTVFP" maxlength="220" placeholder="Digite o subtítulo">
+  <label for="reportagemImagemTVFP">IMAGEM</label>
+  <input class="tvfp-reportagem-campo" id="reportagemImagemTVFP" type="file" accept="image/jpeg,image/png,image/webp">
+  <div id="previewImagemReportagemTVFP"></div>
+  <label for="reportagemTextoTVFP">TEXTO DA REPORTAGEM</label>
+  <textarea class="tvfp-reportagem-campo" id="reportagemTextoTVFP" maxlength="20000" placeholder="Escreva a matéria completa"></textarea>
+  <button type="button" class="btn" id="btnSalvarReportagemTVFP">💾 PUBLICAR REPORTAGEM</button>
+  <button type="button" class="btn" id="btnCancelarEdicaoReportagemTVFP" style="display:none">CANCELAR EDIÇÃO</button>
+  <p id="msgReportagensTVFP"></p>
+  <hr>
+  <h3>MATÉRIAS PUBLICADAS</h3>
+  <div id="listaReportagensAdminTVFP">Carregando...</div>
+ </div>
+</details>
+    
 <!-- PAINEL 3 — GERENCIAR OPERADORES -->
 <details class="tvfp-admin-painel" id="painelGerenciarOperadoresTVFP">
   <summary>👥 GERENCIAR OPERADORES</summary>
@@ -10252,7 +10281,7 @@ if (
     const ehProprietario =
       perfilEstudio.perfil === 'proprietario' &&
       perfilEstudio.ativo === true;
-
+window.tvfpDefinirPermissaoReportagens(ehProprietario);
     const statusEstudio =
   document.getElementById('estudioTVFPStatus');
     
@@ -10361,7 +10390,7 @@ document.getElementById('btnSairTVFP')
       botao.textContent = '🚪 SAIR DO PAINEL';
       return;
     }
-
+window.tvfpDefinirPermissaoReportagens(false);
     document.getElementById('painelAdminTVFP').style.display = 'none';
     document.getElementById('tvfpLoginBox').style.display = 'block';
     document.getElementById('tvfpCentralComandos').style.display = 'none';
@@ -13563,6 +13592,177 @@ if (window.tvfpListaDispositivosTimer) {
   }
 }
 </style>
+<script id="tvfp-reportagens-funcoes">
+(function(){
+ const $=id=>document.getElementById(id);
+ let cache=[],imagemUrl='',imagemPath='';
+ const dataBR=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-BR')};
 
+ async function carregarPublicas(){
+  const lista=$('tvfpReportagensLista');if(!lista)return;
+  const {data,error}=await tvfpSupabase.from('tvfp_reportagens')
+   .select('id,titulo,subtitulo,texto,imagem_url,criado_em')
+   .order('criado_em',{ascending:false});
+  if(error){console.error(error);lista.innerHTML='<div class="tvfp-reportagem-vazio">Não foi possível carregar as matérias.</div>';return}
+  lista.innerHTML='';
+  if(!data?.length){lista.innerHTML='<div class="tvfp-reportagem-vazio">Ainda não há reportagens publicadas.</div>';return}
+  data.forEach(item=>{
+   const card=document.createElement('article');card.className='tvfp-reportagem-card';
+   const img=document.createElement('img');img.src=item.imagem_url;img.alt=item.titulo;img.loading='lazy';
+   const body=document.createElement('div');body.className='tvfp-reportagem-card-corpo';
+   const h=document.createElement('h3');h.textContent=item.titulo;
+   const sub=document.createElement('p');sub.className='subtitulo';sub.textContent=item.subtitulo;
+   const txt=document.createElement('div');txt.className='texto';txt.textContent=item.texto;
+   const comments=document.createElement('section');comments.className='tvfp-comentarios';
+   const ch=document.createElement('h4');ch.textContent='💬 COMENTÁRIOS';
+   const form=document.createElement('form');form.className='tvfp-comentario-form';
+   const name=document.createElement('input');name.maxLength=60;name.required=true;name.placeholder='Seu nome';name.autocomplete='name';
+   const message=document.createElement('textarea');message.maxLength=1500;message.required=true;message.placeholder='Deixe seu comentário...';
+   const send=document.createElement('button');send.type='submit';send.textContent='PUBLICAR COMENTÁRIO';
+   const status=document.createElement('p');status.setAttribute('aria-live','polite');
+   const commentList=document.createElement('div');
+   form.append(name,message,send);comments.append(ch,form,status,commentList);
+   form.addEventListener('submit',async ev=>{
+    ev.preventDefault();send.disabled=true;status.textContent='Enviando comentário...';
+    const {error}=await tvfpSupabase.from('tvfp_reportagem_comentarios').insert({
+     reportagem_id:item.id,nome:name.value.trim(),comentario:message.value.trim()
+    });
+    if(error){status.textContent='Não foi possível publicar: '+error.message;send.disabled=false;return}
+    message.value='';status.textContent='Comentário publicado!';send.disabled=false;await carregarComentarios(item.id,commentList);
+   });
+   body.append(h,sub,txt,comments);card.append(img,body);lista.append(card);
+   carregarComentarios(item.id,commentList);
+  });
+ }
+
+ async function carregarComentarios(reportagemId,alvo){
+  const {data,error}=await tvfpSupabase.from('tvfp_reportagem_comentarios')
+   .select('id,nome,comentario,criado_em').eq('reportagem_id',reportagemId).order('criado_em',{ascending:true});
+  alvo.innerHTML='';
+  if(error){alvo.textContent='Não foi possível carregar os comentários.';return}
+  if(!data?.length){alvo.textContent='Seja o primeiro a comentar.';return}
+  data.forEach(c=>{
+   const item=document.createElement('div');item.className='tvfp-comentario-item';
+   const strong=document.createElement('strong');strong.textContent=c.nome+' ';
+   const date=document.createElement('small');date.textContent=dataBR(c.criado_em);
+   const p=document.createElement('div');p.textContent=c.comentario;
+   item.append(strong,date,p);
+   if(window.tvfpEhProprietario===true){
+    const del=document.createElement('button');del.type='button';del.textContent='EXCLUIR';
+    del.addEventListener('click',async()=>{
+     if(!confirm('Excluir este comentário?'))return;
+     const {error}=await tvfpSupabase.from('tvfp_reportagem_comentarios').delete().eq('id',c.id);
+     if(error){alert('Erro ao excluir: '+error.message);return}
+     await carregarComentarios(reportagemId,alvo);
+    });item.append(del);
+   }
+   alvo.append(item);
+  });
+ }
+
+ function limpar(){
+  $('reportagemIdTVFP').value='';$('reportagemTituloTVFP').value='';$('reportagemSubtituloTVFP').value='';
+  $('reportagemImagemTVFP').value='';$('reportagemTextoTVFP').value='';$('previewImagemReportagemTVFP').innerHTML='';
+  $('tituloFormularioReportagemTVFP').textContent='NOVA REPORTAGEM';
+  $('btnSalvarReportagemTVFP').textContent='💾 PUBLICAR REPORTAGEM';
+  $('btnCancelarEdicaoReportagemTVFP').style.display='none';imagemUrl='';imagemPath='';
+ }
+
+ async function carregarAdmin(){
+  const lista=$('listaReportagensAdminTVFP');if(!lista)return;
+  const {data,error}=await tvfpSupabase.from('tvfp_reportagens')
+   .select('id,titulo,subtitulo,texto,imagem_url,storage_path,criado_em')
+   .order('criado_em',{ascending:false});
+  if(error){lista.textContent='Erro: '+error.message;return}
+  cache=data||[];lista.innerHTML='';
+  if(!cache.length){lista.textContent='Nenhuma reportagem cadastrada.';return}
+  cache.forEach(r=>{
+   const row=document.createElement('div');row.className='tvfp-reportagem-admin-item';
+   const img=document.createElement('img');img.src=r.imagem_url;img.alt='';
+   const info=document.createElement('div');info.className='info';
+   const title=document.createElement('strong');title.textContent=r.titulo;
+   const date=document.createElement('small');date.textContent='Publicada: '+dataBR(r.criado_em);
+   info.append(title,date);
+   const actions=document.createElement('div');actions.className='acoes';
+   const edit=document.createElement('button');edit.textContent='EDITAR';edit.type='button';
+   edit.addEventListener('click',()=>editar(r.id));
+   const del=document.createElement('button');del.textContent='EXCLUIR';del.type='button';del.style.background='#8b2020';del.style.color='#fff';
+   del.addEventListener('click',()=>excluir(r.id));
+   actions.append(edit,del);row.append(img,info,actions);lista.append(row);
+  });
+ }
+
+ function editar(id){
+  const r=cache.find(x=>x.id===id);if(!r)return;
+  $('reportagemIdTVFP').value=r.id;$('reportagemTituloTVFP').value=r.titulo;
+  $('reportagemSubtituloTVFP').value=r.subtitulo;$('reportagemTextoTVFP').value=r.texto;
+  imagemUrl=r.imagem_url;imagemPath=r.storage_path||'';
+  const img=document.createElement('img');img.src=imagemUrl;img.alt='Imagem atual';img.style.cssText='max-width:220px;width:100%;border-radius:8px';
+  $('previewImagemReportagemTVFP').replaceChildren(img);
+  $('tituloFormularioReportagemTVFP').textContent='EDITAR REPORTAGEM';
+  $('btnSalvarReportagemTVFP').textContent='SALVAR ALTERAÇÕES';
+  $('btnCancelarEdicaoReportagemTVFP').style.display='inline-block';
+  $('painelReportagensAdminTVFP').open=true;$('painelReportagensAdminTVFP').scrollIntoView({behavior:'smooth'});
+ }
+
+ async function excluir(id){
+  const r=cache.find(x=>x.id===id);if(!r||!confirm('Excluir esta reportagem e todos os comentários dela?'))return;
+  const {error}=await tvfpSupabase.from('tvfp_reportagens').delete().eq('id',id);
+  if(error){$('msgReportagensTVFP').textContent='Erro: '+error.message;return}
+  if(r.storage_path)await tvfpSupabase.storage.from('tvfp-midias').remove([r.storage_path]);
+  $('msgReportagensTVFP').textContent='Reportagem excluída.';await carregarAdmin();await carregarPublicas();
+ }
+
+ $('reportagemImagemTVFP').addEventListener('change',function(){
+  const f=this.files?.[0];if(!f)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>8*1024*1024){alert('Use JPG, PNG ou WEBP de até 8 MB.');this.value='';return}
+  const img=document.createElement('img');img.src=URL.createObjectURL(f);img.alt='Prévia';img.style.cssText='max-width:220px;width:100%;border-radius:8px';
+  $('previewImagemReportagemTVFP').replaceChildren(img);
+ });
+
+ $('btnCancelarEdicaoReportagemTVFP').addEventListener('click',limpar);
+ $('btnSalvarReportagemTVFP').addEventListener('click',async function(){
+  const id=$('reportagemIdTVFP').value,titulo=$('reportagemTituloTVFP').value.trim();
+  const subtitulo=$('reportagemSubtituloTVFP').value.trim(),texto=$('reportagemTextoTVFP').value.trim();
+  const file=$('reportagemImagemTVFP').files?.[0],msg=$('msgReportagensTVFP');
+  if(!titulo||!subtitulo||!texto){msg.textContent='Preencha título, subtítulo e texto.';return}
+  if(!id&&!file){msg.textContent='Selecione uma imagem.';return}
+  this.disabled=true;msg.textContent='Salvando...';
+  let path=imagemPath,url=imagemUrl;
+  try{
+   const {data:user,error:userErr}=await tvfpSupabase.auth.getUser();
+   if(userErr||!user.user)throw new Error('Sessão administrativa não encontrada.');
+   if(file){
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw new Error('Imagem inválida ou maior que 8 MB.');
+    const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+    path='reportagens/'+crypto.randomUUID()+'.'+ext;
+    const {error:upErr}=await tvfpSupabase.storage.from('tvfp-midias').upload(path,file,{contentType:file.type,upsert:false});
+    if(upErr)throw upErr;
+    url=tvfpSupabase.storage.from('tvfp-midias').getPublicUrl(path).data.publicUrl;
+   }
+   const payload={titulo,subtitulo,texto,imagem_url:url,storage_path:path};
+   const result=id
+    ? await tvfpSupabase.from('tvfp_reportagens').update(payload).eq('id',id)
+    : await tvfpSupabase.from('tvfp_reportagens').insert({...payload,criado_por:user.user.id});
+   if(result.error)throw result.error;
+   if(file&&id&&imagemPath)await tvfpSupabase.storage.from('tvfp-midias').remove([imagemPath]);
+   msg.textContent=id?'Reportagem atualizada!':'Reportagem publicada!';
+   limpar();await carregarAdmin();await carregarPublicas();
+  }catch(e){msg.textContent='Erro ao salvar: '+(e.message||e)}
+  finally{this.disabled=false}
+ });
+
+ window.carregarPainelReportagensAdminTVFP=carregarAdmin;
+ window.tvfpCarregarReportagens=carregarPublicas;
+ window.tvfpDefinirPermissaoReportagens=function(ehProprietario){
+  window.tvfpEhProprietario=ehProprietario===true;
+  const painel=$('painelReportagensAdminTVFP');
+  if(painel)painel.style.display=ehProprietario?'':'none';
+  if(ehProprietario)carregarAdmin();
+  carregarPublicas();
+ };
+ carregarPublicas();
+})();
+               </script>
 </body>
 </html>
