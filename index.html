@@ -4986,6 +4986,125 @@ if (!ocultarArtilharia) {
   const serie = series[competicao];
 
   if (!serie) {
+
+  // COPINHA SIL 2027 — GRUPOS OFICIAIS
+  if (competicao === 'COPINHA') {
+    const gruposCopinha = [
+      ['Votuporanga', 'Votuporanguense|Paulistano FC|Fortaleza|Mirassol'],
+      ['José Bonifácio', 'José Bonifácio FC|Olímpico EC|América FC|Guarani'],
+      ['São José do Rio Preto', 'América FC|Athletic Club|Grêmio|Araucária'],
+      ['Olímpia', 'Olímpia FC|Juventude Samas|Goiás|Red Bull Bragantino'],
+      ['Assis', 'Vitória|CSA|VOCEM|Fluminense-PI'],
+      ['Presidente Prudente', 'Chapecoense|Bangu|Grêmio Prudente|Rio Branco-ES'],
+      ['Embu das Artes', 'Referência FC|Monte Roraima|América-RN|Sertãozinho'],
+      ['Sorocaba', 'Real Soccer|Tirol|Corinthians|Cerrado'],
+      ['Franca', 'Atlético-MG|Ponte Preta|Francana|União-TO'],
+      ['Patrocínio Paulista', 'Meia Noite|CSE|Cuiabá|Coimbra'],
+      ['Jaú', 'XV de Jaú|Bahia|Novorizontino|Ji-Paraná'],
+      ['Tietê', 'Comercial Tietê|Náutico|Ituano|Macapá'],
+      ['Ribeirão Preto', 'Comercial|Botafogo-RJ|Capivariano|QFC'],
+      ['Cravinhos', 'I9|Coritiba|Botafogo-SP|União ABC'],
+      ['São Carlos', 'Grêmio São-Carlense|São Paulo|Quixadá|Capitão Poço'],
+      ['Paulínia', 'Paulinense|Avaí|Noroeste|São José-RS'],
+      ['Cosmópolis', 'Cosmopolitano|Remo|Água Santa|Madureira'],
+      ['Araras', 'União São João|Santos|Itabaiana|Porto Vitória'],
+      ['Guarulhos', 'Flamengo-SP|Ceará|XV de Piracicaba|Campo Grande'],
+      ['São Paulo - Terceiro Milênio', 'Terceiro Milênio|Retrô|Portuguesa-SP|Tailândia'],
+      ['Mogi das Cruzes', 'União Mogi|Vasco|Camaçariense|Barra-SC'],
+      ['Itaquaquecetuba', 'Itaquaquecetuba|Sobradinho|América-MG|Ferroviária'],
+      ['Taubaté', 'Internacional|Independência|Taubaté|GA Sampaio'],
+      ['Guaratinguetá', 'Atlético Guaratinguetá|Rio Grande|Vila Nova|São José-SP'],
+      ['Barueri', 'Santa Cruz|Cascavel|Palmeiras|Pinheiro'],
+      ['Santana de Parnaíba', 'Juventude|Fluminense de Feira|Sfera|São Paulo-AP'],
+      ['Osasco', 'Osasco Sporting|Batalhão|Fluminense-RJ|Nacional Fast'],
+      ['São Paulo - Centro Olímpico', 'Centro Olímpico|Sampaio Corrêa-RJ|CRB|Portuguesa Santista'],
+      ['São Paulo - Nacional', 'Nacional-SP|Patriotas|Sport|São Bernardo'],
+      ['São Paulo - Juventus', 'Juventus|Canaã|Criciúma|EC São Bernardo'],
+      ['Santo André', 'Cruzeiro|Treze|Santo André|Amadense'],
+      ['São Paulo - Ibrachina', 'Ibrachina|Paysandu|Atlético-GO|Brasiliense']
+    ];
+
+    area.innerHTML = `
+      <div style="padding:12px">
+        <h2 style="color:#b58a28;text-align:center">
+          🏆 COPINHA SIL 2027
+        </h2>
+        <p style="text-align:center">
+          32 GRUPOS · 128 CLUBES · 57ª EDIÇÃO
+        </p>
+        <label for="copinhaGrupo">SELECIONE O GRUPO</label>
+        <select id="copinhaGrupo"
+          style="width:100%;padding:12px;margin:10px 0;border-radius:8px">
+          ${gruposCopinha.map((g,i) =>
+            `<option value="${i}">GRUPO ${String(i+1).padStart(2,'0')} - ${g[0]}</option>`
+          ).join('')}
+        </select>
+        <div id="copinhaTabelaGrupo"></div>
+      </div>
+    `;
+
+    const mostrarGrupo = () => {
+      const indice = Number(document.getElementById('copinhaGrupo').value);
+      const grupo = gruposCopinha[indice];
+      const clubes = grupo[1].split('|');
+
+      document.getElementById('copinhaTabelaGrupo').innerHTML = `
+        <h3 style="color:#b58a28">
+          GRUPO ${String(indice+1).padStart(2,'0')} · ${grupo[0]}
+        </h3>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="background:#171717;color:#e5bd48">
+                <th style="padding:9px">CLUBE</th>
+                <th>J</th><th>V</th><th>E</th><th>D</th>
+                <th>GP</th><th>GC</th><th>SG</th><th>PTS</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${clubes.map(clube => `
+                <tr style="border-bottom:1px solid #ddd">
+                  <td style="padding:10px;font-weight:700">${clube}</td>
+                  <td>0</td><td>0</td><td>0</td><td>0</td>
+                  <td>0</td><td>0</td><td>0</td><td><b>0</b></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:12px;color:#777">
+          Classificação inicial. Os resultados serão atualizados após os jogos.
+          Os dois primeiros colocados avançam.
+        </p>
+      `;
+    };
+
+    document.getElementById('copinhaGrupo')
+      .addEventListener('change', mostrarGrupo);
+
+    mostrarGrupo();
+
+    if (areaJogos) {
+      areaJogos.innerHTML = `
+        <h3 style="color:#b58a28">📅 JOGOS DA COPINHA 2027</h3>
+        <p>Os confrontos e resultados serão conectados à tabela oficial.</p>
+        <a href="https://futebolpaulista.com.br/Noticias/Detalhe.aspx?Noticia=33717"
+           target="_blank" rel="noopener noreferrer">
+          Consultar tabela oficial da Federação Paulista
+        </a>
+      `;
+    }
+
+    const artilharia = document.getElementById('profissionalArtilharia');
+    if (artilharia) {
+      artilharia.innerHTML =
+        '<p>A artilharia será atualizada conforme os gols registrados na competição.</p>';
+    }
+
+    return;
+  }
+  // FIM DA COPINHA 2027
+
   // COPA DO BRASIL 2026
   if (competicao === 'COPA DO BRASIL') {
 const painelClassificacao = area.closest('.prof-section');
