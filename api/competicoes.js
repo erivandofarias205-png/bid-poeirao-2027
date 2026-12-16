@@ -869,8 +869,8 @@ const escudo = Array.from(
   fonte = 'Federação Paulista de Futebol';
   nome = 'Copinha Sil 2027';
 
-  grupos = dadosCopinha.grupos;
-  jogos = dadosCopinha.jogos;
+  grupos = dadosCopinha.grupos || [];
+jogos = grupos.flatMap(grupo => grupo.jogos || []);
   classificacao = [];
 
   rodadaFinal = null;
