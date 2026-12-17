@@ -19226,7 +19226,7 @@ const listaVidas = Array.from({ length: vidas }, (_, i) => ({
   competicao_id: competenciaId,
   numero: i + 1,
   nome: `Vida ${i + 1}`,
-  status: 'ativa'
+  status: 'aberta'
 }));
 
 const { error: erroVidas } = await supabaseClient
