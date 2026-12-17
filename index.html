@@ -8948,71 +8948,7 @@ async function buscarJogosEquipeProfissional() {
     </div>
 
     <div class="pad">
-<!-- ADMINISTRAÇÃO DE COMPETIÇÕES DE PÊNALTIS -->
-<div class="panel" id="penPainelAdmin"
-     style="border:2px solid #c99b32;margin:20px 0;">
-
-  <div class="ph">
-    <h3 style="color:#c99b32;">🥅 COMPETIÇÕES DE PÊNALTIS</h3>
-    <span class="pill">Área administrativa</span>
-  </div>
-
-  <div class="pad">
-    <button class="gold" type="button" id="penNovaCompeticao">
-      + NOVA COMPETIÇÃO DE PÊNALTIS
-    </button>
-
-    <div id="penFormularioCompeticao" class="hidden"
-         style="margin-top:18px;border:1px solid #c99b32;border-radius:12px;padding:16px;">
-
-      <h3 style="color:#c99b32;">CADASTRAR COMPETIÇÃO</h3>
-
-      <label>Nome da competição</label>
-      <input id="penNome" type="text" placeholder="Nome da competição">
-
-      <label>Descrição</label>
-      <textarea id="penDescricao" rows="3"></textarea>
-
-      <label>Regulamento</label>
-      <textarea id="penRegulamento" rows="5"></textarea>
-
-      <label>Foto ou cartaz da competição</label>
-      <input id="penFoto" type="file" accept="image/*">
-
-      <label>Quantidade de vidas</label>
-      <select id="penVidas">
-        <option value="1">1 vida</option>
-        <option value="2" selected>2 vidas</option>
-        <option value="3">3 vidas</option>
-        <option value="4">4 vidas</option>
-      </select>
-
-      <label>Quantidade de traves</label>
-      <select id="penTraves">
-        <option value="3">3 traves</option>
-        <option value="4">4 traves</option>
-        <option value="5">5 traves</option>
-      </select>
-
-      <label>Prazo de acesso do operador (horas)</label>
-      <input id="penPrazoOperador" type="number" min="1" value="168">
-
-      <button type="button" class="gold" id="penSalvarCompeticao"
-              style="width:100%;margin-top:15px;">
-        SALVAR COMPETIÇÃO
-      </button>
-
-      <p id="penMensagemCadastro" aria-live="polite"></p>
-    </div>
-
-    <hr style="border-color:#c99b32;margin:20px 0;">
-
-    <h3>COMPETIÇÕES CADASTRADAS</h3>
-    <div id="penListaAdmin"></div>
-  </div>
-</div>
-<!-- FIM DA ADMINISTRAÇÃO DE PÊNALTIS -->
-        
+      
       <h3>COMPETIÇÕES DE PÊNALTIS</h3>
 
       <div id="penCompeticoesPublicas">
