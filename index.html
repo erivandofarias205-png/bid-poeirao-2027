@@ -19206,21 +19206,6 @@ if (penBotao) {
   });
 }
 
-// Mostrar administração somente para o administrador do BID.
-document.querySelector('[data-tab="penaltis"]')
-  ?.addEventListener('click', () => {
-    const painel = document.getElementById('penPainelAdmin');
-
-    if (painel) {
-      painel.classList.toggle(
-        'hidden',
-        window.__BID_ADMIN_VERIFIED !== true
-      );
-    }
-
-    carregarPenCompeticoes();
-  });
-
 if (penSalvar) {
   penSalvar.addEventListener('click', async () => {
     const mensagem = document.getElementById('penMensagemCadastro');
