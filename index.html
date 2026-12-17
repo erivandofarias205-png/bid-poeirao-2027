@@ -19096,6 +19096,131 @@ async function carregarPenCompeticoes() {
 carregarPenCompeticoes();
 
 
+// ======================================
+// PENALTIS - CADASTRAR COMPETICAO
+// ======================================
+
+const penBotao = document.getElementById('penNovaCompeticao');
+const penFormulario = document.getElementById('penFormularioCompeticao');
+const penSalvar = document.getElementById('penSalvarCompeticao');
+
+if (penBotao) {
+  penBotao.addEventListener('click', () => {
+    if (window.__BID_ADMIN_VERIFIED !== true) {
+      alert('Entre primeiro como administrador do BID.');
+      return;
+    }
+
+    penFormulario.classList.toggle('hidden');
+  });
+}
+
+// Mostrar administração somente para o administrador do BID.
+document.querySelector('[data-tab="penaltis"]')
+  ?.addEventListener('click', () => {
+    const painel = document.getElementById('penPainelAdmin');
+
+    if (painel) {
+      painel.classList.toggle(
+        'hidden',
+        window.__BID_ADMIN_VERIFIED !== true
+      );
+    }
+
+    carregarPenCompeticoes();
+  });
+
+if (penSalvar) {
+  penSalvar.addEventListener('click', async () => {
+    const mensagem = document.getElementById('penMensagemCadastro');
+
+    if (window.__BID_ADMIN_VERIFIED !== true) {
+      mensagem.textContent = 'Acesso exclusivo do administrador.';
+      return;
+    }
+
+    const nome = document.getElementById('penNome').value.trim();
+    const descricao = document.getElementById('penDescricao').value.trim();
+    const regulamento = document.getElementById('penRegulamento').value.trim();
+    const vidas = Number(document.getElementById('penVidas').value);
+    const traves = Number(document.getElementById('penTraves').value);
+    const prazo = Number(document.getElementById('penPrazoOperador').value);
+    const arquivo = document.getElementById('penFoto').files[0];
+
+    if (!nome) {
+      mensagem.textContent = 'Informe o nome da competição.';
+      return;
+    }
+
+    if (!prazo || prazo < 1) {
+      mensagem.textContent = 'Informe um prazo válido para o operador.';
+      return;
+    }
+
+    if (arquivo && arquivo.size > 3 * 1024 * 1024) {
+      mensagem.textContent = 'A foto deve ter no máximo 3 MB.';
+      return;
+    }
+
+    penSalvar.disabled = true;
+    mensagem.textContent = 'Salvando competição...';
+
+    try {
+      let fotoUrl = null;
+
+      if (arquivo) {
+        const extensao = (arquivo.name.split('.').pop() || 'jpg')
+          .replace(/[^a-z0-9]/gi, '').toLowerCase() || 'jpg';
+
+        const caminho = 'penaltis/' + crypto.randomUUID() + '.' + extensao;
+
+        const { error: erroFoto } = await supabaseClient
+          .storage.from('bid-fotos')
+          .upload(caminho, arquivo, {
+            upsert: false,
+            contentType: arquivo.type || 'image/jpeg'
+          });
+
+        if (erroFoto) throw erroFoto;
+
+        fotoUrl = supabaseClient.storage
+          .from('bid-fotos')
+          .getPublicUrl(caminho).data.publicUrl;
+      }
+
+      const { error } = await supabaseClient
+        .from('pen_competicoes')
+        .insert({
+          nome,
+          descricao: descricao || null,
+          regulamento: regulamento || null,
+          foto_url: fotoUrl,
+          quantidade_vidas: vidas,
+          quantidade_traves: traves,
+          prazo_operador_horas: prazo,
+          status: 'rascunho'
+        });
+
+      if (error) throw error;
+
+      mensagem.textContent = 'Competição cadastrada com sucesso!';
+
+      document.getElementById('penNome').value = '';
+      document.getElementById('penDescricao').value = '';
+      document.getElementById('penRegulamento').value = '';
+      document.getElementById('penFoto').value = '';
+
+      await carregarPenCompeticoes();
+
+    } catch (erro) {
+      console.error('Erro ao cadastrar competição:', erro);
+      mensagem.textContent = 'ERRO: ' + erro.message;
+    } finally {
+      penSalvar.disabled = false;
+    }
+  });
+}
+
 
 
 // CONTROLE MANUAL DE VISIBILIDADE DAS COMPETIÇÕES PROFISSIONAIS
