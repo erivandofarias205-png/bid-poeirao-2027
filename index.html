@@ -19071,12 +19071,20 @@ async function carregarPenCompeticoes() {
           </p>
                     <span class="pill">${escapar(c.status).replace('_',' ').toUpperCase()}</span>
 
+                   ${ehAdmin ? `
           <button type="button"
             class="gold"
             style="margin-top:15px;width:100%;"
             onclick="editarPenCompeticao('${c.id}')">
             ✏️ EDITAR COMPETIÇÃO
           </button>
+
+          <button type="button"
+            style="margin-top:8px;width:100%;background:#a32626;color:white;border:0;padding:13px;border-radius:8px;font-weight:900;"
+            onclick="excluirPenCompeticao('${c.id}')">
+            🗑️ EXCLUIR COMPETIÇÃO
+          </button>
+          ` : ''}
         </div>
       </div>
     `).join('');
@@ -19197,6 +19205,33 @@ window.editarPenCompeticao = async function(id) {
 
   } catch (erro) {
     mensagem.textContent = 'ERRO AO ABRIR: ' + erro.message;
+  }
+};
+   window.excluirPenCompeticao = async function(id) {
+  if (window.__BID_ADMIN_VERIFIED !== true) {
+    alert('Acesso exclusivo do administrador.');
+    return;
+  }
+
+  const confirmar = confirm(
+    'ATENÇÃO!\n\nDeseja realmente excluir esta competição de pênaltis?\n\nEsta ação não poderá ser desfeita.'
+  );
+
+  if (!confirmar) return;
+
+  try {
+    const { error } = await supabaseClient
+      .from('pen_competicoes')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+
+    alert('Competição excluída com sucesso!');
+    await carregarPenCompeticoes();
+
+  } catch (erro) {
+    alert('Não foi possível excluir: ' + erro.message);
   }
 };
 if (penSalvar) {
