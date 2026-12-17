@@ -13441,10 +13441,40 @@ ler.textContent='📖 LER MATÉRIA';
 ler.style.cssText='margin:5px 0;padding:8px 12px;background:#087b38;color:#fff;border:1px solid #20d66a;border-radius:7px;font-weight:bold;cursor:pointer';
 
 ler.addEventListener('click',()=>{
- const aberta=txt.style.display==='block';
- txt.style.display=aberta?'none':'block';
- comments.style.display=aberta?'none':'block';
- ler.textContent=aberta?'📖 LER MATÉRIA':'FECHAR MATÉRIA';
+ const pagina=document.createElement('div');
+ pagina.style.cssText='position:fixed;inset:0;z-index:999999;background:#17212b;color:#fff;overflow-y:auto;padding:16px;box-sizing:border-box';
+
+ const voltar=document.createElement('button');
+ voltar.textContent='← VOLTAR';
+ voltar.style.cssText='display:block;padding:11px 18px;margin:0 0 18px;background:#087b38;color:white;border:1px solid #20d66a;border-radius:8px;font-weight:bold;font-size:15px';
+
+ const titulo=document.createElement('h2');
+ titulo.textContent=item.titulo;
+ titulo.style.cssText='color:#f2d477;font-size:22px;margin:10px 0';
+
+ const subtitulo=document.createElement('h3');
+ subtitulo.textContent=item.subtitulo;
+ subtitulo.style.cssText='font-size:16px;color:#d4d9df;margin-bottom:15px';
+
+ const foto=document.createElement('img');
+ foto.src=item.imagem_url;
+ foto.style.cssText='width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin-bottom:18px';
+
+ txt.style.display='block';
+ txt.style.cssText='display:block!important;font-size:17px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;color:#fff;margin:10px 0 25px';
+
+ comments.style.display='block';
+
+ pagina.append(voltar,titulo,subtitulo,foto,txt,comments);
+ document.body.appendChild(pagina);
+
+ voltar.addEventListener('click',()=>{
+   body.append(txt,comments);
+   txt.style.cssText='';
+   txt.style.display='none';
+   comments.style.display='none';
+   pagina.remove();
+ });
 });
    form.addEventListener('submit',async ev=>{
     ev.preventDefault();send.disabled=true;status.textContent='Enviando comentário...';
