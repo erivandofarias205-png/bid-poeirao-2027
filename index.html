@@ -20130,6 +20130,7 @@ if(resultsPanel) resultsPanel.style.display = 'block';
     await loadSupabaseTeams();
 
     await renderAdminDashboard();
+    await carregarPenCompeticoes();
     
    if($('highlightsCompetitionSelect')?.value){
   await renderHighlightsAdminResults();
