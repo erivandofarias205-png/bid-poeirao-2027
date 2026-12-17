@@ -19193,21 +19193,50 @@ if (penSalvar) {
           .getPublicUrl(caminho).data.publicUrl;
       }
 
-      const { error } = await supabaseClient
-        .from('pen_competicoes')
-        .insert({
-          nome,
-          descricao: descricao || null,
-          regulamento: regulamento || null,
-          foto_url: fotoUrl,
-          quantidade_vidas: vidas,
-          quantidade_traves: traves,
-          prazo_operador_horas: prazo,
-          status: 'rascunho'
-        });
+      const { data: novaCompeticao, error } = await supabaseClient
+  .from('pen_competicoes')
+  .insert({
+    nome,
+    descricao: descricao || null,
+    regulamento: regulamento || null,
+    foto_url: fotoUrl,
+    quantidade_vidas: vidas,
+    quantidade_traves: traves,
+    prazo_operador_horas: prazo,
+    status: 'rascunho'
+  })
+  .select('id')
+  .single();
 
-      if (error) throw error;
+if (error) throw error;
 
+const competenciaId = novaCompeticao.id;
+
+// CRIAR AS VIDAS DA COMPETIÇÃO
+const listaVidas = Array.from({ length: vidas }, (_, i) => ({
+  competicao_id: competenciaId,
+  numero: i + 1,
+  nome: `Vida ${i + 1}`,
+  status: 'ativa'
+}));
+
+const { error: erroVidas } = await supabaseClient
+  .from('pen_vidas')
+  .insert(listaVidas);
+
+if (erroVidas) throw erroVidas;
+
+// CRIAR AS TRAVES DA COMPETIÇÃO
+const listaTraves = Array.from({ length: traves }, (_, i) => ({
+  competicao_id: competenciaId,
+  numero: i + 1
+}));
+
+const { error: erroTraves } = await supabaseClient
+  .from('pen_traves')
+  .insert(listaTraves);
+
+if (erroTraves) throw erroTraves;
       mensagem.textContent = 'Competição cadastrada com sucesso!';
 
       document.getElementById('penNome').value = '';
