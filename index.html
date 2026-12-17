@@ -19150,9 +19150,57 @@ if (penBotao) {
     penFormulario.classList.toggle('hidden');
   });
 }
+let penCompeticaoEditandoId = null;
 
+window.editarPenCompeticao = async function(id) {
+  if (window.__BID_ADMIN_VERIFIED !== true) {
+    alert('Acesso exclusivo do administrador.');
+    return;
+  }
+
+  const mensagem = document.getElementById('penMensagemCadastro');
+
+  try {
+    mensagem.textContent = 'Carregando dados da competição...';
+
+    const { data, error } = await supabaseClient
+      .from('pen_competicoes')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+
+    penCompeticaoEditandoId = id;
+
+    document.getElementById('penNome').value = data.nome || '';
+    document.getElementById('penDescricao').value = data.descricao || '';
+    document.getElementById('penRegulamento').value = data.regulamento || '';
+    document.getElementById('penPrazoOperador').value =
+      data.prazo_operador_horas || 168;
+
+    document.getElementById('penFoto').value = '';
+
+    document.querySelector('#penFormularioCompeticao h3').textContent =
+      'EDITAR COMPETIÇÃO';
+
+    document.getElementById('penSalvarCompeticao').textContent =
+      'SALVAR ALTERAÇÕES';
+
+    document.getElementById('penFormularioCompeticao')
+      .classList.remove('hidden');
+
+    mensagem.textContent = 'Dados carregados. Faça as alterações.';
+
+    document.getElementById('penFormularioCompeticao')
+      .scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (erro) {
+    mensagem.textContent = 'ERRO AO ABRIR: ' + erro.message;
+  }
+};
 if (penSalvar) {
-  penSalvar.addEventListener('click', async () => {
+    penSalvar.addEventListener('click', async () => {
     const mensagem = document.getElementById('penMensagemCadastro');
 
     if (window.__BID_ADMIN_VERIFIED !== true) {
