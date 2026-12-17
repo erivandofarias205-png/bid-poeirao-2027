@@ -19042,11 +19042,16 @@ async function carregarPenCompeticoes() {
   area.innerHTML = '<p>Carregando competições...</p>';
 
   try {
-    const { data, error } = await supabaseClient
-      .from('pen_competicoes')
-      .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves')
-      .in('status', ['publicada', 'em_andamento', 'encerrada'])
-      .order('criada_em', { ascending: false });
+   let consulta = supabaseClient
+  .from('pen_competicoes')
+  .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves')
+  .order('criada_em', { ascending: false });
+
+if (window.__BID_ADMIN_VERIFIED !== true) {
+  consulta = consulta.in('status', ['publicada', 'em_andamento', 'encerrada']);
+}
+
+const { data, error } = await consulta;
 
     if (error) throw error;
 
