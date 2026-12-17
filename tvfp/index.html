@@ -4046,10 +4046,52 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 /* ===== REPORTAGENS TVFP ===== */
 #tvfpReportagensPublicas{width:96%;max-width:1200px;margin:18px auto 22px;color:#fff}
 #tvfpReportagensPublicas .tvfp-reportagens-titulo{background:linear-gradient(135deg,#087b38,#075b2c);border:1px solid #20d66a;border-radius:9px;padding:13px 16px;text-align:center;font-weight:900;margin-bottom:12px}
-#tvfpReportagensLista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-height:760px;overflow-y:auto;overflow-x:hidden;padding:2px 7px 10px 2px}
-.tvfp-reportagem-card{min-width:0;background:linear-gradient(145deg,#222a32,#111820);border:1px solid #8b7847;border-radius:12px;overflow:hidden}
-.tvfp-reportagem-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#101010}
-.tvfp-reportagem-card-corpo{padding:12px 13px}
+#tvfpReportagensLista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: none;
+  overflow: visible;
+  padding: 2px 4px 10px;
+}
+
+.tvfp-reportagem-card {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  background: linear-gradient(145deg,#222a32,#111820);
+  border: 1px solid #8b7847;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 9px;
+}
+
+.tvfp-reportagem-card img {
+  display: block;
+  width: 125px;
+  min-width: 125px;
+  height: 95px;
+  object-fit: cover;
+  border-radius: 7px;
+  background: #101010;
+}
+
+.tvfp-reportagem-card-corpo {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+@media (max-width: 600px) {
+  .tvfp-reportagem-card img {
+    width: 100px;
+    min-width: 100px;
+    height: 78px;
+  }
+}
 .tvfp-reportagem-card h3{font-size:17px;line-height:1.25;margin:0 0 6px;color:#f2d477}
 .tvfp-reportagem-card .subtitulo{font-size:13px;line-height:1.4;color:#d4d9df;margin:0 0 9px;font-weight:700}
 .tvfp-reportagem-card .texto{font-size:14px;line-height:1.55;color:#f1f1f1;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -13390,6 +13432,20 @@ if (window.tvfpListaDispositivosTimer) {
    const status=document.createElement('p');status.setAttribute('aria-live','polite');
    const commentList=document.createElement('div');
    form.append(name,message,send);comments.append(ch,form,status,commentList);
+    txt.style.display='none';
+comments.style.display='none';
+
+const ler=document.createElement('button');
+ler.type='button';
+ler.textContent='📖 LER MATÉRIA';
+ler.style.cssText='margin:5px 0;padding:8px 12px;background:#087b38;color:#fff;border:1px solid #20d66a;border-radius:7px;font-weight:bold;cursor:pointer';
+
+ler.addEventListener('click',()=>{
+ const aberta=txt.style.display==='block';
+ txt.style.display=aberta?'none':'block';
+ comments.style.display=aberta?'none':'block';
+ ler.textContent=aberta?'📖 LER MATÉRIA':'FECHAR MATÉRIA';
+});
    form.addEventListener('submit',async ev=>{
     ev.preventDefault();send.disabled=true;status.textContent='Enviando comentário...';
     const {error}=await tvfpSupabase.from('tvfp_reportagem_comentarios').insert({
@@ -13398,7 +13454,7 @@ if (window.tvfpListaDispositivosTimer) {
     if(error){status.textContent='Não foi possível publicar: '+error.message;send.disabled=false;return}
     message.value='';status.textContent='Comentário publicado!';send.disabled=false;await carregarComentarios(item.id,commentList);
    });
-   body.append(h,sub,txt,comments);card.append(img,body);lista.append(card);
+  body.append(h,sub,ler,txt,comments);card.append(img,body);lista.append(card);
    carregarComentarios(item.id,commentList);
   });
  }
