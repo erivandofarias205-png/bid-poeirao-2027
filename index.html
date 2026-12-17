@@ -19105,66 +19105,82 @@ const supabaseClient = window.supabase.createClient(
 // PENALTIS - CARREGAR COMPETICOES
 // ======================================
 
+
 async function carregarPenCompeticoes() {
-  const area = document.getElementById('penCompeticoesPublicas');
-  if (!area) return;
+  const areaPublica = document.getElementById('penCompeticoesPublicas');
+  const areaAdmin = document.getElementById('penListaAdmin');
+  const ehAdmin = window.__BID_ADMIN_VERIFIED === true;
 
-  area.innerHTML = '<p>Carregando competições...</p>';
+  const escapar = valor => String(valor || '').replace(/[&<>"']/g, x => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;',
+    '"':'&quot;', "'":'&#39;'
+  }[x]));
 
-  try {
-   let consulta = supabaseClient
-  .from('pen_competicoes')
-  .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves')
-  .order('criada_em', { ascending: false });
-
-if (window.__BID_ADMIN_VERIFIED !== true) {
-  consulta = consulta.in('status', ['publicada', 'em_andamento', 'encerrada']);
-}
-
-const { data, error } = await consulta;
-
-    if (error) throw error;
-
-    if (!data || data.length === 0) {
-      area.innerHTML = '<p class="empty">Nenhuma competição publicada ainda.</p>';
-      return;
+  const montarCards = (lista, vazio) => {
+    if (!lista || lista.length === 0) {
+      return `<p class="empty">${vazio}</p>`;
     }
 
-    area.innerHTML = data.map(c => {
-      const nome = String(c.nome || '').replace(/[&<>"']/g, x => ({
-        '&':'&amp;', '<':'&lt;', '>':'&gt;',
-        '"':'&quot;', "'":'&#39;'
-      }[x]));
-
-      const descricao = String(c.descricao || '').replace(/[&<>"']/g, x => ({
-        '&':'&amp;', '<':'&lt;', '>':'&gt;',
-        '"':'&quot;', "'":'&#39;'
-      }[x]));
-
-      const foto = c.foto_url
-        ? `<img src="${String(c.foto_url).replace(/"/g, '&quot;')}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;">`
-        : '';
-
-      return `
-        <div class="panel" style="margin:12px 0;border:1px solid #c99b32;">
-          <div class="pad">
-            ${foto}
-            <h3 style="color:#c99b32;">${nome}</h3>
-            <p>${descricao}</p>
-            <p class="small">
-              ${c.quantidade_vidas} vida(s) ·
-              ${c.quantidade_traves} traves
-            </p>
-            <span class="pill">${c.status.replace('_',' ').toUpperCase()}</span>
-          </div>
+    return lista.map(c => `
+      <div class="panel" style="margin:12px 0;border:1px solid #c99b32;">
+        <div class="pad">
+          ${c.foto_url ? `<img src="${escapar(c.foto_url)}"
+            style="width:100%;height:150px;object-fit:cover;border-radius:8px;">` : ''}
+          <h3 style="color:#c99b32;">${escapar(c.nome)}</h3>
+          <p>${escapar(c.descricao)}</p>
+          <p class="small">
+            ${c.quantidade_vidas} vida(s) · ${c.quantidade_traves} traves
+          </p>
+          <span class="pill">${escapar(c.status).replace('_',' ').toUpperCase()}</span>
         </div>
-      `;
-    }).join('');
+      </div>
+    `).join('');
+  };
+
+  if (areaPublica) areaPublica.innerHTML = '<p>Carregando...</p>';
+  if (areaAdmin) areaAdmin.innerHTML = '<p>Carregando...</p>';
+
+  try {
+    let consulta = supabaseClient
+      .from('pen_competicoes')
+      .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves')
+      .order('criada_em', { ascending: false });
+
+    if (!ehAdmin) {
+      consulta = consulta.in('status', ['publicada', 'em_andamento', 'encerrada']);
+    }
+
+    const { data, error } = await consulta;
+    if (error) throw error;
+
+    const publicadas = (data || []).filter(c =>
+      ['publicada', 'em_andamento', 'encerrada'].includes(c.status)
+    );
+
+    if (areaPublica) {
+      areaPublica.innerHTML = montarCards(
+        publicadas,
+        'Nenhuma competição publicada ainda.'
+      );
+    }
+
+    if (areaAdmin && ehAdmin) {
+      areaAdmin.innerHTML = montarCards(
+        data,
+        'Nenhuma competição cadastrada ainda.'
+      );
+    }
 
   } catch (erro) {
     console.error('Erro ao carregar competições de pênaltis:', erro);
-    area.innerHTML =
-      '<p style="color:#ff7777">Erro ao carregar competições. Verifique o Supabase.</p>';
+
+    if (areaPublica) {
+      areaPublica.innerHTML = '<p>Erro ao carregar competições.</p>';
+    }
+
+    if (areaAdmin) {
+      areaAdmin.innerHTML = '<p>Erro ao carregar competições.</p>';
+    }
   }
 }
 
