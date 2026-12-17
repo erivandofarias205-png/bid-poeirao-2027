@@ -19069,7 +19069,14 @@ async function carregarPenCompeticoes() {
           <p class="small">
             ${c.quantidade_vidas} vida(s) · ${c.quantidade_traves} traves
           </p>
-          <span class="pill">${escapar(c.status).replace('_',' ').toUpperCase()}</span>
+                    <span class="pill">${escapar(c.status).replace('_',' ').toUpperCase()}</span>
+
+          <button type="button"
+            class="gold"
+            style="margin-top:15px;width:100%;"
+            onclick="editarPenCompeticao('${c.id}')">
+            ✏️ EDITAR COMPETIÇÃO
+          </button>
         </div>
       </div>
     `).join('');
