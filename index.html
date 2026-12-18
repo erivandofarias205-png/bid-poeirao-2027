@@ -19284,6 +19284,7 @@ window.abrirPenCompeticao = async function(competicaoId) {
 
 
 // CARREGAR OS JOGOS DA TRAVE SELECIONADA
+
 window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
   const area = document.getElementById('penJogosTrave');
   area.innerHTML = '<p>Carregando disputas da Trave ' + numeroTrave + '...</p>';
@@ -19294,7 +19295,7 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
       .select('*')
       .eq('competicao_id', competicaoId)
       .eq('trave_id', traveId)
-      .order('criado_em', { ascending:true });
+      .order('criado_em', { ascending: true });
 
     if (error) throw error;
 
@@ -19306,7 +19307,9 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
     if (erroParticipantes) throw erroParticipantes;
 
     const nomes = {};
-    (participantes || []).forEach(p => nomes[p.id] = p.nome);
+    (participantes || []).forEach(p => {
+      nomes[p.id] = p.nome;
+    });
 
     const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
       '&':'&amp;', '<':'&lt;', '>':'&gt;',
@@ -19323,22 +19326,40 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
 
     area.innerHTML = `
       <h3 style="color:#c99b32;">DISPUTAS — TRAVE ${numeroTrave}</h3>
-      ${jogos.map((j, i) => `
-        <div class="panel" style="padding:14px;margin:12px 0;border:1px solid #435777;">
-          <strong>CONFRONTO ${i + 1}</strong>
-          <p style="font-size:17px;font-weight:bold;">
-            ${escapar(nomes[j.participante_a] || 'Participante A')}
-            <span style="color:#e8c34d;"> ${j.gols_a ?? '-'} x ${j.gols_b ?? '-'} </span>
-            ${escapar(nomes[j.participante_b] || 'Participante B')}
-          </p>
-          <p class="small">Situação: ${escapar(j.status || 'Aguardando')}</p>
-          ${j.vencedor_id ? `
-            <p style="color:#e8c34d;font-weight:bold;">
-              Vencedor: ${escapar(nomes[j.vencedor_id] || 'Não identificado')}
+
+      ${jogos.map(j => {
+        const numeroJogo = j.numero_jogo;
+        const identificacao = numeroJogo != null
+          ? `V${numeroTrave}-${numeroJogo}`
+          : 'Número do jogo ainda não definido';
+
+        return `
+          <div class="panel" style="padding:14px;margin:12px 0;border:1px solid #435777;">
+            <strong>JOGO ${numeroJogo ?? 'PENDENTE'}</strong>
+
+            <p style="font-size:17px;font-weight:bold;">
+              ${escapar(nomes[j.participante_a] || 'Participante A')}
+              <span style="color:#e8c34d;">
+                ${j.gols_a ?? '-'} x ${j.gols_b ?? '-'}
+              </span>
+              ${escapar(nomes[j.participante_b] || 'Participante B')}
             </p>
-          ` : ''}
-        </div>
-      `).join('')}
+
+            <p class="small">
+              Situação: ${escapar(j.status || 'Aguardando')}
+            </p>
+
+            ${j.vencedor_id ? `
+              <p style="color:#e8c34d;font-weight:bold;">
+                Classificado: ${escapar(nomes[j.vencedor_id] || 'Não identificado')}
+              </p>
+              <p style="color:#e8c34d;font-weight:bold;">
+                Identificação: ${identificacao}
+              </p>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
     `;
 
   } catch (erro) {
@@ -19347,7 +19368,6 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
       String(erro.message || erro) + '</p>';
   }
 };
-
 
 // VOLTAR À LISTA DE COMPETIÇÕES
 window.fecharPenCompeticao = function() {
