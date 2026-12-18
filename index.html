@@ -19687,8 +19687,6 @@ if (penSalvar) {
     const nome = document.getElementById('penNome').value.trim();
     const descricao = document.getElementById('penDescricao').value.trim();
     const regulamento = document.getElementById('penRegulamento').value.trim();
-    const vidas = Number(document.getElementById('penVidas').value);
-    const traves = Number(document.getElementById('penTraves').value);
     const prazo = Number(document.getElementById('penPrazoOperador').value);
     const arquivo = document.getElementById('penFoto').files[0];
 
@@ -19759,46 +19757,18 @@ if (penCompeticaoEditandoId) {
   // CADASTRAR NOVA COMPETIÇÃO
   const { data: novaCompeticao, error } = await supabaseClient
     .from('pen_competicoes')
-    .insert({
-      nome,
-      descricao: descricao || null,
-      regulamento: regulamento || null,
-      foto_url: fotoUrl,
-      quantidade_vidas: vidas,
-      quantidade_traves: traves,
-      prazo_operador_horas: prazo,
-      status: 'rascunho'
-    })
+.insert({
+  nome,
+  descricao: descricao || null,
+  regulamento: regulamento || null,
+  foto_url: fotoUrl,
+  prazo_operador_horas: prazo,
+  status: 'rascunho'
+})
     .select('id')
     .single();
 
   if (error) throw error;
-
-  const competenciaId = novaCompeticao.id;
-
-  const listaVidas = Array.from({ length: vidas }, (_, i) => ({
-    competicao_id: competenciaId,
-    numero: i + 1,
-    nome: `Vida ${i + 1}`,
-    status: 'aberta'
-  }));
-
-  const { error: erroVidas } = await supabaseClient
-    .from('pen_vidas')
-    .insert(listaVidas);
-
-  if (erroVidas) throw erroVidas;
-
-  const listaTraves = Array.from({ length: traves }, (_, i) => ({
-    competicao_id: competenciaId,
-    numero: i + 1
-  }));
-
-  const { error: erroTraves } = await supabaseClient
-    .from('pen_traves')
-    .insert(listaTraves);
-
-  if (erroTraves) throw erroTraves;
 
   mensagem.textContent = 'Competição cadastrada com sucesso!';
 }
