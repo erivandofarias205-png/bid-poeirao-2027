@@ -9023,10 +9023,11 @@ async function buscarJogosEquipeProfissional() {
 </div>
 <div class="actions">
 
-<button class="gold" id="adminLoginBtn" type="button"
-onclick="alert('FUNÇÃO: ' + typeof window.entrarAdminBID)">
-ENTRAR
-</button>
+ <button class="gold" id="adminLoginBtn"
+  type="button"
+  onclick="window.entrarAdminBID()">
+  ENTRAR
+ </button>
 
   <button class="secondary hidden" id="adminLogoutBtn">Sair</button></div>
 <p aria-live="polite" class="small" id="adminAuthMessage" role="status">Faça login para liberar a área administrativa.</p>
@@ -21177,6 +21178,71 @@ await loadSupabaseMatches();
 await loadSupabaseEvents();
 })();
 </script>
+    
+<script id="bid-login-administrador-corrigido">
+window.entrarAdminBID = async function() {
+  const mensagem = document.getElementById('adminAuthMessage');
+  const botao = document.getElementById('adminLoginBtn');
+  const email = document.getElementById('adminEmail').value.trim();
+  const senha = document.getElementById('adminPassword').value;
+
+  mensagem.textContent = 'Iniciando autenticação...';
+  botao.disabled = true;
+
+  try {
+    if (!window.supabase || typeof supabaseClient === 'undefined') {
+      throw new Error('Conexão com Supabase não foi inicializada.');
+    }
+
+    if (!email || !senha) {
+      throw new Error('Informe o e-mail e a senha.');
+    }
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: senha
+    });
+
+    if (error) throw error;
+
+    const { data: autorizado, error: erroAdmin } =
+      await supabaseClient.rpc('is_admin');
+
+    if (erroAdmin) throw erroAdmin;
+
+    if (autorizado !== true) {
+      throw new Error('Login aceito, mas esta conta não tem autorização de administrador.');
+    }
+
+    window.__BID_ADMIN_VERIFIED = true;
+    document.body.classList.add('admin-verified');
+
+    document.getElementById('adminLoginPanel').classList.add('hidden');
+    document.getElementById('adminProtected').classList.remove('hidden');
+    document.getElementById('adminLogoutBtn').classList.remove('hidden');
+
+    mensagem.textContent = 'ACESSO ADMINISTRATIVO LIBERADO!';
+
+    try {
+      await carregarPenCompeticoes();
+      await penCarregarCompeticoesOperador();
+      await loadSupabaseTeams();
+      await renderAdminDashboard();
+    } catch (erroPainel) {
+      console.error(erroPainel);
+      mensagem.textContent =
+        'Login liberado. Erro ao carregar painel: ' + erroPainel.message;
+    }
+
+  } catch (erro) {
+    console.error('Falha no acesso administrativo:', erro);
+    mensagem.textContent = 'ERRO: ' + (erro.message || erro);
+  } finally {
+    botao.disabled = false;
+  }
+};
+</script>
+
 <script id="bid-operation-confirmations">
 /* Confirmação explícita para operações de gravação e exclusão na interface. */
 (function(){
