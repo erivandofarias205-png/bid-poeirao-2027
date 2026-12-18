@@ -19291,10 +19291,6 @@ window.abrirPenCompeticao = async function(competicaoId) {
 
           <h2 style="color:#c99b32;">${escapar(competicao.nome)}</h2>
           <p>${escapar(competicao.descricao || '')}</p>
-<button type="button" class="gold"
-  onclick="penAbrirLoginOperador()">
-  🔐 ACESSO DO OPERADOR
-</button>
           <h3 style="margin-top:25px;">ESCOLHA A TRAVE</h3>
 
           <div id="penBotoesTraves"
@@ -19310,7 +19306,20 @@ window.abrirPenCompeticao = async function(competicaoId) {
           <div id="penJogosTrave" style="margin-top:20px;">
             <p class="small">Selecione uma trave para consultar as disputas.</p>
           </div>
-        </div>
+        <div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;">
+
+  <button class="secondary" type="button"
+    onclick="showTab('public')">
+    ← VOLTAR AO BID
+  </button>
+
+  <button type="button" class="gold"
+    onclick="penAbrirLoginOperador()">
+    🔐 OPERADOR
+  </button>
+
+</div>
+ </div>
       </div>
     `;
 
