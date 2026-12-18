@@ -19132,6 +19132,92 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_ANON_KEY
 );
 
+window.penAbrirLoginOperador = function() {
+  if (!window.penCompeticaoAtualId) {
+    alert('Abra primeiro o cartaz da competição.');
+    return;
+  }
+
+  document.getElementById('penLoginOperador').style.display = 'flex';
+  document.getElementById('penOperadorMensagem').textContent = '';
+};
+
+window.penFecharLoginOperador = function() {
+  document.getElementById('penLoginOperador').style.display = 'none';
+};
+
+window.penEntrarOperador = async function() {
+  const email = document.getElementById('penOperadorEmail').value.trim();
+  const senha = document.getElementById('penOperadorSenha').value;
+  const mensagem = document.getElementById('penOperadorMensagem');
+  const competenciaId = window.penCompeticaoAtualId;
+
+  if (!email || !senha) {
+    mensagem.textContent = 'Informe seu e-mail e sua senha.';
+    return;
+  }
+
+  const botao = document.querySelector(
+    '#penLoginOperador button[onclick="penEntrarOperador()"]'
+  );
+
+  botao.disabled = true;
+  mensagem.textContent = 'Verificando acesso...';
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password: senha
+    });
+
+    if (error) throw error;
+
+    const usuarioId = data.user.id;
+
+    const { data: autorizacao, error: erroAcesso } =
+      await supabaseClient
+        .from('pen_operadores')
+        .select('competicao_id,inicio_acesso,fim_acesso,ativo')
+        .eq('usuario_id', usuarioId)
+        .eq('competicao_id', competenciaId)
+        .eq('ativo', true)
+        .maybeSingle();
+
+    if (erroAcesso) throw erroAcesso;
+
+    const agora = new Date();
+
+    if (!autorizacao) {
+      await supabaseClient.auth.signOut();
+      throw new Error('Você não está autorizado nesta competição.');
+    }
+
+    if (
+      (autorizacao.inicio_acesso &&
+       agora < new Date(autorizacao.inicio_acesso)) ||
+      (autorizacao.fim_acesso &&
+       agora > new Date(autorizacao.fim_acesso))
+    ) {
+      await supabaseClient.auth.signOut();
+      throw new Error('Seu prazo de acesso não está válido.');
+    }
+
+    window.penOperadorAutorizado = true;
+    window.penFecharLoginOperador();
+
+    mensagem.textContent = '';
+
+    alert('Acesso autorizado!');
+
+    // Próxima etapa: liberar os controles dos jogos.
+
+  } catch (erro) {
+    mensagem.textContent = erro.message || 'Falha no acesso.';
+  } finally {
+    botao.disabled = false;
+  }
+};
+
 // ======================================
 // PENALTIS - CARREGAR COMPETICOES
 // ======================================
@@ -19248,6 +19334,7 @@ async function carregarPenCompeticoes() {
 
 // ABRIR A PÁGINA DE UMA COMPETIÇÃO
 window.abrirPenCompeticao = async function(competicaoId) {
+  window.penCompeticaoAtualId = competicaoId;
   const areaLista = document.getElementById('penCompeticoesPublicas');
   const areaDetalhes = document.getElementById('penDetalhesCompeticao');
 
