@@ -40,6 +40,38 @@ small{color:#bdc8d8}
     <small>O acesso às competições depende da autorização do administrador.</small>
   </section>
 
+<section class="card" id="areaAdmin">
+  <h2>🔐 ADMINISTRAÇÃO DE OPERADORES</h2>
+
+  <label>E-mail do administrador</label>
+  <input id="adminEmailPen" type="email" placeholder="Seu e-mail de administrador">
+
+  <label>Senha do administrador</label>
+  <input id="adminSenhaPen" type="password" placeholder="Sua senha">
+
+  <button id="adminEntrarPen">ENTRAR COMO ADMINISTRADOR</button>
+
+  <div id="painelLiberarPen" hidden>
+    <hr style="margin:22px 0;border-color:#c99b32">
+
+    <h2>LIBERAR OPERADOR</h2>
+
+    <label>ID da conta do operador</label>
+    <input id="penIdOperador" placeholder="Cole o ID da conta do operador">
+
+    <label>Competição</label>
+    <select id="penCompeticaoAdmin">
+      <option value="">Carregando competições...</option>
+    </select>
+
+    <label>Prazo de acesso (horas)</label>
+    <input id="penPrazoAdmin" type="number" min="1" value="720">
+
+    <button id="penAutorizarOperador">AUTORIZAR OPERADOR</button>
+    <p id="penMsgAdmin"></p>
+  </div>
+</section>
+
   <section class="card" id="areaOperador" hidden>
     <h2>ÁREA DO OPERADOR</h2>
     <p id="dadosUsuario"></p>
