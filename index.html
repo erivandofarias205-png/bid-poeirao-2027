@@ -19184,9 +19184,8 @@ window.penEntrarOperador = async function() {
     }
 
     window.penOperadorAutorizado = true;
-    window.penFecharLoginOperador();
-    alert('Operador autorizado!');
-
+    await penMostrarPainelOperador();
+    
   } catch (erro) {
     mensagem.textContent = erro.message || 'Erro ao entrar.';
   } finally {
@@ -19194,6 +19193,216 @@ window.penEntrarOperador = async function() {
   }
 };
 
+
+window.penMostrarPainelOperador = async function() {
+  const area = document.getElementById('penDetalhesCompeticao');
+  const competenciaId = window.penCompeticaoAtualId;
+
+  area.innerHTML = '<p>Carregando painel do operador...</p>';
+
+  try {
+    const { data: competencia, error } = await supabaseClient
+      .from('pen_competicoes')
+      .select('id,nome,quantidade_vidas,quantidade_traves')
+      .eq('id', competenciaId)
+      .single();
+
+    if (error) throw error;
+
+    const { data: duplas, error: erroDuplas } = await supabaseClient
+      .from('pen_participantes')
+      .select('id,nome')
+      .eq('competicao_id', competenciaId)
+      .order('criado_em');
+
+    if (erroDuplas) throw erroDuplas;
+
+    area.innerHTML = `
+      <div class="panel" style="border:2px solid #c99b32;margin-top:18px;">
+        <div class="pad">
+          <h2 style="color:#c99b32;">PAINEL DO OPERADOR</h2>
+          <h3>${String(competencia.nome).replace(/[&<>"']/g, '')}</h3>
+
+          <h3>1. CONFIGURAÇÃO DA COMPETIÇÃO</h3>
+
+          <label>QUANTIDADE DE VIDAS</label>
+          <input id="penOperadorQtdVidas" type="number"
+            min="1" max="20"
+            value="${competencia.quantidade_vidas || ''}"
+            placeholder="Ex.: 2">
+
+          <label>QUANTIDADE DE TRAVES</label>
+          <input id="penOperadorQtdTraves" type="number"
+            min="1" max="30"
+            value="${competencia.quantidade_traves || ''}"
+            placeholder="Ex.: 3">
+
+          <button class="gold" type="button"
+            onclick="penSalvarConfiguracaoInicial()">
+            SALVAR CONFIGURAÇÃO
+          </button>
+
+          <p id="penOperadorConfigMensagem"></p>
+
+          <hr style="margin:22px 0;">
+
+          <h3>2. CADASTRO DAS DUPLAS</h3>
+          <p>Cadastre o nome de cada dupla. A numeração será automática.</p>
+
+          <label>NOME DA DUPLA</label>
+          <input id="penNovaDuplaNome"
+            placeholder="Digite o nome da dupla">
+
+          <button class="gold" type="button"
+            onclick="penCadastrarDupla()">
+            CADASTRAR DUPLA
+          </button>
+
+          <p id="penOperadorDuplaMensagem"></p>
+
+          <h3> DUPLAS CADASTRADAS: ${duplas.length}</h3>
+
+          <div id="penListaDuplasOperador">
+            ${duplas.map((d,i) => `
+              <div style="padding:10px;border-bottom:1px solid #555;">
+                <strong>${i+1}.</strong>
+                ${String(d.nome).replace(/[&<>"']/g, '')}
+              </div>
+            `).join('')}
+          </div>
+
+          <button class="secondary" type="button"
+            onclick="supabaseClient.auth.signOut().then(() => location.reload())">
+            SAIR DO PAINEL
+          </button>
+        </div>
+      </div>
+    `;
+
+    area.scrollIntoView({behavior:'smooth',block:'start'});
+
+  } catch (erro) {
+    area.innerHTML =
+      '<p>Erro ao abrir painel: ' +
+      String(erro.message || erro) + '</p>';
+  }
+};
+
+window.penSalvarConfiguracaoInicial = async function() {
+  const vidas = Number(document.getElementById('penOperadorQtdVidas').value);
+  const traves = Number(document.getElementById('penOperadorQtdTraves').value);
+  const mensagem = document.getElementById('penOperadorConfigMensagem');
+  const competenciaId = window.penCompeticaoAtualId;
+
+  if (!Number.isInteger(vidas) || vidas < 1 ||
+      !Number.isInteger(traves) || traves < 1) {
+    mensagem.textContent = 'Informe quantidades válidas.';
+    return;
+  }
+
+  mensagem.textContent = 'Salvando configuração...';
+
+  try {
+    const { data: existentes, error: erroBusca } = await supabaseClient
+      .from('pen_vidas')
+      .select('id')
+      .eq('competicao_id', competenciaId);
+
+    if (erroBusca) throw erroBusca;
+
+    const { data: travesExistentes, error: erroTraves } = await supabaseClient
+      .from('pen_traves')
+      .select('id')
+      .eq('competicao_id', competenciaId);
+
+    if (erroTraves) throw erroTraves;
+
+    if ((existentes || []).length || (travesExistentes || []).length) {
+      throw new Error('A configuração já foi iniciada. Não altere as quantidades depois de criar vidas ou traves.');
+    }
+
+    const { error: erroAtualizar } = await supabaseClient
+      .from('pen_competicoes')
+      .update({
+        quantidade_vidas: vidas,
+        quantidade_traves: traves
+      })
+      .eq('id', competenciaId);
+
+    if (erroAtualizar) throw erroAtualizar;
+
+    const registrosVidas = Array.from({length:vidas}, (_,i) => ({
+      competicao_id: competenciaId,
+      numero: i + 1,
+      nome: 'VIDA ' + (i + 1)
+    }));
+
+    const { data: vidasCriadas, error: erroCriarVidas } = await supabaseClient
+      .from('pen_vidas')
+      .insert(registrosVidas)
+      .select('id,numero');
+
+    if (erroCriarVidas) throw erroCriarVidas;
+
+    const registrosTraves = Array.from({length:traves}, (_,i) => ({
+      competicao_id: competenciaId,
+      numero: i + 1
+    }));
+
+    const { error: erroCriarTraves } = await supabaseClient
+      .from('pen_traves')
+      .insert(registrosTraves);
+
+    if (erroCriarTraves) throw erroCriarTraves;
+
+    const fases = vidasCriadas.map(v => ({
+      competicao_id: competenciaId,
+      vida_id: v.id,
+      numero: 1,
+      nome: 'PRIMEIRA FASE'
+    }));
+
+    const { error: erroFases } = await supabaseClient
+      .from('pen_fases')
+      .insert(fases);
+
+    if (erroFases) throw erroFases;
+
+    mensagem.textContent = 'Configuração salva! Vidas e traves criadas.';
+  } catch (erro) {
+    mensagem.textContent = 'Erro: ' + (erro.message || erro);
+  }
+};
+
+window.penCadastrarDupla = async function() {
+  const campo = document.getElementById('penNovaDuplaNome');
+  const mensagem = document.getElementById('penOperadorDuplaMensagem');
+  const nome = campo.value.trim();
+
+  if (!nome) {
+    mensagem.textContent = 'Digite o nome da dupla.';
+    return;
+  }
+
+  try {
+    const { error } = await supabaseClient
+      .from('pen_participantes')
+      .insert({
+        competicao_id: window.penCompeticaoAtualId,
+        nome,
+        modalidade: 'dupla'
+      });
+
+    if (error) throw error;
+
+    campo.value = '';
+    mensagem.textContent = 'Dupla cadastrada!';
+    await penMostrarPainelOperador();
+
+  } catch (erro) {
+    mensagem.textContent = 'Erro ao cadastrar: ' + erro.message;
+  }
+};
 
 // ======================================
 // PENALTIS - CARREGAR COMPETICOES
