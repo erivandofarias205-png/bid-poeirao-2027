@@ -19839,8 +19839,8 @@ async function carregarPenCompeticoes() {
   if (areaAdmin) areaAdmin.innerHTML = '<p>Carregando...</p>';
 
   try {
-    let consulta = supabaseClient
-      .from('pen_competicoes')
+let consulta = window.supabaseClient
+  .from('pen_competicoes')
       .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves,data_competicao')
       .order('data_competicao', { ascending: true, nullsFirst: false })
       .order('criada_em', { ascending: true });
@@ -20101,8 +20101,8 @@ window.editarPenCompeticao = async function(id) {
   try {
     mensagem.textContent = 'Carregando dados da competição...';
 
-    const { data, error } = await supabaseClient
-      .from('pen_competicoes')
+const { data, error } = await window.supabaseClient
+  .from('pen_competicoes')
       .select('*')
       .eq('id', id)
       .single();
