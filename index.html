@@ -20601,6 +20601,7 @@ if(resultsPanel) resultsPanel.style.display = 'block';
 
     await renderAdminDashboard();
     await carregarPenCompeticoes();
+    await penCarregarCompeticoesOperador();
     
    if($('highlightsCompetitionSelect')?.value){
   await renderHighlightsAdminResults();
