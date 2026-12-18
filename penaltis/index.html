@@ -1,13 +1,138 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pênaltis | BID Futebol Amador</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pênaltis | BID Futebol Amador</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#061326;color:#fff;font-family:Arial,sans-serif}
+header{background:linear-gradient(110deg,#e8c34d,#b88a20);color:#111;padding:22px;text-align:center}
+main{max-width:650px;margin:28px auto;padding:16px}
+.card{background:#0b1932;border:1px solid #c99b32;border-radius:15px;padding:22px;margin-bottom:18px}
+h2{color:#e8c34d;margin-top:0}
+label{display:block;margin:14px 0 6px;font-weight:bold}
+input{width:100%;padding:14px;border-radius:8px;border:1px solid #435777;background:#07142a;color:white;font-size:16px}
+button{width:100%;padding:15px;margin-top:14px;border:0;border-radius:9px;background:#e3bd43;color:#111;font-weight:900;font-size:15px;cursor:pointer}
+button.sec{background:#203d68;color:white}
+#mensagem{white-space:pre-wrap;line-height:1.5;color:#f5d978}
+small{color:#bdc8d8}
+</style>
 </head>
 <body>
-  <h1>MÓDULO DE PÊNALTIS</h1>
-  <p>BID Futebol Amador - TVFP Esportes</p>
-  <button onclick="history.back()">VOLTAR AO BID</button>
+<header>
+  <h1>🥅 MÓDULO DE PÊNALTIS</h1>
+  <strong>BID FUTEBOL AMADOR · TVFP ESPORTES</strong>
+</header>
+
+<main>
+  <section class="card" id="areaLogin">
+    <h2>ENTRAR NO MÓDULO</h2>
+    <label>E-mail</label>
+    <input id="email" type="email" placeholder="Seu e-mail">
+    <label>Senha</label>
+    <input id="senha" type="password" placeholder="Sua senha">
+    <button id="entrar">ENTRAR</button>
+    <button class="sec" id="cadastrar">CRIAR MINHA CONTA DE OPERADOR</button>
+    <p id="mensagem"></p>
+    <small>O acesso às competições depende da autorização do administrador.</small>
+  </section>
+
+  <section class="card" id="areaOperador" hidden>
+    <h2>ÁREA DO OPERADOR</h2>
+    <p id="dadosUsuario"></p>
+    <div id="dadosAcesso"></div>
+    <button class="sec" id="sair">SAIR DA CONTA</button>
+  </section>
+
+  <button class="sec" onclick="location.href='../index.html'">VOLTAR AO BID</button>
+</main>
+
+<script>
+const SUPABASE_URL="https://lsenoxeiqzceodvzmbnl.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+const $=id=>document.getElementById(id);
+const mensagem=texto=>$('mensagem').textContent=texto;
+
+$('cadastrar').onclick=async()=>{
+  const email=$('email').value.trim();
+  const senha=$('senha').value;
+  if(!email||senha.length<8){
+    mensagem('Informe um e-mail válido e uma senha com pelo menos 8 caracteres.');
+    return;
+  }
+  mensagem('Criando sua conta...');
+  const {data,error}=await sb.auth.signUp({email,password:senha});
+  if(error){mensagem('Erro: '+error.message);return;}
+  if(data.session){
+    await carregarAcesso();
+  }else{
+    mensagem('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre.');
+  }
+};
+
+$('entrar').onclick=async()=>{
+  mensagem('Verificando acesso...');
+  const {error}=await sb.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('senha').value
+  });
+  if(error){mensagem('Não foi possível entrar: '+error.message);return;}
+  await carregarAcesso();
+};
+
+async function carregarAcesso(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user)return;
+
+  $('areaLogin').hidden=true;
+  $('areaOperador').hidden=false;
+  $('dadosUsuario').textContent='Conta: '+user.email;
+  $('dadosAcesso').textContent='Consultando autorização da competição...';
+
+  const {data,error}=await sb.from('pen_operadores')
+    .select('competicao_id,inicio_acesso,fim_acesso,ativo')
+    .eq('usuario_id',user.id)
+    .eq('ativo',true);
+
+  if(error){
+    $('dadosAcesso').textContent='Não foi possível consultar a autorização. Verifique as permissões do Supabase.';
+    return;
+  }
+
+  const agora=Date.now();
+  const acesso=(data||[]).find(x=>
+    new Date(x.inicio_acesso).getTime()<=agora &&
+    new Date(x.fim_acesso).getTime()>=agora
+  );
+
+  if(!acesso){
+    $('dadosAcesso').textContent='Sua conta foi criada, mas ainda não possui uma competição autorizada. Solicite a liberação ao administrador do BID.';
+    return;
+  }
+
+  const {data:competicao}=await sb.from('pen_competicoes')
+    .select('nome')
+    .eq('id',acesso.competicao_id)
+    .maybeSingle();
+
+  $('dadosAcesso').textContent=
+    'Acesso autorizado!\nCompetição: '+(competicao?.nome||'Competição vinculada')+
+    '\nVálido até: '+new Date(acesso.fim_acesso).toLocaleString('pt-BR');
+}
+
+$('sair').onclick=async()=>{
+  await sb.auth.signOut();
+  location.reload();
+};
+
+sb.auth.getSession().then(({data})=>{
+  if(data.session)carregarAcesso();
+});
+</script>
 </body>
 </html>
