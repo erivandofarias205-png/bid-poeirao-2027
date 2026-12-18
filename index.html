@@ -19170,7 +19170,7 @@ window.penEntrarOperador = async function() {
   mensagem.textContent = 'Verificando acesso...';
 
   try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
+const { data, error } = await window.supabaseClient.auth.signInWithPassword({
       email,
       password: senha
     });
