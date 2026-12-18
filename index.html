@@ -19094,12 +19094,13 @@ const supabaseClient = window.supabase.createClient(
 // ======================================
 
 
+
 async function carregarPenCompeticoes() {
   const areaPublica = document.getElementById('penCompeticoesPublicas');
   const areaAdmin = document.getElementById('penListaAdmin');
   const ehAdmin = window.__BID_ADMIN_VERIFIED === true;
 
-  const escapar = valor => String(valor || '').replace(/[&<>"']/g, x => ({
+  const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
     '&':'&amp;', '<':'&lt;', '>':'&gt;',
     '"':'&quot;', "'":'&#39;'
   }[x]));
@@ -19112,28 +19113,45 @@ async function carregarPenCompeticoes() {
     return lista.map(c => `
       <div class="panel" style="margin:12px 0;border:1px solid #c99b32;">
         <div class="pad">
-         ${c.foto_url ? `<img src="${escapar(c.foto_url)}"
-  style="width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:8px;display:block;">` : ''}
+          ${c.foto_url ? `
+            <img
+              src="${escapar(c.foto_url)}"
+              onclick="abrirPenCompeticao('${c.id}')"
+              title="Abrir disputas da competição"
+              style="width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:8px;display:block;cursor:pointer;">
+          ` : ''}
+
           <h3 style="color:#c99b32;">${escapar(c.nome)}</h3>
           <p>${escapar(c.descricao)}</p>
+
           <p class="small">
             ${c.quantidade_vidas} vida(s) · ${c.quantidade_traves} traves
           </p>
-                    <span class="pill">${escapar(c.status).replace('_',' ').toUpperCase()}</span>
 
-                   ${ehAdmin ? `
-          <button type="button"
-            class="gold"
-            style="margin-top:15px;width:100%;"
-            onclick="editarPenCompeticao('${c.id}')">
-            ✏️ EDITAR COMPETIÇÃO
+          ${c.data_competicao ? `
+            <p class="small">Data: ${new Date(c.data_competicao + 'T12:00:00').toLocaleDateString('pt-BR')}</p>
+          ` : ''}
+
+          <span class="pill">${escapar(c.status).replace('_',' ').toUpperCase()}</span>
+
+          <button type="button" class="gold"
+            style="width:100%;margin-top:14px;"
+            onclick="abrirPenCompeticao('${c.id}')">
+            ⚽ VER DISPUTAS E TRAVES
           </button>
 
-          <button type="button"
-            style="margin-top:8px;width:100%;background:#a32626;color:white;border:0;padding:13px;border-radius:8px;font-weight:900;"
-            onclick="excluirPenCompeticao('${c.id}')">
-            🗑️ EXCLUIR COMPETIÇÃO
-          </button>
+          ${ehAdmin ? `
+            <button type="button" class="gold"
+              style="margin-top:15px;width:100%;"
+              onclick="editarPenCompeticao('${c.id}')">
+              ✏️ EDITAR COMPETIÇÃO
+            </button>
+
+            <button type="button"
+              style="margin-top:8px;width:100%;background:#a32626;color:white;border:0;padding:13px;border-radius:8px;font-weight:900;"
+              onclick="excluirPenCompeticao('${c.id}')">
+              🗑️ EXCLUIR COMPETIÇÃO
+            </button>
           ` : ''}
         </div>
       </div>
@@ -19146,8 +19164,9 @@ async function carregarPenCompeticoes() {
   try {
     let consulta = supabaseClient
       .from('pen_competicoes')
-      .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves')
-      .order('criada_em', { ascending: false });
+      .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves,data_competicao')
+      .order('data_competicao', { ascending: true, nullsFirst: false })
+      .order('criada_em', { ascending: true });
 
     if (!ehAdmin) {
       consulta = consulta.in('status', ['publicada', 'em_andamento', 'encerrada']);
@@ -19178,14 +19197,164 @@ async function carregarPenCompeticoes() {
     console.error('Erro ao carregar competições de pênaltis:', erro);
 
     if (areaPublica) {
-      areaPublica.innerHTML = '<p>Erro ao carregar competições.</p>';
+      areaPublica.innerHTML = '<p>Erro ao carregar competições: ' + escapar(erro.message) + '</p>';
     }
 
     if (areaAdmin) {
-      areaAdmin.innerHTML = '<p>Erro ao carregar competições.</p>';
+      areaAdmin.innerHTML = '<p>Erro ao carregar competições: ' + escapar(erro.message) + '</p>';
     }
   }
 }
+
+
+// ABRIR A PÁGINA DE UMA COMPETIÇÃO
+window.abrirPenCompeticao = async function(competicaoId) {
+  const areaLista = document.getElementById('penCompeticoesPublicas');
+  const areaDetalhes = document.getElementById('penDetalhesCompeticao');
+
+  areaLista.style.display = 'none';
+  areaDetalhes.innerHTML = '<p>Carregando competição...</p>';
+
+  try {
+    const { data: competicao, error } = await supabaseClient
+      .from('pen_competicoes')
+      .select('id,nome,descricao,regulamento,foto_url,quantidade_traves')
+      .eq('id', competicaoId)
+      .single();
+
+    if (error) throw error;
+
+    const { data: traves, error: erroTraves } = await supabaseClient
+      .from('pen_traves')
+      .select('id,numero')
+      .eq('competicao_id', competicaoId)
+      .order('numero', { ascending: true });
+
+    if (erroTraves) throw erroTraves;
+
+    const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;',
+      '"':'&quot;', "'":'&#39;'
+    }[x]));
+
+    areaDetalhes.innerHTML = `
+      <div class="panel" style="border:2px solid #c99b32;margin-top:18px;">
+        <div class="pad">
+          <button type="button" class="secondary"
+            onclick="fecharPenCompeticao()">
+            ← VOLTAR ÀS COMPETIÇÕES
+          </button>
+
+          ${competicao.foto_url ? `
+            <img src="${escapar(competicao.foto_url)}"
+              style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:15px;">
+          ` : ''}
+
+          <h2 style="color:#c99b32;">${escapar(competicao.nome)}</h2>
+          <p>${escapar(competicao.descricao || '')}</p>
+
+          <h3 style="margin-top:25px;">ESCOLHA A TRAVE</h3>
+
+          <div id="penBotoesTraves"
+            style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+            ${(traves || []).map(t => `
+              <button type="button" class="gold"
+                onclick="penCarregarTrave('${competicaoId}','${t.id}','${t.numero}')">
+                TRAVE ${t.numero}
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="penJogosTrave" style="margin-top:20px;">
+            <p class="small">Selecione uma trave para consultar as disputas.</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    areaDetalhes.scrollIntoView({ behavior:'smooth', block:'start' });
+
+  } catch (erro) {
+    areaDetalhes.innerHTML =
+      '<p>Não foi possível abrir a competição: ' +
+      String(erro.message || erro) + '</p>' +
+      '<button onclick="fecharPenCompeticao()">VOLTAR</button>';
+  }
+};
+
+
+// CARREGAR OS JOGOS DA TRAVE SELECIONADA
+window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
+  const area = document.getElementById('penJogosTrave');
+  area.innerHTML = '<p>Carregando disputas da Trave ' + numeroTrave + '...</p>';
+
+  try {
+    const { data: jogos, error } = await supabaseClient
+      .from('pen_confrontos')
+      .select('*')
+      .eq('competicao_id', competicaoId)
+      .eq('trave_id', traveId)
+      .order('criado_em', { ascending:true });
+
+    if (error) throw error;
+
+    const { data: participantes, error: erroParticipantes } = await supabaseClient
+      .from('pen_participantes')
+      .select('id,nome')
+      .eq('competicao_id', competicaoId);
+
+    if (erroParticipantes) throw erroParticipantes;
+
+    const nomes = {};
+    (participantes || []).forEach(p => nomes[p.id] = p.nome);
+
+    const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;',
+      '"':'&quot;', "'":'&#39;'
+    }[x]));
+
+    if (!jogos || jogos.length === 0) {
+      area.innerHTML = `
+        <h3 style="color:#c99b32;">TRAVE ${numeroTrave}</h3>
+        <p class="small">Ainda não existem confrontos cadastrados nesta trave.</p>
+      `;
+      return;
+    }
+
+    area.innerHTML = `
+      <h3 style="color:#c99b32;">DISPUTAS — TRAVE ${numeroTrave}</h3>
+      ${jogos.map((j, i) => `
+        <div class="panel" style="padding:14px;margin:12px 0;border:1px solid #435777;">
+          <strong>CONFRONTO ${i + 1}</strong>
+          <p style="font-size:17px;font-weight:bold;">
+            ${escapar(nomes[j.participante_a] || 'Participante A')}
+            <span style="color:#e8c34d;"> ${j.gols_a ?? '-'} x ${j.gols_b ?? '-'} </span>
+            ${escapar(nomes[j.participante_b] || 'Participante B')}
+          </p>
+          <p class="small">Situação: ${escapar(j.status || 'Aguardando')}</p>
+          ${j.vencedor_id ? `
+            <p style="color:#e8c34d;font-weight:bold;">
+              Vencedor: ${escapar(nomes[j.vencedor_id] || 'Não identificado')}
+            </p>
+          ` : ''}
+        </div>
+      `).join('')}
+    `;
+
+  } catch (erro) {
+    area.innerHTML =
+      '<p>Erro ao carregar as disputas: ' +
+      String(erro.message || erro) + '</p>';
+  }
+};
+
+
+// VOLTAR À LISTA DE COMPETIÇÕES
+window.fecharPenCompeticao = function() {
+  document.getElementById('penDetalhesCompeticao').innerHTML = '';
+  document.getElementById('penCompeticoesPublicas').style.display = '';
+};
+
 
 carregarPenCompeticoes();
 
