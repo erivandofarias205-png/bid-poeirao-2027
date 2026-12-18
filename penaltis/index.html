@@ -122,6 +122,9 @@ async function carregarAcesso(){
   const {data:{user}}=await sb.auth.getUser();
   if(!user)return;
 
+  const {data:ehAdmin}=await sb.rpc('is_admin');
+  if(ehAdmin===true)return;
+  
   $('areaLogin').hidden=true;
   $('areaOperador').hidden=false;
   $('dadosUsuario').textContent='Conta: '+user.email;
@@ -158,7 +161,119 @@ async function carregarAcesso(){
     'Acesso autorizado!\nCompetição: '+(competicao?.nome||'Competição vinculada')+
     '\nVálido até: '+new Date(acesso.fim_acesso).toLocaleString('pt-BR');
 }
+// ENTRADA DO ADMINISTRADOR
+$('adminEntrarPen').onclick=async()=>{
+  const email=$('adminEmailPen').value.trim();
+  const senha=$('adminSenhaPen').value;
 
+  $('penMsgAdmin').textContent='Verificando administrador...';
+
+  const {error}=await sb.auth.signInWithPassword({
+    email,
+    password:senha
+  });
+
+  if(error){
+    $('penMsgAdmin').textContent='Erro ao entrar: '+error.message;
+    return;
+  }
+
+  const {data:ehAdmin,error:erroAdmin}=await sb.rpc('is_admin');
+
+  if(erroAdmin || ehAdmin!==true){
+    await sb.auth.signOut();
+    $('penMsgAdmin').textContent='Esta conta não possui permissão de administrador do BID.';
+    return;
+  }
+
+  $('painelLiberarPen').hidden=false;
+  $('penMsgAdmin').textContent='Administrador confirmado. Carregando competições...';
+
+  const {data:competicoes,error:erroComp}=await sb
+    .from('pen_competicoes')
+    .select('id,nome');
+
+  if(erroComp){
+    $('penMsgAdmin').textContent='Erro ao carregar competições: '+erroComp.message;
+    return;
+  }
+
+  $('penCompeticaoAdmin').innerHTML='<option value="">Selecione a competição</option>';
+
+  (competicoes||[]).forEach(c=>{
+    const op=document.createElement('option');
+    op.value=c.id;
+    op.textContent=c.nome;
+    $('penCompeticaoAdmin').appendChild(op);
+  });
+
+  $('penMsgAdmin').textContent='Administrador confirmado. Escolha a competição e autorize o operador.';
+};
+
+// AUTORIZAR OPERADOR
+$('penAutorizarOperador').onclick=async()=>{
+  const usuarioId=$('penIdOperador').value.trim();
+  const competicaoId=$('penCompeticaoAdmin').value;
+  const prazo=Number($('penPrazoAdmin').value);
+
+  if(!usuarioId || !competicaoId || !Number.isInteger(prazo) || prazo<1){
+    $('penMsgAdmin').textContent='Informe o ID do operador, a competição e um prazo válido.';
+    return;
+  }
+
+  const {data:{user:admin}}=await sb.auth.getUser();
+  const {data:ehAdmin}=await sb.rpc('is_admin');
+
+  if(!admin || ehAdmin!==true){
+    $('penMsgAdmin').textContent='Sessão de administrador inválida. Entre novamente.';
+    return;
+  }
+
+  const inicio=new Date();
+  const fim=new Date(Date.now()+prazo*60*60*1000);
+
+  $('penMsgAdmin').textContent='Gravando autorização...';
+
+  const {data:existente,error:erroConsulta}=await sb
+    .from('pen_operadores')
+    .select('usuario_id')
+    .eq('usuario_id',usuarioId)
+    .eq('competicao_id',competicaoId)
+    .maybeSingle();
+
+  if(erroConsulta){
+    $('penMsgAdmin').textContent='Erro ao consultar vínculo: '+erroConsulta.message;
+    return;
+  }
+
+  const dados={
+    usuario_id:usuarioId,
+    competicao_id:competicaoId,
+    liberado_por:admin.id,
+    inicio_acesso:inicio.toISOString(),
+    fim_acesso:fim.toISOString(),
+    ativo:true
+  };
+
+  let resultado;
+
+  if(existente){
+    resultado=await sb.from('pen_operadores')
+      .update(dados)
+      .eq('usuario_id',usuarioId)
+      .eq('competicao_id',competicaoId);
+  }else{
+    resultado=await sb.from('pen_operadores').insert(dados);
+  }
+
+  if(resultado.error){
+    $('penMsgAdmin').textContent='Erro ao autorizar: '+resultado.error.message;
+    return;
+  }
+
+  $('penMsgAdmin').textContent='Operador autorizado com sucesso! Acesso válido até '+fim.toLocaleString('pt-BR');
+};
+  
 $('sair').onclick=async()=>{
   await sb.auth.signOut();
   location.reload();
