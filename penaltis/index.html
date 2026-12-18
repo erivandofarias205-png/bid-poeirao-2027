@@ -43,6 +43,7 @@ small{color:#bdc8d8}
   <section class="card" id="areaOperador" hidden>
     <h2>ÁREA DO OPERADOR</h2>
     <p id="dadosUsuario"></p>
+    <p id="idUsuario" style="font-size:12px;word-break:break-all;color:#e8c34d;"></p>
     <div id="dadosAcesso"></div>
     <button class="sec" id="sair">SAIR DA CONTA</button>
   </section>
@@ -92,6 +93,7 @@ async function carregarAcesso(){
   $('areaLogin').hidden=true;
   $('areaOperador').hidden=false;
   $('dadosUsuario').textContent='Conta: '+user.email;
+  $('idUsuario').textContent='ID DA CONTA: '+user.id;
   $('dadosAcesso').textContent='Consultando autorização da competição...';
 
   const {data,error}=await sb.from('pen_operadores')
