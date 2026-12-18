@@ -9023,12 +9023,12 @@ async function buscarJogosEquipeProfissional() {
 </div>
 <div class="actions">
 
- <button class="gold" id="adminLoginBtn"
+<button class="gold" id="adminLoginBtn"
   type="button"
   onclick="window.entrarAdminBID()">
   ENTRAR
- </button>
-
+</button>
+  
   <button class="secondary hidden" id="adminLogoutBtn">Sair</button></div>
 <p aria-live="polite" class="small" id="adminAuthMessage" role="status">Faça login para liberar a área administrativa.</p>
 </div>
@@ -21185,6 +21185,7 @@ await loadSupabaseEvents();
 })();
 </script>
     
+
 <script id="bid-login-administrador-corrigido">
 window.entrarAdminBID = async function() {
   const mensagem = document.getElementById('adminAuthMessage');
@@ -21192,24 +21193,48 @@ window.entrarAdminBID = async function() {
   const email = document.getElementById('adminEmail').value.trim();
   const senha = document.getElementById('adminPassword').value;
 
-  mensagem.textContent = 'Iniciando autenticação...';
   botao.disabled = true;
+  mensagem.textContent = 'Conectando ao Supabase...';
 
   try {
-    if (!window.supabase || typeof window.supabaseClient === 'undefined') {
-      throw new Error('Conexão com Supabase não foi inicializada.');
+    if (!window.supabase) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/@supabase/supabase-js@2';
+        script.onload = resolve;
+        script.onerror = () => reject(
+          new Error('Não foi possível carregar a biblioteca Supabase.')
+        );
+        document.head.appendChild(script);
+      });
+    }
+
+    if (!window.supabase) {
+      throw new Error('Biblioteca Supabase indisponível.');
+    }
+
+    if (!window.supabaseClient) {
+      window.supabaseClient = window.supabase.createClient(
+        'https://lsenoxeiqzceodvzmbnl.supabase.co',
+        'sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN'
+      );
     }
 
     if (!email || !senha) {
       throw new Error('Informe o e-mail e a senha.');
     }
 
-    const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: senha
-    });
+    mensagem.textContent = 'Verificando usuário...';
+
+    const { data, error } =
+      await window.supabaseClient.auth.signInWithPassword({
+        email,
+        password: senha
+      });
 
     if (error) throw error;
+
+    mensagem.textContent = 'Verificando autorização...';
 
     const { data: autorizado, error: erroAdmin } =
       await window.supabaseClient.rpc('is_admin');
@@ -21217,7 +21242,7 @@ window.entrarAdminBID = async function() {
     if (erroAdmin) throw erroAdmin;
 
     if (autorizado !== true) {
-      throw new Error('Login aceito, mas esta conta não tem autorização de administrador.');
+      throw new Error('Usuário autenticado, mas sem autorização de administrador.');
     }
 
     window.__BID_ADMIN_VERIFIED = true;
@@ -21237,17 +21262,18 @@ window.entrarAdminBID = async function() {
     } catch (erroPainel) {
       console.error(erroPainel);
       mensagem.textContent =
-        'Login liberado. Erro ao carregar painel: ' + erroPainel.message;
+        'Acesso liberado. Erro ao carregar painel: ' + erroPainel.message;
     }
 
   } catch (erro) {
-    console.error('Falha no acesso administrativo:', erro);
-    mensagem.textContent = 'ERRO: ' + (erro.message || erro);
+    console.error('Erro no acesso:', erro);
+    mensagem.textContent = 'ERRO: ' + erro.message;
   } finally {
     botao.disabled = false;
   }
 };
 </script>
+
 
 <script id="bid-operation-confirmations">
 /* Confirmação explícita para operações de gravação e exclusão na interface. */
