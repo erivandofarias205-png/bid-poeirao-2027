@@ -19123,11 +19123,12 @@ const SUPABASE_ANON_KEY = "sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN";
 
 
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
-
+const supabaseClient = window.supabaseClient =
+  window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+      
 window.penAbrirLoginOperador = function() {
   if (!window.penCompeticaoAtualId) {
     alert('Abra primeiro o cartaz da competição.');
@@ -21195,7 +21196,7 @@ window.entrarAdminBID = async function() {
   botao.disabled = true;
 
   try {
-    if (!window.supabase || typeof supabaseClient === 'undefined') {
+    if (!window.supabase || typeof window.supabaseClient === 'undefined') {
       throw new Error('Conexão com Supabase não foi inicializada.');
     }
 
@@ -21203,7 +21204,7 @@ window.entrarAdminBID = async function() {
       throw new Error('Informe o e-mail e a senha.');
     }
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
+    const { data, error } = await window.supabaseClient.auth.signInWithPassword({
       email: email,
       password: senha
     });
@@ -21211,7 +21212,7 @@ window.entrarAdminBID = async function() {
     if (error) throw error;
 
     const { data: autorizado, error: erroAdmin } =
-      await supabaseClient.rpc('is_admin');
+      await window.supabaseClient.rpc('is_admin');
 
     if (erroAdmin) throw erroAdmin;
 
