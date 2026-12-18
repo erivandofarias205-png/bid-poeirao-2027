@@ -19146,14 +19146,15 @@ window.penFecharLoginOperador = function() {
   document.getElementById('penLoginOperador').style.display = 'none';
 };
 
+
 window.penEntrarOperador = async function() {
-  const email = document.getElementById('penOperadorEmail').value.trim();
-  const senha = document.getElementById('penOperadorSenha').value;
-  const mensagem = document.getElementById('penOperadorMensagem');
+  const email = document.getElementById('penLoginEmail').value.trim();
+  const senha = document.getElementById('penLoginSenha').value;
+  const mensagem = document.getElementById('penLoginMensagem');
   const competenciaId = window.penCompeticaoAtualId;
 
-  if (!email || !senha) {
-    mensagem.textContent = 'Informe seu e-mail e sua senha.';
+  if (!email || !senha || !competenciaId) {
+    mensagem.textContent = 'Informe e-mail, senha e abra uma competição.';
     return;
   }
 
@@ -19172,13 +19173,11 @@ window.penEntrarOperador = async function() {
 
     if (error) throw error;
 
-    const usuarioId = data.user.id;
-
     const { data: autorizacao, error: erroAcesso } =
       await supabaseClient
         .from('pen_operadores')
         .select('competicao_id,inicio_acesso,fim_acesso,ativo')
-        .eq('usuario_id', usuarioId)
+        .eq('usuario_id', data.user.id)
         .eq('competicao_id', competenciaId)
         .eq('ativo', true)
         .maybeSingle();
@@ -19187,36 +19186,24 @@ window.penEntrarOperador = async function() {
 
     const agora = new Date();
 
-    if (!autorizacao) {
+    if (!autorizacao ||
+        (autorizacao.inicio_acesso && agora < new Date(autorizacao.inicio_acesso)) ||
+        (autorizacao.fim_acesso && agora > new Date(autorizacao.fim_acesso))) {
       await supabaseClient.auth.signOut();
-      throw new Error('Você não está autorizado nesta competição.');
-    }
-
-    if (
-      (autorizacao.inicio_acesso &&
-       agora < new Date(autorizacao.inicio_acesso)) ||
-      (autorizacao.fim_acesso &&
-       agora > new Date(autorizacao.fim_acesso))
-    ) {
-      await supabaseClient.auth.signOut();
-      throw new Error('Seu prazo de acesso não está válido.');
+      throw new Error('Acesso não autorizado ou prazo expirado.');
     }
 
     window.penOperadorAutorizado = true;
     window.penFecharLoginOperador();
-
-    mensagem.textContent = '';
-
-    alert('Acesso autorizado!');
-
-    // Próxima etapa: liberar os controles dos jogos.
+    alert('Operador autorizado!');
 
   } catch (erro) {
-    mensagem.textContent = erro.message || 'Falha no acesso.';
+    mensagem.textContent = erro.message || 'Erro ao entrar.';
   } finally {
     botao.disabled = false;
   }
 };
+
 
 // ======================================
 // PENALTIS - CARREGAR COMPETICOES
@@ -19261,6 +19248,52 @@ async function penCarregarCompeticoesOperador() {
     }
   }
 }
+
+document.getElementById('penCriarOperador')?.addEventListener('click', async function() {
+  const email = document.getElementById('penOperadorEmail').value.trim();
+  const senha = document.getElementById('penOperadorSenha').value;
+  const competicao_id = document.getElementById('penOperadorCompeticao').value;
+  const prazo_horas = Number(document.getElementById('penOperadorPrazo').value);
+  const mensagem = document.getElementById('penMensagemOperador');
+  const botao = this;
+
+  if (!email || !senha || !competicao_id || !prazo_horas) {
+    mensagem.textContent = 'Preencha todos os campos.';
+    return;
+  }
+
+  if (senha.length < 8 || prazo_horas < 1) {
+    mensagem.textContent = 'A senha deve ter pelo menos 8 caracteres e o prazo deve ser válido.';
+    return;
+  }
+
+  botao.disabled = true;
+  mensagem.textContent = 'Criando acesso do operador...';
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      'pen-criar-operador',
+      {
+        body: { email, senha, competicao_id, prazo_horas }
+      }
+    );
+
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || 'Não foi possível criar o operador.');
+
+    mensagem.textContent = data.message + ' Validade: ' +
+      new Date(data.fim_acesso).toLocaleString('pt-BR');
+
+    document.getElementById('penOperadorEmail').value = '';
+    document.getElementById('penOperadorSenha').value = '';
+
+  } catch (erro) {
+    mensagem.textContent = 'Erro: ' + (erro.message || 'Falha no cadastro.');
+    console.error('Cadastro de operador:', erro);
+  } finally {
+    botao.disabled = false;
+  }
+});
 
 
 async function carregarPenCompeticoes() {
