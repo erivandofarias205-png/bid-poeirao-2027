@@ -19223,9 +19223,48 @@ window.penEntrarOperador = async function() {
 // ======================================
 
 
+async function penCarregarCompeticoesOperador() {
+  const select = document.getElementById('penOperadorCompeticao');
+  const mensagem = document.getElementById('penMensagemOperador');
+
+  if (!select) return;
+
+  select.innerHTML = '<option value="">Carregando competições...</option>';
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('pen_competicoes')
+      .select('id,nome,status')
+      .order('criada_em', { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      select.innerHTML = '<option value="">Nenhuma competição cadastrada</option>';
+      return;
+    }
+
+    select.innerHTML =
+      '<option value="">Selecione a competição</option>' +
+      data.map(c => `
+        <option value="${c.id}">
+          ${String(c.nome).replace(/[&<>"']/g, '')}
+        </option>
+      `).join('');
+
+  } catch (erro) {
+    console.error('Erro ao carregar competições para operadores:', erro);
+    select.innerHTML = '<option value="">Erro ao carregar competições</option>';
+
+    if (mensagem) {
+      mensagem.textContent = 'Erro ao carregar: ' + erro.message;
+    }
+  }
+}
+
 
 async function carregarPenCompeticoes() {
-  const areaPublica = document.getElementById('penCompeticoesPublicas');
+    const areaPublica = document.getElementById('penCompeticoesPublicas');
   const areaAdmin = document.getElementById('penListaAdmin');
   const ehAdmin = window.__BID_ADMIN_VERIFIED === true;
 
