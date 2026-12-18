@@ -8956,6 +8956,37 @@ async function buscarJogosEquipeProfissional() {
       </div>
 
      <div id="penDetalhesCompeticao"></div>
+      
+<div id="penLoginOperador" class="hidden"
+  style="position:fixed;inset:0;background:#000c;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;">
+
+  <div class="panel" style="width:100%;max-width:420px;border:2px solid #c99b32;">
+    <div class="pad">
+      <h2 style="color:#c99b32;">🔐 ACESSO DO OPERADOR</h2>
+
+      <label>E-mail</label>
+      <input id="penOperadorEmail" type="email"
+        autocomplete="username" placeholder="Seu e-mail">
+
+      <label>Senha</label>
+      <input id="penOperadorSenha" type="password"
+        autocomplete="current-password" placeholder="Sua senha">
+
+      <button type="button" class="gold"
+        onclick="penEntrarOperador()">
+        ENTRAR
+      </button>
+
+      <button type="button" class="secondary"
+        onclick="penFecharLoginOperador()">
+        CANCELAR
+      </button>
+
+      <p id="penOperadorMensagem" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
+
 
       
 <div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;">
@@ -19262,7 +19293,10 @@ window.abrirPenCompeticao = async function(competicaoId) {
 
           <h2 style="color:#c99b32;">${escapar(competicao.nome)}</h2>
           <p>${escapar(competicao.descricao || '')}</p>
-
+<button type="button" class="gold"
+  onclick="penAbrirLoginOperador()">
+  🔐 ACESSO DO OPERADOR
+</button>
           <h3 style="margin-top:25px;">ESCOLHA A TRAVE</h3>
 
           <div id="penBotoesTraves"
