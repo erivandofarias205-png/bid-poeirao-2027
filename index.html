@@ -9700,6 +9700,56 @@ async function buscarJogosEquipeProfissional() {
       <p id="penMensagemCadastro" aria-live="polite"></p>
     </div>
 
+<hr style="border-color:#c99b32;margin:25px 0;">
+
+<div class="panel" id="penPainelOperadores"
+     style="border:2px solid #c99b32;margin:20px 0;">
+
+  <div class="ph">
+    <h3 style="color:#c99b32;">👤 GERENCIAR OPERADORES</h3>
+    <span class="pill">Acesso por competição</span>
+  </div>
+
+  <div class="pad">
+
+    <h3>CADASTRAR NOVO OPERADOR</h3>
+
+    <label>E-mail do operador</label>
+    <input id="penOperadorEmail" type="email"
+           placeholder="operador@email.com">
+
+    <label>Senha inicial</label>
+    <input id="penOperadorSenha" type="password"
+           minlength="8" autocomplete="new-password"
+           placeholder="Crie uma senha com pelo menos 8 caracteres">
+
+    <label>Competição</label>
+    <select id="penOperadorCompeticao">
+      <option value="">Carregando competições...</option>
+    </select>
+
+    <label>Prazo de acesso</label>
+    <input id="penOperadorPrazo" type="number"
+           min="1" value="720">
+
+    <button type="button" class="gold"
+            id="penCriarOperador"
+            style="width:100%;margin-top:15px;">
+      CRIAR ACESSO DO OPERADOR
+    </button>
+
+    <p id="penMensagemOperador" aria-live="polite"></p>
+
+    <hr style="border-color:#c99b32;margin:20px 0;">
+
+    <h3>OPERADORES CADASTRADOS</h3>
+    <div id="penListaOperadores">
+      Carregando operadores...
+    </div>
+
+  </div>
+</div>
+
     <hr style="border-color:#c99b32;margin:20px 0;">
 
     <h3>COMPETIÇÕES CADASTRADAS</h3>
