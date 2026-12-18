@@ -19863,6 +19863,7 @@ let consulta = window.supabaseClient
 async function carregarPenCompeticoes() {
   const areaPublica = document.getElementById('penCompeticoesPublicas');
   const areaAdmin = document.getElementById('penListaAdmin');
+  let ehAdmin = false;
 
   const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
     '&':'&amp;',
@@ -19928,9 +19929,7 @@ async function carregarPenCompeticoes() {
       throw new Error('Conexão com Supabase não inicializada.');
     }
 
-    let ehAdmin = false;
-
-    const { data: autorizado, error: erroAdmin } =
+     const { data: autorizado, error: erroAdmin } =
       await cliente.rpc('is_admin');
 
     if (!erroAdmin && autorizado === true) {
