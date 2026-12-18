@@ -19392,10 +19392,22 @@ window.penMostrarPainelOperador = async function() {
 
     if (erroDuplas) throw erroDuplas;
 
+    
     const { data: fases, error: erroFases } = await supabaseClient
       .from('pen_fases')
-      .select('id,publicado_em')
+      .select('id,vida_id,numero,publicado_em')
       .eq('competicao_id', competenciaId);
+
+    if (erroFases) throw erroFases;
+
+    const { data: vidas, error: erroVidas } = await supabaseClient
+      .from('pen_vidas')
+      .select('id,numero,nome')
+      .eq('competicao_id', competenciaId)
+      .order('numero');
+
+    if (erroVidas) throw erroVidas;
+
 
     if (erroFases) throw erroFases;
 
@@ -19414,26 +19426,32 @@ window.penMostrarPainelOperador = async function() {
 
     const escaparPen = valor => String(valor ?? '').replace(/[&<>"']/g, '');
 
-    const roteiroSorteios = Array.from({length: vidasQtd}, (_, i) => {
-      const vida = i + 1;
+
+    const roteiroSorteios = (vidas || []).map((v) => {
+      const vida = v.numero;
+
       const travePrincipal = travesQtd
-        ? ((vida - 1) % travesQtd) + 1
+        ? Math.min(vida, travesQtd)
         : 0;
 
       const apoios = (traves || []).filter(t =>
-        travesQtd > vidasQtd && t.numero > vidasQtd
+        t.numero > vidasQtd
       );
 
-      const fase = (fases || []).find(f => f.numero === 1);
+      const fase = (fases || []).find(f =>
+        f.vida_id === v.id && f.numero === 1
+      );
 
       return {
         vida,
+        nomeVida: v.nome,
         travePrincipal,
         apoios,
         fase,
         publicado: !!fase?.publicado_em
       };
     });
+
 
 
     area.innerHTML = `
