@@ -9021,7 +9021,13 @@ async function buscarJogosEquipeProfissional() {
 <label>E-mail do administrador<input autocomplete="username" id="adminEmail" placeholder="seu e-mail" required="" type="email"/></label>
 <label>Senha<input autocomplete="current-password" id="adminPassword" placeholder="Sua senha" required="" type="password"/></label>
 </div>
-<div class="actions"><button class="gold" id="adminLoginBtn">Entrar</button><button class="secondary hidden" id="adminLogoutBtn">Sair</button></div>
+<div class="actions">
+<button class="gold" id="adminLoginBtn"
+  type="button"
+  onclick="entrarAdminBID()">
+  ENTRAR
+</button>
+  <button class="secondary hidden" id="adminLogoutBtn">Sair</button></div>
 <p aria-live="polite" class="small" id="adminAuthMessage" role="status">Faça login para liberar a área administrativa.</p>
 </div>
 </div>
@@ -21022,6 +21028,68 @@ remoteTeams.push({
     );
   }
 }
+    window.entrarAdminBID = async function() {
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  const message = document.getElementById('adminAuthMessage');
+  const button = document.getElementById('adminLoginBtn');
+
+  if (!email || !password) {
+    message.textContent = 'Informe o e-mail e a senha.';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'Verificando acesso...';
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw new Error('Erro no login: ' + error.message);
+
+    const { data: admin, error: erroAdmin } =
+      await supabaseClient.rpc('is_admin');
+
+    if (erroAdmin) {
+      throw new Error('Erro ao verificar administrador: ' + erroAdmin.message);
+    }
+
+    if (admin !== true) {
+      await supabaseClient.auth.signOut();
+      throw new Error('Usuário autenticado, mas não está autorizado como administrador.');
+    }
+
+    window.__BID_ADMIN_VERIFIED = true;
+    document.body.classList.add('admin-verified');
+
+    document.getElementById('adminLoginPanel').classList.add('hidden');
+    document.getElementById('adminProtected').classList.remove('hidden');
+    document.getElementById('adminLogoutBtn').classList.remove('hidden');
+
+    message.textContent = 'Acesso administrativo confirmado!';
+
+    try {
+      await carregarPenCompeticoes();
+      await penCarregarCompeticoesOperador();
+      await loadSupabaseTeams();
+      await renderAdminDashboard();
+    } catch (erroPainel) {
+      console.error('Erro ao carregar painel:', erroPainel);
+      message.textContent =
+        'Login confirmado. Aviso ao carregar painel: ' + erroPainel.message;
+    }
+
+  } catch (erro) {
+    console.error('Erro no login administrativo:', erro);
+    message.textContent = erro.message || 'Falha ao entrar.';
+  } finally {
+    button.disabled = false;
+  }
+};
 (async function setupAdminLogin(){
   const panel = document.getElementById('adminLoginPanel');
   const protectedArea = document.getElementById('adminProtected');
@@ -21081,28 +21149,7 @@ if(resultsPanel) resultsPanel.style.display = 'block';
 
 
 
-  loginBtn.addEventListener('click', async function(){
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-    if (!email || !password) {
-      message.textContent = 'Informe o e-mail e a senha.';
-      return;
-    }
-    loginBtn.disabled = true;
-    message.textContent = 'Verificando acesso...';
-    try {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        showSignedOut('Não foi possível entrar: confira o e-mail e a senha da conta do Supabase.');
-        return;
-      }
-      await verifyAdmin(data.session);
-    } catch (e) {
-      showSignedOut('Erro de conexão com o Supabase. Confira sua internet e tente novamente.');
-    } finally {
-      loginBtn.disabled = false;
-    }
-  });
+
   logoutBtn.addEventListener('click', async function(){
     await supabaseClient.auth.signOut();
     passwordInput.value = '';
