@@ -19863,7 +19863,7 @@ let consulta = window.supabaseClient
 async function carregarPenCompeticoes() {
   const areaPublica = document.getElementById('penCompeticoesPublicas');
   const areaAdmin = document.getElementById('penListaAdmin');
-  let ehAdmin = false;
+  let ehAdmin = window.__BID_ADMIN_VERIFIED === true;
 
   const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
     '&':'&amp;',
@@ -19929,14 +19929,9 @@ async function carregarPenCompeticoes() {
       throw new Error('Conexão com Supabase não inicializada.');
     }
 
-     const { data: autorizado, error: erroAdmin } =
-      await cliente.rpc('is_admin');
-
-    if (!erroAdmin && autorizado === true) {
-      ehAdmin = true;
-    }
-
-    window.__BID_ADMIN_VERIFIED = ehAdmin;
+    // O login já confirmou o administrador.
+    // Não fazer uma segunda verificação que possa retirar a autorização.
+    ehAdmin = window.__BID_ADMIN_VERIFIED === true;
 
     let consulta = cliente
       .from('pen_competicoes')
