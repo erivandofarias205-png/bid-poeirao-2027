@@ -2483,6 +2483,25 @@ font-size: 11px !important;
       width: 96%;
     }
   }
+  
+/* MODO EXCLUSIVO DO TORNEIO DE PENALTIS */
+body.penaltis-mode > header {
+  display: none !important;
+}
+
+body.penaltis-mode main > *:not(#penaltisView) {
+  display: none !important;
+}
+
+body.penaltis-mode #penaltisView {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+}
+
+body.penaltis-mode #penaltisView.hidden {
+  display: block !important;
+}
 </style>
 
 <header class="bid-image-header">
@@ -11417,6 +11436,7 @@ if(!comp)return !(db.competitions||[]).length;
   }
   function transfer(p){if(p.transferAllowed===true)return 'Pode transferir';if(p.transferAllowed===false)return 'Não pode transferir';return p.played?'Bloqueado após atuar':'Pode transferir'}
   function showTab(name){
+    document.body.classList.toggle('penaltis-mode', name === 'penaltis');
    const views=['public','admin','games','game','profile','classification','teams','photos','highlights','profissional','tvfp','ngn','penaltis'];
    views.forEach(x=>{
      const el=$(x+'View');
@@ -19165,11 +19185,7 @@ async function carregarPenCompeticoes() {
           <h3 style="color:#c99b32;">${escapar(c.nome)}</h3>
           <p>${escapar(c.descricao)}</p>
 
-          <p class="small">
-            ${c.quantidade_vidas} vida(s) · ${c.quantidade_traves} traves
-          </p>
-
-          ${c.data_competicao ? `
+                   ${c.data_competicao ? `
             <p class="small">Data: ${new Date(c.data_competicao + 'T12:00:00').toLocaleDateString('pt-BR')}</p>
           ` : ''}
 
