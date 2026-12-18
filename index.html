@@ -19138,14 +19138,21 @@ window.penAbrirLoginOperador = function() {
     return;
   }
 
-  document.getElementById('penLoginOperador').style.display = 'flex';
-document.getElementById('penLoginMensagem').textContent = '';
-};
+  const modal = document.getElementById('penLoginOperador');
+  const mensagem = document.getElementById('penLoginMensagem');
 
+  modal.classList.remove('hidden');
+  modal.style.display = 'flex';
+
+  mensagem.textContent = '';
+};
+   
 window.penFecharLoginOperador = function() {
-  document.getElementById('penLoginOperador').style.display = 'none';
-};
+  const modal = document.getElementById('penLoginOperador');
 
+  modal.style.display = 'none';
+  modal.classList.add('hidden');
+};
 
 window.penEntrarOperador = async function() {
   const email = document.getElementById('penLoginEmail').value.trim();
