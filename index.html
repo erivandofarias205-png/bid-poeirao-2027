@@ -19400,6 +19400,41 @@ window.penMostrarPainelOperador = async function() {
     if (erroFases) throw erroFases;
 
     const sorteioPublicado = (fases || []).some(f => f.publicado_em);
+    
+    const { data: traves, error: erroTraves } = await supabaseClient
+      .from('pen_traves')
+      .select('id,numero')
+      .eq('competicao_id', competenciaId)
+      .order('numero');
+
+    if (erroTraves) throw erroTraves;
+
+    const vidasQtd = competencia.quantidade_vidas || 0;
+    const travesQtd = competencia.quantidade_traves || 0;
+
+    const escaparPen = valor => String(valor ?? '').replace(/[&<>"']/g, '');
+
+    const roteiroSorteios = Array.from({length: vidasQtd}, (_, i) => {
+      const vida = i + 1;
+      const travePrincipal = travesQtd
+        ? ((vida - 1) % travesQtd) + 1
+        : 0;
+
+      const apoios = (traves || []).filter(t =>
+        travesQtd > vidasQtd && t.numero > vidasQtd
+      );
+
+      const fase = (fases || []).find(f => f.numero === 1);
+
+      return {
+        vida,
+        travePrincipal,
+        apoios,
+        fase,
+        publicado: !!fase?.publicado_em
+      };
+    });
+
 
     area.innerHTML = `
       <div class="panel" style="border:2px solid #c99b32;margin-top:18px;">
@@ -19476,6 +19511,51 @@ window.penMostrarPainelOperador = async function() {
               </div>
             `).join('')}
           </div>
+
+          <hr style="margin:25px 0;border-color:#c99b32;">
+
+          <h3 style="color:#c99b32;">
+            3. ORGANIZAÇÃO DOS SORTEIOS
+          </h3>
+
+          <p>
+            Cada vida terá seu próprio sorteio.
+            As traves adicionais funcionarão como apoio.
+          </p>
+
+          ${roteiroSorteios.map(item => `
+            <div class="panel"
+              style="padding:15px;margin:12px 0;border:1px solid #c99b32;">
+
+              <h3>VIDA ${item.vida}</h3>
+
+              <p>
+                <strong>SORTEIO PRINCIPAL</strong>
+              </p>
+
+              <p style="font-size:18px;color:#e8c34d;">
+                TRAVE ${item.travePrincipal}
+              </p>
+
+              ${item.apoios.length ? `
+                <p><strong>TRAVES DE APOIO</strong></p>
+                ${item.apoios.map(t => `
+                  <span class="pill">TRAVE ${t.numero} — APOIO</span>
+                `).join(' ')}
+              ` : ''}
+
+              <p class="small">
+                ${item.publicado
+                  ? 'SORTEIO PUBLICADO'
+                  : 'SORTEIO EM PREPARAÇÃO'}
+              </p>
+            </div>
+          `).join('')}
+
+          <p class="small">
+            A distribuição dos confrontos e a publicação serão
+            habilitadas na próxima etapa.
+          </p>
 
           <button class="secondary" type="button"
             onclick="supabaseClient.auth.signOut().then(() => location.reload())">
