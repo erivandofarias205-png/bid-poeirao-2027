@@ -19785,7 +19785,8 @@ document.getElementById('penCriarOperador')?.addEventListener('click', async fun
 });
 
 
-async function carregarPenCompeticoes() {
+
+    `).joiasync function carregarPenCompeticoes() {
     const areaPublica = document.getElementById('penCompeticoesPublicas');
   const areaAdmin = document.getElementById('penListaAdmin');
   const ehAdmin = window.__BID_ADMIN_VERIFIED === true;
@@ -19840,8 +19841,7 @@ async function carregarPenCompeticoes() {
             </button>
           ` : ''}
         </div>
-      </div>
-    `).join('');
+      </div>n('');
   };
 
   if (areaPublica) areaPublica.innerHTML = '<p>Carregando...</p>';
@@ -19853,74 +19853,6 @@ let consulta = window.supabaseClient
       .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves,data_competicao')
       .order('data_competicao', { ascending: true, nullsFirst: false })
       .order('criada_em', { ascending: true });
-
-    if (!ehAdmin) {
-      consulta = consulta.in('status', ['publicada', 'em_andamento', 'encerrada']);
-    }
-
-    const { data, error } = await consulta;
-    if (error) throw error;
-async function carregarPenCompeticoes() {
-  const areaPublica = document.getElementById('penCompeticoesPublicas');
-  const areaAdmin = document.getElementById('penListaAdmin');
-  let ehAdmin = window.__BID_ADMIN_VERIFIED === true;
-
-  const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[x]));
-
-  const montarCards = (lista, vazio) => {
-    if (!lista || lista.length === 0) {
-      return `<p class="empty">${vazio}</p>`;
-    }
-
-    return lista.map(c => `
-      <div class="panel" style="margin:12px 0;border:1px solid #c99b32;">
-        <div class="pad">
-          ${c.foto_url ? `
-            <img
-              src="${escapar(c.foto_url)}"
-              onclick="abrirPenCompeticao('${c.id}')"
-              style="width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:8px;display:block;cursor:pointer;">
-          ` : ''}
-
-          <h3 style="color:#c99b32;">${escapar(c.nome)}</h3>
-          <p>${escapar(c.descricao)}</p>
-
-          ${c.data_competicao ? `
-            <p class="small">Data: ${new Date(c.data_competicao + 'T12:00:00').toLocaleDateString('pt-BR')}</p>
-          ` : ''}
-
-          <span class="pill">${escapar(c.status).replace('_',' ').toUpperCase()}</span>
-
-          <button type="button" class="gold"
-            style="width:100%;margin-top:14px;"
-            onclick="abrirPenCompeticao('${c.id}')">
-            ⚽ VER DISPUTAS E TRAVES
-          </button>
-
-          <button type="button" class="gold"
-            style="margin-top:15px;width:100%;"
-            onclick="editarPenCompeticao('${c.id}')">
-            ✏️ EDITAR COMPETIÇÃO
-          </button>
-
-          <button type="button"
-            style="margin-top:8px;width:100%;background:#a32626;color:white;border:0;padding:13px;border-radius:8px;font-weight:900;"
-            onclick="excluirPenCompeticao('${c.id}')">
-            🗑️ EXCLUIR COMPETIÇÃO
-          </button>
-        </div>
-      </div>
-    `).join('');
-  };
-
-  if (areaPublica) areaPublica.innerHTML = '<p>Carregando...</p>';
-  if (areaAdmin) areaAdmin.innerHTML = '<p>Verificando acesso administrativo...</p>';
 
 async function carregarPenCompeticoes() {
   const areaPublica = document.getElementById('penCompeticoesPublicas');
