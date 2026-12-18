@@ -20271,7 +20271,8 @@ if(resultsPanel) resultsPanel.style.display = 'block';
     await supabaseClient.auth.signOut();
     passwordInput.value = '';
     showSignedOut('Você saiu da área administrativa.');
-
+await carregarPenCompeticoes();
+    
     const resultsPanel = $('highlightsResultsPanel');
 if(resultsPanel) resultsPanel.style.display = 'none';
   });
