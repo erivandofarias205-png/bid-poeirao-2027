@@ -19969,6 +19969,10 @@ const participantesEmJogos = new Set();
 const duplasAguardando = (participantes || []).filter(
   p => !participantesEmJogos.has(p.id)
 );
+     const duplasClassificadas = (jogos || [])
+  .filter(j => j.vencedor_id)
+  .map(j => nomes[j.vencedor_id])
+  .filter(Boolean);
      
     area.innerHTML = `
       <h3 style="color:#e8c34d;">CONFRONTOS DA PRIMEIRA FASE</h3>
@@ -20155,6 +20159,16 @@ const extrasVisiveis =
 
       ${duplasAguardando.length ? `
         <div style="margin-top:20px;padding:15px;border:1px solid #c99b32;border-radius:10px;">
+          ${duplasClassificadas.length ? `
+  <div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">
+    <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
+    ${duplasClassificadas.map(p => `
+      <p style="color:white;font-weight:bold;margin:8px 0;">
+        ${escapar(p.nome)}
+      </p>
+    `).join('')}
+  </div>
+` : ''}
           <h3 style="color:#e8c34d;">DUPLAS AGUARDANDO ADVERSÁRIO</h3>
           ${duplasAguardando.map(p => `
             <p style="color:white;font-weight:bold;margin:8px 0;">
