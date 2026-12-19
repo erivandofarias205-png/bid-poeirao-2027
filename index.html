@@ -20706,7 +20706,46 @@ window.fecharPenCompeticao = function() {
 };
 
 
-carregarPenCompeticoes();
+// INICIALIZAÇÃO SEGURA DO MÓDULO PÊNALTIS
+(function iniciarModuloPenaltis() {
+  const area = document.getElementById('penCompeticoesPublicas');
+
+  if (!area) return;
+
+  let tentativas = 0;
+
+  async function iniciar() {
+    tentativas++;
+
+    const cliente = window.supabaseClient || supabaseClient;
+
+    if (!cliente) {
+      if (tentativas < 20) {
+        area.innerHTML = '<p>Conectando ao sistema...</p>';
+        setTimeout(iniciar, 500);
+      } else {
+        area.innerHTML =
+          '<p style="color:#ff7777;">Não foi possível conectar ao banco de dados. Atualize a página.</p>';
+      }
+      return;
+    }
+
+    try {
+      await carregarPenCompeticoes();
+    } catch (erro) {
+      console.error('Falha ao iniciar Pênaltis:', erro);
+      area.innerHTML =
+        '<p style="color:#ff7777;">Erro ao carregar competições: ' +
+        String(erro.message || erro) + '</p>';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciar, { once: true });
+  } else {
+    iniciar();
+  }
+})();
 
 
 // ======================================
