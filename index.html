@@ -20881,11 +20881,12 @@ if (dados.disponiveis.length === 1) {
   '</div>';
 
   } catch (erro) {
-    area.innerHTML = `
-      <p style="color:#ff7777;">
-        ${String(erro.message || erro)}
-      </p>
-    `;
+    console.error('Erro no sorteio individual:', erro);
+
+    area.innerHTML =
+      '<p style="color:#ff7777;">' +
+      String(erro.message || erro) +
+      '</p>';
   }
 };
 
