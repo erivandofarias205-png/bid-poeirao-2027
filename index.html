@@ -19959,7 +19959,17 @@ window.penCarregarJogosDaVida = async function(vidaId) {
       area.innerHTML = '<p>Nenhum confronto confirmado nesta vida.</p>';
       return;
     }
+const participantesEmJogos = new Set();
 
+(jogos || []).forEach(j => {
+  if (j.participante_a) participantesEmJogos.add(j.participante_a);
+  if (j.participante_b) participantesEmJogos.add(j.participante_b);
+});
+
+const duplasAguardando = (participantes || []).filter(
+  p => !participantesEmJogos.has(p.id)
+);
+     
     area.innerHTML = `
       <h3 style="color:#e8c34d;">CONFRONTOS DA PRIMEIRA FASE</h3>
 
