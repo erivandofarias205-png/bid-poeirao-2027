@@ -20071,6 +20071,114 @@ window.penCarregarJogosDaVida = async function(vidaId) {
   }
 };
 
+// ===== REGISTRO DAS COBRANÇAS =====
+
+window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
+  try {
+    const { data: jogo, error: erroJogo } = await supabaseClient
+      .from('pen_confrontos')
+      .select('id,participante_a,participante_b,gols_a,gols_b,vencedor_id')
+      .eq('id', confrontoId)
+      .single();
+
+    if (erroJogo) throw erroJogo;
+    if (jogo.vencedor_id) throw new Error('Este jogo já foi finalizado.');
+
+    const { data: registros, error: erroRegistros } = await supabaseClient
+      .from('pen_cobrancas')
+      .select('participante_id,rodada_cobranca,numero_cobranca')
+      .eq('confronto_id', confrontoId);
+
+    if (erroRegistros) throw erroRegistros;
+
+    const totalA = registros.filter(c => c.participante_id === jogo.participante_a).length;
+    const totalB = registros.filter(c => c.participante_id === jogo.participante_b).length;
+
+    const esperado = totalA === totalB
+      ? jogo.participante_a
+      : totalB < totalA ? jogo.participante_b : jogo.participante_a;
+
+    if (participanteId !== esperado) {
+      throw new Error('Respeite a cobrança alternada. É a vez da outra dupla.');
+    }
+
+    const doParticipante = registros.filter(c => c.participante_id === participanteId);
+    const rodadaAtual = Math.floor(doParticipante.length / 5) + 1;
+    const numeroAtual = (doParticipante.length % 5) + 1;
+
+    if (rodada !== rodadaAtual || numero !== numeroAtual) {
+      throw new Error('Registre as cobranças na ordem: 1, 2, 3, 4 e 5.');
+    }
+
+    const { data: sessao } = await supabaseClient.auth.getSession();
+    const usuarioId = sessao?.session?.user?.id || null;
+
+    const { error: erroInserir } = await supabaseClient
+      .from('pen_cobrancas')
+      .insert({
+        confronto_id: confrontoId,
+        participante_id: participanteId,
+        rodada_cobranca: rodada,
+        numero_cobranca: numero,
+        resultado,
+        registrado_por: usuarioId
+      });
+
+    if (erroInserir) throw erroInserir;
+
+    if (resultado === 'gol') {
+      const campo = participanteId === jogo.participante_a ? 'gols_a' : 'gols_b';
+      const atual = participanteId === jogo.participante_a
+        ? Number(jogo.gols_a || 0)
+        : Number(jogo.gols_b || 0);
+
+      const { error } = await supabaseClient
+        .from('pen_confrontos')
+        .update({ [campo]: atual + 1 })
+        .eq('id', confrontoId);
+
+      if (error) throw error;
+    }
+
+    const painel = document.querySelector('[id^="penPainelVida_"]:not([style*="display: none"])');
+    if (painel) {
+      await window.penCarregarJogosDaVida(painel.id.replace('penPainelVida_', ''));
+    }
+
+  } catch (erro) {
+    alert('Não foi possível registrar a cobrança: ' + erro.message);
+  }
+};
+
+// Clicar na bolinha registra GOL.
+window.penSelecionarCobranca = async function(confrontoId, participanteId, rodada, numero) {
+  await window.penRegistrarCobranca(
+    confrontoId, participanteId, rodada, numero, 'gol'
+  );
+};
+
+// Registrar PF, DG ou DB na próxima cobrança daquela dupla.
+window.penDefinirResultado = async function(confrontoId, participanteId, resultado) {
+  const { data: registros, error } = await supabaseClient
+    .from('pen_cobrancas')
+    .select('rodada_cobranca,numero_cobranca')
+    .eq('confronto_id', confrontoId)
+    .eq('participante_id', participanteId);
+
+  if (error) {
+    alert('Erro ao consultar cobranças: ' + error.message);
+    return;
+  }
+
+  const quantidade = (registros || []).length;
+  const rodada = Math.floor(quantidade / 5) + 1;
+  const numero = (quantidade % 5) + 1;
+
+  await window.penRegistrarCobranca(
+    confrontoId, participanteId, rodada, numero, resultado
+  );
+};
+
 window.penConfirmarRepresentantes = async function(id) {
   const goleiro = document.getElementById('penGoleiro_' + id)?.value.trim() || null;
   const batedor = document.getElementById('penBatedor_' + id)?.value.trim() || null;
