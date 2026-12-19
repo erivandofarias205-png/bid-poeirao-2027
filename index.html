@@ -19786,21 +19786,7 @@ const { error: erroPerdedor } = await supabaseClient
   .eq('participante_id', perdedor);
 
 if (erroPerdedor) throw erroPerdedor;
-const { error: erroVencedor } = await supabaseClient
-  .from('pen_participacoes')
-  .update({ status: 'classificado' })
-  .eq('vida_id', fase.vida_id)
-  .eq('participante_id', vencedor);
 
-if (erroVencedor) throw erroVencedor;
-
-const { error: erroPerdedor } = await supabaseClient
-  .from('pen_participacoes')
-  .update({ status: 'eliminado' })
-  .eq('vida_id', fase.vida_id)
-  .eq('participante_id', perdedor);
-
-if (erroPerdedor) throw erroPerdedor;
 if (!fase) {
   area.innerHTML = '<p>Nenhuma fase criada.</p>';
   return;
@@ -21482,6 +21468,10 @@ async function carregarPenCompeticoes() {
   if (areaAdmin) areaAdmin.innerHTML = '<p>Carregando...</p>';
 
   try {
+if (!window.supabaseClient) {
+  throw new Error('Conexão com Supabase ainda não inicializada.');
+}
+
 let consulta = window.supabaseClient
   .from('pen_competicoes')
       .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves,data_competicao')
@@ -21542,7 +21532,7 @@ window.abrirPenCompeticao = async function(competicaoId) {
   areaDetalhes.innerHTML = '<p>Carregando competição...</p>';
 
   try {
-    const { data: competicao, error } = await supabaseClient
+   const { data: competicao, error } = await window.supabaseClient
       .from('pen_competicoes')
      .select('id,nome,descricao,regulamento,foto_url,quantidade_traves,configurada_pelo_operador')
       .eq('id', competicaoId)
