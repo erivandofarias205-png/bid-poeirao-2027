@@ -21625,10 +21625,11 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
       nomes[p.id] = p.nome;
     });
 
-    if (!jogos || jogos.length === 0) {
+       if (!jogos || jogos.length === 0) {
       area.innerHTML = `
         <h3 style="color:#c99b32;">TRAVE ${numeroTrave}</h3>
         <p class="small">Ainda não existem confrontos cadastrados nesta trave.</p>
+        <p class="small">Os classificados aparecerão aqui quando houver jogos finalizados.</p>
       `;
       return;
     }
