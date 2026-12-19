@@ -19872,6 +19872,7 @@ window.penMesmoPatrocinador = function(a, b) {
 
 
 window.penCarregarJogosDaVida = async function(vidaId) {
+  const posicaoScroll = window.scrollY;
   const area = document.getElementById('penListaJogosVida_' + vidaId);
   if (!area) return;
 
@@ -20060,7 +20061,9 @@ window.penCarregarJogosDaVida = async function(vidaId) {
               gap:5px;align-items:start;margin-top:12px;">
 
               <div style="text-align:center;min-width:0;">
-                <strong>${escapar(a.nome || 'Dupla A')}</strong>
+               <strong style="color:${j.vencedor_id === j.participante_a ? '#00c853' : j.perdedor_id === j.participante_a ? '#ff3333' : '#fff'}">
+  ${escapar(a.nome || 'Dupla A')}
+</strong>
                 ${representante(a)}
                 ${bolas(j.participante_a,j.participante_b)}
                 <div style="font-size:12px;font-weight:bold;">
@@ -20076,7 +20079,9 @@ window.penCarregarJogosDaVida = async function(vidaId) {
               <strong style="color:#e8c34d;">X</strong>
 
               <div style="text-align:center;min-width:0;">
-                <strong>${escapar(b.nome || 'Dupla B')}</strong>
+               <strong style="color:${j.vencedor_id === j.participante_b ? '#00c853' : j.perdedor_id === j.participante_b ? '#ff3333' : '#fff'}">
+  ${escapar(b.nome || 'Dupla B')}
+</strong>
                 ${representante(b)}
                ${bolas(j.participante_b,j.participante_a)}
                 <div style="font-size:12px;font-weight:bold;">
@@ -20106,6 +20111,9 @@ window.penCarregarJogosDaVida = async function(vidaId) {
         `;
       }).join('')}
     `;
+        requestAnimationFrame(() => {
+      window.scrollTo(0, posicaoScroll);
+    });
   } catch (erro) {
     area.innerHTML = '<p>Erro ao carregar confrontos: ' +
       String(erro.message || erro) + '</p>';
