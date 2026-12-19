@@ -21691,7 +21691,23 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
             ` : ''}
           </div>
         `;
-      }).join('')}
+         }).join('')}
+
+      ${jogos.some(j => j.vencedor_id) ? `
+        <div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">
+          <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
+          ${[...new Set(
+            jogos
+              .filter(j => j.vencedor_id)
+              .map(j => nomes[j.vencedor_id])
+              .filter(Boolean)
+          )].map(nome => `
+            <p style="color:white;font-weight:bold;margin:8px 0;">
+              ${escapar(nome)}
+            </p>
+          `).join('')}
+        </div>
+      ` : ''}
     `;
 
   } catch (erro) {
