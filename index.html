@@ -19860,6 +19860,7 @@ window.penMesmoPatrocinador = function(a, b) {
     patrocinadorA === patrocinadorB;
 };
 // ===== LISTAR CONFRONTOS E CLASSIFICADOS DA VIDA =====
+
 window.penCarregarJogosDaVida = async function(vidaId) {
   const area = document.getElementById('penListaJogosVida_' + vidaId);
   if (!area) return;
@@ -19895,42 +19896,111 @@ window.penCarregarJogosDaVida = async function(vidaId) {
 
     const { data: participantes, error: erroParticipantes } = await supabaseClient
       .from('pen_participantes')
-      .select('id,nome')
+      .select('id,nome,goleiro,batedor,representantes_confirmados')
       .eq('competicao_id', competenciaId);
 
     if (erroParticipantes) throw erroParticipantes;
 
     const nomes = {};
-    (participantes || []).forEach(p => nomes[p.id] = p.nome);
+    (participantes || []).forEach(p => nomes[p.id] = p);
+
+    const escapar = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
 
     if (!jogos || !jogos.length) {
       area.innerHTML = '<p>Nenhum confronto confirmado nesta vida ainda.</p>';
       return;
     }
 
+    const representante = p => `
+      <div style="margin-top:8px;text-align:left;">
+        ${p.representantes_confirmados ? `
+          <div style="font-size:11px;color:#b9c5d6;">
+            ${p.goleiro ? 'Goleiro: '+escapar(p.goleiro)+'<br>' : ''}
+            ${p.batedor ? 'Batedor: '+escapar(p.batedor) : ''}
+            ${!p.goleiro && !p.batedor ? 'Representantes não informados' : ''}
+          </div>
+        ` : `
+          <input id="penGoleiro_${p.id}" placeholder="Nome do goleiro"
+            value="${escapar(p.goleiro || '')}"
+            style="width:100%;padding:8px;margin-top:5px;">
+          <input id="penBatedor_${p.id}" placeholder="Nome do batedor"
+            value="${escapar(p.batedor || '')}"
+            style="width:100%;padding:8px;margin-top:5px;">
+          <button type="button" class="gold"
+            onclick="penConfirmarRepresentantes('${p.id}')">
+            CONFIRMAR
+          </button>
+        `}
+      </div>
+    `;
+
     area.innerHTML = `
       <h3 style="color:#e8c34d;">CONFRONTOS DA PRIMEIRA FASE</h3>
-      ${jogos.map(j => `
-        <div style="padding:12px;margin:10px 0;border:1px solid #c99b32;border-radius:8px;">
-          <strong>JOGO ${j.numero_jogo || '-'}</strong>
-          <p style="text-align:center;font-size:17px;font-weight:bold;">
-            ${String(nomes[j.participante_a] || 'Participante A').replace(/[&<>"']/g, '')}
-            <span style="color:#e8c34d;"> ${j.gols_a ?? '-'} X ${j.gols_b ?? '-'} </span>
-            ${String(nomes[j.participante_b] || 'Participante B').replace(/[&<>"']/g, '')}
-          </p>
-          <p class="small">Situação: ${String(j.status || 'Aguardando').replace(/[&<>"']/g, '')}</p>
-          ${j.vencedor_id ? `
-            <p style="color:#65d68a;font-weight:bold;">
-              CLASSIFICADO: ${String(nomes[j.vencedor_id] || 'Não identificado').replace(/[&<>"']/g, '')}
-            </p>
-          ` : ''}
-        </div>
-      `).join('')}
+      ${jogos.map(j => {
+        const a = nomes[j.participante_a] || {};
+        const b = nomes[j.participante_b] || {};
+
+        return `
+          <div style="padding:12px;margin:10px 0;border:1px solid #c99b32;border-radius:8px;">
+            <strong>JOGO ${j.numero_jogo || '-'}</strong>
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <div style="flex:1;text-align:center;">
+                <strong>${escapar(a.nome || 'Participante A')}</strong>
+                ${representante(a)}
+              </div>
+              <strong style="color:#e8c34d;">X</strong>
+              <div style="flex:1;text-align:center;">
+                <strong>${escapar(b.nome || 'Participante B')}</strong>
+                ${representante(b)}
+              </div>
+            </div>
+            <p class="small">Situação: ${escapar(j.status || 'Aguardando')}</p>
+            ${j.vencedor_id ? `
+              <p style="color:#65d68a;font-weight:bold;">
+                CLASSIFICADO: ${escapar(nomes[j.vencedor_id]?.nome || 'Não identificado')}
+              </p>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
     `;
 
   } catch (erro) {
     area.innerHTML = '<p>Erro ao carregar jogos: ' +
       String(erro.message || erro) + '</p>';
+  }
+};
+
+window.penConfirmarRepresentantes = async function(id) {
+  const goleiro = document.getElementById('penGoleiro_' + id)?.value.trim() || null;
+  const batedor = document.getElementById('penBatedor_' + id)?.value.trim() || null;
+
+  if (!confirm('Confirmar os representantes desta dupla?')) return;
+
+  try {
+    const { error } = await supabaseClient
+      .from('pen_participantes')
+      .update({
+        goleiro,
+        batedor,
+        representantes_confirmados: true
+      })
+      .eq('id', id)
+      .eq('competicao_id', window.penCompeticaoAtualId);
+
+    if (error) throw error;
+
+    alert('Representantes confirmados!');
+    const painel = document.querySelector('[id^="penPainelVida_"]:not([style*="display: none"])');
+    if (painel) {
+      const vidaId = painel.id.replace('penPainelVida_', '');
+      await window.penCarregarJogosDaVida(vidaId);
+    }
+
+  } catch (erro) {
+    alert('Erro ao confirmar: ' + erro.message);
   }
 };
 // SORTEIO DE JOGO: mostra um confronto e espera a decisão do operador.
