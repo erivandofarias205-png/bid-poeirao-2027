@@ -20105,7 +20105,10 @@ const extrasVisiveis = podeExtra
               <strong style="color:#e8c34d;">X</strong>
 
               <div style="text-align:center;min-width:0;">
-              <div id="penGols_${j.id}_${j.participante_b}" style="font-size:12px;font-weight:bold;">
+             <strong id="penNome_${j.id}_${j.participante_b}" style="color:${j.vencedor_id === j.participante_b ? '#00c853' : j.perdedor_id === j.participante_b ? '#ff3333' : '#fff'}">
+  ${escapar(b.nome || 'Dupla B')}
+</strong>
+<div id="penGols_${j.id}_${j.participante_b}" style="font-size:12px;font-weight:bold;">
   ${j.gols_b ?? 0} GOLS
 </div>
                 ${representante(b)}
