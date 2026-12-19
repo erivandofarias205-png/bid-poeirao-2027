@@ -29914,5 +29914,68 @@ min-width: 6mm !important;
 })();
 </script>
 
+<script>
+(function ativarOlhoSenhasBID() {
+  function adicionarOlho(input) {
+    if (input.dataset.olhoBID === 'sim') return;
+
+    input.dataset.olhoBID = 'sim';
+
+    const caixa = document.createElement('span');
+    caixa.style.cssText =
+      'display:block;position:relative;width:100%;';
+
+    input.parentNode.insertBefore(caixa, input);
+    caixa.appendChild(input);
+
+    input.style.paddingRight = '52px';
+
+    const olho = document.createElement('button');
+    olho.type = 'button';
+    olho.textContent = '👁️';
+    olho.title = 'Mostrar senha';
+    olho.setAttribute('aria-label', 'Mostrar senha');
+
+    olho.style.cssText = `
+      position:absolute;
+      right:10px;
+      top:50%;
+      transform:translateY(-50%);
+      border:0;
+      background:transparent;
+      color:#d4af37;
+      font-size:21px;
+      cursor:pointer;
+      padding:6px;
+      z-index:5;
+    `;
+
+    olho.addEventListener('click', function() {
+      const mostrar = input.type === 'password';
+      input.type = mostrar ? 'text' : 'password';
+      olho.textContent = mostrar ? '🙈' : '👁️';
+      olho.title = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+      olho.setAttribute(
+        'aria-label',
+        mostrar ? 'Ocultar senha' : 'Mostrar senha'
+      );
+    });
+
+    caixa.appendChild(olho);
+  }
+
+  function verificarSenhas() {
+    document.querySelectorAll('input[type="password"]').forEach(adicionarOlho);
+  }
+
+  verificarSenhas();
+
+  new MutationObserver(verificarSenhas).observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+})();
+</script>
+
 </body>
 </html>
