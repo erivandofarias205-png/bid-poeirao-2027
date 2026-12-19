@@ -20035,10 +20035,11 @@ const extrasOutra = outraLista.filter(c =>
   Number(c.rodada_cobranca) === 2
 ).length;
 
-const extrasVisiveis = podeExtra
-  ? Math.max(extrasRegistradas, extrasOutra) +
-    (extrasRegistradas === extrasOutra ? 1 : 0)
-  : 0;
+const extrasVisiveis =
+  extrasRegistradas > 0 || extrasOutra > 0
+    ? Math.max(extrasRegistradas, extrasOutra) +
+      (podeExtra && extrasRegistradas === extrasOutra ? 1 : 0)
+    : (podeExtra ? 1 : 0);
 
   const extras = Array.from({length:extrasVisiveis}, (_,n) => {
     const registro = lista.find(c =>
