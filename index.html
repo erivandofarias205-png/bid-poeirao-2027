@@ -21312,7 +21312,13 @@ let consulta = window.supabaseClient
     }
   }
 }
-
+// Carregar competições públicas ao abrir o site.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', carregarPenCompeticoes);
+} else {
+  carregarPenCompeticoes();
+}
+      
 // ABRIR A PÁGINA DE UMA COMPETIÇÃO
 window.abrirPenCompeticao = async function(competicaoId) {
   window.penCompeticaoAtualId = competicaoId;
