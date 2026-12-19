@@ -20862,31 +20862,23 @@ if (dados.disponiveis.length === 1) {
 
     const trave = dados.traves.find(t => t.id === traveId);
 
-    area.innerHTML = `
-      <div style="padding:15px;border:2px solid #c99b32;border-radius:10px;">
-        <h3 style="color:#e8c34d;">CONFRONTO SORTEADO</h3>
-        <p><strong>TRAVE ${trave.numero}</strong></p>
-
-        <div style="padding:15px;background:#10213b;border-radius:8px;text-align:center;">
-          <h3>${String(a.nome).replace(/[&<>"']/g, '')}</h3>
-          <h2 style="color:#e8c34d;">X</h2>
-          <h3>${String(b.nome).replace(/[&<>"']/g, '')}</h3>
-        </div>
-
-        <p>O operador decide se este confronto pode acontecer.</p>
-
-        <button type="button" class="gold"
-          onclick="penConfirmarJogoIndividual('${vidaId}')">
-          PODE ACONTECER — CONFIRMAR JOGO
-        </button>
-
-        <button type="button"
-          style="margin-top:8px;background:#a32626;color:white;"
-          onclick="penRejeitarJogoIndividual('${vidaId}')">
-          REJEITAR — SORTEAR OUTRO
-        </button>
-      </div>
-    `;
+   area.innerHTML =
+  '<div style="padding:15px;border:2px solid #c99b32;border-radius:10px;">' +
+    '<h3 style="color:#e8c34d;">CONFRONTO SORTEADO</h3>' +
+    '<p><strong>TRAVE ' + trave.numero + '</strong></p>' +
+    '<div style="padding:15px;background:#10213b;border-radius:8px;text-align:center;">' +
+      '<h3>' + String(a.nome) + '</h3>' +
+      '<h2 style="color:#e8c34d;">X</h2>' +
+      '<h3>' + String(b.nome) + '</h3>' +
+    '</div>' +
+    '<p>O operador decide se este confronto pode acontecer.</p>' +
+    '<button type="button" class="gold" onclick="penConfirmarJogoIndividual(\'' + vidaId + '\')">' +
+      'PODE ACONTECER — CONFIRMAR JOGO' +
+    '</button>' +
+    '<button type="button" style="margin-top:8px;background:#a32626;color:white;" onclick="penRejeitarJogoIndividual(\'' + vidaId + '\')">' +
+      'REJEITAR — SORTEAR OUTRO' +
+    '</button>' +
+  '</div>';
 
   } catch (erro) {
     area.innerHTML = `
