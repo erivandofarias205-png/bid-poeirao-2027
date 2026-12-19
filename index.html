@@ -22067,17 +22067,42 @@ window.penExcluirTrave = async function(id){
 };
       // ===== NAVEGAÇÃO ENTRE VIDAS =====
 
+// ===== NAVEGAÇÃO ENTRE VIDAS =====
+
+window.penElementosOcultosVida = [];
+
 window.penAbrirVida = function(id) {
-  document.querySelectorAll('[id^="penPainelVida_"]').forEach(p => {
-    p.style.display = 'none';
+  const painel = document.getElementById('penPainelVida_' + id);
+  if (!painel) return;
+
+  // Restaura uma vida anterior, caso esteja aberta
+  window.penElementosOcultosVida.forEach(item => {
+    item.elemento.style.display = item.display;
   });
 
-  const painel = document.getElementById('penPainelVida_' + id);
+  window.penElementosOcultosVida = [];
 
-  if (painel) {
-    painel.style.display = 'block';
-    painel.scrollIntoView({behavior:'smooth',block:'start'});
-  }
+  // Esconde tudo que está no mesmo painel, menos a vida escolhida
+  const container = painel.parentElement;
+
+  Array.from(container.children).forEach(elemento => {
+    if (elemento !== painel) {
+      window.penElementosOcultosVida.push({
+        elemento,
+        display: elemento.style.display
+      });
+
+      elemento.style.display = 'none';
+    }
+  });
+
+  // Mostra somente a vida selecionada
+  painel.style.display = 'block';
+
+  painel.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
 };
 
 window.penFecharVida = function(id) {
@@ -22085,12 +22110,20 @@ window.penFecharVida = function(id) {
 
   if (painel) painel.style.display = 'none';
 
-  const titulo = document.querySelector('#penPainelVida_' + id)
-    ?.parentElement?.querySelector('h3');
+  // Restaura todas as partes do painel do operador
+  window.penElementosOcultosVida.forEach(item => {
+    item.elemento.style.display = item.display;
+  });
 
-  titulo?.scrollIntoView({behavior:'smooth',block:'start'});
+  window.penElementosOcultosVida = [];
+
+  document.querySelector('#penPainelVida_' + id)
+    ?.parentElement?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
 };
-</script>
+    </script>
     
 
 <script id="bid-login-administrador-corrigido">
