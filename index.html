@@ -19241,26 +19241,38 @@ window.penMostrarPainelOperador = async function() {
           <h2 style="color:#c99b32;">PAINEL DO OPERADOR</h2>
           <h3>${String(competencia.nome).replace(/[&<>"']/g, '')}</h3>
 
+
           <h3>1. CONFIGURAÇÃO DA COMPETIÇÃO</h3>
 
-          <label>QUANTIDADE DE VIDAS</label>
-          <input id="penOperadorQtdVidas" type="number"
-            min="1" max="20"
-            value="${competencia.quantidade_vidas || ''}"
-            placeholder="Ex.: 2">
+          ${(vidas || []).length > 0 || (traves || []).length > 0 ? `
+            <div style="padding:15px;border:1px solid #c99b32;border-radius:10px;background:#10213b;">
+              <p style="color:#65d68a;font-weight:900;">
+                ✓ CONFIGURAÇÃO JÁ REALIZADA
+              </p>
+              <p>QUANTIDADE DE VIDAS: <strong>${vidas.length}</strong></p>
+              <p>QUANTIDADE DE TRAVES: <strong>${traves.length}</strong></p>
+              <p class="small">A configuração inicial desta competição já foi salva.</p>
+            </div>
+          ` : `
+            <label>QUANTIDADE DE VIDAS</label>
+            <input id="penOperadorQtdVidas" type="number"
+              min="1" max="20"
+              value="${competencia.quantidade_vidas || ''}"
+              placeholder="Ex.: 2">
 
-          <label>QUANTIDADE DE TRAVES</label>
-          <input id="penOperadorQtdTraves" type="number"
-            min="1" max="30"
-            value="${competencia.quantidade_traves || ''}"
-            placeholder="Ex.: 3">
+            <label>QUANTIDADE DE TRAVES</label>
+            <input id="penOperadorQtdTraves" type="number"
+              min="1" max="30"
+              value="${competencia.quantidade_traves || ''}"
+              placeholder="Ex.: 3">
 
-          <button class="gold" type="button"
-            onclick="penSalvarConfiguracaoInicial()">
-            SALVAR CONFIGURAÇÃO
-          </button>
+            <button class="gold" type="button"
+              onclick="penSalvarConfiguracaoInicial()">
+              SALVAR CONFIGURAÇÃO
+            </button>
 
-          <p id="penOperadorConfigMensagem"></p>
+            <p id="penOperadorConfigMensagem"></p>
+          `}
 
           <hr style="margin:22px 0;">
 
