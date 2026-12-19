@@ -20007,14 +20007,40 @@ window.penCarregarJogosDaVida = async function(vidaId) {
     return criarBolinha(registro, 1, n+1);
   }).join('');
 
-  const extrasRegistradas = lista.filter(c =>
-    Number(c.rodada_cobranca) === 2
-  ).length;
+ const cincoA = lista.filter(c =>
+  Number(c.rodada_cobranca) === 1
+).length;
 
-  const extrasVisiveis = extrasRegistradas +
-    (extrasRegistradas <= outraLista.filter(c =>
-      Number(c.rodada_cobranca) === 2
-    ).length && !j.vencedor_id ? 1 : 0);
+const cincoB = outraLista.filter(c =>
+  Number(c.rodada_cobranca) === 1
+).length;
+
+const golsA = lista.filter(c =>
+  Number(c.rodada_cobranca) === 1 && c.resultado === 'gol'
+).length;
+
+const golsB = outraLista.filter(c =>
+  Number(c.rodada_cobranca) === 1 && c.resultado === 'gol'
+).length;
+
+const podeExtra =
+  cincoA === 5 &&
+  cincoB === 5 &&
+  golsA === golsB &&
+  !j.vencedor_id;
+
+const extrasRegistradas = lista.filter(c =>
+  Number(c.rodada_cobranca) === 2
+).length;
+
+const extrasOutra = outraLista.filter(c =>
+  Number(c.rodada_cobranca) === 2
+).length;
+
+const extrasVisiveis = podeExtra
+  ? Math.max(extrasRegistradas, extrasOutra) +
+    (extrasRegistradas === extrasOutra ? 1 : 0)
+  : 0;
 
   const extras = Array.from({length:extrasVisiveis}, (_,n) => {
     const registro = lista.find(c =>
