@@ -20015,15 +20015,14 @@ window.penConfirmarJogoIndividual = async function(vidaId) {
 
     delete window.penJogoPendente[vidaId];
 
-    area.innerHTML = `
-      <p style="color:#65d68a;font-weight:bold;">
-        CONFRONTO CONFIRMADO E REGISTRADO!
-      </p>
-      <button type="button" class="gold"
-        onclick="penSortearJogoIndividual('${vidaId}')">
-        SORTEAR O PRÓXIMO JOGO
-      </button>
-    `;
+area.innerHTML = `
+  <p style="color:#65d68a;font-weight:bold;">
+    JOGO ${pendente.numeroJogo} CONFIRMADO E PUBLICADO!
+  </p>
+  <p>Preparando o próximo confronto...</p>
+`;
+
+await window.penSortearJogoIndividual(vidaId);
 
   } catch (erro) {
     area.innerHTML = `
