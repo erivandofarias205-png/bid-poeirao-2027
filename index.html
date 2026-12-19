@@ -21092,42 +21092,43 @@ window.penSortearGeralVida = async function(vidaId) {
     const nomes = {};
     dados.participantes.forEach(p => nomes[p.id] = p.nome);
 
-    area.innerHTML = `
-      <div style="padding:15px;border:1px solid #c99b32;border-radius:10px;">
-        <h3 style="color:#65d68a;">SORTEIO GERAL REGISTRADO!</h3>
+    const listaHtml = confrontosNovos.map(j => {
+  const trave = dados.traves.find(t => t.id === j.trave_id);
 
-        <p>VIDA ${vida.numero}</p>
-        <p>Novos confrontos: <strong>${confrontosNovos.length}</strong></p>
-        <p>Confrontos anteriores preservados: <strong>${dados.confrontos.length}</strong></p>
+  const nomeA = String(nomes[j.participante_a] || '')
+    .replace(/[&<>"']/g, '');
 
-        <p>Trave própria: <strong>${jogosTravePropria}</strong> jogos</p>
-        ${quantidadeTraves === 3
-          ? `<p>Trave 3 compartilhada: <strong>${jogosTrave3}</strong> jogos desta vida</p>`
-          : ''}
+  const nomeB = String(nomes[j.participante_b] || '')
+    .replace(/[&<>"']/g, '');
 
-        ${confrontosNovos.map(j => {
-          const trave = dados.traves.find(t => t.id === j.trave_id);
-          return `
-            <div style="padding:10px;margin:8px 0;background:#10213b;border-radius:8px;">
-              <strong>JOGO ${j.numero_jogo} — TRAVE ${trave.numero}</strong>
-              <p>
-                ${String(nomes[j.participante_a] || '').replace(/[&<>"']/g, '')}
-                <strong style="color:#e8c34d;"> X </strong>
-                ${String(nomes[j.participante_b] || '').replace(/[&<>"']/g, '')}
-              </p>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
+  return '<div style="padding:10px;margin:8px 0;background:#10213b;border-radius:8px;">' +
+    '<strong>JOGO ' + j.numero_jogo + ' — TRAVE ' + trave.numero + '</strong>' +
+    '<p>' + nomeA +
+    '<strong style="color:#e8c34d;"> X </strong>' +
+    nomeB + '</p></div>';
+}).join('');
 
+area.innerHTML =
+  '<div style="padding:15px;border:1px solid #c99b32;border-radius:10px;">' +
+  '<h3 style="color:#65d68a;">SORTEIO GERAL REGISTRADO!</h3>' +
+  '<p>VIDA ' + vida.numero + '</p>' +
+  '<p>Novos confrontos: <strong>' + confrontosNovos.length + '</strong></p>' +
+  '<p>Confrontos anteriores preservados: <strong>' + dados.confrontos.length + '</strong></p>' +
+  '<p>Trave própria: <strong>' + jogosTravePropria + '</strong> jogos</p>' +
+  (quantidadeTraves === 3
+    ? '<p>Trave 3 compartilhada: <strong>' + jogosTrave3 + '</strong> jogos desta vida</p>'
+    : '') +
+  listaHtml +
+  '</div>';
+  
   } catch (erro) {
     console.error('Erro no sorteio geral:', erro);
 
-    area.innerHTML = `
-      <p style="color:#ff7777;">
-        SORTEIO NÃO REALIZADO: ${String(erro.message || erro)}
-      </p>
+   area.innerHTML =
+  '<p style="color:#ff7777;">' +
+  'SORTEIO NÃO REALIZADO: ' +
+  String(erro.message || erro) +
+  '</p>';
     `;
   }
 };
