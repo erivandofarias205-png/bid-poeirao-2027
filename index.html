@@ -20253,7 +20253,17 @@ window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada
       alert('FIM DE JOGO! A DUPLA VENCEDORA FOI CLASSIFICADA.');
     }
 
-    await window.penAtualizarVidaAberta();
+   
+    const { data: faseAtual, error: erroFaseAtual } = await supabaseClient
+      .from('pen_fases')
+      .select('vida_id')
+      .eq('id', jogo.fase_id)
+      .single();
+
+    if (erroFaseAtual) throw erroFaseAtual;
+
+    await window.penCarregarJogosDaVida(faseAtual.vida_id);
+
 
   } catch (erro) {
     alert('Não foi possível registrar a cobrança: ' + erro.message);
