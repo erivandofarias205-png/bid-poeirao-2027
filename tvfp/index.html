@@ -4190,6 +4190,88 @@ min-height: 0 !important;
   border-radius: 0 0 13px 13px !important;
 }
 </style>
+  
+<style>
+/* PADRÃO VISUAL AZUL TVFP SPORTS */
+
+/* PAINEL ADMINISTRATIVO */
+#painelAdminTVFP > .tvfp-admin-painel {
+  background: linear-gradient(145deg,#092b59,#04152f) !important;
+  border: 1px solid #176ac0 !important;
+}
+
+#painelAdminTVFP > .tvfp-admin-painel > summary,
+#painelAdminTVFP #tvfpModuloEscalacoes > summary,
+#painelAdminTVFP #tvfpModuloGolArte > summary,
+#painelAdminTVFP #tvfpModuloSubstituicoes > summary {
+  background: linear-gradient(135deg,#0755a5,#031b3d) !important;
+  color: #ffffff !important;
+  border-color: #247bd0 !important;
+}
+
+#painelAdminTVFP .tvfp-admin-conteudo {
+  background: linear-gradient(145deg,#08244a,#04152d) !important;
+  border-color: #176ac0 !important;
+}
+
+/* PATROCINADORES E COLABORADORES */
+#painelPatrocinadoresTVFP::before,
+#painelProximasTransmissoesTVFP::before,
+#faixaPatrocinadoresTVFP .tvfp-faixa-titulo,
+#painelPatrocinadoresTVFP .tvfp-titulo-faixa {
+  background: linear-gradient(135deg,#0755a5,#031b3d) !important;
+  color: #fff !important;
+  border: 1px solid #247bd0 !important;
+}
+
+#faixaPatrocinadoresTVFP {
+  background: linear-gradient(145deg,#092b59,#04152f) !important;
+  border: 1px solid #176ac0 !important;
+}
+
+/* CARTÕES DE REPORTAGEM */
+.tvfp-reportagem-card,
+.tvfp-reportagem-admin-item {
+  background: linear-gradient(145deg,#092b59,#04152f) !important;
+  border: 1px solid #247bd0 !important;
+}
+
+.tvfp-reportagem-card h3,
+.tvfp-comentarios h4,
+.tvfp-reportagem-admin-item .info strong {
+  color: #ffffff !important;
+}
+
+.tvfp-reportagem-card .subtitulo {
+  color: #b9d9ff !important;
+}
+
+/* BOTÃO LER MATÉRIA E COMENTÁRIOS */
+#tvfpReportagensLista .tvfp-btn-ler,
+.tvfp-comentario-form button,
+.tvfp-comentario-item button,
+.tvfp-reportagem-admin-item button {
+  background: linear-gradient(135deg,#087bce,#034080) !important;
+  color: #ffffff !important;
+  border: 1px solid #4a9de8 !important;
+}
+
+/* CAMPOS DE TEXTO */
+.tvfp-comentario-form input,
+.tvfp-comentario-form textarea,
+#painelReportagensAdminTVFP .tvfp-reportagem-campo {
+  background: #061a35 !important;
+  color: #ffffff !important;
+  border: 1px solid #247bd0 !important;
+}
+
+/* DETALHES E BORDAS */
+#painelAdminTVFP,
+#painelReportagensAdminTVFP {
+  color: #ffffff;
+}
+</style>
+
 </head>
 
 <body>
@@ -4232,6 +4314,7 @@ min-height: 0 !important;
     <div class="tvfp-acoes-menu">
       <a href="#admin-tvfp" class="tvfp-btn-admin">♙ ADMINISTRADOR</a>
       <a href="/downloads/tvfp-sports.apk"
+         id="btnInstalarTVFP"
          class="tvfp-btn-app"
          download="TVFP-SPORTS.apk">
         ↓ BAIXAR APP
@@ -13483,11 +13566,13 @@ ler.style.cssText='margin:5px 0;padding:8px 12px;background:#087b38;color:#fff;b
 
 ler.addEventListener('click',()=>{
  const pagina=document.createElement('div');
- pagina.style.cssText='position:fixed;inset:0;z-index:999999;background:#17212b;color:#fff;overflow-y:auto;padding:16px;box-sizing:border-box';
+ pagina.style.cssText='position:fixed;inset:0;z-index:999999;background:linear-gradient(145deg,#092b59,#04152f);color:#fff;overflow-y:auto;padding:16px;box-sizing:border-box';
 
  const voltar=document.createElement('button');
  voltar.textContent='← VOLTAR';
- voltar.style.cssText='display:block;padding:11px 18px;margin:0 0 18px;background:#087b38;color:white;border:1px solid #20d66a;border-radius:8px;font-weight:bold;font-size:15px';
+ voltar.style.cssText='display:block;padding:11px 18px;margin:0 0 18px;
+background:#087bce;color:white;border:1px solid #4a9de8
+  ;border-radius:8px;font-weight:bold;font-size:15px';
 
  const titulo=document.createElement('h2');
  titulo.textContent=item.titulo;
