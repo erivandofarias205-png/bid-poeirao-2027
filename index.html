@@ -22658,6 +22658,10 @@ if(resultsPanel) resultsPanel.style.display = 'none';
     if (!session) showSignedOut();
   });
   // A consulta pública depende da política SELECT já configurada no banco.
+   // Carregar competições públicas de pênaltis.
+  await carregarPenCompeticoes();
+
+  // Demais consultas públicas.
   await loadSupabaseCompetitions();
 await loadSupabaseTeams();
 await loadSupabaseMatches();
