@@ -19197,8 +19197,12 @@ const { data, error } = await window.supabaseClient.auth.signInWithPassword({
       throw new Error('Acesso não autorizado ou prazo expirado.');
     }
 
-    window.penOperadorAutorizado = true;
-    await penMostrarPainelOperador();
+   window.penOperadorAutorizado = true;
+
+// Fecha a janela de acesso após autenticação bem-sucedida
+penFecharLoginOperador();
+
+await penMostrarPainelOperador();
     
   } catch (erro) {
     mensagem.textContent = erro.message || 'Erro ao entrar.';
