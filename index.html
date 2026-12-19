@@ -19968,11 +19968,7 @@ window.penCarregarJogosDaVida = async function(vidaId) {
     `;
  
 
-    if (!jogos || !jogos.length) {
-      area.innerHTML = '<p>Nenhum confronto confirmado nesta vida.</p>';
-      return;
-    }
-const participantesEmJogos = new Set();
+    const participantesEmJogos = new Set();
 
 (jogos || []).forEach(j => {
   if (j.participante_a) participantesEmJogos.add(j.participante_a);
