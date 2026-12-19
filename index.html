@@ -19775,11 +19775,6 @@ window.penCarregarDadosSorteio = async function(vidaId) {
   throw new Error('Nenhuma fase criada.');
 }
   
-if (!fase) {
-  area.innerHTML = '<p>Nenhuma fase criada.</p>';
-  return;
-}
-
 const { data: jogos, error: erroJogos } = await supabaseClient
   .from('pen_confrontos')
   .select('*')
@@ -19971,13 +19966,18 @@ window.penCarregarJogosDaVida = async function(vidaId) {
     `;
  
 
-   const duplasClassificadas = (avancos || [])
+  const { data: avancos, error: erroAvancos } = await supabaseClient
+  .from('pen_avancos')
+  .select('participante_id,ordem_passagem,numero_jogo')
+  .eq('competicao_id', competenciaId)
+  .eq('vida_id', vidaId)
+  .eq('fase_id', fase.id)
+  .order('ordem_passagem');
+
+if (erroAvancos) throw erroAvancos;
+
+const duplasClassificadas = (avancos || [])
   .map(a => nomes[a.participante_id])
-  .filter(Boolean);
-     
-     const duplasClassificadas = (jogos || [])
-  .filter(j => j.vencedor_id)
-  .map(j => nomes[j.vencedor_id])
   .filter(Boolean);
      
     area.innerHTML = `
@@ -20597,13 +20597,16 @@ if (erroFaseWO) throw erroFaseWO;
         .eq('confronto_id', id);
 
       if (erroCobrancas) throw erroCobrancas;
-const { data: avancos, error: erroAvancos } = await supabaseClient
+const { error: erroAvancos } = await supabaseClient
   .from('pen_avancos')
-  .select('participante_id,ordem_passagem,numero_jogo')
-  .eq('competicao_id', competenciaId)
-  .eq('vida_id', vidaId)
-  .eq('fase_id', fase.id)
-  .order('ordem_passagem');
+  .delete()
+  .eq('competicao_id', jogo.competicao_id)
+  .eq('vida_id', faseWO.vida_id)
+  .eq('fase_id', faseWO.id)
+  .in('participante_id', [
+    jogo.participante_a,
+    jogo.participante_b
+  ]);
 
 if (erroAvancos) throw erroAvancos;
       const { error: erroJogo } = await supabaseClient
