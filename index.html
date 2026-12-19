@@ -19318,89 +19318,138 @@ window.penMostrarPainelOperador = async function() {
   }
 };
 
+
 window.penSalvarConfiguracaoInicial = async function() {
-  const vidas = Number(document.getElementById('penOperadorQtdVidas').value);
-  const traves = Number(document.getElementById('penOperadorQtdTraves').value);
+  const campoVidas = document.getElementById('penOperadorQtdVidas');
+  const campoTraves = document.getElementById('penOperadorQtdTraves');
   const mensagem = document.getElementById('penOperadorConfigMensagem');
   const competenciaId = window.penCompeticaoAtualId;
 
-  if (!Number.isInteger(vidas) || vidas < 1 ||
-      !Number.isInteger(traves) || traves < 1) {
+  if (!campoVidas || !campoTraves || !mensagem) return;
+
+  const vidasQtd = Number(campoVidas.value);
+  const travesQtd = Number(campoTraves.value);
+
+  if (!Number.isInteger(vidasQtd) || vidasQtd < 1 || vidasQtd > 20 ||
+      !Number.isInteger(travesQtd) || travesQtd < 1 || travesQtd > 30) {
     mensagem.textContent = 'Informe quantidades válidas.';
     return;
   }
 
-  mensagem.textContent = 'Salvando configuração...';
+  mensagem.textContent = 'Salvando configuração do operador...';
 
   try {
-    const { data: existentes, error: erroBusca } = await supabaseClient
+    const { data: competencia, error: erroCompeticao } = await supabaseClient
+      .from('pen_competicoes')
+      .select('id,configurada_pelo_operador')
+      .eq('id', competenciaId)
+      .single();
+
+    if (erroCompeticao) throw erroCompeticao;
+
+    if (competencia.configurada_pelo_operador === true) {
+      throw new Error('Esta competição já foi configurada pelo operador.');
+    }
+
+    const { data: vidasExistentes, error: erroBuscaVidas } = await supabaseClient
       .from('pen_vidas')
-      .select('id')
+      .select('id,numero,nome')
       .eq('competicao_id', competenciaId);
 
-    if (erroBusca) throw erroBusca;
+    if (erroBuscaVidas) throw erroBuscaVidas;
 
-    const { data: travesExistentes, error: erroTraves } = await supabaseClient
+    const { data: travesExistentes, error: erroBuscaTraves } = await supabaseClient
       .from('pen_traves')
-      .select('id')
+      .select('id,numero')
       .eq('competicao_id', competenciaId);
 
-    if (erroTraves) throw erroTraves;
+    if (erroBuscaTraves) throw erroBuscaTraves;
 
-    if ((existentes || []).length || (travesExistentes || []).length) {
-      throw new Error('A configuração já foi iniciada. Não altere as quantidades depois de criar vidas ou traves.');
+    const vidasAtuais = vidasExistentes || [];
+    const travesAtuais = travesExistentes || [];
+
+    const vidasNovas = Array.from({ length: vidasQtd }, (_, i) => i + 1)
+      .filter(numero => !vidasAtuais.some(v => Number(v.numero) === numero))
+      .map(numero => ({
+        competicao_id: competenciaId,
+        numero,
+        nome: 'VIDA ' + numero
+      }));
+
+    if (vidasNovas.length) {
+      const { error } = await supabaseClient
+        .from('pen_vidas')
+        .insert(vidasNovas);
+
+      if (error) throw error;
+    }
+
+    const travesNovas = Array.from({ length: travesQtd }, (_, i) => i + 1)
+      .filter(numero => !travesAtuais.some(t => Number(t.numero) === numero))
+      .map(numero => ({
+        competicao_id: competenciaId,
+        numero
+      }));
+
+    if (travesNovas.length) {
+      const { error } = await supabaseClient
+        .from('pen_traves')
+        .insert(travesNovas);
+
+      if (error) throw error;
+    }
+
+    const { data: todasVidas, error: erroTodasVidas } = await supabaseClient
+      .from('pen_vidas')
+      .select('id,numero')
+      .eq('competicao_id', competenciaId)
+      .order('numero');
+
+    if (erroTodasVidas) throw erroTodasVidas;
+
+    const { data: fasesExistentes, error: erroFasesBusca } = await supabaseClient
+      .from('pen_fases')
+      .select('vida_id,numero')
+      .eq('competicao_id', competenciaId);
+
+    if (erroFasesBusca) throw erroFasesBusca;
+
+    const fasesNovas = (todasVidas || [])
+      .filter(v => ! (fasesExistentes || []).some(
+        f => f.vida_id === v.id && Number(f.numero) === 1
+      ))
+      .map(v => ({
+        competicao_id: competenciaId,
+        vida_id: v.id,
+        numero: 1,
+        nome: 'PRIMEIRA FASE'
+      }));
+
+    if (fasesNovas.length) {
+      const { error } = await supabaseClient
+        .from('pen_fases')
+        .insert(fasesNovas);
+
+      if (error) throw error;
     }
 
     const { error: erroAtualizar } = await supabaseClient
       .from('pen_competicoes')
       .update({
-        quantidade_vidas: vidas,
-        quantidade_traves: traves
+        quantidade_vidas: vidasQtd,
+        quantidade_traves: travesQtd,
+        configurada_pelo_operador: true
       })
       .eq('id', competenciaId);
 
     if (erroAtualizar) throw erroAtualizar;
 
-    const registrosVidas = Array.from({length:vidas}, (_,i) => ({
-      competicao_id: competenciaId,
-      numero: i + 1,
-      nome: 'VIDA ' + (i + 1)
-    }));
-
-    const { data: vidasCriadas, error: erroCriarVidas } = await supabaseClient
-      .from('pen_vidas')
-      .insert(registrosVidas)
-      .select('id,numero');
-
-    if (erroCriarVidas) throw erroCriarVidas;
-
-    const registrosTraves = Array.from({length:traves}, (_,i) => ({
-      competicao_id: competenciaId,
-      numero: i + 1
-    }));
-
-    const { error: erroCriarTraves } = await supabaseClient
-      .from('pen_traves')
-      .insert(registrosTraves);
-
-    if (erroCriarTraves) throw erroCriarTraves;
-
-    const fases = vidasCriadas.map(v => ({
-      competicao_id: competenciaId,
-      vida_id: v.id,
-      numero: 1,
-      nome: 'PRIMEIRA FASE'
-    }));
-
-    const { error: erroFases } = await supabaseClient
-      .from('pen_fases')
-      .insert(fases);
-
-    if (erroFases) throw erroFases;
+    mensagem.textContent = 'Configuração salva! As traves já estão liberadas.';
+    await penMostrarPainelOperador();
 
   } catch (erro) {
     mensagem.textContent = 'Erro ao salvar configuração: ' + (erro.message || erro);
-    console.error('Erro ao salvar configuração inicial:', erro);
+    console.error('Erro na configuração do operador:', erro);
   }
 };
 
@@ -19413,7 +19462,7 @@ window.penMostrarPainelOperador = async function() {
   try {
     const { data: competencia, error } = await supabaseClient
       .from('pen_competicoes')
-      .select('id,nome,quantidade_vidas,quantidade_traves')
+    .select('id,nome,quantidade_vidas,quantidade_traves,configurada_pelo_operador')
       .eq('id', competenciaId)
       .single();
 
@@ -19448,7 +19497,18 @@ window.penMostrarPainelOperador = async function() {
 
     const sorteioPublicado = (fases || []).some(f => f.publicado_em);
     
-    const { data: traves, error: erroTraves } = await supabaseClient
+   let traves = [];
+
+if (competicao.configurada_pelo_operador === true) {
+  const { data, error: erroTraves } = await supabaseClient
+    .from('pen_traves')
+    .select('id,numero')
+    .eq('competicao_id', competicaoId)
+    .order('numero', { ascending: true });
+
+  if (erroTraves) throw erroTraves;
+  traves = data || [];
+}
       .from('pen_traves')
       .select('id,numero')
       .eq('competicao_id', competenciaId)
@@ -19495,26 +19555,30 @@ window.penMostrarPainelOperador = async function() {
           <h2 style="color:#c99b32;">PAINEL DO OPERADOR</h2>
           <h3>${String(competencia.nome).replace(/[&<>"']/g, '')}</h3>
 
-          <h3>1. CONFIGURAÇÃO DA COMPETIÇÃO</h3>
+         
+<h3>1. CONFIGURAÇÃO DA COMPETIÇÃO</h3>
 
-          <label>QUANTIDADE DE VIDAS</label>
-          <input id="penOperadorQtdVidas" type="number"
-            min="1" max="20"
-            value="${competencia.quantidade_vidas || ''}"
-            placeholder="Ex.: 2">
+${competencia.configurada_pelo_operador === true ? `
+  <div style="padding:15px;border:1px solid #c99b32;border-radius:10px;background:#10213b;">
+    <p style="color:#65d68a;font-weight:900;">✓ CONFIGURAÇÃO REALIZADA PELO OPERADOR</p>
+    <p>QUANTIDADE DE VIDAS: <strong>${vidas.length}</strong></p>
+    <p>QUANTIDADE DE TRAVES: <strong>${traves.length}</strong></p>
+  </div>
+` : `
+  <label>QUANTIDADE DE VIDAS</label>
+  <input id="penOperadorQtdVidas" type="number" min="1" max="20"
+    value="${competencia.quantidade_vidas || ''}" placeholder="Ex.: 2">
 
-          <label>QUANTIDADE DE TRAVES</label>
-          <input id="penOperadorQtdTraves" type="number"
-            min="1" max="30"
-            value="${competencia.quantidade_traves || ''}"
-            placeholder="Ex.: 3">
+  <label>QUANTIDADE DE TRAVES</label>
+  <input id="penOperadorQtdTraves" type="number" min="1" max="30"
+    value="${competencia.quantidade_traves || ''}" placeholder="Ex.: 2">
 
-          <button class="gold" type="button"
-            onclick="penSalvarConfiguracaoInicial()">
-            SALVAR CONFIGURAÇÃO
-          </button>
+  <button class="gold" type="button" onclick="penSalvarConfiguracaoInicial()">
+    CRIAR CONFIGURAÇÃO E CADASTRAR TRAVES
+  </button>
 
-          <p id="penOperadorConfigMensagem"></p>
+  <p id="penOperadorConfigMensagem"></p>
+`}
 
           <hr style="margin:22px 0;">
 
@@ -19925,7 +19989,7 @@ window.abrirPenCompeticao = async function(competicaoId) {
   try {
     const { data: competicao, error } = await supabaseClient
       .from('pen_competicoes')
-      .select('id,nome,descricao,regulamento,foto_url,quantidade_traves')
+     .select('id,nome,descricao,regulamento,foto_url,quantidade_traves,configurada_pelo_operador')
       .eq('id', competicaoId)
       .single();
 
