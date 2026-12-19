@@ -20429,9 +20429,7 @@ window.penWOConfronto = async function(id) {
       ? jogo.participante_a
       : jogo.participante_b;
 
-    if (!confirm('Confirmar W.O. e classificar a dupla vencedora?')) return;
-
-    await window.penFinalizarConfronto(id, vencedor);
+   await window.penFinalizarConfronto(id, vencedor);
 
   } catch (erro) {
     alert('Erro no W.O.: ' + erro.message);
