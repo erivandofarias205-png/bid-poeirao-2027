@@ -20151,7 +20151,18 @@ const extrasVisiveis =
             `}
           </div>
         `;
-      }).join('')}
+           }).join('')}
+
+      ${duplasAguardando.length ? `
+        <div style="margin-top:20px;padding:15px;border:1px solid #c99b32;border-radius:10px;">
+          <h3 style="color:#e8c34d;">DUPLAS AGUARDANDO ADVERSÁRIO</h3>
+          ${duplasAguardando.map(p => `
+            <p style="color:white;font-weight:bold;margin:8px 0;">
+              ${escapar(p.nome)}
+            </p>
+          `).join('')}
+        </div>
+      ` : ''}
     `;
        requestAnimationFrame(() => {
   requestAnimationFrame(() => {
