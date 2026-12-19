@@ -21770,106 +21770,96 @@ if (document.readyState === 'loading') {
 }
       
 // ABRIR A PÁGINA DE UMA COMPETIÇÃO
+
 window.abrirPenCompeticao = async function(competicaoId) {
   window.penCompeticaoAtualId = competicaoId;
+
   const areaLista = document.getElementById('penCompeticoesPublicas');
   const areaDetalhes = document.getElementById('penDetalhesCompeticao');
+  const cliente = window.supabaseClient;
+
+  if (!areaLista || !areaDetalhes) {
+    console.error('Áreas da competição não encontradas.');
+    return;
+  }
 
   areaLista.style.display = 'none';
   areaDetalhes.innerHTML = '<p>Carregando competição...</p>';
 
   try {
-   const { data: competicao, error } = await window.supabaseClient
+    if (!cliente) throw new Error('Supabase não inicializado.');
+
+    const resultado = await cliente
       .from('pen_competicoes')
-     .select('id,nome,descricao,regulamento,foto_url,quantidade_traves,configurada_pelo_operador')
+      .select('id,nome,descricao,regulamento,foto_url,quantidade_traves,configurada_pelo_operador')
       .eq('id', competicaoId)
       .single();
 
-    if (error) throw error;
+    if (resultado.error) throw resultado.error;
 
-   let traves = [];
+    const competicao = resultado.data;
+    let traves = [];
 
-if (competicao.configurada_pelo_operador === true) {
-  const { data, error: erroTraves } = await supabaseClient
-    .from('pen_traves')
-    .select('id,numero')
-    .eq('competicao_id', competicaoId)
-    .order('numero', { ascending: true });
+    if (competicao.configurada_pelo_operador === true) {
+      const respostaTraves = await cliente
+        .from('pen_traves')
+        .select('id,numero')
+        .eq('competicao_id', competicaoId)
+        .order('numero', { ascending: true });
 
-  if (erroTraves) throw erroTraves;
-  traves = data || [];
-}
+      if (respostaTraves.error) throw respostaTraves.error;
+      traves = respostaTraves.data || [];
+    }
 
-    const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
-      '&':'&amp;', '<':'&lt;', '>':'&gt;',
-      '"':'&quot;', "'":'&#39;'
-    }[x]));
+    let html = '';
 
-    areaDetalhes.innerHTML = `
-      <div class="panel" style="border:2px solid #c99b32;margin-top:18px;">
-        <div class="pad">
-          <button type="button" class="secondary"
-            onclick="fecharPenCompeticao()">
-            ← VOLTAR ÀS COMPETIÇÕES
-          </button>
+    html += '<div class="panel" style="border:2px solid #c99b32;margin-top:18px;">';
+    html += '<div class="pad">';
 
-          ${competicao.foto_url ? `
-            <img src="${escapar(competicao.foto_url)}"
-              style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:15px;">
-          ` : ''}
+    html += '<button type="button" class="secondary" onclick="fecharPenCompeticao()">← VOLTAR ÀS COMPETIÇÕES</button>';
 
-          <h2 style="color:#c99b32;">${escapar(competicao.nome)}</h2>
-          <p>${escapar(competicao.descricao || '')}</p>
-         
-          ${(traves && traves.length > 0) ? `
-            <h3 style="margin-top:25px;">ESCOLHA A TRAVE</h3>
+    if (competicao.foto_url) {
+      html += '<img src="' + String(competicao.foto_url).replace(/"/g, '&quot;') + '" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:15px;">';
+    }
 
-            <div id="penBotoesTraves"
-              style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-              ${traves.map(t => `
-                <button type="button" class="gold"
-                  onclick="penCarregarTrave('${competicaoId}','${t.id}','${t.numero}')">
-                  TRAVE ${t.numero}
-                </button>
-              `).join('')}
-            </div>
-          ` : `
-            <p class="small" style="margin-top:20px;">
-              Aguardando o operador configurar as traves desta competição.
-            </p>
-          `}
+    html += '<h2 style="color:#c99b32;">' + String(competicao.nome || '') + '</h2>';
+    html += '<p>' + String(competicao.descricao || '') + '</p>';
 
-          <div id="penJogosTrave" style="margin-top:20px;">
-            <p class="small">Selecione uma trave para consultar as disputas.</p>
-          </div>
-        <div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;">
+    if (traves.length > 0) {
+      html += '<h3 style="margin-top:25px;">ESCOLHA A TRAVE</h3>';
+      html += '<div id="penBotoesTraves" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">';
 
-  <button class="secondary" type="button"
-    onclick="showTab('public')">
-    ← VOLTAR AO BID
-  </button>
+      traves.forEach(function(t) {
+        html += '<button type="button" class="gold" onclick="penCarregarTrave(' +
+          "'" + competicaoId + "','" + t.id + "','" + t.numero + "'" +
+          ')">TRAVE ' + t.numero + '</button>';
+      });
 
-  <button type="button" class="gold"
-    onclick="penAbrirLoginOperador()">
-    🔐 OPERADOR
-  </button>
+      html += '</div>';
+    } else {
+      html += '<p class="small" style="margin-top:20px;">Aguardando o operador configurar as traves desta competição.</p>';
+    }
 
-</div>
- </div>
-      </div>
-    `;
+    html += '<div id="penJogosTrave" style="margin-top:20px;"><p class="small">Selecione uma trave para consultar as disputas.</p></div>';
 
-    areaDetalhes.scrollIntoView({ behavior:'smooth', block:'start' });
+    html += '<div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;">';
+    html += '<button class="secondary" type="button" onclick="showTab(\'public\')">← VOLTAR AO BID</button>';
+    html += '<button type="button" class="gold" onclick="penAbrirLoginOperador()">🔐 OPERADOR</button>';
+    html += '</div>';
+
+    html += '</div></div>';
+
+    areaDetalhes.innerHTML = html;
+    areaDetalhes.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   } catch (erro) {
+    console.error('Erro ao abrir competição:', erro);
     areaDetalhes.innerHTML =
       '<p>Não foi possível abrir a competição: ' +
-      String(erro.message || erro) + '</p>' +
-      '<button onclick="fecharPenCompeticao()">VOLTAR</button>';
+      String(erro.message || erro) +
+      '</p><button onclick="fecharPenCompeticao()">VOLTAR</button>';
   }
 };
-
-
 // CARREGAR OS JOGOS DA TRAVE SELECIONADA
 
 
