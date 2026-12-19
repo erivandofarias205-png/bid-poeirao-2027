@@ -19835,8 +19835,21 @@ if (participacoesIniciais.length) {
     if (j.participante_b) ocupados.add(j.participante_b);
   });
 
+    const { data: participacoes, error: erroStatus } = await supabaseClient
+    .from('pen_participacoes')
+    .select('participante_id,status')
+    .eq('vida_id', vidaId);
+
+  if (erroStatus) throw erroStatus;
+
+  const eliminados = new Set(
+    (participacoes || [])
+      .filter(p => p.status === 'eliminado')
+      .map(p => p.participante_id)
+  );
+
   const disponiveis = (participantes || []).filter(
-    p => !ocupados.has(p.id)
+    p => !ocupados.has(p.id) && !eliminados.has(p.id)
   );
 
   return {
