@@ -20089,7 +20089,9 @@ const extrasVisiveis = podeExtra
   ${escapar(a.nome || 'Dupla A')}
 </strong>
                 ${representante(a)}
-                ${bolas(j.participante_a,j.participante_b)}
+                <div id="penBolas_${j.id}_${j.participante_a}">
+  ${bolas(j.participante_a,j.participante_b)}
+</div>
                 <div style="font-size:12px;font-weight:bold;">
                   ${j.gols_a ?? 0} GOLS
                 </div>
@@ -20107,7 +20109,9 @@ const extrasVisiveis = podeExtra
   ${escapar(b.nome || 'Dupla B')}
 </strong>
                 ${representante(b)}
-               ${bolas(j.participante_b,j.participante_a)}
+              <div id="penBolas_${j.id}_${j.participante_b}">
+  ${bolas(j.participante_b,j.participante_a)}
+</div>
                 <div style="font-size:12px;font-weight:bold;">
                   ${j.gols_b ?? 0} GOLS
                 </div>
