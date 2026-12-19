@@ -20173,27 +20173,40 @@ ${avancosAguardando.map(av => {
     <div style="padding:15px;margin:12px 0;
       border:2px solid #c99b32;border-radius:10px;">
 
-      <strong>JOGO ${av.numero_jogo}</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>JOGO ${av.numero_jogo}</strong>
+
+        <button type="button" class="secondary"
+          onclick="penEditarAdversarioAvanco(
+            '${vidaId}',
+            '${av.participante_id}',
+            ${av.numero_jogo}
+          )">
+          EDITAR ADVERSÁRIO
+        </button>
+      </div>
 
       <div style="display:grid;
         grid-template-columns:1fr auto 1fr;
         gap:8px;text-align:center;margin-top:15px;">
 
         <strong>${escapar(dupla.nome || 'Dupla classificada')}</strong>
+
         <strong style="color:#e8c34d;">X</strong>
+
         <strong style="color:#e8c34d;">
           AGUARDANDO ADVERSÁRIO
         </strong>
-
       </div>
 
       <p style="color:#65d68a;">
         CLASSIFICADA POR SORTEIO
       </p>
+
     </div>
   `;
 }).join('')}
-                 ${duplasClassificadas.length ? `
+${duplasClassificadas.length ? `
         <div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">
           <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
           ${duplasClassificadas.map(p => `
@@ -20761,6 +20774,130 @@ window.penEditarConfronto = async function(id) {
 };
 
 // EXCLUIR CONFRONTO E COBRANÇAS VINCULADAS
+      // EDITAR ADVERSÁRIO DO JOGO CLASSIFICADO POR SORTEIO
+window.penEditarAdversarioAvanco = async function(
+  vidaId,
+  participanteId,
+  numeroJogo
+) {
+  try {
+    const competenciaId = window.penCompeticaoAtualId;
+
+    const { data: fase, error: erroFase } = await supabaseClient
+      .from('pen_fases')
+      .select('id')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('numero', 1)
+      .single();
+
+    if (erroFase) throw erroFase;
+
+    const { data: avancos, error: erroAvancos } = await supabaseClient
+      .from('pen_avancos')
+      .select('participante_id')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('fase_id', fase.id);
+
+    if (erroAvancos) throw erroAvancos;
+
+    const { data: participantes, error: erroParticipantes } =
+      await supabaseClient
+        .from('pen_participantes')
+        .select('id,nome')
+        .eq('competicao_id', competenciaId);
+
+    if (erroParticipantes) throw erroParticipantes;
+
+    const classificados = [...new Set(
+      (avancos || []).map(a => a.participante_id)
+    )];
+
+    const candidatos = classificados
+      .filter(id => id !== participanteId)
+      .map(id => participantes.find(p => p.id === id))
+      .filter(Boolean);
+
+    if (!candidatos.length) {
+      alert('Ainda não existe outra dupla classificada para enfrentar esta dupla.');
+      return;
+    }
+
+    const escolha = prompt(
+      'ESCOLHA O ADVERSÁRIO DO JOGO ' + numeroJogo +
+      ':\n\n' +
+      candidatos.map((p,i) => (i+1) + ' - ' + p.nome).join('\n') +
+      '\n\nDigite o número da dupla.'
+    );
+
+    if (escolha === null) return;
+
+    const indice = Number(escolha) - 1;
+
+    if (!Number.isInteger(indice) ||
+        indice < 0 ||
+        indice >= candidatos.length) {
+      alert('Escolha inválida.');
+      return;
+    }
+
+    const adversario = candidatos[indice];
+
+    const { data: vida, error: erroVida } = await supabaseClient
+      .from('pen_vidas')
+      .select('numero')
+      .eq('id', vidaId)
+      .single();
+
+    if (erroVida) throw erroVida;
+
+    const { data: traves, error: erroTraves } = await supabaseClient
+      .from('pen_traves')
+      .select('id,numero')
+      .eq('competicao_id', competenciaId)
+      .order('numero');
+
+    if (erroTraves) throw erroTraves;
+
+    const trave = traves.find(t =>
+      Number(t.numero) === Math.min(Number(vida.numero), traves.length)
+    ) || traves[0];
+
+    if (!trave) {
+      throw new Error('Nenhuma trave disponível.');
+    }
+
+    if (!confirm(
+      'CONFIRMAR JOGO ' + numeroJogo + '?\n\n' +
+      'Dupla classificada: ' +
+      participantes.find(p => p.id === participanteId).nome +
+      '\nAdversário: ' + adversario.nome
+    )) return;
+
+    const { error: erroInsert } = await supabaseClient
+      .from('pen_confrontos')
+      .insert({
+        competicao_id: competenciaId,
+        fase_id: fase.id,
+        trave_id: trave.id,
+        participante_a: participanteId,
+        participante_b: adversario.id,
+        numero_jogo: numeroJogo,
+        status: 'aguardando'
+      });
+
+    if (erroInsert) throw erroInsert;
+
+    alert('JOGO ' + numeroJogo + ' CRIADO COM SUCESSO!');
+
+    await window.penCarregarJogosDaVida(vidaId);
+
+  } catch (erro) {
+    alert('Erro ao montar o confronto: ' + erro.message);
+    console.error(erro);
+  }
+};
 window.penExcluirConfronto = async function(id) {
   try {
     const { data: jogo, error } = await supabaseClient
@@ -21709,17 +21846,46 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
     (participantes || []).forEach(p => {
       nomes[p.id] = p.nome;
     });
+// BUSCAR CLASSIFICADOS E AVANÇOS POR SORTEIO
+const { data: vidaPublica, error: erroVidaPublica } =
+  await supabaseClient
+    .from('pen_vidas')
+    .select('id,numero')
+    .eq('competicao_id', competicaoId)
+    .eq('numero', Number(numeroTrave))
+    .maybeSingle();
 
-       if (!jogos || jogos.length === 0) {
-      area.innerHTML = `
-        <h3 style="color:#c99b32;">TRAVE ${numeroTrave}</h3>
-        <p class="small">Ainda não existem confrontos cadastrados nesta trave.</p>
-        <p class="small">Os classificados aparecerão aqui quando houver jogos finalizados.</p>
-      `;
-      return;
-    }
+if (erroVidaPublica) throw erroVidaPublica;
 
-    const { data: cobrancas, error: erroCobrancas } = await supabaseClient
+let avancosPublicos = [];
+
+if (vidaPublica) {
+  const { data: fasesPublicas, error: erroFasesPublicas } =
+    await supabaseClient
+      .from('pen_fases')
+      .select('id')
+      .eq('competicao_id', competicaoId)
+      .eq('vida_id', vidaPublica.id);
+
+  if (erroFasesPublicas) throw erroFasesPublicas;
+
+  if (fasesPublicas.length) {
+    const { data, error } = await supabaseClient
+      .from('pen_avancos')
+      .select('participante_id,numero_jogo,ordem_passagem')
+      .eq('competicao_id', competicaoId)
+      .eq('vida_id', vidaPublica.id)
+      .in('fase_id', fasesPublicas.map(f => f.id))
+      .order('ordem_passagem');
+
+    if (error) throw error;
+
+    avancosPublicos = data || [];
+  }
+}
+
+const jogosLista = jogos || [];
+     const { data: cobrancas, error: erroCobrancas } = await supabaseClient
       .from('pen_cobrancas')
       .select('confronto_id,participante_id,rodada_cobranca,numero_cobranca,resultado')
       .in('confronto_id', jogos.map(j => j.id))
@@ -21782,7 +21948,7 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
     area.innerHTML = `
       <h3 style="color:#c99b32;">DISPUTAS — TRAVE ${numeroTrave}</h3>
 
-      ${jogos.map(j => {
+      ${jogosLista.map(j => {
         const nomeA = nomes[j.participante_a] || 'Participante A';
         const nomeB = nomes[j.participante_b] || 'Participante B';
 
@@ -21831,8 +21997,56 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
           </div>
         `;
          }).join('')}
+${avancosPublicos.filter(av =>
+  av.numero_jogo &&
+  !jogosLista.some(j =>
+    Number(j.numero_jogo) === Number(av.numero_jogo)
+  )
+).map(av => `
+  <div style="padding:14px;margin:12px 0;
+    border:2px solid #c99b32;border-radius:10px;">
 
-      ${jogos.some(j => j.vencedor_id) ? `
+    <strong>JOGO ${av.numero_jogo}</strong>
+
+    <div style="display:grid;
+      grid-template-columns:1fr auto 1fr;
+      gap:8px;text-align:center;margin-top:15px;">
+
+      <strong>
+        ${escapar(nomes[av.participante_id] || 'Dupla classificada')}
+      </strong>
+
+      <strong style="color:#e8c34d;">X</strong>
+
+      <strong style="color:#e8c34d;">
+        AGUARDANDO ADVERSÁRIO
+      </strong>
+
+    </div>
+
+    <p style="color:#65d68a;">
+      CLASSIFICADA POR SORTEIO
+    </p>
+  </div>
+`).join('')}
+
+${avancosPublicos.length ? `
+  <div style="margin-top:20px;padding:15px;
+    border:1px solid #00c853;border-radius:10px;">
+
+    <h3 style="color:#00c853;">TODAS AS DUPLAS CLASSIFICADAS</h3>
+
+    ${[...new Set(avancosPublicos.map(av =>
+      av.participante_id
+    ))].map(id => `
+      <p style="color:white;font-weight:bold;margin:8px 0;">
+        ${escapar(nomes[id] || 'Dupla classificada')}
+      </p>
+    `).join('')}
+
+  </div>
+` : ''}
+      ${jogosLista.some(j => j.vencedor_id) ? `
         <div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">
           <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
           ${[...new Set(
