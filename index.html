@@ -19382,6 +19382,11 @@ window.penSalvarConfiguracaoInicial = async function() {
 
     if (erroFases) throw erroFases;
 
+  } catch (erro) {
+    mensagem.textContent = 'Erro ao salvar configuração: ' + (erro.message || erro);
+    console.error('Erro ao salvar configuração inicial:', erro);
+  }
+};
 
 window.penMostrarPainelOperador = async function() {
   const area = document.getElementById('penDetalhesCompeticao');
