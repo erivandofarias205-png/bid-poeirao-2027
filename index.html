@@ -27550,27 +27550,26 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script>
-async function registrarMetricaBID() {
+(async function registrarMetricaBID() {
   try {
-    if (!window.supabase || !supabaseClient) return;
+    const cliente = window.supabaseClient;
+    if (!cliente) return;
 
     const evento = window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true
       ? 'abertura_app'
       : 'visita_site';
 
-    const { error } = await supabaseClient
+    const { error } = await cliente
       .from('bid_metricas_eventos')
       .insert([{ evento }]);
 
-    if (error) {
-      console.error('Erro ao registrar métrica:', error);
-    }
+    if (error) console.error('Erro ao registrar métrica:', error);
   } catch (error) {
     console.error('Erro nas métricas BID:', error);
   }
 })();
-</script>
+ </script>
   <script>
 let bidInstallPrompt = null;
 
@@ -31396,7 +31395,8 @@ supabaseClient
   const status = document.getElementById('statusVisibilidadeDivulgacao');
 
   if (!painel) return;
-
+const cliente = window.supabaseClient;
+if (!cliente) throw new Error('Supabase ainda não inicializado.');
   const tabela = 'bid_configuracoes_site';
   const identificador = 'divulgacao_jogos';
 
@@ -31412,7 +31412,10 @@ supabaseClient
 
   async function carregarConfiguracao() {
     try {
-      const { data, error } = await supabaseClient
+     const cliente = window.supabaseClient;
+if (!cliente) throw new Error('Supabase ainda não inicializado.');
+
+const { data, error } = await cliente
         .from(tabela)
         .select('visivel')
         .eq('id', identificador)
