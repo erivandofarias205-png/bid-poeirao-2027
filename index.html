@@ -20828,12 +20828,14 @@ if (dados.disponiveis.length === 1) {
 
   area.innerHTML = `
     <div style="padding:12px;border:1px solid #c99b32;border-radius:8px;">
-      <h3 style="color:#e8c34d;">DUPLA AGUARDANDO ADVERSÁRIO</h3>
+      <h3 style="color:#e8c34d;">DUPLA CLASSIFICADA POR SORTEIO</h3>
       <strong>${String(restante.nome).replace(/[&<>"']/g, '')}</strong>
-      <p>Esta dupla não será classificada automaticamente na primeira fase.</p>
+      <p>Dupla classificada automaticamente para a próxima fase.</p>
     </div>
   `;
+
   return;
+}
 }
 
     const selectTrave = document.getElementById(
