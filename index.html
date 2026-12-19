@@ -21437,6 +21437,7 @@ if (competicao.configurada_pelo_operador === true) {
 
 // CARREGAR OS JOGOS DA TRAVE SELECIONADA
 
+
 window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
   const area = document.getElementById('penJogosTrave');
   area.innerHTML = '<p>Carregando disputas da Trave ' + numeroTrave + '...</p>';
@@ -21463,11 +21464,6 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
       nomes[p.id] = p.nome;
     });
 
-    const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
-      '&':'&amp;', '<':'&lt;', '>':'&gt;',
-      '"':'&quot;', "'":'&#39;'
-    }[x]));
-
     if (!jogos || jogos.length === 0) {
       area.innerHTML = `
         <h3 style="color:#c99b32;">TRAVE ${numeroTrave}</h3>
@@ -21476,37 +21472,113 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
       return;
     }
 
+    const { data: cobrancas, error: erroCobrancas } = await supabaseClient
+      .from('pen_cobrancas')
+      .select('confronto_id,participante_id,rodada_cobranca,numero_cobranca,resultado')
+      .in('confronto_id', jogos.map(j => j.id))
+      .order('rodada_cobranca')
+      .order('numero_cobranca');
+
+    if (erroCobrancas) throw erroCobrancas;
+
+    const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;',
+      '"':'&quot;', "'":'&#39;'
+    }[x]));
+
+    const renderBolas = (jogo, participanteId) => {
+      const lista = (cobrancas || []).filter(c =>
+        c.confronto_id === jogo.id &&
+        c.participante_id === participanteId
+      );
+
+      const rodadas = Math.max(
+        1,
+        ...lista.map(c => Number(c.rodada_cobranca) || 1)
+      );
+
+      return Array.from({length: rodadas}, (_, r) => `
+        <div style="display:flex;justify-content:center;gap:5px;margin:5px 0;">
+          ${Array.from({length:5}, (_, n) => {
+            const registro = lista.find(c =>
+              Number(c.rodada_cobranca) === r + 1 &&
+              Number(c.numero_cobranca) === n + 1
+            );
+
+            const gol = registro && registro.resultado === 'gol';
+
+            return `
+              <span title="${registro ? escapar(registro.resultado) : 'Aguardando cobrança'}"
+                style="
+                  display:inline-flex;
+                  align-items:center;
+                  justify-content:center;
+                  width:25px;
+                  height:25px;
+                  min-width:25px;
+                  box-sizing:border-box;
+                  border-radius:50%;
+                  border:1px solid ${registro ? (gol ? '#00c853' : '#e60000') : '#e8c34d'};
+                  background:${registro ? (gol ? '#00c853' : '#e60000') : 'transparent'};
+                  color:white;
+                  font-size:13px;
+                  font-weight:bold;
+                ">
+                ${registro && !gol ? '✕' : ''}
+              </span>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+    };
+
     area.innerHTML = `
       <h3 style="color:#c99b32;">DISPUTAS — TRAVE ${numeroTrave}</h3>
 
       ${jogos.map(j => {
-        const numeroJogo = j.numero_jogo;
-        const identificacao = numeroJogo != null
-          ? `V${numeroTrave}-${numeroJogo}`
-          : 'Número do jogo ainda não definido';
+        const nomeA = nomes[j.participante_a] || 'Participante A';
+        const nomeB = nomes[j.participante_b] || 'Participante B';
 
         return `
-          <div class="panel" style="padding:14px;margin:12px 0;border:1px solid #435777;">
-            <strong>JOGO ${numeroJogo ?? 'PENDENTE'}</strong>
+          <div class="panel"
+            style="padding:14px;margin:12px 0;border:1px solid #c99b32;">
 
-            <p style="font-size:17px;font-weight:bold;">
-              ${escapar(nomes[j.participante_a] || 'Participante A')}
-              <span style="color:#e8c34d;">
-                ${j.gols_a ?? '-'} x ${j.gols_b ?? '-'}
-              </span>
-              ${escapar(nomes[j.participante_b] || 'Participante B')}
-            </p>
+            <strong>JOGO ${j.numero_jogo ?? 'PENDENTE'}</strong>
 
-            <p class="small">
+            <div style="
+              display:grid;
+              grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);
+              align-items:start;
+              gap:5px;
+              text-align:center;
+              margin-top:15px;
+            ">
+              <div>
+                <strong>${escapar(nomeA)}</strong>
+                ${renderBolas(j, j.participante_a)}
+                <p style="font-weight:bold;margin:6px 0;">
+                  ${j.gols_a ?? 0} GOLS
+                </p>
+              </div>
+
+              <strong style="color:#e8c34d;">X</strong>
+
+              <div>
+                <strong>${escapar(nomeB)}</strong>
+                ${renderBolas(j, j.participante_b)}
+                <p style="font-weight:bold;margin:6px 0;">
+                  ${j.gols_b ?? 0} GOLS
+                </p>
+              </div>
+            </div>
+
+            <p class="small" style="margin-top:12px;">
               Situação: ${escapar(j.status || 'Aguardando')}
             </p>
 
             ${j.vencedor_id ? `
-              <p style="color:#e8c34d;font-weight:bold;">
-                Classificado: ${escapar(nomes[j.vencedor_id] || 'Não identificado')}
-              </p>
-              <p style="color:#e8c34d;font-weight:bold;">
-                Identificação: ${identificacao}
+              <p style="color:#00c853;font-weight:bold;">
+                CLASSIFICADO: ${escapar(nomes[j.vencedor_id] || 'Não identificado')}
               </p>
             ` : ''}
           </div>
@@ -21515,12 +21587,12 @@ window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
     `;
 
   } catch (erro) {
+    console.error('Erro no painel público de pênaltis:', erro);
     area.innerHTML =
       '<p>Erro ao carregar as disputas: ' +
       String(erro.message || erro) + '</p>';
   }
 };
-
 // VOLTAR À LISTA DE COMPETIÇÕES
 window.fecharPenCompeticao = function() {
   document.getElementById('penDetalhesCompeticao').innerHTML = '';
