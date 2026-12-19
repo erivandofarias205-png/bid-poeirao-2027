@@ -21664,54 +21664,53 @@ async function carregarPenCompeticoes() {
     '"':'&quot;', "'":'&#39;'
   }[x]));
 
-  const montarCards = (lista, vazio) => {
-    if (!lista || lista.length === 0) {
-      return `<p class="empty">${vazio}</p>`;
+ const montarCards = function(lista, vazio) {
+  if (!lista || lista.length === 0) {
+    return '<p class="empty">' + vazio + '</p>';
+  }
+
+  return lista.map(function(c) {
+    const card = document.createElement('div');
+    card.className = 'panel';
+    card.style.cssText = 'margin:12px 0;border:1px solid #c99b32;';
+
+    const conteudo = document.createElement('div');
+    conteudo.className = 'pad';
+
+    if (c.foto_url) {
+      const img = document.createElement('img');
+      img.src = c.foto_url;
+      img.style.cssText = 'width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:pointer;';
+      img.onclick = function() { abrirPenCompeticao(c.id); };
+      conteudo.appendChild(img);
     }
 
-    return lista.map(c => `
-      <div class="panel" style="margin:12px 0;border:1px solid #c99b32;">
-        <div class="pad">
-          ${c.foto_url ? `
-            <img
-              src="${escapar(c.foto_url)}"
-              onclick="abrirPenCompeticao('${c.id}')"
-              title="Abrir disputas da competição"
-              style="width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:8px;display:block;cursor:pointer;">
-          ` : ''}
+    const titulo = document.createElement('h3');
+    titulo.style.color = '#c99b32';
+    titulo.textContent = c.nome || '';
+    conteudo.appendChild(titulo);
 
-          <h3 style="color:#c99b32;">${escapar(c.nome)}</h3>
-          <p>${escapar(c.descricao)}</p>
+    const descricao = document.createElement('p');
+    descricao.textContent = c.descricao || '';
+    conteudo.appendChild(descricao);
 
-                   ${c.data_competicao ? `
-            <p class="small">Data: ${new Date(c.data_competicao + 'T12:00:00').toLocaleDateString('pt-BR')}</p>
-          ` : ''}
+    const status = document.createElement('span');
+    status.className = 'pill';
+    status.textContent = String(c.status || '').replace('_', ' ').toUpperCase();
+    conteudo.appendChild(status);
 
-          <span class="pill">${escapar(c.status).replace('_',' ').toUpperCase()}</span>
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'gold';
+    botao.style.cssText = 'width:100%;margin-top:14px;';
+    botao.textContent = '⚽ VER DISPUTAS E TRAVES';
+    botao.onclick = function() { abrirPenCompeticao(c.id); };
+    conteudo.appendChild(botao);
 
-          <button type="button" class="gold"
-            style="width:100%;margin-top:14px;"
-            onclick="abrirPenCompeticao('${c.id}')">
-            ⚽ VER DISPUTAS E TRAVES
-          </button>
-
-          ${ehAdmin ? `
-            <button type="button" class="gold"
-              style="margin-top:15px;width:100%;"
-              onclick="editarPenCompeticao('${c.id}')">
-              ✏️ EDITAR COMPETIÇÃO
-            </button>
-
-            <button type="button"
-              style="margin-top:8px;width:100%;background:#a32626;color:white;border:0;padding:13px;border-radius:8px;font-weight:900;"
-              onclick="excluirPenCompeticao('${c.id}')">
-              🗑️ EXCLUIR COMPETIÇÃO
-            </button>
-          ` : ''}
-        </div>
-      </div>
-    `).join('');
-  };
+    card.appendChild(conteudo);
+    return card.outerHTML;
+  }).join('');
+};
 
   if (areaPublica) areaPublica.innerHTML = '<p>Carregando...</p>';
   if (areaAdmin) areaAdmin.innerHTML = '<p>Carregando...</p>';
