@@ -20917,22 +20917,24 @@ window.penConfirmarJogoIndividual = async function(vidaId) {
 
     delete window.penJogoPendente[vidaId];
 
-area.innerHTML = `
-  <p style="color:#65d68a;font-weight:bold;">
-    JOGO ${pendente.numeroJogo} CONFIRMADO E PUBLICADO!
-  </p>
-  <p>Preparando o próximo confronto...</p>
-`;
+    area.innerHTML =
+      '<p style="color:#65d68a;font-weight:bold;">' +
+      'JOGO ' + pendente.numeroJogo + ' CONFIRMADO E PUBLICADO!' +
+      '</p>' +
+      '<p>Preparando o próximo confronto...</p>';
 
-await window.penCarregarJogosDaVida(vidaId);
-await window.penSortearJogoIndividual(vidaId);
+    await window.penCarregarJogosDaVida(vidaId);
+    await window.penSortearJogoIndividual(vidaId);
 
   } catch (erro) {
-    area.innerHTML = `
-      <p style="color:#ff7777;">
-        Erro ao registrar o jogo: ${String(erro.message || erro)}
-      </p>
-    `;
+    console.error('Erro ao registrar o jogo:', erro);
+
+    area.innerHTML =
+      '<p style="color:#ff7777;">' +
+      'Erro ao registrar o jogo: ' + String(erro.message || erro) +
+      '</p>';
+  }
+};
   }
 };
 
