@@ -19920,12 +19920,15 @@ window.penCarregarJogosDaVida = async function(vidaId) {
       "'":'&#39;'
     }[c]));
 
+    
     const representante = p => `
       <div style="font-size:10px;color:#c5d2e5;margin-top:5px;">
         ${p.representantes_confirmados
-          ? `${p.goleiro ? 'Goleiro: '+escapar(p.goleiro)+'<br>' : ''}
-             ${p.batedor ? 'Batedor: '+escapar(p.batedor) : ''}
+          ? `
+            ${p.goleiro ? 'Goleiro: '+escapar(p.goleiro)+'<br>' : ''}
+            ${p.batedor ? 'Batedor: '+escapar(p.batedor) : ''}
             ${!p.goleiro && !p.batedor ? 'Da própria dupla' : ''}
+          `
           : `
             <input id="penGoleiro_${p.id}" placeholder="Nome do goleiro"
               value="${escapar(p.goleiro || '')}"
@@ -19941,6 +19944,7 @@ window.penCarregarJogosDaVida = async function(vidaId) {
           `}
       </div>
     `;
+ 
 
     if (!jogos || !jogos.length) {
       area.innerHTML = '<p>Nenhum confronto confirmado nesta vida.</p>';
