@@ -19879,53 +19879,15 @@ if (dados.disponiveis.length === 0) {
 }
 
 if (dados.disponiveis.length === 1) {
-  const classificado = dados.disponiveis[0];
-
-  const { data: avançosExistentes, error: erroAvancos } =
-    await supabaseClient
-      .from('pen_avancos')
-      .select('id')
-      .eq('competicao_id', dados.competenciaId)
-      .eq('vida_id', vidaId)
-      .eq('participante_id', classificado.id);
-
-  if (erroAvancos) throw erroAvancos;
-
-  if (avançosExistentes && avançosExistentes.length) {
-    throw new Error('Esta dupla já recebeu avanço automático nesta vida.');
-  }
-
-  const { error: erroAvanco } = await supabaseClient
-    .from('pen_avancos')
-    .insert({
-      competicao_id: dados.competenciaId,
-      participante_id: classificado.id,
-      vida_id: vidaId,
-      fase_id: dados.fase.id,
-      ordem_passagem: 1,
-      numero_jogo: 0
-    });
-
-  if (erroAvanco) throw erroAvanco;
-
-  const { error: erroStatus } = await supabaseClient
-    .from('pen_participacoes')
-    .update({ status: 'classificado' })
-    .eq('competicao_id', dados.competenciaId)
-    .eq('vida_id', vidaId)
-    .eq('participante_id', classificado.id);
-
-  if (erroStatus) throw erroStatus;
+  const restante = dados.disponiveis[0];
 
   area.innerHTML = `
-    <div style="padding:15px;border:2px solid #c99b32;border-radius:10px;">
-      <h3 style="color:#65d68a;">CLASSIFICADO Nº 01</h3>
-      <h2>${String(classificado.nome).replace(/[&<>"']/g, '')}</h2>
-      <p>Avançou automaticamente por ser a dupla restante.</p>
-      <p>Não poderá receber outro avanço automático nesta vida.</p>
+    <div style="padding:12px;border:1px solid #c99b32;border-radius:8px;">
+      <h3 style="color:#e8c34d;">DUPLA AGUARDANDO ADVERSÁRIO</h3>
+      <strong>${String(restante.nome).replace(/[&<>"']/g, '')}</strong>
+      <p>Esta dupla não será classificada automaticamente na primeira fase.</p>
     </div>
   `;
-
   return;
 }
 
