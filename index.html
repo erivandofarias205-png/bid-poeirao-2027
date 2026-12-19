@@ -19976,39 +19976,64 @@ window.penCarregarJogosDaVida = async function(vidaId) {
             x.numero_cobranca - y.numero_cobranca
           );
 
-        const bolas = (id, numero) => {
-          const lista = lado(id);
-          const quantidade = lista.length;
-          const rodadas = Math.max(1, Math.ceil(quantidade / 5));
+        const bolas = (id, outroId) => {
+  const lista = lado(id);
+  const outraLista = lado(outroId);
 
-          return Array.from({length: rodadas}, (_,r) => `
-            <div style="display:flex;gap:4px;justify-content:center;margin:5px 0;">
-              ${Array.from({length:5},(_,n) => {
-                const registro = lista.find(c =>
-                  Number(c.rodada_cobranca) === r+1 &&
-                  Number(c.numero_cobranca) === n+1
-                );
-                return `
-                  <button type="button"
-                    title="${registro ? escapar(registro.resultado) : 'Cobrança '+(n+1)}"
-                   style="width:25px;height:25px;min-width:25px;padding:0;
-border-radius:50%;
-border:1px solid ${registro ? (registro.resultado === 'gol' ? '#00c853' : '#e60000') : '#e8c34d'} !important;
-background:${registro ? (registro.resultado === 'gol' ? '#00c853' : '#e60000') : 'transparent'} !important;
-background-image:none !important;
-opacity:1 !important;
-filter:none !important;
-color:white;font-size:13px;font-weight:bold;"
-                    ${registro || j.vencedor_id ? 'disabled' : ''}
-                    onclick="penSelecionarCobranca('${j.id}','${id}',${r+1},${n+1})">
-${registro ? (registro.resultado === 'gol' ? '' : '✕') : ''}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          `).join('');
-        };
+  const criarBolinha = (registro, rodada, numero) => `
+    <button type="button"
+      title="${registro ? escapar(registro.resultado) : 'Cobrança '+numero}"
+      style="
+        width:25px;height:25px;min-width:25px;padding:0;
+        border-radius:50%;
+        border:1px solid ${registro ? (registro.resultado === 'gol' ? '#00c853' : '#e60000') : '#e8c34d'} !important;
+        background:${registro ? (registro.resultado === 'gol' ? '#00c853' : '#e60000') : 'transparent'} !important;
+        background-image:none !important;
+        opacity:1 !important;
+        filter:none !important;
+        color:white;font-size:13px;font-weight:bold;"
+      ${registro || j.vencedor_id ? 'disabled' : ''}
+      onclick="penSelecionarCobranca('${j.id}','${id}',${rodada},${numero})">
+      ${registro ? (registro.resultado === 'gol' ? '' : '✕') : ''}
+    </button>
+  `;
 
+  const iniciais = Array.from({length:5}, (_,n) => {
+    const registro = lista.find(c =>
+      Number(c.rodada_cobranca) === 1 &&
+      Number(c.numero_cobranca) === n+1
+    );
+    return criarBolinha(registro, 1, n+1);
+  }).join('');
+
+  const extrasRegistradas = lista.filter(c =>
+    Number(c.rodada_cobranca) === 2
+  ).length;
+
+  const extrasVisiveis = extrasRegistradas +
+    (extrasRegistradas <= outraLista.filter(c =>
+      Number(c.rodada_cobranca) === 2
+    ).length && !j.vencedor_id ? 1 : 0);
+
+  const extras = Array.from({length:extrasVisiveis}, (_,n) => {
+    const registro = lista.find(c =>
+      Number(c.rodada_cobranca) === 2 &&
+      Number(c.numero_cobranca) === n+1
+    );
+    return criarBolinha(registro, 2, n+1);
+  }).join('');
+
+  return `
+    <div style="display:flex;gap:4px;justify-content:center;margin:5px 0;">
+      ${iniciais}
+    </div>
+    ${extras ? `
+      <div style="display:flex;gap:4px;justify-content:center;margin:5px 0;">
+        ${extras}
+      </div>
+    ` : ''}
+  `;
+};
         return `
           <div style="padding:10px;margin:12px 0;
             border:1px solid #c99b32;border-radius:9px;">
@@ -20037,7 +20062,7 @@ ${registro ? (registro.resultado === 'gol' ? '' : '✕') : ''}
               <div style="text-align:center;min-width:0;">
                 <strong>${escapar(a.nome || 'Dupla A')}</strong>
                 ${representante(a)}
-                ${bolas(j.participante_a,1)}
+                ${bolas(j.participante_a,j.participante_b)}
                 <div style="font-size:12px;font-weight:bold;">
                   ${j.gols_a ?? 0} GOLS
                 </div>
@@ -20053,7 +20078,7 @@ ${registro ? (registro.resultado === 'gol' ? '' : '✕') : ''}
               <div style="text-align:center;min-width:0;">
                 <strong>${escapar(b.nome || 'Dupla B')}</strong>
                 ${representante(b)}
-                ${bolas(j.participante_b,2)}
+               ${bolas(j.participante_b,j.participante_a)}
                 <div style="font-size:12px;font-weight:bold;">
                   ${j.gols_b ?? 0} GOLS
                 </div>
