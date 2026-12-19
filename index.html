@@ -22082,8 +22082,10 @@ window.penFecharVida = function(id) {
 
   if (painel) painel.style.display = 'none';
 
-  document.querySelector('h3[style*="c99b32"]')
-    ?.scrollIntoView({behavior:'smooth',block:'start'});
+  const titulo = document.querySelector('#penPainelVida_' + id)
+    ?.parentElement?.querySelector('h3');
+
+  titulo?.scrollIntoView({behavior:'smooth',block:'start'});
 };
 </script>
     
