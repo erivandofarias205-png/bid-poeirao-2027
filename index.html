@@ -19771,6 +19771,21 @@ window.penCarregarDadosSorteio = async function(vidaId) {
     .single();
 
   if (erroFase) throw erroFase;
+  const { error: erroVencedor } = await supabaseClient
+  .from('pen_participacoes')
+  .update({ status: 'classificado' })
+  .eq('vida_id', fase.vida_id)
+  .eq('participante_id', vencedor);
+
+if (erroVencedor) throw erroVencedor;
+
+const { error: erroPerdedor } = await supabaseClient
+  .from('pen_participacoes')
+  .update({ status: 'eliminado' })
+  .eq('vida_id', fase.vida_id)
+  .eq('participante_id', perdedor);
+
+if (erroPerdedor) throw erroPerdedor;
 const { error: erroVencedor } = await supabaseClient
   .from('pen_participacoes')
   .update({ status: 'classificado' })
