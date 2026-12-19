@@ -20179,6 +20179,308 @@ window.penDefinirResultado = async function(confrontoId, participanteId, resulta
   );
 };
 
+// ===== CONTROLE DOS CONFRONTOS =====
+
+window.penAtualizarVidaAberta = async function() {
+  const painel = document.querySelector(
+    '[id^="penPainelVida_"]:not([style*="display: none"])'
+  );
+
+  if (painel) {
+    await window.penCarregarJogosDaVida(
+      painel.id.replace('penPainelVida_', '')
+    );
+  }
+};
+
+// FINALIZAR E CLASSIFICAR
+window.penFinalizarConfronto = async function(id, vencedorEscolhido = null) {
+  try {
+    const { data: jogo, error } = await supabaseClient
+      .from('pen_confrontos')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+    if (jogo.vencedor_id) {
+      alert('Este confronto já foi finalizado.');
+      return;
+    }
+
+    let vencedor = vencedorEscolhido;
+
+    if (!vencedor) {
+      const opcao = prompt(
+        'QUEM VENCEU?\n\n1 - Dupla A\n2 - Dupla B'
+      );
+
+      if (opcao !== '1' && opcao !== '2') return;
+
+      vencedor = opcao === '1'
+        ? jogo.participante_a
+        : jogo.participante_b;
+    }
+
+    if (![jogo.participante_a, jogo.participante_b].includes(vencedor)) {
+      throw new Error('Vencedor inválido.');
+    }
+
+    const perdedor = vencedor === jogo.participante_a
+      ? jogo.participante_b
+      : jogo.participante_a;
+
+    if (!confirm('Confirmar a vitória e classificar a dupla vencedora?')) return;
+
+    const { error: erroFinal } = await supabaseClient
+      .from('pen_confrontos')
+      .update({
+        vencedor_id: vencedor,
+        perdedor_id: perdedor,
+        status: 'finalizado'
+      })
+      .eq('id', id);
+
+    if (erroFinal) throw erroFinal;
+
+    const { data: fase, error: erroFase } = await supabaseClient
+      .from('pen_fases')
+      .select('id,vida_id')
+      .eq('id', jogo.fase_id)
+      .single();
+
+    if (erroFase) throw erroFase;
+
+    const { data: avancos, error: erroAvancos } = await supabaseClient
+      .from('pen_avancos')
+      .select('id')
+      .eq('participante_id', vencedor)
+      .eq('vida_id', fase.vida_id)
+      .eq('fase_id', fase.id);
+
+    if (erroAvancos) throw erroAvancos;
+
+    if (!avancos || !avancos.length) {
+      const { data: existentes, error: erroExistentes } = await supabaseClient
+        .from('pen_avancos')
+        .select('ordem_passagem')
+        .eq('vida_id', fase.vida_id)
+        .eq('fase_id', fase.id)
+        .order('ordem_passagem', { ascending: false })
+        .limit(1);
+
+      if (erroExistentes) throw erroExistentes;
+
+      const ordem = existentes?.length
+        ? Number(existentes[0].ordem_passagem) + 1
+        : 1;
+
+      const { error: erroInsert } = await supabaseClient
+        .from('pen_avancos')
+        .insert({
+          competicao_id: jogo.competicao_id,
+          participante_id: vencedor,
+          vida_id: fase.vida_id,
+          fase_id: fase.id,
+          ordem_passagem: ordem,
+          numero_jogo: jogo.numero_jogo,
+          motivo: 'vitoria'
+        });
+
+      if (erroInsert) throw erroInsert;
+    }
+
+    alert('JOGO FINALIZADO! DUPLA CLASSIFICADA.');
+    await window.penAtualizarVidaAberta();
+
+  } catch (erro) {
+    alert('Erro ao finalizar: ' + erro.message);
+  }
+};
+
+// W.O. — ESCOLHER A DUPLA VENCEDORA
+window.penWOConfronto = async function(id) {
+  try {
+    const { data: jogo, error } = await supabaseClient
+      .from('pen_confrontos')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+
+    if (jogo.vencedor_id) {
+      alert('Este jogo já foi finalizado.');
+      return;
+    }
+
+    const opcao = prompt(
+      'REGISTRAR W.O.\n\n1 - Vitória da primeira dupla\n2 - Vitória da segunda dupla'
+    );
+
+    if (opcao !== '1' && opcao !== '2') return;
+
+    const vencedor = opcao === '1'
+      ? jogo.participante_a
+      : jogo.participante_b;
+
+    if (!confirm('Confirmar W.O. e classificar a dupla vencedora?')) return;
+
+    await window.penFinalizarConfronto(id, vencedor);
+
+  } catch (erro) {
+    alert('Erro no W.O.: ' + erro.message);
+  }
+};
+
+// EDITAR O CONFRONTO — TROCAR UMA DAS DUPLAS
+window.penEditarConfronto = async function(id) {
+  try {
+    const { data: jogo, error } = await supabaseClient
+      .from('pen_confrontos')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+
+    if (jogo.vencedor_id) {
+      alert('Não é possível editar um jogo finalizado.');
+      return;
+    }
+
+    const { data: participantes, error: erroP } = await supabaseClient
+      .from('pen_participantes')
+      .select('id,nome')
+      .eq('competicao_id', jogo.competicao_id);
+
+    if (erroP) throw erroP;
+
+    const escolha = prompt(
+      'QUAL LADO DESEJA TROCAR?\n\n1 - Primeira dupla\n2 - Segunda dupla'
+    );
+
+    if (escolha !== '1' && escolha !== '2') return;
+
+    const ladoAtual = escolha === '1'
+      ? jogo.participante_a
+      : jogo.participante_b;
+
+    const atual = participantes.find(p => p.id === ladoAtual);
+
+    const novoNome = prompt(
+      'Digite o nome exato da nova dupla:\n\n' +
+      participantes.map(p => p.nome).join('\n'),
+      atual?.nome || ''
+    );
+
+    if (!novoNome) return;
+
+    const novaDupla = participantes.find(
+      p => p.nome.trim().toLowerCase() === novoNome.trim().toLowerCase()
+    );
+
+    if (!novaDupla) {
+      alert('Não encontrei uma dupla com esse nome nesta competição.');
+      return;
+    }
+
+    const outroLado = escolha === '1'
+      ? jogo.participante_b
+      : jogo.participante_a;
+
+    if (novaDupla.id === outroLado) {
+      alert('Uma dupla não pode enfrentar ela mesma.');
+      return;
+    }
+
+    const { data: cobrancas, error: erroC } = await supabaseClient
+      .from('pen_cobrancas')
+      .select('id')
+      .eq('confronto_id', id)
+      .limit(1);
+
+    if (erroC) throw erroC;
+
+    if (cobrancas?.length) {
+      alert('Este confronto já possui cobranças. Não é permitido trocar as duplas.');
+      return;
+    }
+
+    if (!confirm('Confirmar a troca da dupla neste confronto?')) return;
+
+    const alteracao = escolha === '1'
+      ? { participante_a: novaDupla.id }
+      : { participante_b: novaDupla.id };
+
+    const { error: erroUpdate } = await supabaseClient
+      .from('pen_confrontos')
+      .update(alteracao)
+      .eq('id', id);
+
+    if (erroUpdate) throw erroUpdate;
+
+    alert('Confronto atualizado!');
+    await window.penAtualizarVidaAberta();
+
+  } catch (erro) {
+    alert('Erro ao editar confronto: ' + erro.message);
+  }
+};
+
+// EXCLUIR CONFRONTO E COBRANÇAS VINCULADAS
+window.penExcluirConfronto = async function(id) {
+  try {
+    const { data: jogo, error } = await supabaseClient
+      .from('pen_confrontos')
+      .select('id,status,vencedor_id')
+      .eq('id', id)
+      .single();
+
+    if (error) throw error;
+
+    if (jogo.vencedor_id) {
+      alert('Não é possível excluir um jogo finalizado.');
+      return;
+    }
+
+    const { data: cobrancas, error: erroC } = await supabaseClient
+      .from('pen_cobrancas')
+      .select('id')
+      .eq('confronto_id', id);
+
+    if (erroC) throw erroC;
+
+    const aviso = cobrancas?.length
+      ? '\n\nATENÇÃO: também serão apagadas ' + cobrancas.length + ' cobranças deste jogo.'
+      : '';
+
+    if (!confirm('Deseja realmente excluir este confronto?' + aviso)) return;
+
+    if (cobrancas?.length) {
+      const { error: erroDeleteC } = await supabaseClient
+        .from('pen_cobrancas')
+        .delete()
+        .eq('confronto_id', id);
+
+      if (erroDeleteC) throw erroDeleteC;
+    }
+
+    const { error: erroDeleteJ } = await supabaseClient
+      .from('pen_confrontos')
+      .delete()
+      .eq('id', id);
+
+    if (erroDeleteJ) throw erroDeleteJ;
+
+    alert('Confronto excluído.');
+    await window.penAtualizarVidaAberta();
+
+  } catch (erro) {
+    alert('Erro ao excluir confronto: ' + erro.message);
+  }
+};
+
 window.penConfirmarRepresentantes = async function(id) {
   const goleiro = document.getElementById('penGoleiro_' + id)?.value.trim() || null;
   const batedor = document.getElementById('penBatedor_' + id)?.value.trim() || null;
