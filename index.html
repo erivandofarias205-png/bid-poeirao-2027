@@ -19726,7 +19726,10 @@ ${(vidas || []).map(v => `
       onclick="penSortearGeralVida('${v.id}')">
       SORTEIO GERAL
     </button>
-
+    
+<div id="penListaJogosVida_${v.id}" style="margin-top:16px;">
+  <p class="small">Os confrontos desta vida aparecerão aqui.</p>
+</div>
     <div id="penResultadoSorteio_${v.id}" style="margin-top:12px;"></div>
 
     <button type="button" class="secondary"
