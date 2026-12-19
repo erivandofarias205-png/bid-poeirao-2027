@@ -19784,9 +19784,8 @@ document.getElementById('penCriarOperador')?.addEventListener('click', async fun
   }
 });
 
-
 async function carregarPenCompeticoes() {
-  const areaPublica = document.getElementById('penCompeticoesPublicas');
+    const areaPublica = document.getElementById('penCompeticoesPublicas');
   const areaAdmin = document.getElementById('penListaAdmin');
   const ehAdmin = window.__BID_ADMIN_VERIFIED === true;
 
@@ -19814,7 +19813,7 @@ async function carregarPenCompeticoes() {
           <h3 style="color:#c99b32;">${escapar(c.nome)}</h3>
           <p>${escapar(c.descricao)}</p>
 
-          ${c.data_competicao ? `
+                   ${c.data_competicao ? `
             <p class="small">Data: ${new Date(c.data_competicao + 'T12:00:00').toLocaleDateString('pt-BR')}</p>
           ` : ''}
 
@@ -19848,8 +19847,8 @@ async function carregarPenCompeticoes() {
   if (areaAdmin) areaAdmin.innerHTML = '<p>Carregando...</p>';
 
   try {
-    let consulta = window.supabaseClient
-      .from('pen_competicoes')
+let consulta = window.supabaseClient
+  .from('pen_competicoes')
       .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves,data_competicao')
       .order('data_competicao', { ascending: true, nullsFirst: false })
       .order('criada_em', { ascending: true });
