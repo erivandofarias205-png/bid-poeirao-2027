@@ -21938,6 +21938,171 @@ await loadSupabaseTeams();
 await loadSupabaseMatches();
 await loadSupabaseEvents();
 })();
+      // ===== EXCLUSÃO SEGURA DE VIDAS, TRAVES E DUPLAS =====
+
+window.penExcluirDupla = async function(id){
+
+  if(!confirm('Deseja excluir esta dupla?')) return;
+
+  try{
+    const competenciaId=window.penCompeticaoAtualId;
+
+    const {data:participacoes,error:e1}=await supabaseClient
+      .from('pen_participacoes')
+      .select('id')
+      .eq('participante_id',id)
+      .limit(1);
+
+    if(e1) throw e1;
+
+    const {data:jogos,error:e2}=await supabaseClient
+      .from('pen_confrontos')
+      .select('id')
+      .eq('competicao_id',competenciaId)
+      .or(`participante_a.eq.${id},participante_b.eq.${id}`)
+      .limit(1);
+
+    if(e2) throw e2;
+
+    if((participacoes||[]).length || (jogos||[]).length){
+      alert('Esta dupla já está vinculada a uma participação ou confronto. Não pode ser excluída por aqui.');
+      return;
+    }
+
+    const {error}=await supabaseClient
+      .from('pen_participantes')
+      .delete()
+      .eq('id',id)
+      .eq('competicao_id',competenciaId);
+
+    if(error) throw error;
+
+    alert('Dupla excluída.');
+    await penMostrarPainelOperador();
+
+  }catch(e){
+    alert('Erro ao excluir dupla: '+e.message);
+  }
+};
+
+
+window.penExcluirVida = async function(id){
+
+  if(!confirm('Excluir esta vida? A exclusão só será permitida se não houver jogos, avanços ou participações vinculados.')) return;
+
+  try{
+    const competenciaId=window.penCompeticaoAtualId;
+
+    const {data:fases,error:e1}=await supabaseClient
+      .from('pen_fases')
+      .select('id')
+      .eq('vida_id',id);
+
+    if(e1) throw e1;
+
+    for(const fase of (fases||[])){
+
+      const {data:jogos,error:e2}=await supabaseClient
+        .from('pen_confrontos')
+        .select('id')
+        .eq('fase_id',fase.id)
+        .limit(1);
+
+      if(e2) throw e2;
+
+      if((jogos||[]).length){
+        throw new Error('Esta vida possui confrontos. Não pode ser excluída.');
+      }
+    }
+
+    const {data:participacoes,error:e3}=await supabaseClient
+      .from('pen_participacoes')
+      .select('id')
+      .eq('vida_id',id)
+      .limit(1);
+
+    if(e3) throw e3;
+
+    const {data:avancos,error:e4}=await supabaseClient
+      .from('pen_avancos')
+      .select('id')
+      .eq('vida_id',id)
+      .limit(1);
+
+    if(e4) throw e4;
+
+    if((participacoes||[]).length || (avancos||[]).length){
+      throw new Error('Esta vida possui participações ou avanços registrados.');
+    }
+
+    for(const fase of (fases||[])){
+      const {error}=await supabaseClient
+        .from('pen_fases')
+        .delete()
+        .eq('id',fase.id);
+
+      if(error) throw error;
+    }
+
+    const {error}=await supabaseClient
+      .from('pen_vidas')
+      .delete()
+      .eq('id',id)
+      .eq('competicao_id',competenciaId);
+
+    if(error) throw error;
+
+    alert('Vida excluída.');
+    await penMostrarPainelOperador();
+
+  }catch(e){
+    alert('Não foi possível excluir: '+e.message);
+  }
+};
+
+
+window.penExcluirTrave = async function(id){
+
+  if(!confirm('Deseja excluir esta trave?')) return;
+
+  try{
+    const competenciaId=window.penCompeticaoAtualId;
+
+    const {data:jogos,error:e1}=await supabaseClient
+      .from('pen_confrontos')
+      .select('id')
+      .eq('trave_id',id)
+      .limit(1);
+
+    if(e1) throw e1;
+
+    const {data:participacoes,error:e2}=await supabaseClient
+      .from('pen_participacoes')
+      .select('id')
+      .eq('trave_id',id)
+      .limit(1);
+
+    if(e2) throw e2;
+
+    if((jogos||[]).length || (participacoes||[]).length){
+      throw new Error('Esta trave possui jogos ou participações vinculados.');
+    }
+
+    const {error}=await supabaseClient
+      .from('pen_traves')
+      .delete()
+      .eq('id',id)
+      .eq('competicao_id',competenciaId);
+
+    if(error) throw error;
+
+    alert('Trave excluída.');
+    await penMostrarPainelOperador();
+
+  }catch(e){
+    alert('Não foi possível excluir: '+e.message);
+  }
+};
 </script>
     
 
