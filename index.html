@@ -19701,34 +19701,6 @@ ${(vidas || []).map(v => {
   `;
 }).join('')}
 
-const fase = (fases || []).find(f =>
-    f.vida_id === v.id && Number(f.numero) === 1
-  );
-
-  return `
-    <div class="panel"
-      style="padding:16px;margin:14px 0;border:1px solid #c99b32;">
-
-      <h3 style="color:#e8c34d;">${String(v.nome || 'VIDA ' + v.numero)}</h3>
-
-      <p>
-        ${fase?.publicado_em
-          ? 'SORTEIO PUBLICADO'
-          : 'SORTEIO AINDA NÃO REALIZADO'}
-      </p>
-
-      <button type="button" class="gold"
-        onclick="penPrepararSorteioVida('${v.id}')">
-        SORTEAR DUPLAS — ${String(v.nome || 'VIDA ' + v.numero)}
-      </button>
-
-      <div id="penResultadoSorteio_${v.id}"
-        style="margin-top:14px;">
-      </div>
-    </div>
-  `;
-}).join('')}
-
           <button class="secondary" type="button"
             onclick="supabaseClient.auth.signOut().then(() => location.reload())">
             SAIR DO PAINEL
