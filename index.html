@@ -20789,6 +20789,7 @@ window.penEditarConfronto = async function(id) {
 
 // EXCLUIR CONFRONTO E COBRANÇAS VINCULADAS
       // EDITAR ADVERSÁRIO DO JOGO CLASSIFICADO POR SORTEIO
+
 window.penEditarAdversarioAvanco = async function(
   vidaId,
   participanteId,
@@ -20797,6 +20798,7 @@ window.penEditarAdversarioAvanco = async function(
   try {
     const competenciaId = window.penCompeticaoAtualId;
 
+    // BUSCAR FASE
     const { data: fase, error: erroFase } = await supabaseClient
       .from('pen_fases')
       .select('id')
@@ -20807,15 +20809,7 @@ window.penEditarAdversarioAvanco = async function(
 
     if (erroFase) throw erroFase;
 
-    const { data: avancos, error: erroAvancos } = await supabaseClient
-      .from('pen_avancos')
-      .select('participante_id')
-      .eq('competicao_id', competenciaId)
-      .eq('vida_id', vidaId)
-      .eq('fase_id', fase.id);
-
-    if (erroAvancos) throw erroAvancos;
-
+    // BUSCAR DUPLAS JÁ INSCRITAS
     const { data: participantes, error: erroParticipantes } =
       await supabaseClient
         .from('pen_participantes')
@@ -20824,40 +20818,64 @@ window.penEditarAdversarioAvanco = async function(
 
     if (erroParticipantes) throw erroParticipantes;
 
-    const classificados = [...new Set(
-      (avancos || []).map(a => a.participante_id)
-    )];
-
-    const candidatos = classificados
-      .filter(id => id !== participanteId)
-      .map(id => participantes.find(p => p.id === id))
-      .filter(Boolean);
-
-    if (!candidatos.length) {
-      alert('Ainda não existe outra dupla classificada para enfrentar esta dupla.');
-      return;
-    }
-
-    const escolha = prompt(
-      'ESCOLHA O ADVERSÁRIO DO JOGO ' + numeroJogo +
-      ':\n\n' +
-      candidatos.map((p,i) => (i+1) + ' - ' + p.nome).join('\n') +
-      '\n\nDigite o número da dupla.'
+    const nome = prompt(
+      'JOGO ' + numeroJogo +
+      '\n\nDigite o nome da dupla adversária:'
     );
 
-    if (escolha === null) return;
+    if (nome === null) return;
 
-    const indice = Number(escolha) - 1;
+    const nomeLimpo = nome.trim();
 
-    if (!Number.isInteger(indice) ||
-        indice < 0 ||
-        indice >= candidatos.length) {
-      alert('Escolha inválida.');
+    if (!nomeLimpo) {
+      alert('Digite o nome da dupla.');
       return;
     }
 
-    const adversario = candidatos[indice];
+    // VERIFICAR SE A DUPLA JÁ ESTÁ INSCRITA
+    let adversario = (participantes || []).find(p =>
+      p.nome.trim().toLowerCase() === nomeLimpo.toLowerCase()
+    );
 
+    // SE NÃO EXISTIR, CADASTRAR AUTOMATICAMENTE
+    if (!adversario) {
+      const { data: novaDupla, error: erroCadastro } =
+        await supabaseClient
+          .from('pen_participantes')
+          .insert({
+            competicao_id: competenciaId,
+            nome: nomeLimpo,
+            modalidade: 'dupla'
+          })
+          .select('id,nome')
+          .single();
+
+      if (erroCadastro) throw erroCadastro;
+
+      adversario = novaDupla;
+    }
+
+    // IMPEDIR A MESMA DUPLA NOS DOIS LADOS
+    if (adversario.id === participanteId) {
+      throw new Error('Uma dupla não pode enfrentar ela mesma.');
+    }
+
+    // REGISTRAR TAMBÉM NA VIDA
+    const { error: erroInscricao } = await supabaseClient
+      .from('pen_participacoes')
+      .upsert({
+        competicao_id: competenciaId,
+        vida_id: vidaId,
+        participante_id: adversario.id,
+        status: 'inscrito'
+      }, {
+        onConflict: 'vida_id,participante_id',
+        ignoreDuplicates: true
+      });
+
+    if (erroInscricao) throw erroInscricao;
+
+    // BUSCAR TRAVE
     const { data: vida, error: erroVida } = await supabaseClient
       .from('pen_vidas')
       .select('numero')
@@ -20874,21 +20892,23 @@ window.penEditarAdversarioAvanco = async function(
 
     if (erroTraves) throw erroTraves;
 
+    if (erroTraves) throw erroTraves;
+
     const trave = traves.find(t =>
       Number(t.numero) === Math.min(Number(vida.numero), traves.length)
     ) || traves[0];
 
-    if (!trave) {
-      throw new Error('Nenhuma trave disponível.');
-    }
+    if (!trave) throw new Error('Nenhuma trave disponível.');
 
     if (!confirm(
       'CONFIRMAR JOGO ' + numeroJogo + '?\n\n' +
       'Dupla classificada: ' +
-      participantes.find(p => p.id === participanteId).nome +
-      '\nAdversário: ' + adversario.nome
+      participantes.find(p => p.id === participanteId)?.nome +
+      '\nAdversário: ' + adversario.nome +
+      '\n\nA dupla será cadastrada automaticamente se ainda não existir.'
     )) return;
 
+    // CRIAR CONFRONTO NORMAL
     const { error: erroInsert } = await supabaseClient
       .from('pen_confrontos')
       .insert({
@@ -20903,12 +20923,30 @@ window.penEditarAdversarioAvanco = async function(
 
     if (erroInsert) throw erroInsert;
 
-    alert('JOGO ' + numeroJogo + ' CRIADO COM SUCESSO!');
+    alert('JOGO ' + numeroJogo + ' CADASTRADO!\n' +
+      adversario.nome + ' também está inscrita na competição.');
+
+    // ATUALIZAR LISTA DE DUPLAS INSCRITAS
+    const lista = document.getElementById('penListaDuplasOperador');
+
+    if (lista && !lista.innerText.includes(adversario.nome)) {
+      const item = document.createElement('div');
+      item.style.padding = '9px 0';
+      item.style.borderBottom = '1px solid #555';
+      item.textContent = adversario.nome;
+      lista.appendChild(item);
+
+      const titulo = lista.previousElementSibling;
+      if (titulo && titulo.tagName === 'H3') {
+        titulo.textContent =
+          'DUPLAS CADASTRADAS: ' + lista.children.length;
+      }
+    }
 
     await window.penCarregarJogosDaVida(vidaId);
 
   } catch (erro) {
-    alert('Erro ao montar o confronto: ' + erro.message);
+    alert('Erro ao cadastrar adversário: ' + erro.message);
     console.error(erro);
   }
 };
