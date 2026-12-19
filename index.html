@@ -19774,6 +19774,83 @@ window.penCadastrarDupla = async function() {
   }
 };
 
+document.addEventListener('input', function(event) {
+  if (event.target.id !== 'penListaDuplasLote') return;
+
+  const quantidade = event.target.value
+    .split(/\r?\n/)
+    .map(linha => linha.trim())
+    .filter(Boolean).length;
+
+  const contador = document.getElementById('penContagemDuplasLote');
+
+  if (contador) {
+    contador.textContent = quantidade + ' duplas na lista';
+  }
+});
+      
+window.penCadastrarDuplasEmLote = async function() {
+  const campo = document.getElementById('penListaDuplasLote');
+  const mensagem = document.getElementById('penOperadorDuplaMensagem');
+
+  if (!campo || !mensagem) return;
+
+  const nomes = campo.value
+    .split(/\r?\n/)
+    .map(linha => linha.trim())
+    .map(linha => linha.replace(/^\s*(?:\d+\s*[.)-]\s*|[-•]\s*)/, '').trim())
+    .filter(Boolean);
+
+  if (!nomes.length) {
+    mensagem.textContent = 'Cole a lista de duplas antes de cadastrar.';
+    return;
+  }
+
+  if (nomes.length > 200) {
+    mensagem.textContent = 'O limite é de 200 duplas por cadastro.';
+    return;
+  }
+
+  if (!confirm(`Cadastrar ${nomes.length} duplas nesta competição?`)) {
+    return;
+  }
+
+  mensagem.textContent = 'Cadastrando duplas...';
+
+  try {
+    const competenciaId = window.penCompeticaoAtualId;
+
+    if (!competenciaId) {
+      throw new Error('Nenhuma competição selecionada.');
+    }
+
+    const registros = nomes.map(nome => ({
+      competicao_id: competenciaId,
+      nome,
+      modalidade: 'dupla'
+    }));
+
+    // Envia em lotes de 50 para evitar requisições muito grandes.
+    for (let i = 0; i < registros.length; i += 50) {
+      const lote = registros.slice(i, i + 50);
+
+      const { error } = await supabaseClient
+        .from('pen_participantes')
+        .insert(lote);
+
+      if (error) throw error;
+    }
+
+    campo.value = '';
+    alert(`${nomes.length} duplas cadastradas com sucesso!`);
+
+    await penMostrarPainelOperador();
+
+  } catch (erro) {
+    mensagem.textContent = 'Erro ao cadastrar duplas: ' + erro.message;
+    console.error('Cadastro em lote:', erro);
+  }
+};
 
 // ======================================
 // PENALTIS - CARREGAR COMPETICOES
