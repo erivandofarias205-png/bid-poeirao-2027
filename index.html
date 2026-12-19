@@ -19509,13 +19509,6 @@ if (competicao.configurada_pelo_operador === true) {
   if (erroTraves) throw erroTraves;
   traves = data || [];
 }
-      .from('pen_traves')
-      .select('id,numero')
-      .eq('competicao_id', competenciaId)
-      .order('numero');
-
-    if (erroTraves) throw erroTraves;
-
     const vidasQtd = competencia.quantidade_vidas || 0;
     const travesQtd = competencia.quantidade_traves || 0;
 
@@ -19995,13 +19988,18 @@ window.abrirPenCompeticao = async function(competicaoId) {
 
     if (error) throw error;
 
-    const { data: traves, error: erroTraves } = await supabaseClient
-      .from('pen_traves')
-      .select('id,numero')
-      .eq('competicao_id', competicaoId)
-      .order('numero', { ascending: true });
+   let traves = [];
 
-    if (erroTraves) throw erroTraves;
+if (competicao.configurada_pelo_operador === true) {
+  const { data, error: erroTraves } = await supabaseClient
+    .from('pen_traves')
+    .select('id,numero')
+    .eq('competicao_id', competicaoId)
+    .order('numero', { ascending: true });
+
+  if (erroTraves) throw erroTraves;
+  traves = data || [];
+}
 
     const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
       '&':'&amp;', '<':'&lt;', '>':'&gt;',
