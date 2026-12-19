@@ -20053,6 +20053,7 @@ area.innerHTML = `
   <p>Preparando o próximo confronto...</p>
 `;
 
+await window.penCarregarJogosDaVida(vidaId);
 await window.penSortearJogoIndividual(vidaId);
 
   } catch (erro) {
@@ -22144,7 +22145,7 @@ window.penExcluirTrave = async function(id){
 
 window.penElementosOcultosVida = [];
 
-window.penAbrirVida = function(id) {
+window.penAbrirVida = async function(id) {
   const painel = document.getElementById('penPainelVida_' + id);
   if (!painel) return;
 
@@ -22172,7 +22173,9 @@ window.penAbrirVida = function(id) {
   // Mostra somente a vida selecionada
   painel.style.display = 'block';
 
-  painel.scrollIntoView({
+await window.penCarregarJogosDaVida(id);
+
+painel.scrollIntoView({
     behavior: 'smooth',
     block: 'start'
   });
