@@ -19595,18 +19595,29 @@ ${competencia.configurada_pelo_operador === true ? `
               : 'Cadastre, edite ou exclua duplas enquanto o sorteio estiver em preparação.'}
           </p>
 
-          <label>NOME DA DUPLA</label>
-          <input id="penNovaDuplaNome"
-            placeholder="Digite o nome da dupla"
-            ${sorteioPublicado ? 'disabled' : ''}>
+          
+<label>CADASTRO DE DUPLAS EM LOTE</label>
 
-          <button class="gold" type="button"
-            onclick="penCadastrarDupla()"
-            ${sorteioPublicado ? 'disabled' : ''}>
-            CADASTRAR DUPLA
-          </button>
+<p>COLE ATÉ 200 DUPLAS, UMA POR LINHA.</p>
 
-          <p id="penOperadorDuplaMensagem"></p>
+<textarea
+  id="penListaDuplasLote"
+  rows="10"
+  placeholder="Dupla 1&#10;Dupla 2&#10;Dupla 3&#10;Dupla 4..."
+  style="width:100%;min-height:220px;padding:14px;border-radius:8px;"
+  ${sorteioPublicado ? 'disabled' : ''}>
+</textarea>
+
+<p id="penContagemDuplasLote">0 duplas na lista</p>
+
+<button class="gold" type="button"
+  onclick="penCadastrarDuplasEmLote()"
+  ${sorteioPublicado ? 'disabled' : ''}>
+  CADASTRAR TODAS AS DUPLAS
+</button>
+
+<p id="penOperadorDuplaMensagem"></p>
+
 
           <h3>DUPLAS CADASTRADAS: ${duplas.length}</h3>
 
