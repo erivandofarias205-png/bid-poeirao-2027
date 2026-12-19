@@ -19979,7 +19979,14 @@ if (erroAvancos) throw erroAvancos;
 const duplasClassificadas = (avancos || [])
   .map(a => nomes[a.participante_id])
   .filter(Boolean);
-     
+     const numerosJogosExistentes = new Set(
+  (jogos || []).map(j => Number(j.numero_jogo))
+);
+
+const avancosAguardando = (avancos || []).filter(a =>
+  a.numero_jogo &&
+  !numerosJogosExistentes.has(Number(a.numero_jogo))
+);
     area.innerHTML = `
       <h3 style="color:#e8c34d;">CONFRONTOS DA PRIMEIRA FASE</h3>
 
