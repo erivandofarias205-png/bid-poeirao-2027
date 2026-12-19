@@ -19991,12 +19991,11 @@ window.penCarregarJogosDaVida = async function(vidaId) {
                 return `
                   <button type="button"
                     title="${registro ? escapar(registro.resultado) : 'Cobrança '+(n+1)}"
-                    style="width:25px;height:25px;min-width:25px;padding:0;
-                    border-radius:50%;border:1px solid #e8c34d;
-                    background:${registro
-                      ? registro.resultado === 'gol' ? '#00c853' : '#e60000'
-                      : 'transparent'};
-                 color:white;font-size:13px;font-weight:bold;
+                   style="width:25px;height:25px;min-width:25px;padding:0;
+border-radius:50%;
+border:1px solid ${registro ? (registro.resultado === 'gol' ? '#00c853' : '#e60000') : '#e8c34d'};
+background-color:${registro ? (registro.resultado === 'gol' ? '#00c853' : '#e60000') : 'transparent'} !important;
+color:white;font-size:13px;font-weight:bold;"
                     ${registro || j.vencedor_id ? 'disabled' : ''}
                     onclick="penSelecionarCobranca('${j.id}','${id}',${r+1},${n+1})">
 ${registro ? (registro.resultado === 'gol' ? '' : '✕') : ''}
