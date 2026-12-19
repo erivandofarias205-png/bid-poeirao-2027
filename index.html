@@ -19786,7 +19786,7 @@ if (erroJogos) throw erroJogos;
 
 const { data: participantes, error: erroParticipantes } = await supabaseClient
   .from('pen_participantes')
-  .select('id,nome,goleiro,batedor,representantes_confirmados')
+  .select('id,nome,goleiro,batedor,representantes_confirmados,patrocinador')
   .eq('competicao_id', competenciaId);
   
   if (erroParticipantes) throw erroParticipantes;
@@ -19835,7 +19835,7 @@ if (participacoesIniciais.length) {
 
     const { data: participacoes, error: erroStatus } = await supabaseClient
     .from('pen_participacoes')
-    .select('participante_id,status')
+    .select('participante_id,status,passagem_direta_usada')
     .eq('vida_id', vidaId);
 
   if (erroStatus) throw erroStatus;
