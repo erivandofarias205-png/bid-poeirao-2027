@@ -19279,16 +19279,28 @@ window.penMostrarPainelOperador = async function() {
           <h3>2. CADASTRO DAS DUPLAS</h3>
           <p>Cadastre o nome de cada dupla. A numeração será automática.</p>
 
-          <label>NOME DA DUPLA</label>
-          <input id="penNovaDuplaNome"
-            placeholder="Digite o nome da dupla">
+          
+<label>CADASTRO DE DUPLAS EM LOTE</label>
 
-          <button class="gold" type="button"
-            onclick="penCadastrarDupla()">
-            CADASTRAR DUPLA
-          </button>
+<p>COLE A LISTA ABAIXO, COM UMA DUPLA POR LINHA.</p>
 
-          <p id="penOperadorDuplaMensagem"></p>
+<textarea
+  id="penListaDuplasLote"
+  rows="10"
+  placeholder="Dupla 1&#10;Dupla 2&#10;Dupla 3&#10;Dupla 4..."
+  style="width:100%;min-height:220px;padding:14px;border-radius:8px;"
+  ${sorteioPublicado ? 'disabled' : ''}>
+</textarea>
+
+<p id="penContagemDuplasLote">0 duplas na lista</p>
+
+<button class="gold" type="button"
+  onclick="penCadastrarDuplasEmLote()"
+  ${sorteioPublicado ? 'disabled' : ''}>
+  CADASTRAR TODAS AS DUPLAS
+</button>
+
+<p id="penOperadorDuplaMensagem"></p>
 
           <h3> DUPLAS CADASTRADAS: ${duplas.length}</h3>
 
