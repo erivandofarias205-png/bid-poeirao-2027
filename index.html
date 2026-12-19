@@ -19660,26 +19660,31 @@ ${competencia.configurada_pelo_operador === true ? `
 
           <div id="penListaDuplasOperador">
             ${duplas.map((d,i) => `
-              <div style="padding:12px;border-bottom:1px solid #555;">
-                <strong>${i+1}.</strong>
-                ${String(d.nome).replace(/[&<>"']/g, '')}
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border-bottom:1px solid #34445d;min-height:42px;">
 
-                ${!sorteioPublicado ? `
-                  <div style="display:flex;gap:8px;margin-top:8px;">
-                    <button type="button" class="secondary"
-                      onclick="penEditarDupla('${d.id}')">
-                      EDITAR
-                    </button>
+  <span style="font-size:13px;flex:1;">
+    <strong>${i+1}.</strong>
+    ${String(d.nome).replace(/[&<>"']/g, '')}
+  </span>
 
-                    <button type="button"
-                      style="background:#a32626;color:white;border:0;padding:10px;border-radius:6px;"
-                      onclick="penExcluirDupla('${d.id}')">
-                      EXCLUIR
-                    </button>
-                  </div>
-                ` : ''}
-              </div>
-            `).join('')}
+  ${!sorteioPublicado ? `
+    <div style="display:flex;gap:5px;flex-shrink:0;">
+      <button type="button" class="secondary"
+        style="margin:0;padding:5px 9px;min-height:27px;font-size:10px;"
+        onclick="penEditarDupla('${d.id}')">
+        EDITAR
+      </button>
+
+      <button type="button"
+        style="margin:0;background:#a32626;color:white;border:0;padding:5px 9px;min-height:27px;font-size:10px;"
+        onclick="penExcluirDupla('${d.id}')">
+        EXCLUIR
+      </button>
+    </div>
+  ` : ''}
+
+</div>
+`).join('')}
           </div>
 
           <hr style="margin:25px 0;border-color:#c99b32;">
