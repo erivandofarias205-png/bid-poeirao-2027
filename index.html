@@ -19701,6 +19701,235 @@ ${(vidas || []).map(v => {
   }
 };
 
+window.penPrepararSorteioVida = async function(vidaId) {
+  const competenciaId = window.penCompeticaoAtualId;
+  const area = document.getElementById('penResultadoSorteio_' + vidaId);
+
+  if (!competenciaId || !area) {
+    alert('Não foi possível identificar a competição ou a área do sorteio.');
+    return;
+  }
+
+  const botao = document.querySelector(
+    `button[onclick="penPrepararSorteioVida('${vidaId}')"]`
+  );
+
+  if (!confirm(
+    'CONFIRMAR SORTEIO?\n\n' +
+    'As duplas serão sorteadas para esta vida.\n' +
+    'Depois de publicado, não será possível repetir o sorteio.'
+  )) return;
+
+  if (botao) botao.disabled = true;
+  area.innerHTML = '<p>Preparando sorteio...</p>';
+
+  try {
+    // 1. Localizar a vida
+    const { data: vida, error: erroVida } = await supabaseClient
+      .from('pen_vidas')
+      .select('id,numero,nome')
+      .eq('id', vidaId)
+      .eq('competicao_id', competenciaId)
+      .single();
+
+    if (erroVida) throw erroVida;
+
+    // 2. Localizar a primeira fase desta vida
+    const { data: fase, error: erroFase } = await supabaseClient
+      .from('pen_fases')
+      .select('id,vida_id,numero,publicado_em')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('numero', 1)
+      .single();
+
+    if (erroFase) throw erroFase;
+
+    if (fase.publicado_em) {
+      throw new Error('O sorteio desta vida já foi publicado.');
+    }
+
+    // 3. Verificar se já existem confrontos nesta fase
+    const { data: confrontosExistentes, error: erroConfrontos } =
+      await supabaseClient
+        .from('pen_confrontos')
+        .select('id')
+        .eq('competicao_id', competenciaId)
+        .eq('fase_id', fase.id);
+
+    if (erroConfrontos) throw erroConfrontos;
+
+    const { data: avancosExistentes, error: erroAvancos } =
+      await supabaseClient
+        .from('pen_avancos')
+        .select('id')
+        .eq('competicao_id', competenciaId)
+        .eq('fase_id', fase.id);
+
+    if (erroAvancos) throw erroAvancos;
+
+    if ((confrontosExistentes || []).length ||
+        (avancosExistentes || []).length) {
+      throw new Error(
+        'Já existem registros nesta fase. O sorteio não será duplicado.'
+      );
+    }
+
+    // 4. Buscar todas as duplas cadastradas
+    const { data: participantes, error: erroParticipantes } =
+      await supabaseClient
+        .from('pen_participantes')
+        .select('id,nome')
+        .eq('competicao_id', competenciaId)
+        .order('criado_em');
+
+    if (erroParticipantes) throw erroParticipantes;
+
+    if (!participantes || participantes.length < 2) {
+      throw new Error('Cadastre pelo menos duas duplas antes do sorteio.');
+    }
+
+    // 5. Buscar as traves disponíveis
+    const { data: traves, error: erroTraves } =
+      await supabaseClient
+        .from('pen_traves')
+        .select('id,numero')
+        .eq('competicao_id', competenciaId)
+        .order('numero');
+
+    if (erroTraves) throw erroTraves;
+
+    if (!traves || !traves.length) {
+      throw new Error('Nenhuma trave foi cadastrada nesta competição.');
+    }
+
+    // 6. Embaralhar as duplas
+    const sorteadas = [...participantes];
+
+    for (let i = sorteadas.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [sorteadas[i], sorteadas[j]] =
+        [sorteadas[j], sorteadas[i]];
+    }
+
+    // 7. Separar confrontos e eventual avanço por número ímpar
+    const confrontos = [];
+    const avancos = [];
+
+    let numeroJogo = 1;
+    let indiceTrave = 0;
+
+    if (sorteadas.length % 2 !== 0) {
+      const contemplada = sorteadas.pop();
+
+      avancos.push({
+        competicao_id: competenciaId,
+        participante_id: contemplada.id,
+        vida_id: vidaId,
+        fase_id: fase.id,
+        ordem_passagem: 1,
+        numero_jogo: 0
+      });
+    }
+
+    // 8. Montar os confrontos
+    for (let i = 0; i < sorteadas.length; i += 2) {
+      const trave = traves[indiceTrave % traves.length];
+
+      confrontos.push({
+        competicao_id: competenciaId,
+        fase_id: fase.id,
+        trave_id: trave.id,
+        participante_a: sorteadas[i].id,
+        participante_b: sorteadas[i + 1].id,
+        numero_jogo: numeroJogo,
+        status: 'aguardando'
+      });
+
+      numeroJogo++;
+      indiceTrave++;
+    }
+
+    // 9. Gravar os confrontos
+    if (confrontos.length) {
+      const { error } = await supabaseClient
+        .from('pen_confrontos')
+        .insert(confrontos);
+
+      if (error) throw error;
+    }
+
+    // 10. Gravar eventual avanço automático
+    if (avancos.length) {
+      const { error } = await supabaseClient
+        .from('pen_avancos')
+        .insert(avancos);
+
+      if (error) throw error;
+    }
+
+    // 11. Publicar a fase
+    const { error: erroPublicacao } = await supabaseClient
+      .from('pen_fases')
+      .update({
+        publicado_em: new Date().toISOString()
+      })
+      .eq('id', fase.id);
+
+    if (erroPublicacao) throw erroPublicacao;
+
+    // 12. Mostrar resultado
+    const nomes = {};
+    participantes.forEach(p => nomes[p.id] = p.nome);
+
+    area.innerHTML = `
+      <div style="padding:14px;border:1px solid #c99b32;border-radius:10px;">
+        <h3 style="color:#65d68a;">SORTEIO REALIZADO!</h3>
+
+        <p><strong>${participantes.length}</strong> duplas participantes</p>
+        <p><strong>${confrontos.length}</strong> confrontos sorteados</p>
+        <p><strong>${avancos.length}</strong> avanço(s) automático(s)</p>
+
+        ${confrontos.map(j => `
+          <div style="padding:12px;margin:9px 0;background:#10213b;border-radius:8px;">
+            <strong>JOGO ${j.numero_jogo} — TRAVE ${
+              traves.find(t => t.id === j.trave_id).numero
+            }</strong>
+            <p>
+              ${nomes[j.participante_a]}
+              <strong style="color:#e8c34d;"> X </strong>
+              ${nomes[j.participante_b]}
+            </p>
+          </div>
+        `).join('')}
+
+        ${avancos.map(a => `
+          <p style="color:#65d68a;">
+            AVANÇO AUTOMÁTICO: ${nomes[a.participante_id]}
+          </p>
+        `).join('')}
+      </div>
+    `;
+
+    alert('Sorteio da VIDA ' + vida.numero + ' realizado com sucesso!');
+
+    await penMostrarPainelOperador();
+
+  } catch (erro) {
+    console.error('Erro no sorteio por vida:', erro);
+
+    area.innerHTML = `
+      <p style="color:#ff7777;">
+        ERRO NO SORTEIO: ${String(erro.message || erro)}
+      </p>
+    `;
+
+    alert('Não foi possível realizar o sorteio: ' + erro.message);
+
+    if (botao) botao.disabled = false;
+  }
+};
+
 window.penEditarDupla = async function(id) {
   const novoNome = prompt('Digite o novo nome da dupla:');
   if (novoNome === null) return;
