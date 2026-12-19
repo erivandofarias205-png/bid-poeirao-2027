@@ -19499,7 +19499,7 @@ window.penMostrarPainelOperador = async function() {
     
    let traves = [];
 
-if (competicao.configurada_pelo_operador === true) {
+if (competencia.configurada_pelo_operador === true) {
   const { data, error: erroTraves } = await supabaseClient
     .from('pen_traves')
     .select('id,numero')
