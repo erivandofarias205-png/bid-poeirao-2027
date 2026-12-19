@@ -19692,56 +19692,49 @@ ${competencia.configurada_pelo_operador === true ? `
 
 <h3 style="color:#c99b32;">3. SORTEIOS POR VIDA</h3>
 
-<p>
-  Cada vida tem seu próprio sorteio. Escolha entre sortear um jogo
-  por vez ou realizar o sorteio geral da vida.
-</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;">
+  ${(vidas || []).map(v => `
+    <button type="button" class="gold"
+      style="margin:0;padding:13px 8px;"
+      onclick="penAbrirVida('${v.id}')">
+      VIDA ${v.numero}
+    </button>
+  `).join('')}
+</div>
 
-${(vidas || []).map(v => {
-  const fase = (fases || []).find(f =>
-    f.vida_id === v.id && Number(f.numero) === 1
-  );
+${(vidas || []).map(v => `
+  <div id="penPainelVida_${v.id}" class="panel"
+    style="display:none;padding:14px;margin-top:12px;border:1px solid #c99b32;">
 
-  return `
-    <div class="panel"
-      style="padding:16px;margin:14px 0;border:1px solid #c99b32;">
+    <h3 style="color:#e8c34d;">${v.nome || 'VIDA '+v.numero}</h3>
 
-      <h3 style="color:#e8c34d;">
-        ${String(v.nome || 'VIDA ' + v.numero)}
-      </h3>
+    <label>ESCOLHA A TRAVE</label>
+    <select id="penTraveEscolhida_${v.id}"
+      style="width:100%;padding:10px;margin:8px 0;">
+      ${(traves || []).map(t => `
+        <option value="${t.id}">TRAVE ${t.numero}</option>
+      `).join('')}
+    </select>
 
-      <p>
-        ${fase?.publicado_em
-          ? 'FASE PUBLICADA'
-          : 'SORTEIO EM PREPARAÇÃO'}
-      </p>
+    <button type="button" class="gold"
+      onclick="penSortearJogoIndividual('${v.id}')">
+      SORTEAR UM JOGO POR VEZ
+    </button>
 
-      <label>ESCOLHA A TRAVE DO JOGO</label>
-      <select id="penTraveEscolhida_${v.id}"
-        style="width:100%;padding:12px;margin:8px 0;">
-        ${(traves || []).map(t => `
-          <option value="${t.id}">
-            TRAVE ${t.numero}
-          </option>
-        `).join('')}
-      </select>
+    <button type="button" class="gold"
+      style="margin-top:7px;"
+      onclick="penSortearGeralVida('${v.id}')">
+      SORTEIO GERAL
+    </button>
 
-      <button type="button" class="gold"
-        onclick="penSortearJogoIndividual('${v.id}')">
-        SORTEIO DE JOGO — UM CONFRONTO POR VEZ
-      </button>
+    <div id="penResultadoSorteio_${v.id}" style="margin-top:12px;"></div>
 
-      <button type="button" class="gold"
-        style="margin-top:8px;"
-        onclick="penSortearGeralVida('${v.id}')">
-        SORTEIO GERAL — TODOS OS CONFRONTOS
-      </button>
-
-      <div id="penResultadoSorteio_${v.id}"
-        style="margin-top:14px;"></div>
-    </div>
-  `;
-}).join('')}
+    <button type="button" class="secondary"
+      onclick="penFecharVida('${v.id}')">
+      VOLTAR ÀS VIDAS
+    </button>
+  </div>
+`).join('')}
 
           <button class="secondary" type="button"
             onclick="supabaseClient.auth.signOut().then(() => location.reload())">
@@ -22068,6 +22061,29 @@ window.penExcluirTrave = async function(id){
   }catch(e){
     alert('Não foi possível excluir: '+e.message);
   }
+};
+      // ===== NAVEGAÇÃO ENTRE VIDAS =====
+
+window.penAbrirVida = function(id) {
+  document.querySelectorAll('[id^="penPainelVida_"]').forEach(p => {
+    p.style.display = 'none';
+  });
+
+  const painel = document.getElementById('penPainelVida_' + id);
+
+  if (painel) {
+    painel.style.display = 'block';
+    painel.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+};
+
+window.penFecharVida = function(id) {
+  const painel = document.getElementById('penPainelVida_' + id);
+
+  if (painel) painel.style.display = 'none';
+
+  document.querySelector('h3[style*="c99b32"]')
+    ?.scrollIntoView({behavior:'smooth',block:'start'});
 };
 </script>
     
