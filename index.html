@@ -19771,6 +19771,7 @@ window.penCarregarDadosSorteio = async function(vidaId) {
     .single();
 
   if (erroFase) throw erroFase;
+
 if (!fase) {
   area.innerHTML = '<p>Nenhuma fase criada.</p>';
   return;
@@ -19789,7 +19790,7 @@ const { data: participantes, error: erroParticipantes } = await supabaseClient
   .from('pen_participantes')
   .select('id,nome,goleiro,batedor,representantes_confirmados')
   .eq('competicao_id', competenciaId);
-
+  
   if (erroParticipantes) throw erroParticipantes;
   // GARANTE A INSCRIÇÃO DE TODAS AS DUPLAS NESTA VIDA
 const participacoesIniciais = (participantes || []).map(p => ({
