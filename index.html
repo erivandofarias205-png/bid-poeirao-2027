@@ -19876,9 +19876,7 @@ window.penCarregarJogosDaVida = async function(vidaId) {
   const area = document.getElementById('penListaJogosVida_' + vidaId);
   if (!area) return;
 
-  area.innerHTML = '<p>Carregando confrontos...</p>';
-
-  try {
+   try {
     const competenciaId = window.penCompeticaoAtualId;
 
     const { data: fase, error: erroFase } = await supabaseClient
@@ -20137,9 +20135,11 @@ const extrasVisiveis = podeExtra
         `;
       }).join('')}
     `;
-        requestAnimationFrame(() => {
-      window.scrollTo(0, posicaoScroll);
-    });
+       requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    window.scrollTo(0, posicaoScroll);
+  });
+});
   } catch (erro) {
     area.innerHTML = '<p>Erro ao carregar confrontos: ' +
       String(erro.message || erro) + '</p>';
