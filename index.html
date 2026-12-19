@@ -19771,16 +19771,24 @@ window.penCarregarDadosSorteio = async function(vidaId) {
     .single();
 
   if (erroFase) throw erroFase;
-  if (fase.publicado_em) {
-    throw new Error('Esta fase já foi publicada.');
-  }
+if (!fase) {
+  area.innerHTML = '<p>Nenhuma fase criada.</p>';
+  return;
+}
 
-  const { data: participantes, error: erroParticipantes } =
-    await supabaseClient
-      .from('pen_participantes')
-      .select('id,nome,patrocinador,modalidade')
-      .eq('competicao_id', competenciaId)
-      .order('criado_em');
+const { data: jogos, error: erroJogos } = await supabaseClient
+  .from('pen_confrontos')
+  .select('*')
+  .eq('competicao_id', competenciaId)
+  .eq('fase_id', fase.id)
+  .order('numero_jogo');
+
+if (erroJogos) throw erroJogos;
+
+const { data: participantes, error: erroParticipantes } = await supabaseClient
+  .from('pen_participantes')
+  .select('id,nome,goleiro,batedor,representantes_confirmados')
+  .eq('competicao_id', competenciaId);
 
   if (erroParticipantes) throw erroParticipantes;
   // GARANTE A INSCRIÇÃO DE TODAS AS DUPLAS NESTA VIDA
