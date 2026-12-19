@@ -20827,18 +20827,59 @@ if (dados.disponiveis.length === 0) {
 if (dados.disponiveis.length === 1) {
   const restante = dados.disponiveis[0];
 
-  const nomeSeguro = String(restante.nome).replace(/[&<>"']/g, '');
+  const { data: existente, error: erroBusca } = await supabaseClient
+    .from('pen_avancos')
+    .select('id')
+    .eq('competicao_id', dados.competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('fase_id', dados.fase.id)
+    .eq('participante_id', restante.id)
+    .maybeSingle();
+
+  if (erroBusca) throw erroBusca;
+
+  if (!existente) {
+    const { data: ultimo, error: erroUltimo } = await supabaseClient
+      .from('pen_avancos')
+      .select('ordem_passagem')
+      .eq('vida_id', vidaId)
+      .eq('fase_id', dados.fase.id)
+      .order('ordem_passagem', { ascending: false })
+      .limit(1);
+
+    if (erroUltimo) throw erroUltimo;
+
+    const ordem = ultimo?.length
+      ? Number(ultimo[0].ordem_passagem) + 1
+      : 1;
+
+    const numeroJogo = Math.max(
+      0,
+      ...dados.confrontos.map(j => Number(j.numero_jogo) || 0)
+    ) + 1;
+
+    const { error } = await supabaseClient
+      .from('pen_avancos')
+      .insert({
+        competicao_id: dados.competenciaId,
+        participante_id: restante.id,
+        vida_id: vidaId,
+        fase_id: dados.fase.id,
+        ordem_passagem: ordem,
+        numero_jogo: numeroJogo
+      });
+
+    if (error) throw error;
+  }
 
   area.innerHTML =
-    '<div style="padding:12px;border:1px solid #c99b32;border-radius:8px;">' +
-    '<h3 style="color:#e8c34d;">DUPLA CLASSIFICADA POR SORTEIO</h3>' +
-    '<strong>' + nomeSeguro + '</strong>' +
-    '<p>Dupla classificada automaticamente para a próxima fase.</p>' +
-    '</div>';
+    '<h3 style="color:#65d68a;">DUPLA CLASSIFICADA POR SORTEIO</h3>' +
+    '<strong>' + String(restante.nome) + '</strong>' +
+    '<p>Avanço registrado para o próximo confronto.</p>';
 
+  await window.penCarregarJogosDaVida(vidaId);
   return;
 }
-
     const selectTrave = document.getElementById(
       'penTraveEscolhida_' + vidaId
     );
