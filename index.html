@@ -19305,12 +19305,22 @@ window.penMostrarPainelOperador = async function() {
           <h3> DUPLAS CADASTRADAS: ${duplas.length}</h3>
 
           <div id="penListaDuplasOperador">
-            ${duplas.map((d,i) => `
-              <div style="padding:10px;border-bottom:1px solid #555;">
-                <strong>${i+1}.</strong>
-                ${String(d.nome).replace(/[&<>"']/g, '')}
-              </div>
-            `).join('')}
+          ${duplas.map((d,i) => `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #555;">
+    <span>
+      <strong>${i+1}.</strong>
+      ${String(d.nome).replace(/[&<>"']/g, '')}
+    </span>
+
+    ${!sorteioPublicado ? `
+      <button type="button" class="secondary"
+        style="background:#922f2f;color:white;padding:7px 10px"
+        onclick="penExcluirDupla('${d.id}')">
+        EXCLUIR
+      </button>
+    ` : ''}
+  </div>
+`).join('')}
           </div>
 
           <button class="secondary" type="button"
@@ -19568,6 +19578,33 @@ ${competencia.configurada_pelo_operador === true ? `
     <p style="color:#65d68a;font-weight:900;">✓ CONFIGURAÇÃO REALIZADA PELO OPERADOR</p>
     <p>QUANTIDADE DE VIDAS: <strong>${vidas.length}</strong></p>
     <p>QUANTIDADE DE TRAVES: <strong>${traves.length}</strong></p>
+    <div style="margin-top:12px">
+  <strong>GERENCIAR VIDAS</strong>
+  ${vidas.map(v=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #34445d">
+      <span>${v.nome||'VIDA '+v.numero}</span>
+      <button type="button" class="secondary"
+        style="background:#922f2f;color:white;padding:7px 10px"
+        onclick="penExcluirVida('${v.id}')">
+        EXCLUIR
+      </button>
+    </div>
+  `).join('')}
+</div>
+
+<div style="margin-top:14px">
+  <strong>GERENCIAR TRAVES</strong>
+  ${traves.map(t=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #34445d">
+      <span>TRAVE ${t.numero}</span>
+      <button type="button" class="secondary"
+        style="background:#922f2f;color:white;padding:7px 10px"
+        onclick="penExcluirTrave('${t.id}')">
+        EXCLUIR
+      </button>
+    </div>
+  `).join('')}
+</div>
   </div>
 ` : `
   <label>QUANTIDADE DE VIDAS</label>
