@@ -19943,17 +19943,24 @@ window.abrirPenCompeticao = async function(competicaoId) {
 
           <h2 style="color:#c99b32;">${escapar(competicao.nome)}</h2>
           <p>${escapar(competicao.descricao || '')}</p>
-          <h3 style="margin-top:25px;">ESCOLHA A TRAVE</h3>
+         
+          ${(traves && traves.length > 0) ? `
+            <h3 style="margin-top:25px;">ESCOLHA A TRAVE</h3>
 
-          <div id="penBotoesTraves"
-            style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
-            ${(traves || []).map(t => `
-              <button type="button" class="gold"
-                onclick="penCarregarTrave('${competicaoId}','${t.id}','${t.numero}')">
-                TRAVE ${t.numero}
-              </button>
-            `).join('')}
-          </div>
+            <div id="penBotoesTraves"
+              style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+              ${traves.map(t => `
+                <button type="button" class="gold"
+                  onclick="penCarregarTrave('${competicaoId}','${t.id}','${t.numero}')">
+                  TRAVE ${t.numero}
+                </button>
+              `).join('')}
+            </div>
+          ` : `
+            <p class="small" style="margin-top:20px;">
+              Aguardando o operador configurar as traves desta competição.
+            </p>
+          `}
 
           <div id="penJogosTrave" style="margin-top:20px;">
             <p class="small">Selecione uma trave para consultar as disputas.</p>
