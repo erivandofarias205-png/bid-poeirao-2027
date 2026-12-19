@@ -13503,7 +13503,15 @@ ler.addEventListener('click',()=>{
     if(error){status.textContent='Não foi possível publicar: '+error.message;send.disabled=false;return}
     message.value='';status.textContent='Comentário publicado!';send.disabled=false;await carregarComentarios(item.id,commentList);
    });
-  body.append(h,sub,ler,txt,comments);card.append(img,body);lista.append(card);
+  const colunaFoto=document.createElement('div');
+colunaFoto.style.cssText='display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 125px;min-width:0';
+
+ler.style.cssText='width:100%;box-sizing:border-box;margin:0;padding:8px 3px;background:#087b38;color:#fff;border:1px solid #20d66a;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer';
+
+colunaFoto.append(img,ler);
+body.append(h,sub,txt,comments);
+card.append(colunaFoto,body);
+lista.append(card);
    carregarComentarios(item.id,commentList);
   });
  }
