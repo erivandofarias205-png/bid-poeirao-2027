@@ -19503,8 +19503,8 @@ if (competencia.configurada_pelo_operador === true) {
   const { data, error: erroTraves } = await supabaseClient
     .from('pen_traves')
     .select('id,numero')
-    .eq('competicao_id', competicaoId)
-    .order('numero', { ascending: true });
+    .eq('competicao_id', competenciaId)
+.order('numero', { ascending: true });
 
   if (erroTraves) throw erroTraves;
   traves = data || [];
