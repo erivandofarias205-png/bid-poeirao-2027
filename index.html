@@ -20125,8 +20125,10 @@ window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada
     }
 
     const daDupla = lista.filter(c => c.participante_id === participanteId);
-    const rodadaAtual = Math.floor(daDupla.length / 5) + 1;
-    const numeroAtual = (daDupla.length % 5) + 1;
+    const rodadaAtual = daDupla.length < 5 ? 1 : 2;
+const numeroAtual = daDupla.length < 5
+  ? daDupla.length + 1
+  : daDupla.length - 4;
 
     if (rodada !== rodadaAtual || numero !== numeroAtual) {
       throw new Error('Cobrança fora da sequência.');
