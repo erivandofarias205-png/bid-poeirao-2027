@@ -19925,7 +19925,7 @@ window.penCarregarJogosDaVida = async function(vidaId) {
         ${p.representantes_confirmados
           ? `${p.goleiro ? 'Goleiro: '+escapar(p.goleiro)+'<br>' : ''}
              ${p.batedor ? 'Batedor: '+escapar(p.batedor) : ''}
-             ${!p.goleiro && !p.batedor ? 'Representantes não informados' : ''}`
+            ${!p.goleiro && !p.batedor ? 'Da própria dupla' : ''}
           : `
             <input id="penGoleiro_${p.id}" placeholder="Nome do goleiro"
               value="${escapar(p.goleiro || '')}"
@@ -19985,7 +19985,7 @@ window.penCarregarJogosDaVida = async function(vidaId) {
                     color:white;font-size:10px;"
                     ${registro || j.vencedor_id ? 'disabled' : ''}
                     onclick="penSelecionarCobranca('${j.id}','${id}',${r+1},${n+1})">
-                    ${registro ? (registro.resultado === 'gol' ? '●' : registro.resultado.toUpperCase()) : n+1}
+                   ${registro ? (registro.resultado === 'gol' ? '●' : registro.resultado === 'para_fora' ? 'PF' : registro.resultado === 'defesa_goleiro' ? 'DG' : 'DB') : '●'}
                   </button>
                 `;
               }).join('')}
@@ -20241,8 +20241,7 @@ window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada
             fase_id: fase.id,
             ordem_passagem: ordem,
             numero_jogo: jogo.numero_jogo,
-            motivo: 'vitoria'
-          });
+             });
 
         if (erroAvanco) throw erroAvanco;
       }
@@ -20391,8 +20390,7 @@ window.penFinalizarConfronto = async function(id, vencedorEscolhido = null) {
           fase_id: fase.id,
           ordem_passagem: ordem,
           numero_jogo: jogo.numero_jogo,
-          motivo: 'vitoria'
-        });
+           });
 
       if (erroInsert) throw erroInsert;
     }
