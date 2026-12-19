@@ -20206,17 +20206,31 @@ ${avancosAguardando.map(av => {
     </div>
   `;
 }).join('')}
-${duplasClassificadas.length ? `
-        <div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">
-          <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
-          ${duplasClassificadas.map(p => `
-            <p style="color:white;font-weight:bold;margin:8px 0;">
-              ${escapar(p.nome)}
-            </p>
-          `).join('')}
-        </div>
-            ` : ''}
-    `;
+${(() => {
+  const idsClassificados = [
+    ...(avancosPublicos || []).map(av => av.participante_id),
+    ...(jogosLista || [])
+      .filter(j => j.vencedor_id)
+      .map(j => j.vencedor_id)
+  ];
+
+  const idsUnicos = [...new Set(idsClassificados)];
+
+  return idsUnicos.length ? `
+    <div style="margin-top:20px;padding:15px;
+      border:1px solid #00c853;border-radius:10px;">
+
+      <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
+
+      ${idsUnicos.map(id => `
+        <p style="color:white;font-weight:bold;margin:8px 0;">
+          ${escapar(nomes[id]?.nome || nomes[id] || 'Dupla classificada')}
+        </p>
+      `).join('')}
+
+    </div>
+  ` : '';
+})()}
 
       requestAnimationFrame(() => {
   requestAnimationFrame(() => {
