@@ -20085,16 +20085,16 @@ const extrasVisiveis = podeExtra
               gap:5px;align-items:start;margin-top:12px;">
 
               <div style="text-align:center;min-width:0;">
-               <strong style="color:${j.vencedor_id === j.participante_a ? '#00c853' : j.perdedor_id === j.participante_a ? '#ff3333' : '#fff'}">
+              <strong id="penNome_${j.id}_${j.participante_a}" style="color:${j.vencedor_id === j.participante_a ? '#00c853' : j.perdedor_id === j.participante_a ? '#ff3333' : '#fff'}">
   ${escapar(a.nome || 'Dupla A')}
 </strong>
                 ${representante(a)}
                 <div id="penBolas_${j.id}_${j.participante_a}">
   ${bolas(j.participante_a,j.participante_b)}
 </div>
-                <div style="font-size:12px;font-weight:bold;">
-                  ${j.gols_a ?? 0} GOLS
-                </div>
+                <div id="penGols_${j.id}_${j.participante_a}" style="font-size:12px;font-weight:bold;">
+  ${j.gols_a ?? 0} GOLS
+</div>
                 <div style="display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:5px;">
                   <button onclick="penDefinirResultado('${j.id}','${j.participante_a}', 'para_fora')">PF</button>
                   <button onclick="penDefinirResultado('${j.id}','${j.participante_a}', 'defesa_goleiro')">DG</button>
@@ -20105,9 +20105,9 @@ const extrasVisiveis = podeExtra
               <strong style="color:#e8c34d;">X</strong>
 
               <div style="text-align:center;min-width:0;">
-               <strong style="color:${j.vencedor_id === j.participante_b ? '#00c853' : j.perdedor_id === j.participante_b ? '#ff3333' : '#fff'}">
-  ${escapar(b.nome || 'Dupla B')}
-</strong>
+              <div id="penGols_${j.id}_${j.participante_b}" style="font-size:12px;font-weight:bold;">
+  ${j.gols_b ?? 0} GOLS
+</div>
                 ${representante(b)}
               <div id="penBolas_${j.id}_${j.participante_b}">
   ${bolas(j.participante_b,j.participante_a)}
