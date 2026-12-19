@@ -19989,7 +19989,7 @@ window.penCarregarJogosDaVida = async function(vidaId) {
                     color:white;font-size:10px;"
                     ${registro || j.vencedor_id ? 'disabled' : ''}
                     onclick="penSelecionarCobranca('${j.id}','${id}',${r+1},${n+1})">
-                   ${registro ? (registro.resultado === 'gol' ? '●' : registro.resultado === 'para_fora' ? 'PF' : registro.resultado === 'defesa_goleiro' ? 'DG' : 'DB') : '●'}
+                   ${registro ? (registro.resultado === 'gol' ? '●' : registro.resultado === 'para_fora' ? 'PF' : registro.resultado === 'defesa_goleiro' ? 'DG' : 'DB') : ''}
                   </button>
                 `;
               }).join('')}
