@@ -19647,48 +19647,42 @@ ${competencia.configurada_pelo_operador === true ? `
 
           <hr style="margin:25px 0;border-color:#c99b32;">
 
-          <h3 style="color:#c99b32;">
-            3. ORGANIZAÇÃO DOS SORTEIOS
-          </h3>
 
-          <p>
-            Cada vida terá seu próprio sorteio.
-            As traves adicionais funcionarão como apoio.
-          </p>
+<h3 style="color:#c99b32;">3. SORTEIOS POR VIDA</h3>
 
-          ${roteiroSorteios.map(item => `
-            <div class="panel"
-              style="padding:15px;margin:12px 0;border:1px solid #c99b32;">
+<p>
+  Cada vida possui um sorteio independente.
+  As traves não dividem as duplas.
+</p>
 
-              <h3>VIDA ${item.vida}</h3>
+${(vidas || []).map(v => {
+  const fase = (fases || []).find(f =>
+    f.vida_id === v.id && Number(f.numero) === 1
+  );
 
-              <p>
-                <strong>SORTEIO PRINCIPAL</strong>
-              </p>
+  return `
+    <div class="panel"
+      style="padding:16px;margin:14px 0;border:1px solid #c99b32;">
 
-              <p style="font-size:18px;color:#e8c34d;">
-                TRAVE ${item.travePrincipal}
-              </p>
+      <h3 style="color:#e8c34d;">${String(v.nome || 'VIDA ' + v.numero)}</h3>
 
-              ${item.apoios.length ? `
-                <p><strong>TRAVES DE APOIO</strong></p>
-                ${item.apoios.map(t => `
-                  <span class="pill">TRAVE ${t.numero} — APOIO</span>
-                `).join(' ')}
-              ` : ''}
+      <p>
+        ${fase?.publicado_em
+          ? 'SORTEIO PUBLICADO'
+          : 'SORTEIO AINDA NÃO REALIZADO'}
+      </p>
 
-              <p class="small">
-                ${item.publicado
-                  ? 'SORTEIO PUBLICADO'
-                  : 'SORTEIO EM PREPARAÇÃO'}
-              </p>
-            </div>
-          `).join('')}
+      <button type="button" class="gold"
+        onclick="penPrepararSorteioVida('${v.id}')">
+        SORTEAR DUPLAS — ${String(v.nome || 'VIDA ' + v.numero)}
+      </button>
 
-          <p class="small">
-            A distribuição dos confrontos e a publicação serão
-            habilitadas na próxima etapa.
-          </p>
+      <div id="penResultadoSorteio_${v.id}"
+        style="margin-top:14px;">
+      </div>
+    </div>
+  `;
+}).join('')}
 
           <button class="secondary" type="button"
             onclick="supabaseClient.auth.signOut().then(() => location.reload())">
