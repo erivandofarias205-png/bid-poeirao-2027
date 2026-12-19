@@ -19978,12 +19978,12 @@ ${registro ? (registro.resultado === 'gol' ? '' : '✕') : ''}
                     style="width:25px;height:25px;min-width:25px;padding:0;
                     border-radius:50%;border:1px solid #e8c34d;
                     background:${registro
-                      ? registro.resultado === 'gol' ? '#168b49' : '#a32626'
+                      ? registro.resultado === 'gol' ? '#00c853' : '#e60000'
                       : 'transparent'};
-                    color:white;font-size:10px;"
+                 color:white;font-size:13px;font-weight:bold;
                     ${registro || j.vencedor_id ? 'disabled' : ''}
                     onclick="penSelecionarCobranca('${j.id}','${id}',${r+1},${n+1})">
-${registro ? (registro.resultado === 'gol' ? '●' : '✕') : ''}
+${registro ? (registro.resultado === 'gol' ? '' : '✕') : ''}
                   </button>
                 `;
               }).join('')}
