@@ -222,8 +222,13 @@ input, select, textarea {
     <h2>ÁREA DO OPERADOR</h2>
     <p id="dadosUsuario"></p>
     <p id="idUsuario" style="font-size:12px;word-break:break-all;color:#e8c34d;"></p>
-    <div id="dadosAcesso"></div>
-    <button class="sec" id="sair">SAIR DA CONTA</button>
+   <div id="dadosAcesso"></div>
+
+<div id="painelJogosPen">
+  <p>Carregando dados da competição...</p>
+</div>
+
+<button class="sec" id="sair">SAIR DA CONTA</button>
   </section>
 
   <button class="sec" onclick="location.href='../index.html'">VOLTAR AO BID</button>
@@ -303,9 +308,11 @@ async function carregarAcesso(){
     .eq('id',acesso.competicao_id)
     .maybeSingle();
 
-  $('dadosAcesso').textContent=
-    'Acesso autorizado!\nCompetição: '+(competicao?.nome||'Competição vinculada')+
-    '\nVálido até: '+new Date(acesso.fim_acesso).toLocaleString('pt-BR');
+ $('dadosAcesso').textContent=
+  'Acesso autorizado!\nCompetição: '+(competicao?.nome||'Competição vinculada')+
+  '\nVálido até: '+new Date(acesso.fim_acesso).toLocaleString('pt-BR');
+
+await penAbrirPainelCompeticao(acesso.competicao_id);
 }
 // ENTRADA DO ADMINISTRADOR
 $('adminEntrarPen').onclick=async()=>{
@@ -428,6 +435,151 @@ $('sair').onclick=async()=>{
 sb.auth.getSession().then(({data})=>{
   if(data.session)carregarAcesso();
 });
+  // ===== PAINEL DE JOGOS DO OPERADOR =====
+
+async function penAbrirPainelCompeticao(competicaoId){
+
+  const painel=$('painelJogosPen');
+
+  painel.innerHTML='<p>Carregando jogos...</p>';
+
+  const [vidasR,travesR,fasesR,jogosR,participantesR]=await Promise.all([
+
+    sb.from('pen_vidas')
+      .select('id,numero,nome')
+      .eq('competicao_id',competicaoId)
+      .order('numero'),
+
+    sb.from('pen_traves')
+      .select('id,numero')
+      .eq('competicao_id',competicaoId)
+      .order('numero'),
+
+    sb.from('pen_fases')
+      .select('id,vida_id,numero,nome')
+      .eq('competicao_id',competicaoId)
+      .order('numero'),
+
+    sb.from('pen_confrontos')
+      .select('id,fase_id,trave_id,participante_a,participante_b,numero_jogo,gols_a,gols_b,status,vencedor_id,perdedor_id')
+      .eq('competicao_id',competicaoId)
+      .order('numero_jogo'),
+
+    sb.from('pen_participantes')
+      .select('id,nome')
+      .eq('competicao_id',competicaoId)
+      .order('nome')
+
+  ]);
+
+  const erro=[vidasR,travesR,fasesR,jogosR,participantesR]
+    .find(r=>r.error);
+
+  if(erro){
+    painel.innerHTML=
+      '<p style="color:#ff7777">Erro ao carregar dados: '+
+      erro.error.message+'</p>';
+    return;
+  }
+
+  const vidas=vidasR.data||[];
+  const traves=travesR.data||[];
+  const fases=fasesR.data||[];
+  const jogos=jogosR.data||[];
+  const participantes=participantesR.data||[];
+
+  const nomeParticipante=id=>
+    participantes.find(p=>p.id===id)?.nome||'Aguardando';
+
+  const nomeVida=id=>
+    vidas.find(v=>v.id===id)?.nome||
+    ('Vida '+(vidas.find(v=>v.id===id)?.numero||''));
+
+  const numeroTrave=id=>
+    traves.find(t=>t.id===id)?.numero||'-';
+
+  let html=`
+    <div class="pen-menu">
+      <button onclick="penMostrarAba('resumo')">RESUMO</button>
+      <button onclick="penMostrarAba('vidas')">VIDAS</button>
+      <button onclick="penMostrarAba('jogos')">JOGOS</button>
+      <button onclick="penMostrarAba('config')">CONFIGURAÇÕES</button>
+    </div>
+
+    <section id="penAbaResumo" class="card">
+      <h2>RESUMO DA COMPETIÇÃO</h2>
+      <div class="pen-grid">
+        <div class="pen-jogo">VIDAS<br><strong>${vidas.length}</strong></div>
+        <div class="pen-jogo">TRAVES<br><strong>${traves.length}</strong></div>
+        <div class="pen-jogo">JOGOS<br><strong>${jogos.length}</strong></div>
+        <div class="pen-jogo">PARTICIPANTES<br><strong>${participantes.length}</strong></div>
+      </div>
+    </section>
+
+    <section id="penAbaVidas" class="card" hidden>
+      <h2>VIDAS DA COMPETIÇÃO</h2>
+      ${vidas.map(v=>`
+        <div class="pen-jogo">
+          <strong>${v.nome||'Vida '+v.numero}</strong>
+        </div>
+      `).join('')||'<p>Nenhuma vida cadastrada.</p>'}
+    </section>
+
+    <section id="penAbaJogos" class="card" hidden>
+      <h2>CONFRONTOS</h2>
+      <div id="penListaJogos"></div>
+    </section>
+
+    <section id="penAbaConfig" class="card" hidden>
+      <h2>CONFIGURAÇÕES</h2>
+      <p>Esta área será usada para reorganizar sorteios, vidas e traves.</p>
+      <p>As alterações de configuração serão liberadas na próxima etapa.</p>
+    </section>
+  `;
+
+  painel.innerHTML=html;
+
+  const lista=$('penListaJogos');
+
+  if(!jogos.length){
+    lista.innerHTML='<p>Nenhum confronto cadastrado nesta competição.</p>';
+  }else{
+
+    lista.innerHTML=jogos.map(j=>{
+
+      const fase=fases.find(f=>f.id===j.fase_id);
+
+      return `
+        <div class="pen-jogo">
+          <div class="pen-jogo-titulo">
+            <strong>JOGO ${j.numero_jogo}</strong>
+            <small>TRAVE ${numeroTrave(j.trave_id)}</small>
+          </div>
+
+          <small>${fase?.nome||'Fase não identificada'} · ${nomeVida(fase?.vida_id)}</small>
+
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:12px;text-align:center">
+            <strong>${nomeParticipante(j.participante_a)}</strong>
+            <strong style="color:#e8c34d">${j.gols_a??0} × ${j.gols_b??0}</strong>
+            <strong>${nomeParticipante(j.participante_b)}</strong>
+          </div>
+
+          <p style="color:#bdc8d8;font-size:12px">
+            Situação: ${j.status||'Pendente'}
+          </p>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function penMostrarAba(aba){
+
+  ['resumo','vidas','jogos','config'].forEach(nome=>{
+    const sec=$('penAba'+nome.charAt(0).toUpperCase()+nome.slice(1));
+    if(sec)sec.hidden=nome!==aba;
+  });
+}
 </script>
 </body>
 </html>
