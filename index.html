@@ -19771,22 +19771,10 @@ window.penCarregarDadosSorteio = async function(vidaId) {
     .single();
 
   if (erroFase) throw erroFase;
-  const { error: erroVencedor } = await supabaseClient
-  .from('pen_participacoes')
-  .update({ status: 'classificado' })
-  .eq('vida_id', fase.vida_id)
-  .eq('participante_id', vencedor);
-
-if (erroVencedor) throw erroVencedor;
-
-const { error: erroPerdedor } = await supabaseClient
-  .from('pen_participacoes')
-  .update({ status: 'eliminado' })
-  .eq('vida_id', fase.vida_id)
-  .eq('participante_id', perdedor);
-
-if (erroPerdedor) throw erroPerdedor;
-
+ if (!fase) {
+  throw new Error('Nenhuma fase criada.');
+}
+  
 if (!fase) {
   area.innerHTML = '<p>Nenhuma fase criada.</p>';
   return;
@@ -19983,16 +19971,10 @@ window.penCarregarJogosDaVida = async function(vidaId) {
     `;
  
 
-    const participantesEmJogos = new Set();
-
-(jogos || []).forEach(j => {
-  if (j.participante_a) participantesEmJogos.add(j.participante_a);
-  if (j.participante_b) participantesEmJogos.add(j.participante_b);
-});
-
-const duplasAguardando = (participantes || []).filter(
-  p => !participantesEmJogos.has(p.id)
-);
+   const duplasClassificadas = (avancos || [])
+  .map(a => nomes[a.participante_id])
+  .filter(Boolean);
+     
      const duplasClassificadas = (jogos || [])
   .filter(j => j.vencedor_id)
   .map(j => nomes[j.vencedor_id])
@@ -20189,18 +20171,7 @@ const extrasVisiveis =
         </div>
       ` : ''}
 
-      ${duplasAguardando.length ? `
-        <div style="margin-top:20px;padding:15px;border:1px solid #c99b32;border-radius:10px;">
-          <h3 style="color:#e8c34d;">DUPLAS AGUARDANDO ADVERSÁRIO</h3>
-          ${duplasAguardando.map(p => `
-            <p style="color:white;font-weight:bold;margin:8px 0;">
-              ${escapar(p.nome)}
-            </p>
-          `).join('')}
-        </div>
-      ` : ''}
-    `;
-       requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
   requestAnimationFrame(() => {
     window.scrollTo(0, posicaoScroll);
   });
@@ -20580,7 +20551,13 @@ window.penWOConfronto = async function(id) {
       .single();
 
     if (error) throw error;
+const { data: faseWO, error: erroFaseWO } = await supabaseClient
+  .from('pen_fases')
+  .select('id,vida_id')
+  .eq('id', jogo.fase_id)
+  .single();
 
+if (erroFaseWO) throw erroFaseWO;
     if (jogo.vencedor_id) {
       alert('Este jogo já foi finalizado.');
       return;
@@ -20606,7 +20583,7 @@ window.penWOConfronto = async function(id) {
       const { error: erroStatus } = await supabaseClient
         .from('pen_participacoes')
         .update({ status: 'eliminado' })
-        .eq('vida_id', jogo.vida_id)
+      .eq('vida_id', faseWO.vida_id)
         .in('participante_id', [
           jogo.participante_a,
           jogo.participante_b
@@ -20620,7 +20597,15 @@ window.penWOConfronto = async function(id) {
         .eq('confronto_id', id);
 
       if (erroCobrancas) throw erroCobrancas;
+const { data: avancos, error: erroAvancos } = await supabaseClient
+  .from('pen_avancos')
+  .select('participante_id,ordem_passagem,numero_jogo')
+  .eq('competicao_id', competenciaId)
+  .eq('vida_id', vidaId)
+  .eq('fase_id', fase.id)
+  .order('ordem_passagem');
 
+if (erroAvancos) throw erroAvancos;
       const { error: erroJogo } = await supabaseClient
         .from('pen_confrontos')
         .delete()
