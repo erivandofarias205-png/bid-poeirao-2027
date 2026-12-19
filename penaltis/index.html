@@ -19,6 +19,152 @@ button{width:100%;padding:15px;margin-top:14px;border:0;border-radius:9px;backgr
 button.sec{background:#203d68;color:white}
 #mensagem{white-space:pre-wrap;line-height:1.5;color:#f5d978}
 small{color:#bdc8d8}
+
+/* ===== VISUAL COMPACTO DO APP DE PÊNALTIS ===== */
+
+:root {
+  --pen-gold: #e3bd43;
+  --pen-bg: #061326;
+  --pen-card: #0b1932;
+  --pen-border: #263d60;
+}
+
+body {
+  font-size: 14px;
+  line-height: 1.45;
+  padding-bottom: 24px;
+}
+
+main {
+  max-width: 850px;
+  margin: 14px auto;
+  padding: 10px;
+}
+
+.card {
+  padding: 16px;
+  margin-bottom: 12px;
+  border-color: var(--pen-border);
+  border-radius: 13px;
+}
+
+h1 { font-size: 22px; }
+h2 { font-size: 17px; }
+h3 { font-size: 15px; }
+
+button {
+  width: auto;
+  min-height: 36px;
+  padding: 9px 13px;
+  margin-top: 7px;
+  border-radius: 8px;
+  font-size: 12px;
+  letter-spacing: .2px;
+  transition: .15s ease;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+input, select, textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.pen-menu {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 7px;
+  padding: 9px;
+  margin: 0 -10px 12px;
+  overflow-x: auto;
+  background: #061326ee;
+  border-bottom: 1px solid var(--pen-border);
+}
+
+.pen-menu button {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 34px;
+  white-space: nowrap;
+}
+
+.pen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.pen-jogo {
+  background: var(--pen-card);
+  border: 1px solid var(--pen-border);
+  border-radius: 11px;
+  padding: 13px;
+  margin-bottom: 10px;
+}
+
+.pen-jogo-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pen-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pen-acoes button {
+  flex: 1 1 auto;
+}
+
+.pen-btn-perigo {
+  background: #8e2929;
+  color: white;
+}
+
+.pen-btn-secundario {
+  background: #203d68;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 8px;
+  }
+
+  header {
+    padding: 14px 10px;
+  }
+
+  header h1 {
+    font-size: 19px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .pen-grid {
+    grid-template-columns: 1fr;
+  }
+
+  button {
+    min-height: 38px;
+    font-size: 11px;
+    padding: 9px 10px;
+  }
+}
+
 </style>
 </head>
 <body>
