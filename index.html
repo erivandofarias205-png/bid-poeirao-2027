@@ -21586,13 +21586,14 @@ async function penCarregarCompeticoesOperador() {
       return;
     }
 
-    select.innerHTML =
-      '<option value="">Selecione a competição</option>' +
-      data.map(c => `
-        <option value="${c.id}">
-          ${String(c.nome).replace(/[&<>"']/g, '')}
-        </option>
-      `).join('');
+   select.innerHTML = '<option value="">Selecione a competição</option>';
+
+data.forEach(function(c) {
+  const option = document.createElement('option');
+  option.value = c.id;
+  option.textContent = c.nome;
+  select.appendChild(option);
+});
 
   } catch (erro) {
     console.error('Erro ao carregar competições para operadores:', erro);
