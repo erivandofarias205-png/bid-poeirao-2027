@@ -21941,51 +21941,53 @@ const jogosLista = jogos || [];
       '"':'&quot;', "'":'&#39;'
     }[x]));
 
-    const renderBolas = (jogo, participanteId) => {
-      const lista = (cobrancas || []).filter(c =>
-        c.confronto_id === jogo.id &&
-        c.participante_id === participanteId
-      );
+    
+const renderBolas = (jogo, participanteId) => {
+  const lista = (cobrancas || []).filter(c =>
+    c.confronto_id === jogo.id &&
+    c.participante_id === participanteId
+  );
 
-      const rodadas = Math.max(
-        1,
-        ...lista.map(c => Number(c.rodada_cobranca) || 1)
-      );
+  const rodadas = Math.max(
+    1,
+    ...lista.map(c => Number(c.rodada_cobranca) || 1)
+  );
 
-      return Array.from({length: rodadas}, (_, r) => `
-        <div style="display:flex;justify-content:center;gap:5px;margin:5px 0;">
-          ${Array.from({length:5}, (_, n) => {
-            const registro = lista.find(c =>
-              Number(c.rodada_cobranca) === r + 1 &&
-              Number(c.numero_cobranca) === n + 1
-            );
+  return Array.from({ length: rodadas }, (_, r) => `
+    <div style="display:flex;justify-content:center;gap:5px;margin:5px 0;">
+      ${Array.from({ length: 5 }, (_, n) => {
+        const registro = lista.find(c =>
+          Number(c.rodada_cobranca) === r + 1 &&
+          Number(c.numero_cobranca) === n + 1
+        );
 
-            const gol = registro && registro.resultado === 'gol';
+        const gol = registro && registro.resultado === 'gol';
 
-            return `
-              <span title="${registro ? escapar(registro.resultado) : 'Aguardando cobrança'}"
-                style="
-                  display:inline-flex;
-                  align-items:center;
-                  justify-content:center;
-                  width:25px;
-                  height:25px;
-                  min-width:25px;
-                  box-sizing:border-box;
-                  border-radius:50%;
-                  border:1px solid ${registro ? (gol ? '#00c853' : '#e60000') : '#e8c34d'};
-                  background:${registro ? (gol ? '#00c853' : '#e60000') : 'transparent'};
-                  color:white;
-                  font-size:13px;
-                  font-weight:bold;
-                ">
-                ${registro && !gol ? '✕' : ''}
-              </span>
-            `;
-          }).join('')}
-        </div>
-      `).join('');
-    };
+        return `
+          <span
+            title="${registro ? escapar(registro.resultado) : 'Aguardando cobrança'}"
+            style="
+              display:inline-flex;
+              align-items:center;
+              justify-content:center;
+              width:25px;
+              height:25px;
+              min-width:25px;
+              box-sizing:border-box;
+              border-radius:50%;
+              border:1px solid ${registro ? (gol ? '#00c853' : '#e60000') : '#e8c34d'};
+              background:${registro ? (gol ? '#00c853' : '#e60000') : 'transparent'};
+              color:white;
+              font-size:13px;
+              font-weight:bold;
+            ">
+            ${registro && !gol ? '✕' : ''}
+          </span>
+        `;
+      }).join('')}
+    </div>
+  `).join('');
+};
 
     area.innerHTML = `
       <h3 style="color:#c99b32;">DISPUTAS — TRAVE ${numeroTrave}</h3>
