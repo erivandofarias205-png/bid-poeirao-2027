@@ -19814,11 +19814,20 @@ window.penSortearJogoIndividual = async function(vidaId) {
   try {
     const dados = await window.penCarregarDadosSorteio(vidaId);
 
-    if (dados.disponiveis.length < 2) {
-      throw new Error(
-        'Não existem duas duplas disponíveis. Confira os participantes e os confrontos já registrados.'
-      );
-    }
+   if (dados.disponiveis.length < 2) {
+  throw new Error(
+    'DIAGNÓSTICO DA VIDA ' + vidaId +
+    ' | Participantes cadastrados: ' + dados.participantes.length +
+    ' | Confrontos nesta fase: ' + dados.confrontos.length +
+    ' | Duplas consideradas utilizadas: ' +
+    new Set(dados.confrontos.flatMap(j => [
+      j.participante_a,
+      j.participante_b
+    ]).filter(Boolean)).size +
+    ' | Duplas disponíveis: ' + dados.disponiveis.length +
+    ' | Fase: ' + dados.fase.id
+  );
+}
 
     const selectTrave = document.getElementById(
       'penTraveEscolhida_' + vidaId
