@@ -20564,23 +20564,63 @@ window.penWOConfronto = async function(id) {
     }
 
     const opcao = prompt(
-      'REGISTRAR W.O.\n\n1 - Vitória da primeira dupla\n2 - Vitória da segunda dupla'
+      'REGISTRAR W.O.\n\n' +
+      '1 - Vitória da primeira dupla\n' +
+      '2 - Vitória da segunda dupla\n' +
+      '3 - W.O. DUPLO — eliminar as duas duplas'
     );
 
-    if (opcao !== '1' && opcao !== '2') return;
+    if (opcao !== '1' && opcao !== '2' && opcao !== '3') return;
+
+    if (opcao === '3') {
+      if (!confirm(
+        'CONFIRMAR W.O. DUPLO?\n\n' +
+        'As duas duplas serão eliminadas desta vida.\n' +
+        'O confronto e suas cobranças serão excluídos.\n' +
+        'Nenhuma das duas avançará.'
+      )) return;
+
+      const { error: erroStatus } = await supabaseClient
+        .from('pen_participacoes')
+        .update({ status: 'eliminado' })
+        .eq('vida_id', jogo.vida_id)
+        .in('participante_id', [
+          jogo.participante_a,
+          jogo.participante_b
+        ]);
+
+      if (erroStatus) throw erroStatus;
+
+      const { error: erroCobrancas } = await supabaseClient
+        .from('pen_cobrancas')
+        .delete()
+        .eq('confronto_id', id);
+
+      if (erroCobrancas) throw erroCobrancas;
+
+      const { error: erroJogo } = await supabaseClient
+        .from('pen_confrontos')
+        .delete()
+        .eq('id', id);
+
+      if (erroJogo) throw erroJogo;
+
+      alert('W.O. duplo registrado. As duas duplas foram eliminadas.');
+      await window.penAtualizarVidaAberta();
+      return;
+    }
 
     const vencedor = opcao === '1'
       ? jogo.participante_a
       : jogo.participante_b;
 
-   await window.penFinalizarConfronto(id, vencedor);
+    await window.penFinalizarConfronto(id, vencedor);
 
   } catch (erro) {
     alert('Erro no W.O.: ' + erro.message);
   }
 };
-
-// EDITAR O CONFRONTO — TROCAR UMA DAS DUPLAS
+      // EDITAR O CONFRONTO — TROCAR UMA DAS DUPLAS
 window.penEditarConfronto = async function(id) {
   try {
     const { data: jogo, error } = await supabaseClient
