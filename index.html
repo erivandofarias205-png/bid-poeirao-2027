@@ -20166,47 +20166,25 @@ window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada
 
     let vencedor = null;
 
-    // Após cinco cobranças de cada lado, verifica o resultado.
-    if (rodadasCompletas >= 1) {
-      const golsRodadaA = rodadaN =>
-        cobrancas.filter(c =>
-          c.participante_id === A &&
-          Number(c.rodada_cobranca) === rodadaN &&
-          c.resultado === 'gol'
-        ).length;
+   
+    // Verifica o resultado somente quando as duas duplas
+    // tiverem feito a mesma quantidade de cobranças.
+    let vencedor = null;
 
-      const golsRodadaB = rodadaN =>
-        cobrancas.filter(c =>
-          c.participante_id === B &&
-          Number(c.rodada_cobranca) === rodadaN &&
-          c.resultado === 'gol'
-        ).length;
+    if (totalAtualA === totalAtualB && totalAtualA >= 5) {
+      const quantidadeRodada = totalAtualA;
+      const golsDiferenca = golsA - golsB;
 
-      if (rodadasCompletas === 1 && totalAtualA >= 5 && totalAtualB >= 5) {
-        const restantesA = 5 - (totalAtualA - 5);
-        const restantesB = 5 - (totalAtualB - 5);
-
-        if (golsA !== golsB) {
-          vencedor = golsA > golsB ? A : B;
-        }
+      // Primeira série: cinco cobranças para cada dupla.
+      // Se houver empate, continua para as séries extras.
+      if (quantidadeRodada === 5 && golsDiferenca !== 0) {
+        vencedor = golsDiferenca > 0 ? A : B;
       }
 
-      // Nas séries extras, decide quando ambos fizeram
-      // a mesma quantidade de cobranças na rodada.
-      if (rodadasCompletas >= 2) {
-        const naRodadaA = cobrancas.filter(c =>
-          c.participante_id === A &&
-          Number(c.rodada_cobranca) === rodadasCompletas
-        ).length;
-
-        const naRodadaB = cobrancas.filter(c =>
-          c.participante_id === B &&
-          Number(c.rodada_cobranca) === rodadasCompletas
-        ).length;
-
-        if (naRodadaA === naRodadaB && naRodadaA > 0 && golsA !== golsB) {
-          vencedor = golsA > golsB ? A : B;
-        }
+      // Séries extras: após cada par de cobranças,
+      // se uma dupla tiver mais gols, encerra o confronto.
+      if (quantidadeRodada > 5 && golsDiferenca !== 0) {
+        vencedor = golsDiferenca > 0 ? A : B;
       }
     }
 
