@@ -22093,41 +22093,23 @@ htmlDisputas.push(
   );
 });
 
-// TODAS AS DUPLAS CLASSIFICADAS POR SORTEIO
-if (avancosPublicos.length) {
-  const idsClassificados = [
-    ...new Set(avancosPublicos.map(av => av.participante_id))
-  ];
-
-  let bloco = '<div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">';
-  bloco += '<h3 style="color:#00c853;">TODAS AS DUPLAS CLASSIFICADAS</h3>';
-
-  idsClassificados.forEach(id => {
-    bloco += '<p style="color:white;font-weight:bold;margin:8px 0;">' +
-      escapar(nomes[id] || 'Dupla classificada') + '</p>';
-  });
-
-  bloco += '</div>';
-  htmlDisputas.push(bloco);
-}
-
-// CLASSIFICADOS NOS CONFRONTOS
-const vencedores = [
-  ...new Set(
-    jogosLista
-      .filter(j => j.vencedor_id)
-      .map(j => nomes[j.vencedor_id])
-      .filter(Boolean)
-  )
+// LISTA ÚNICA DE TODAS AS DUPLAS CLASSIFICADAS
+const idsClassificados = [
+  ...(avancosPublicos || []).map(av => av.participante_id),
+  ...(jogosLista || [])
+    .filter(j => j.vencedor_id)
+    .map(j => j.vencedor_id)
 ];
 
-if (vencedores.length) {
+const idsUnicos = [...new Set(idsClassificados)];
+
+if (idsUnicos.length) {
   let bloco = '<div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">';
   bloco += '<h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>';
 
-  vencedores.forEach(nome => {
+  idsUnicos.forEach(id => {
     bloco += '<p style="color:white;font-weight:bold;margin:8px 0;">' +
-      escapar(nome) + '</p>';
+      escapar(nomes[id] || 'Dupla classificada') + '</p>';
   });
 
   bloco += '</div>';
