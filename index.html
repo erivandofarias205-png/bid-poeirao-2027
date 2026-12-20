@@ -20196,15 +20196,19 @@ const extrasVisiveis =
             <p class="small">Situação: ${escapar(j.status || 'Aguardando')}</p>
 
             ${j.vencedor_id ? `
-              <p style="color:#65d68a;font-weight:bold;">
-                CLASSIFICADO: ${escapar(nomes[j.vencedor_id]?.nome || '')}
-              </p>
-            ` : `
-              <button type="button" class="gold"
-                onclick="penFinalizarConfronto('${j.id}')">
-                FINALIZAR JOGO
-              </button>
-            `}
+  <p style="color:#65d68a;font-weight:bold;">
+    CLASSIFICADO: ${escapar(nomes[j.vencedor_id]?.nome || '')}
+  </p>
+` : (j.participante_a || j.participante_b) ? `
+  <button type="button" class="gold"
+    onclick="penFinalizarConfronto('${j.id}')">
+    FINALIZAR JOGO
+  </button>
+` : `
+  <p style="color:#e8c34d;font-weight:bold;text-align:center;">
+    VAGA DISPONÍVEL — AGUARDANDO DUPLAS
+  </p>
+`}
           </div>
         `;
            }).join('')}
