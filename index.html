@@ -22467,7 +22467,9 @@ window.aplicarVisibilidadeProfissionais = async function() {
     const visibilidade = {};
 
     (data || []).forEach(comp => {
-      visibilidade[comp.chave] = comp.publicada === true;
+     visibilidade[comp.chave] =
+  comp.publicada === true ||
+  String(comp.publicada).trim().toLowerCase() === 'true';
     });
 
     grids.forEach(grid => {
