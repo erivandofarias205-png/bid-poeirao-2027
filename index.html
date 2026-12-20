@@ -11450,15 +11450,7 @@ if(!comp)return !(db.competitions||[]).length;
   }
 }
 
-   document.querySelectorAll('.tab[data-tab]').forEach(b=>
-     b.classList.toggle('active',b.dataset.tab===name)
-   );
-
-   if(name === 'profissional'){
-     aplicarVisibilidadeProfissionais();
-   }
-}
-  document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
  
 
 async function renderHighlightsAdminResults(){
