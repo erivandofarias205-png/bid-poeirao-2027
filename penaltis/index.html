@@ -286,7 +286,15 @@ async function carregarAcesso(){
   if(!user)return;
 
   const {data:ehAdmin}=await sb.rpc('is_admin');
-  if(ehAdmin===true)return;
+  if(ehAdmin===true){
+  window.__BID_ADMIN_VERIFIED = true;
+  window.penOperadorAutorizado = false;
+  return;
+}
+
+window.__BID_ADMIN_VERIFIED = false;
+window.penOperadorAutorizado = false;
+window.penCompeticaoAtualId = null;
   
   $('areaLogin').hidden=true;
   $('areaOperador').hidden=false;
