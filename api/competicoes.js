@@ -870,6 +870,218 @@ const escudo = Array.from(
   nome = 'Copinha Sil 2027';
 
 grupos = dadosCopinha.grupos || [];
+
+// ==========================================
+// COPINHA 2027 - DADOS OFICIAIS DO GE
+// ==========================================
+try {
+  const urlGE =
+    'https://ge.globo.com/futebol/copa-sp-de-futebol-junior/';
+
+  const respostaGE = await fetch(urlGE, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0',
+      'Accept': 'text/html,application/xhtml+xml'
+    }
+  });
+
+  if (!respostaGE.ok) {
+    throw new Error(`GE respondeu HTTP ${respostaGE.status}`);
+  }
+
+  const htmlGE = await respostaGE.text();
+
+  const trechoContexto = htmlGE.match(
+    /<script id="tabela-context" type="application\/json">\s*([\s\S]*?)\s*<\/script>/
+  );
+
+  if (!trechoContexto) {
+    throw new Error('Dados da tabela não encontrados no HTML do GE.');
+  }
+
+  const contextoGE = JSON.parse(trechoContexto[1]);
+
+  const dadosTabela =
+    contextoGE.getTableResource?.body?.resource || {};
+
+  const dadosClassificacao =
+    contextoGE.getStandingData?.body?.standings || {};
+
+  const dadosPartidas =
+    contextoGE.getMatchListData?.body?.matches || [];
+
+  if (Number(dadosTabela.edicaoId) !== 7358) {
+    throw new Error('O GE retornou uma edição diferente da Copinha 2027.');
+  }
+
+  const normalizar = nome =>
+    String(nome || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\b(saf|fc|ec|sc|ac|ca|se|af|f|clube|associacao|esporte|esporte clube|ltda)\b/g, '')
+      .replace(/[^a-z0-9]/g, '');
+
+  const clubesGE = new Map();
+
+  // CLUBES E ESCUDOS DOS 32 GRUPOS
+  (dadosClassificacao.multisportStandings || []).forEach(fase => {
+    (fase.standing || []).forEach(grupoGE => {
+      (grupoGE.ratings || []).forEach(item => {
+        const clube = item.contestant?.contestantData;
+
+        if (!clube) return;
+
+        const dadosClube = {
+          nome: clube.popularName || clube.name || '',
+          escudo: clube.badge || '',
+          slug: clube.slug || '',
+          estatisticas: {}
+        };
+
+        (item.standingColumns || []).forEach(coluna => {
+          dadosClube.estatisticas[coluna.slug] =
+            Number(coluna.value) || 0;
+        });
+
+        [
+          clube.popularName,
+          clube.name,
+          clube.slug,
+          clube.abbreviation
+        ].forEach(nome => {
+          const chave = normalizar(nome);
+          if (chave) clubesGE.set(chave, dadosClube);
+        });
+      });
+    });
+  });
+
+  // ATUALIZA ESCUDOS E CLASSIFICAÇÃO
+  grupos.forEach(grupo => {
+    (grupo.classificacao || []).forEach(clube => {
+      const chave = normalizar(clube.nome_popular || clube.nome);
+      const dadosClube = clubesGE.get(chave);
+
+      if (!dadosClube) return;
+
+      clube.escudo = dadosClube.escudo;
+
+      const stats = dadosClube.estatisticas;
+
+      clube.pontos = stats.pontos ?? clube.pontos;
+      clube.jogos = stats.jogos ?? clube.jogos;
+      clube.vitorias = stats.vitorias ?? clube.vitorias;
+      clube.empates = stats.empates ?? clube.empates;
+      clube.derrotas = stats.derrotas ?? clube.derrotas;
+      clube.saldo_gols = stats['saldo-de-gols'] ?? clube.saldo_gols;
+      clube.gols_pro = stats['gols-pro'] ?? clube.gols_pro;
+      clube.gols_contra = stats['gols-contra'] ?? clube.gols_contra;
+    });
+
+    // ESCUDOS EM TODOS OS JOGOS JÁ CADASTRADOS
+    (grupo.jogos || []).forEach(jogo => {
+      const casa = clubesGE.get(normalizar(jogo.mandante?.nome));
+      const fora = clubesGE.get(normalizar(jogo.visitante?.nome));
+
+      if (casa?.escudo) jogo.mandante.escudo = casa.escudo;
+      if (fora?.escudo) jogo.visitante.escudo = fora.escudo;
+    });
+  });
+
+  // JOGOS DISPONIBILIZADOS PELO GE
+  const jogosGE = [];
+
+  dadosPartidas.forEach(rodadaGE => {
+    (rodadaGE.items || []).forEach(grupoGE => {
+      (grupoGE.events || []).forEach(evento => {
+        if (evento.match) {
+          jogosGE.push({
+            grupo: grupoGE.groupName || '',
+            partida: evento.match
+          });
+        }
+      });
+    });
+  });
+
+  // ATUALIZA DATAS, HORÁRIOS, ESTÁDIOS E PLACARES
+  jogosGE.forEach(({ grupo: nomeGrupo, partida }) => {
+    const numeroGrupo = Number(
+      String(nomeGrupo).match(/\d+/)?.[0]
+    );
+
+    const grupo = grupos.find(g =>
+      Number(String(g.nome).match(/\d+/)?.[0]) === numeroGrupo
+    );
+
+    if (!grupo) return;
+
+    const primeiro = partida.firstContestant || {};
+    const segundo = partida.secondContestant || {};
+
+    const chaveCasa = normalizar(primeiro.popularName || primeiro.name);
+    const chaveFora = normalizar(segundo.popularName || segundo.name);
+
+    const jogo = (grupo.jogos || []).find(j => {
+      const casa = normalizar(j.mandante?.nome);
+      const fora = normalizar(j.visitante?.nome);
+
+      return casa === chaveCasa && fora === chaveFora;
+    });
+
+    if (!jogo) return;
+
+    if (primeiro.badge) jogo.mandante.escudo = primeiro.badge;
+    if (segundo.badge) jogo.visitante.escudo = segundo.badge;
+
+    if (partida.startDate) {
+      const [ano, mes, dia] = partida.startDate.split('-');
+      jogo.data = `${dia}/${mes}/${ano}`;
+      jogo.data_realizacao = partida.startDate;
+    }
+
+    if (partida.startHour) {
+      jogo.hora = partida.startHour.slice(0, 5);
+      jogo.hora_realizacao = jogo.hora;
+    }
+
+    if (partida.location?.popularName) {
+      jogo.estadio = partida.location.popularName;
+    }
+
+    const placarCasa = partida.scoreboard?.home;
+    const placarFora = partida.scoreboard?.away;
+
+    if (placarCasa !== null && placarCasa !== undefined &&
+        placarFora !== null && placarFora !== undefined) {
+      jogo.placar = `${placarCasa} x ${placarFora}`;
+      jogo.placar_oficial_mandante = Number(placarCasa);
+      jogo.placar_oficial_visitante = Number(placarFora);
+    }
+
+    if (partida.moment === 'FINISHED') {
+      jogo.status = 'FINALIZADO';
+    } else if (partida.moment === 'LIVE') {
+      jogo.status = 'EM ANDAMENTO';
+    }
+  });
+
+  console.log('[COPINHA GE] Integração concluída:', {
+    edicao: dadosTabela.edicaoId,
+    grupos: grupos.length,
+    clubes_com_escudo: new Set(
+      [...clubesGE.values()].filter(c => c.escudo).map(c => c.slug)
+    ).size,
+    jogos_recebidos_do_GE: jogosGE.length
+  });
+
+} catch (erroGE) {
+  console.warn(
+    '[COPINHA GE] Não foi possível atualizar os dados:',
+    erroGE.message
+  );
+}
 classificacao = [];
   rodadaFinal = null;
 
