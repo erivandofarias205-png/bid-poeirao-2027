@@ -21741,7 +21741,10 @@ async function carregarPenCompeticoes() {
     botao.className = 'gold';
     botao.style.cssText = 'width:100%;margin-top:14px;';
     botao.textContent = '⚽ VER DISPUTAS E TRAVES';
-    botao.onclick = function() { abrirPenCompeticao(c.id); };
+    botao.setAttribute(
+  'onclick',
+  'window.abrirPenCompeticao(' + JSON.stringify(String(c.id)) + ')'
+);
     conteudo.appendChild(botao);
 
     card.appendChild(conteudo);
