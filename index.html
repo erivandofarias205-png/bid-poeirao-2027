@@ -22393,100 +22393,93 @@ if (penCompeticaoEditandoId) {
     }
   });
 }
-
-
 // CONTROLE DE VISIBILIDADE DAS COMPETIÇÕES PROFISSIONAIS
 window.aplicarVisibilidadeProfissionais = async function() {
+  const chavesCartoes = {
+    'BRASILEIRÃO SÉRIE A': 'brasileirao-a',
+    'BRASILEIRÃO SÉRIE B': 'brasileirao-b',
+    'BRASILEIRÃO SÉRIE C': 'brasileirao-c',
+    'BRASILEIRÃO SÉRIE D': 'brasileirao-d',
+    'COPA DO BRASIL': 'copa-brasil',
+    'COPINHA': 'copinha',
+    'CEARENSE': 'cearense',
+    'PAULISTA': 'paulista',
+    'CARIOCA': 'carioca',
+    'MINEIRO': 'mineiro',
+    'GAÚCHO': 'gaucho',
+    'PERNAMBUCANO': 'pernambucano',
+    'BAIANO': 'baiano',
+    'LIBERTADORES': 'libertadores',
+    'SUL-AMERICANA': 'sul-americana',
+    'CHAMPIONS LEAGUE': 'champions',
+    'EUROPA LEAGUE': 'europa',
+    'CONFERENCE LEAGUE': 'conference',
+    'PREMIER LEAGUE': 'premier-league',
+    'LA LIGA': 'la-liga',
+    'SERIE A': 'serie-a-italia',
+    'BUNDESLIGA': 'bundesliga',
+    'LIGUE 1': 'ligue-1',
+    'COPA DO MUNDO': 'copa-mundo',
+    'LIGA DAS NAÇÕES': 'liga-nacoes',
+    'AMISTOSOS INTERNACIONAIS': 'amistosos'
+  };
+
+  const normalizar = texto => String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toUpperCase();
+
   try {
     const { data, error } = await supabaseClient
       .from('VISIBILIDADE_PROFISSIONAIS')
-      .select('nome, publicada');
+      .select('chave, publicada');
 
     if (error) throw error;
 
-    // Normaliza os nomes para evitar diferenças de acentos e maiúsculas.
-    const normalizar = texto => String(texto || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim()
-      .toUpperCase();
-
-    // Situação real de cada competição no Supabase.
     const visibilidade = {};
     (data || []).forEach(comp => {
-      visibilidade[normalizar(comp.nome)] = comp.publicada === true;
+      visibilidade[comp.chave] = comp.publicada === true;
     });
 
-    // Nome exibido no cartão -> nome cadastrado no Supabase.
-    const mapaCartoes = {
-      'BRASILEIRÃO SÉRIE A': 'Brasileirão Série A',
-      'BRASILEIRÃO SÉRIE B': 'Brasileirão Série B',
-      'BRASILEIRÃO SÉRIE C': 'Brasileirão Série C',
-      'BRASILEIRÃO SÉRIE D': 'Brasileirão Série D',
-      'COPA DO BRASIL': 'Copa do Brasil',
-      'COPINHA': 'Copinha',
-
-      'CEARENSE': 'Campeonato Cearense',
-      'PAULISTA': 'Campeonato Paulista',
-      'CARIOCA': 'Campeonato Carioca',
-      'MINEIRO': 'Campeonato Mineiro',
-      'GAÚCHO': 'Campeonato Gaúcho',
-      'PERNAMBUCANO': 'Campeonato Pernambucano',
-      'BAIANO': 'Campeonato Baiano',
-
-      'LIBERTADORES': 'Libertadores',
-      'SUL-AMERICANA': 'Sul-Americana',
-      'CHAMPIONS LEAGUE': 'Champions League',
-      'EUROPA LEAGUE': 'Europa League',
-      'CONFERENCE LEAGUE': 'Conference League',
-
-      'PREMIER LEAGUE': 'Premier League',
-      'LA LIGA': 'La Liga',
-      'SERIE A': 'Campeonato Italiano',
-      'BUNDESLIGA': 'Bundesliga',
-      'LIGUE 1': 'Campeonato Francês',
-
-      'COPA DO MUNDO': 'Copa do Mundo',
-      'LIGA DAS NAÇÕES': 'Liga das Nações',
-      'AMISTOSOS INTERNACIONAIS': 'Amistosos Internacionais'
-    };
-
-    document.querySelectorAll('#profissionalView .prof-grid').forEach(grid => {
+    document.querySelectorAll(
+      '#profissionalView .prof-grid'
+    ).forEach(grid => {
       grid.querySelectorAll('.prof-card').forEach(card => {
-        const nomeCartao = normalizar(
+        const nome = normalizar(
           card.querySelector('strong')?.textContent
         );
 
-const nomeBanco = Object.entries(mapaCartoes).find(
-  ([chave]) => normalizar(chave) === nomeCartao
-)?.[1];
+        const chave = chavesCartoes[nome];
 
-        // Cartões sem correspondência, como Jogos de Hoje,
-        // não são afetados pelo controle de competições.
-        if (!nomeBanco) return;
+        if (!chave) return;
 
-        const chaveBanco = normalizar(nomeBanco);
+        const publicado = visibilidade[chave] === true;
 
-        // Só mostra quando existe no Supabase e está publicada = TRUE.
-        card.style.display =
-          visibilidade[chaveBanco] === true ? '' : 'none';
+        card.hidden = !publicado;
+
+        if (publicado) {
+          card.style.removeProperty('display');
+        } else {
+          card.style.setProperty('display', 'none', 'important');
+        }
       });
 
-      // Esconde também a categoria quando todos os cartões estão ocultos.
       const categoria = grid.previousElementSibling;
 
       if (categoria?.classList.contains('prof-categoria')) {
-        const temCartaoVisivel = [...grid.querySelectorAll('.prof-card')]
-          .some(card => card.style.display !== 'none');
+        const temVisivel = [
+          ...grid.querySelectorAll('.prof-card')
+        ].some(card => !card.hidden);
 
-        categoria.style.display = temCartaoVisivel ? '' : 'none';
-        grid.style.display = temCartaoVisivel ? '' : 'none';
+        categoria.hidden = !temVisivel;
+        grid.hidden = !temVisivel;
       }
     });
 
   } catch (erro) {
     console.error(
-      'Erro ao aplicar visibilidade das competições:',
+      'ERRO NA VISIBILIDADE PROFISSIONAL:',
       erro
     );
   }
