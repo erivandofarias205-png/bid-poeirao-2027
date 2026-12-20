@@ -20537,6 +20537,7 @@ window.penAtualizarVidaAberta = async function() {
 };
 
 // FINALIZAR E CLASSIFICAR
+      
 window.penFinalizarConfronto = async function(id, vencedorEscolhido = null) {
   try {
     const { data: jogo, error } = await supabaseClient
@@ -20546,14 +20547,24 @@ window.penFinalizarConfronto = async function(id, vencedorEscolhido = null) {
       .single();
 
     if (error) throw error;
+
     if (jogo.vencedor_id) {
       alert('Este confronto já foi finalizado.');
       return;
     }
 
+    if (!jogo.participante_a && !jogo.participante_b) {
+      throw new Error('Este jogo ainda não possui nenhuma dupla cadastrada.');
+    }
+
     let vencedor = vencedorEscolhido;
 
-    if (!vencedor) {
+    // Se só existe uma dupla, ela vence ao finalizar o confronto.
+    if (jogo.participante_a && !jogo.participante_b) {
+      vencedor = jogo.participante_a;
+    } else if (!jogo.participante_a && jogo.participante_b) {
+      vencedor = jogo.participante_b;
+    } else if (!vencedor) {
       const opcao = prompt(
         'QUEM VENCEU?\n\n1 - Dupla A\n2 - Dupla B'
       );
@@ -20565,7 +20576,10 @@ window.penFinalizarConfronto = async function(id, vencedorEscolhido = null) {
         : jogo.participante_b;
     }
 
-    if (![jogo.participante_a, jogo.participante_b].includes(vencedor)) {
+    if (
+      vencedor !== jogo.participante_a &&
+      vencedor !== jogo.participante_b
+    ) {
       throw new Error('Vencedor inválido.');
     }
 
@@ -20573,7 +20587,9 @@ window.penFinalizarConfronto = async function(id, vencedorEscolhido = null) {
       ? jogo.participante_b
       : jogo.participante_a;
 
-    if (!confirm('Confirmar a vitória e classificar a dupla vencedora?')) return;
+    if (!confirm('Confirmar a vitória e classificar a dupla vencedora?')) {
+      return;
+    }
 
     const { error: erroFinal } = await supabaseClient
       .from('pen_confrontos')
@@ -20626,8 +20642,8 @@ window.penFinalizarConfronto = async function(id, vencedorEscolhido = null) {
           vida_id: fase.vida_id,
           fase_id: fase.id,
           ordem_passagem: ordem,
-          numero_jogo: jogo.numero_jogo,
-           });
+          numero_jogo: jogo.numero_jogo
+        });
 
       if (erroInsert) throw erroInsert;
     }
