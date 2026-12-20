@@ -5028,8 +5028,12 @@ if (!ocultarArtilharia) {
 
     try {
       const resposta = await fetch(
-        '/api/competicoes?competicao=copinha'
-      );
+  '/api/competicoes?competicao=copinha',
+  {
+    method: 'GET',
+    cache: 'no-store'
+  }
+);
 
       const retorno = await resposta.json();
 
