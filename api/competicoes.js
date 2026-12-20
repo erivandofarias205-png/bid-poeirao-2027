@@ -869,10 +869,105 @@ const escudo = Array.from(
   fonte = 'Federação Paulista de Futebol';
   nome = 'Copinha Sil 2027';
 
-  grupos = dadosCopinha.grupos || [];
-jogos = grupos.flatMap(grupo => grupo.jogos || []);
-  classificacao = [];
+grupos = dadosCopinha.grupos || [];
 
+// ==========================================
+// ESCUDOS DOS CLUBES - FONTE GE / GLOBO
+// ==========================================
+try {
+  const respostaClubes = await fetch(
+    'https://api.cartolafc.globo.com/clubes',
+    {
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'Mozilla/5.0'
+      }
+    }
+  );
+
+  if (respostaClubes.ok) {
+    const dadosClubes = await respostaClubes.json();
+
+    const normalizarNome = nome =>
+      String(nome || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\b(saf|fc|ec|sc|ac|ca|se|af|f|clube|associacao|esporte)\b/g, '')
+        .replace(/[^a-z0-9]/g, '');
+
+    const mapaEscudos = {};
+
+    Object.values(dadosClubes).forEach(clube => {
+      const escudo = clube.escudos?.['60x60'];
+
+      if (!escudo) return;
+
+      const urlEquipe = clube.url_editoria || '';
+      const slug = urlEquipe
+        .split('/')
+        .filter(Boolean)
+        .pop() || '';
+
+      const nomes = [
+        slug,
+        clube.apelido,
+        clube.nome_fantasia
+      ];
+
+      nomes.forEach(nome => {
+        const chaveNome = normalizarNome(nome);
+
+        if (chaveNome.length >= 4) {
+          if (mapaEscudos[chaveNome] &&
+              mapaEscudos[chaveNome] !== escudo) {
+            mapaEscudos[chaveNome] = null;
+          } else {
+            mapaEscudos[chaveNome] = escudo;
+          }
+        }
+      });
+    });
+
+    const localizarEscudo = nome => {
+      const chaveNome = normalizarNome(nome);
+      return mapaEscudos[chaveNome] || '';
+    };
+
+    grupos.forEach(grupo => {
+      (grupo.jogos || []).forEach(jogo => {
+        const mandante = jogo.mandante || {};
+        const visitante = jogo.visitante || {};
+
+        mandante.escudo =
+          localizarEscudo(mandante.nome);
+
+        visitante.escudo =
+          localizarEscudo(visitante.nome);
+      });
+
+      (grupo.classificacao || []).forEach(clube => {
+        clube.escudo =
+          localizarEscudo(
+            clube.nome_popular || clube.nome
+          );
+      });
+    });
+
+    console.log(
+      '[COPINHA] Escudos GE carregados:',
+      Object.keys(mapaEscudos).filter(k => mapaEscudos[k]).length
+    );
+  }
+} catch (erro) {
+  console.warn(
+    '[COPINHA] Não foi possível carregar os escudos do GE:',
+    erro.message
+  );
+}
+
+jogos = grupos.flatMap(grupo => grupo.jogos || []);
+classificacao = [];
   rodadaFinal = null;
 
   dadosOriginais = {
