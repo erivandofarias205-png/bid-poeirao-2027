@@ -22402,7 +22402,7 @@ if (penCompeticaoEditandoId) {
 
 
 // CONTROLE MANUAL DE VISIBILIDADE DAS COMPETIÇÕES PROFISSIONAIS
-async function aplicarVisibilidadeProfissionais() {
+window.aplicarVisibilidadeProfissionais = async function() {
   try {
     const { data, error } = await supabaseClient
       .from('VISIBILIDADE_PROFISSIONAIS')
