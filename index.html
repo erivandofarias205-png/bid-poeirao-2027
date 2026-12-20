@@ -5027,8 +5027,8 @@ if (!ocultarArtilharia) {
     if (areaJogos) areaJogos.innerHTML = '';
 
     try {
-      const resposta = await fetch(
-  '/api/competicoes?competicao=copinha',
+     const resposta = await fetch(
+  '/api/competicoes?competicao=copinha&_=' + Date.now(),
   {
     method: 'GET',
     cache: 'no-store'
