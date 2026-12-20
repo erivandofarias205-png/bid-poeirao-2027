@@ -20029,8 +20029,8 @@ const avancosAguardando = (avancos || []).filter(a =>
       <h3 style="color:#e8c34d;">CONFRONTOS DA PRIMEIRA FASE</h3>
 
       ${jogos.map(j => {
-        const a = nomes[j.participante_a] || {};
-        const b = nomes[j.participante_b] || {};
+        const a = j.participante_a ? (nomes[j.participante_a] || null) : null;
+const b = j.participante_b ? (nomes[j.participante_b] || null) : null;
         const registros = (cobrancas || []).filter(c => c.confronto_id === j.id);
 
         const lado = id => registros
