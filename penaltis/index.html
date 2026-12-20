@@ -636,29 +636,86 @@ async function penAbrirPainelCompeticao(competicaoId){
       </section>
 
       <section id="penAbaJogos" class="card" hidden>
-        <h2>CONFRONTOS</h2>
-        <div id="penListaJogos">
-          ${
-            jogos.map(j=>{
-              const fase = fases.find(f=>f.id===j.fase_id);
-              const nomeA = duplas.find(d=>d.id===j.participante_a)?.nome || 'Aguardando';
-              const nomeB = duplas.find(d=>d.id===j.participante_b)?.nome || 'Aguardando';
+        <h2>CONFRONTOS DA COMPETIÇÃO</h2>
 
-              return `
-                <div class="pen-jogo">
-                  <strong>JOGO ${j.numero_jogo ?? '-'}</strong>
-                  <p>${escapar(fase?.nome || 'Fase não identificada')}</p>
-                  <div class="pen-jogo-titulo">
-                    <strong>${escapar(nomeA)}</strong>
-                    <strong>${j.gols_a ?? 0} × ${j.gols_b ?? 0}</strong>
-                    <strong>${escapar(nomeB)}</strong>
-                  </div>
-                  <small>Situação: ${escapar(j.status || 'Pendente')}</small>
-                </div>
-              `;
-            }).join('') || '<p>Nenhum confronto cadastrado.</p>'
-          }
-        </div>
+        ${
+          vidas.map(v=>{
+            const fasesVida = fases.filter(f=>f.vida_id===v.id);
+
+            return `
+              <div class="pen-jogo">
+                <h3>${escapar(v.nome || 'VIDA '+v.numero)}</h3>
+
+                ${
+                  fasesVida.map(f=>{
+                    const jogosFase = jogos.filter(j=>j.fase_id===f.id);
+
+                    return `
+                      <div class="pen-jogo">
+                        <h4>${escapar(f.nome || 'FASE '+f.numero)}</h4>
+
+                        ${
+                          traves.map(t=>{
+                            const jogosTrave = jogosFase.filter(
+                              j=>j.trave_id===t.id
+                            );
+
+                            if(!jogosTrave.length) return '';
+
+                            return `
+                              <div class="pen-jogo">
+                                <h4>TRAVE ${t.numero}</h4>
+
+                                ${
+                                  jogosTrave.map(j=>{
+                                    const duplaA = duplas.find(
+                                      d=>d.id===j.participante_a
+                                    );
+                                    const duplaB = duplas.find(
+                                      d=>d.id===j.participante_b
+                                    );
+
+                                    return `
+                                      <div class="pen-jogo">
+                                        <strong>JOGO ${j.numero_jogo}</strong>
+
+                                        <div class="pen-jogo-titulo">
+                                          <strong>${escapar(duplaA?.nome || 'Aguardando')}</strong>
+                                          <strong>${j.gols_a ?? 0} × ${j.gols_b ?? 0}</strong>
+                                          <strong>${escapar(duplaB?.nome || 'Aguardando')}</strong>
+                                        </div>
+
+                                        <p>
+                                          Situação:
+                                          ${escapar(j.status || 'Aguardando')}
+                                        </p>
+
+                                        ${
+                                          j.vencedor_id
+                                          ? `<p style="color:#65d68a">
+                                               CLASSIFICADO:
+                                               ${escapar(
+                                                 duplas.find(d=>d.id===j.vencedor_id)?.nome || ''
+                                               )}
+                                             </p>`
+                                          : '<p>Aguardando registro das cobranças.</p>'
+                                        }
+                                      </div>
+                                    `;
+                                  }).join('')
+                                }
+                              </div>
+                            `;
+                          }).join('')
+                        }
+                      </div>
+                    `;
+                  }).join('') || '<p>Nenhuma fase cadastrada.</p>'
+                }
+              </div>
+            `;
+          }).join('') || '<p>Nenhuma vida cadastrada.</p>'
+        }
       </section>
     `;
 
