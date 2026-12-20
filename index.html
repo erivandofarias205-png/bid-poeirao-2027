@@ -22393,9 +22393,19 @@ if (penCompeticaoEditandoId) {
     }
   });
 }
+
+
 // CONTROLE DE VISIBILIDADE DAS COMPETIÇÕES PROFISSIONAIS
 window.aplicarVisibilidadeProfissionais = async function() {
-  const chavesCartoes = {
+
+  const normalizar = texto => String(texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toUpperCase();
+
+  // Nome do cartão relacionado à chave real do Supabase.
+  const mapaCartoes = {
     'BRASILEIRÃO SÉRIE A': 'brasileirao-a',
     'BRASILEIRÃO SÉRIE B': 'brasileirao-b',
     'BRASILEIRÃO SÉRIE C': 'brasileirao-c',
@@ -22424,12 +22434,6 @@ window.aplicarVisibilidadeProfissionais = async function() {
     'AMISTOSOS INTERNACIONAIS': 'amistosos'
   };
 
-  const normalizar = texto => String(texto || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toUpperCase();
-
   try {
     const { data, error } = await supabaseClient
       .from('VISIBILIDADE_PROFISSIONAIS')
@@ -22438,6 +22442,7 @@ window.aplicarVisibilidadeProfissionais = async function() {
     if (error) throw error;
 
     const visibilidade = {};
+
     (data || []).forEach(comp => {
       visibilidade[comp.chave] = comp.publicada === true;
     });
@@ -22445,22 +22450,29 @@ window.aplicarVisibilidadeProfissionais = async function() {
     document.querySelectorAll(
       '#profissionalView .prof-grid'
     ).forEach(grid => {
+
       grid.querySelectorAll('.prof-card').forEach(card => {
-        const nome = normalizar(
+
+        const nomeCartao = normalizar(
           card.querySelector('strong')?.textContent
         );
 
-        const chave = chavesCartoes[nome];
+        // Compara os nomes já normalizados, sem depender dos acentos.
+        const entrada = Object.entries(mapaCartoes).find(
+          ([nome]) => normalizar(nome) === nomeCartao
+        );
 
-        if (!chave) return;
+        // Cartões sem controle, como Jogos de Hoje, permanecem normais.
+        if (!entrada) return;
 
+        const chave = entrada[1];
         const publicado = visibilidade[chave] === true;
 
-        card.hidden = !publicado;
-
         if (publicado) {
+          card.hidden = false;
           card.style.removeProperty('display');
         } else {
+          card.hidden = true;
           card.style.setProperty('display', 'none', 'important');
         }
       });
@@ -22470,7 +22482,7 @@ window.aplicarVisibilidadeProfissionais = async function() {
       if (categoria?.classList.contains('prof-categoria')) {
         const temVisivel = [
           ...grid.querySelectorAll('.prof-card')
-        ].some(card => !card.hidden);
+        ].some(card => card.hidden === false);
 
         categoria.hidden = !temVisivel;
         grid.hidden = !temVisivel;
@@ -22486,6 +22498,7 @@ window.aplicarVisibilidadeProfissionais = async function() {
 };
 
 window.aplicarVisibilidadeProfissionais();
+
    
 // Carrega partidas da tabela public.jogos para celular e computador.
 async function loadSupabaseMatches() {
