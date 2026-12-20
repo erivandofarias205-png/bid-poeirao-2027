@@ -22606,7 +22606,7 @@ async function loadSupabaseEvents() {
         dbId: row.id,
         matchId: match?.id || String(row.jogo_id),
         match: match
-          ? `${match.homeName} × ${match.awayName}`
+          ? String(match.homeName) + ' × ' + String(match.awayName)
           : 'Partida',
         team: team?.name || 'Equipe',
         teamId: team?.id || String(row.equipe_id),
