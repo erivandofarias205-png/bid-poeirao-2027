@@ -21979,43 +21979,44 @@ const renderBolas = (jogo, participanteId) => {
     ...lista.map(c => Number(c.rodada_cobranca) || 1)
   );
 
-  return Array.from({ length: rodadas }, (_, r) => `
-    <div style="display:flex;justify-content:center;gap:5px;margin:5px 0;">
-      ${Array.from({ length: 5 }, (_, n) => {
-        const registro = lista.find(c =>
-          Number(c.rodada_cobranca) === r + 1 &&
-          Number(c.numero_cobranca) === n + 1
-        );
+  let html = '';
 
-        const gol = registro && registro.resultado === 'gol';
+  for (let r = 1; r <= rodadas; r++) {
+    html += '<div style="display:flex;justify-content:center;gap:5px;margin:5px 0;">';
 
-        return `
-          <span
-            title="${registro ? escapar(registro.resultado) : 'Aguardando cobrança'}"
-            style="
-              display:inline-flex;
-              align-items:center;
-              justify-content:center;
-              width:25px;
-              height:25px;
-              min-width:25px;
-              box-sizing:border-box;
-              border-radius:50%;
-              border:1px solid ${registro ? (gol ? '#00c853' : '#e60000') : '#e8c34d'};
-              background:${registro ? (gol ? '#00c853' : '#e60000') : 'transparent'};
-              color:white;
-              font-size:13px;
-              font-weight:bold;
-            ">
-            ${registro && !gol ? '✕' : ''}
-          </span>
-        `;
-      }).join('')}
-    </div>
-  `).join('');
+    for (let n = 1; n <= 5; n++) {
+      const registro = lista.find(c =>
+        Number(c.rodada_cobranca) === r &&
+        Number(c.numero_cobranca) === n
+      );
+
+      const gol = registro && registro.resultado === 'gol';
+
+      const borda = registro
+        ? (gol ? '#00c853' : '#e60000')
+        : '#e8c34d';
+
+      const fundo = registro
+        ? (gol ? '#00c853' : '#e60000')
+        : 'transparent';
+
+      html += '<span title="' +
+        (registro ? escapar(registro.resultado) : 'Aguardando cobrança') +
+        '" style="display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;min-width:25px;box-sizing:border-box;border-radius:50%;border:1px solid ' +
+        borda +
+        ';background:' + fundo +
+        ';color:white;font-size:13px;font-weight:bold;">' +
+        (registro && !gol ? '✕' : '') +
+        '</span>';
+    }
+
+    html += '</div>';
+  }
+
+  return html;
 };
 
-    area.innerHTML = `
+area.innerHTML = `
       <h3 style="color:#c99b32;">DISPUTAS — TRAVE ${numeroTrave}</h3>
 
       ${jogosLista.map(j => {
