@@ -10655,7 +10655,8 @@ async function carregarListasAdminTVFP() {
     const instalado =
   window.matchMedia('(display-mode: standalone)').matches ||
   window.matchMedia('(display-mode: fullscreen)').matches ||
-  window.navigator.standalone === true;
+  window.navigator.standalone === true ||
+  new URLSearchParams(window.location.search).has('tvfp');
 
     if (instalado) {
       botao.style.display = 'none';
