@@ -22481,13 +22481,16 @@ async function loadSupabaseMatches() {
     const remote = (rows || []).map(r => {
       const dt = r.data_hora ? new Date(r.data_hora) : null;
 
-      const date = dt && !Number.isNaN(dt.getTime())
-        ? `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
-        : '';
+const date = dt && !Number.isNaN(dt.getTime())
+  ? dt.getFullYear() + '-' +
+    String(dt.getMonth() + 1).padStart(2, '0') + '-' +
+    String(dt.getDate()).padStart(2, '0')
+  : '';
 
-      const time = dt && !Number.isNaN(dt.getTime())
-        ? `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`
-        : '';
+     const time = dt && !Number.isNaN(dt.getTime())
+  ? String(dt.getHours()).padStart(2, '0') + ':' +
+    String(dt.getMinutes()).padStart(2, '0')
+  : '';
 
      const home = teams.find(t =>
   String(t.dbId || '') === String(r.equipe_mandante_id) ||
