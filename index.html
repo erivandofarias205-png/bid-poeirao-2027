@@ -19979,31 +19979,34 @@ window.penCarregarJogosDaVida = async function(vidaId) {
     }[c]));
 
     
-    const representante = p => `
-      <div style="font-size:10px;color:#c5d2e5;margin-top:5px;">
-        ${p.representantes_confirmados
-          ? `
-            ${p.goleiro ? 'Goleiro: '+escapar(p.goleiro)+'<br>' : ''}
-            ${p.batedor ? 'Batedor: '+escapar(p.batedor) : ''}
-            ${!p.goleiro && !p.batedor ? 'Da própria dupla' : ''}
-          `
-          : `
-            <input id="penGoleiro_${p.id}" placeholder="Nome do goleiro"
-              value="${escapar(p.goleiro || '')}"
-              style="width:100%;padding:6px;margin-top:4px;">
-            <input id="penBatedor_${p.id}" placeholder="Nome do batedor"
-              value="${escapar(p.batedor || '')}"
-              style="width:100%;padding:6px;margin-top:4px;">
-            <button type="button" class="gold"
-              style="padding:5px 9px;font-size:10px;"
-              onclick="penConfirmarRepresentantes('${p.id}')">
-              CONFIRMAR
-            </button>
-          `}
-      </div>
-    `;
- 
+    const representante = p => {
+  if (!p) return '';
 
+  return `
+    <div style="font-size:10px;color:#c5d2e5;margin-top:5px;">
+      ${p.representantes_confirmados
+        ? `
+          ${p.goleiro ? 'Goleiro: '+escapar(p.goleiro)+'<br>' : ''}
+          ${p.batedor ? 'Batedor: '+escapar(p.batedor) : ''}
+          ${!p.goleiro && !p.batedor ? 'Da própria dupla' : ''}
+        `
+        : `
+          <input id="penGoleiro_${p.id}" placeholder="Nome do goleiro"
+            value="${escapar(p.goleiro || '')}"
+            style="width:100%;padding:6px;margin-top:4px;">
+          <input id="penBatedor_${p.id}" placeholder="Nome do batedor"
+            value="${escapar(p.batedor || '')}"
+            style="width:100%;padding:6px;margin-top:4px;">
+          <button type="button" class="gold"
+            style="padding:5px 9px;font-size:10px;"
+            onclick="penConfirmarRepresentantes('${p.id}')">
+            CONFIRMAR
+          </button>
+        `}
+    </div>
+  `;
+};
+     
   const { data: avancos, error: erroAvancos } = await supabaseClient
   .from('pen_avancos')
   .select('participante_id,ordem_passagem,numero_jogo')
