@@ -20730,7 +20730,8 @@ if (erroAvancos) throw erroAvancos;
     alert('Erro no W.O.: ' + erro.message);
   }
 };
-      // EDITAR O CONFRONTO — TROCAR UMA DAS DUPLAS
+     
+// EDITAR CONFRONTO E CADASTRAR DUPLA DE ÚLTIMA HORA
 window.penEditarConfronto = async function(id) {
   try {
     const { data: jogo, error } = await supabaseClient
@@ -20754,7 +20755,9 @@ window.penEditarConfronto = async function(id) {
     if (erroP) throw erroP;
 
     const escolha = prompt(
-      'QUAL LADO DESEJA TROCAR?\n\n1 - Primeira dupla\n2 - Segunda dupla'
+      'QUAL LADO DESEJA EDITAR?\n\n' +
+      '1 - Primeira dupla\n' +
+      '2 - Segunda dupla'
     );
 
     if (escolha !== '1' && escolha !== '2') return;
@@ -20763,32 +20766,48 @@ window.penEditarConfronto = async function(id) {
       ? jogo.participante_a
       : jogo.participante_b;
 
-    const atual = participantes.find(p => p.id === ladoAtual);
-
-    const novoNome = prompt(
-      'Digite o nome exato da nova dupla:\n\n' +
-      participantes.map(p => p.nome).join('\n'),
-      atual?.nome || ''
-    );
-
-    if (!novoNome) return;
-
-    const novaDupla = participantes.find(
-      p => p.nome.trim().toLowerCase() === novoNome.trim().toLowerCase()
-    );
-
-    if (!novaDupla) {
-      alert('Não encontrei uma dupla com esse nome nesta competição.');
-      return;
-    }
-
     const outroLado = escolha === '1'
       ? jogo.participante_b
       : jogo.participante_a;
 
-    if (novaDupla.id === outroLado) {
-      alert('Uma dupla não pode enfrentar ela mesma.');
+    const atual = (participantes || []).find(p => p.id === ladoAtual);
+
+    const novoNome = prompt(
+      'Digite o nome da dupla.\n' +
+      'Se ainda não estiver cadastrada, será criada agora.',
+      atual?.nome || ''
+    );
+
+    if (novoNome === null) return;
+
+    const nomeLimpo = novoNome.trim();
+
+    if (!nomeLimpo) {
+      alert('Digite o nome da dupla.');
       return;
+    }
+
+    let novaDupla = (participantes || []).find(p =>
+      p.nome.trim().toLowerCase() === nomeLimpo.toLowerCase()
+    );
+
+    if (!novaDupla) {
+      const { data, error: erroCadastro } = await supabaseClient
+        .from('pen_participantes')
+        .insert({
+          competicao_id: jogo.competicao_id,
+          nome: nomeLimpo,
+          modalidade: 'dupla'
+        })
+        .select('id,nome')
+        .single();
+
+      if (erroCadastro) throw erroCadastro;
+      novaDupla = data;
+    }
+
+    if (novaDupla.id === outroLado) {
+      throw new Error('Uma dupla não pode enfrentar ela mesma.');
     }
 
     const { data: cobrancas, error: erroC } = await supabaseClient
@@ -20800,15 +20819,19 @@ window.penEditarConfronto = async function(id) {
     if (erroC) throw erroC;
 
     if (cobrancas?.length) {
-      alert('Este confronto já possui cobranças. Não é permitido trocar as duplas.');
-      return;
+      throw new Error(
+        'Este confronto já possui cobranças. Não é permitido trocar as duplas.'
+      );
     }
-
-    if (!confirm('Confirmar a troca da dupla neste confronto?')) return;
 
     const alteracao = escolha === '1'
       ? { participante_a: novaDupla.id }
       : { participante_b: novaDupla.id };
+
+    if (!confirm(
+      'CONFIRMAR CONFRONTO?\n\n' +
+      'Dupla: ' + novaDupla.nome
+    )) return;
 
     const { error: erroUpdate } = await supabaseClient
       .from('pen_confrontos')
@@ -20817,11 +20840,35 @@ window.penEditarConfronto = async function(id) {
 
     if (erroUpdate) throw erroUpdate;
 
-    alert('Confronto atualizado!');
+    // Registrar a dupla na vida deste confronto.
+    const { data: fase, error: erroFase } = await supabaseClient
+      .from('pen_fases')
+      .select('vida_id')
+      .eq('id', jogo.fase_id)
+      .single();
+
+    if (erroFase) throw erroFase;
+
+    const { error: erroInscricao } = await supabaseClient
+      .from('pen_participacoes')
+      .upsert({
+        competicao_id: jogo.competicao_id,
+        vida_id: fase.vida_id,
+        participante_id: novaDupla.id,
+        status: 'inscrito'
+      }, {
+        onConflict: 'vida_id,participante_id',
+        ignoreDuplicates: true
+      });
+
+    if (erroInscricao) throw erroInscricao;
+
+    alert('CONFRONTO ATUALIZADO COM SUCESSO!');
     await window.penAtualizarVidaAberta();
 
   } catch (erro) {
     alert('Erro ao editar confronto: ' + erro.message);
+    console.error(erro);
   }
 };
 
