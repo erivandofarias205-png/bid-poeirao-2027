@@ -20317,9 +20317,9 @@ ${avancosAguardando.map(av => {
 ${(() => {
   const idsClassificados = [
    ...(avancos || []).map(av => av.participante_id),
-    ...(jogosLista || [])
-      .filter(j => j.vencedor_id)
-      .map(j => j.vencedor_id)
+   ...(jogos || [])
+  .filter(j => j.vencedor_id)
+  .map(j => j.vencedor_id)
   ];
 
   const idsUnicos = [...new Set(idsClassificados)];
