@@ -20665,8 +20665,18 @@ window.penWOConfronto = async function(id) {
       .eq('id', id)
       .single();
 
-    if (error) throw error;
+if (error) throw error;
+
+if (!jogo.participante_a || !jogo.participante_b) {
+  alert(
+    'NÃO É POSSÍVEL REGISTRAR W.O.!\n\n' +
+    'Este confronto ainda está aguardando uma das duplas.'
+  );
+  return;
+}
+
 const { data: faseWO, error: erroFaseWO } = await supabaseClient
+
   .from('pen_fases')
   .select('id,vida_id')
   .eq('id', jogo.fase_id)
