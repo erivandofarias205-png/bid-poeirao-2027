@@ -22020,125 +22020,156 @@ const renderBolas = (jogo, participanteId) => {
   return html;
 };
 
-area.innerHTML = String.raw`
-      <h3 style="color:#c99b32;">DISPUTAS — TRAVE ${numeroTrave}</h3>
+const htmlDisputas = [];
 
-      ${jogosLista.map(j => {
-        const nomeA = nomes[j.participante_a] || 'Participante A';
-        const nomeB = nomes[j.participante_b] || 'Participante B';
+htmlDisputas.push(
+  '<h3 style="color:#c99b32;">DISPUTAS — TRAVE ' +
+  escapar(numeroTrave) +
+  '</h3>'
+);
 
-        return `
-          <div class="panel"
-            style="padding:14px;margin:12px 0;border:1px solid #c99b32;">
+// JOGOS E COBRANÇAS
+htmlDisputas.push(
+  jogosLista.map(j => {
+    const nomeA = nomes[j.participante_a] || 'Participante A';
+    const nomeB = nomes[j.participante_b] || 'Participante B';
 
-            <strong>JOGO ${j.numero_jogo ?? 'PENDENTE'}</strong>
+    const classificado = j.vencedor_id
+      ? '<p style="color:#00c853;font-weight:bold;">CLASSIFICADO: ' +
+        escapar(nomes[j.vencedor_id] || 'Não identificado') +
+        '</p>'
+      : '';
 
-            <div style="
-              display:grid;
-              grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);
-              align-items:start;
-              gap:5px;
-              text-align:center;
-              margin-top:15px;
-            ">
-              <div>
-                <strong>${escapar(nomeA)}</strong>
-                ${renderBolas(j, j.participante_a)}
-                <p style="font-weight:bold;margin:6px 0;">
-                  ${j.gols_a ?? 0} GOLS
-                </p>
-              </div>
+    return `
+      <div class="panel"
+        style="padding:14px;margin:12px 0;border:1px solid #c99b32;">
 
-              <strong style="color:#e8c34d;">X</strong>
+        <strong>JOGO ${escapar(j.numero_jogo ?? 'PENDENTE')}</strong>
 
-              <div>
-                <strong>${escapar(nomeB)}</strong>
-                ${renderBolas(j, j.participante_b)}
-                <p style="font-weight:bold;margin:6px 0;">
-                  ${j.gols_b ?? 0} GOLS
-                </p>
-              </div>
-            </div>
-
-            <p class="small" style="margin-top:12px;">
-              Situação: ${escapar(j.status || 'Aguardando')}
+        <div style="
+          display:grid;
+          grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);
+          align-items:start;
+          gap:5px;
+          text-align:center;
+          margin-top:15px;
+        ">
+          <div>
+            <strong>${escapar(nomeA)}</strong>
+            ${renderBolas(j, j.participante_a)}
+            <p style="font-weight:bold;margin:6px 0;">
+              ${j.gols_a ?? 0} GOLS
             </p>
-
-            ${j.vencedor_id ? `
-              <p style="color:#00c853;font-weight:bold;">
-                CLASSIFICADO: ${escapar(nomes[j.vencedor_id] || 'Não identificado')}
-              </p>
-            ` : ''}
           </div>
-        `;
-         }).join('')}
-${avancosPublicos.filter(av =>
-  av.numero_jogo &&
-  !jogosLista.some(j =>
-    Number(j.numero_jogo) === Number(av.numero_jogo)
-  )
-).map(av => `
-  <div style="padding:14px;margin:12px 0;
-    border:2px solid #c99b32;border-radius:10px;">
 
-    <strong>JOGO ${av.numero_jogo}</strong>
+          <strong style="color:#e8c34d;">X</strong>
 
-    <div style="display:grid;
-      grid-template-columns:1fr auto 1fr;
-      gap:8px;text-align:center;margin-top:15px;">
+          <div>
+            <strong>${escapar(nomeB)}</strong>
+            ${renderBolas(j, j.participante_b)}
+            <p style="font-weight:bold;margin:6px 0;">
+              ${j.gols_b ?? 0} GOLS
+            </p>
+          </div>
+        </div>
 
-      <strong>
-        ${escapar(nomes[av.participante_id] || 'Dupla classificada')}
-      </strong>
+        <p class="small" style="margin-top:12px;">
+          Situação: ${escapar(j.status || 'Aguardando')}
+        </p>
 
-      <strong style="color:#e8c34d;">X</strong>
+        ${classificado}
+      </div>
+    `;
+  }).join('')
+);
 
-      <strong style="color:#e8c34d;">
-        AGUARDANDO ADVERSÁRIO
-      </strong>
+// DUPLAS QUE AVANÇARAM POR SORTEIO
+htmlDisputas.push(
+  avancosPublicos.filter(av =>
+    av.numero_jogo &&
+    !jogosLista.some(j =>
+      Number(j.numero_jogo) === Number(av.numero_jogo)
+    )
+  ).map(av => `
+    <div style="padding:14px;margin:12px 0;
+      border:2px solid #c99b32;border-radius:10px;">
+
+      <strong>JOGO ${escapar(av.numero_jogo)}</strong>
+
+      <div style="display:grid;
+        grid-template-columns:1fr auto 1fr;
+        gap:8px;text-align:center;margin-top:15px;">
+
+        <strong>
+          ${escapar(nomes[av.participante_id] || 'Dupla classificada')}
+        </strong>
+
+        <strong style="color:#e8c34d;">X</strong>
+
+        <strong style="color:#e8c34d;">
+          AGUARDANDO ADVERSÁRIO
+        </strong>
+      </div>
+
+      <p style="color:#65d68a;">
+        CLASSIFICADA POR SORTEIO
+      </p>
+    </div>
+  `).join('')
+);
+
+// LISTA DE TODAS AS DUPLAS CLASSIFICADAS POR SORTEIO
+if (avancosPublicos.length) {
+  const idsClassificados = [
+    ...new Set(avancosPublicos.map(av => av.participante_id))
+  ];
+
+  htmlDisputas.push(`
+    <div style="margin-top:20px;padding:15px;
+      border:1px solid #00c853;border-radius:10px;">
+
+      <h3 style="color:#00c853;">TODAS AS DUPLAS CLASSIFICADAS</h3>
+
+      ${idsClassificados.map(id => `
+        <p style="color:white;font-weight:bold;margin:8px 0;">
+          ${escapar(nomes[id] || 'Dupla classificada')}
+        </p>
+      `).join('')}
 
     </div>
+  `);
+}
 
-    <p style="color:#65d68a;">
-      CLASSIFICADA POR SORTEIO
-    </p>
-  </div>
-`).join('')}
+// DUPLAS CLASSIFICADAS NOS CONFRONTOS
+const vencedores = [
+  ...new Set(
+    jogosLista
+      .filter(j => j.vencedor_id)
+      .map(j => nomes[j.vencedor_id])
+      .filter(Boolean)
+  )
+];
 
-${avancosPublicos.length ? `
-  <div style="margin-top:20px;padding:15px;
-    border:1px solid #00c853;border-radius:10px;">
+if (vencedores.length) {
+  htmlDisputas.push(`
+    <div style="margin-top:20px;padding:15px;
+      border:1px solid #00c853;border-radius:10px;">
 
-    <h3 style="color:#00c853;">TODAS AS DUPLAS CLASSIFICADAS</h3>
+      <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
 
-    ${[...new Set(avancosPublicos.map(av =>
-      av.participante_id
-    ))].map(id => `
-      <p style="color:white;font-weight:bold;margin:8px 0;">
-        ${escapar(nomes[id] || 'Dupla classificada')}
-      </p>
-    `).join('')}
+      ${vencedores.map(nome => `
+        <p style="color:white;font-weight:bold;margin:8px 0;">
+          ${escapar(nome)}
+        </p>
+      `).join('')}
 
-  </div>
-` : ''}
-      ${jogosLista.some(j => j.vencedor_id) ? `
-        <div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">
-          <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
-          ${[...new Set(
-            jogos
-              .filter(j => j.vencedor_id)
-              .map(j => nomes[j.vencedor_id])
-              .filter(Boolean)
-          )].map(nome => `
-            <p style="color:white;font-weight:bold;margin:8px 0;">
-              ${escapar(nome)}
-            </p>
-          `).join('')}
-        </div>
-      ` : ''}
-    `;
+    </div>
+  `);
+}
 
-  } catch (erro) {
+area.innerHTML = htmlDisputas.join('');
+
+} catch (erro) {
     console.error('Erro no painel público de pênaltis:', erro);
     area.innerHTML =
       '<p>Erro ao carregar as disputas: ' +
