@@ -22024,123 +22024,84 @@ const htmlDisputas = [];
 
 htmlDisputas.push(
   '<h3 style="color:#c99b32;">DISPUTAS — TRAVE ' +
-  escapar(numeroTrave) +
-  '</h3>'
+  escapar(numeroTrave) + '</h3>'
 );
 
-// JOGOS E COBRANÇAS
-htmlDisputas.push(
-  jogosLista.map(j => {
-    const nomeA = nomes[j.participante_a] || 'Participante A';
-    const nomeB = nomes[j.participante_b] || 'Participante B';
+// JOGOS
+(jogosLista || []).forEach(j => {
+  const nomeA = nomes[j.participante_a] || 'Participante A';
+  const nomeB = nomes[j.participante_b] || 'Participante B';
 
-    const classificado = j.vencedor_id
-      ? '<p style="color:#00c853;font-weight:bold;">CLASSIFICADO: ' +
-        escapar(nomes[j.vencedor_id] || 'Não identificado') +
-        '</p>'
-      : '';
+  let bloco = '<div class="panel" style="padding:14px;margin:12px 0;border:1px solid #c99b32;">';
 
-    return `
-      <div class="panel"
-        style="padding:14px;margin:12px 0;border:1px solid #c99b32;">
+  bloco += '<strong>JOGO ' + escapar(j.numero_jogo ?? 'PENDENTE') + '</strong>';
 
-        <strong>JOGO ${escapar(j.numero_jogo ?? 'PENDENTE')}</strong>
+  bloco += '<div style="display:grid;grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);align-items:start;gap:5px;text-align:center;margin-top:15px;">';
 
-        <div style="
-          display:grid;
-          grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);
-          align-items:start;
-          gap:5px;
-          text-align:center;
-          margin-top:15px;
-        ">
-          <div>
-            <strong>${escapar(nomeA)}</strong>
-            ${renderBolas(j, j.participante_a)}
-            <p style="font-weight:bold;margin:6px 0;">
-              ${j.gols_a ?? 0} GOLS
-            </p>
-          </div>
+  bloco += '<div><strong>' + escapar(nomeA) + '</strong>';
+  bloco += renderBolas(j, j.participante_a);
+  bloco += '<p style="font-weight:bold;margin:6px 0;">' + (j.gols_a ?? 0) + ' GOLS</p></div>';
 
-          <strong style="color:#e8c34d;">X</strong>
+  bloco += '<strong style="color:#e8c34d;">X</strong>';
 
-          <div>
-            <strong>${escapar(nomeB)}</strong>
-            ${renderBolas(j, j.participante_b)}
-            <p style="font-weight:bold;margin:6px 0;">
-              ${j.gols_b ?? 0} GOLS
-            </p>
-          </div>
-        </div>
+  bloco += '<div><strong>' + escapar(nomeB) + '</strong>';
+  bloco += renderBolas(j, j.participante_b);
+  bloco += '<p style="font-weight:bold;margin:6px 0;">' + (j.gols_b ?? 0) + ' GOLS</p></div>';
 
-        <p class="small" style="margin-top:12px;">
-          Situação: ${escapar(j.status || 'Aguardando')}
-        </p>
+  bloco += '</div>';
 
-        ${classificado}
-      </div>
-    `;
-  }).join('')
-);
+  bloco += '<p class="small" style="margin-top:12px;">Situação: ' +
+    escapar(j.status || 'Aguardando') + '</p>';
 
-// DUPLAS QUE AVANÇARAM POR SORTEIO
-htmlDisputas.push(
-  avancosPublicos.filter(av =>
-    av.numero_jogo &&
-    !jogosLista.some(j =>
-      Number(j.numero_jogo) === Number(av.numero_jogo)
-    )
-  ).map(av => `
-    <div style="padding:14px;margin:12px 0;
-      border:2px solid #c99b32;border-radius:10px;">
+  if (j.vencedor_id) {
+    bloco += '<p style="color:#00c853;font-weight:bold;">CLASSIFICADO: ' +
+      escapar(nomes[j.vencedor_id] || 'Não identificado') + '</p>';
+  }
 
-      <strong>JOGO ${escapar(av.numero_jogo)}</strong>
+  bloco += '</div>';
+  htmlDisputas.push(bloco);
+});
 
-      <div style="display:grid;
-        grid-template-columns:1fr auto 1fr;
-        gap:8px;text-align:center;margin-top:15px;">
+// AVANÇOS POR SORTEIO
+(avancosPublicos || []).forEach(av => {
+  if (!av.numero_jogo) return;
 
-        <strong>
-          ${escapar(nomes[av.participante_id] || 'Dupla classificada')}
-        </strong>
+  const jaExiste = jogosLista.some(j =>
+    Number(j.numero_jogo) === Number(av.numero_jogo)
+  );
 
-        <strong style="color:#e8c34d;">X</strong>
+  if (jaExiste) return;
 
-        <strong style="color:#e8c34d;">
-          AGUARDANDO ADVERSÁRIO
-        </strong>
-      </div>
+  htmlDisputas.push(
+    '<div style="padding:14px;margin:12px 0;border:2px solid #c99b32;border-radius:10px;">' +
+    '<strong>JOGO ' + escapar(av.numero_jogo) + '</strong>' +
+    '<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;margin-top:15px;">' +
+    '<strong>' + escapar(nomes[av.participante_id] || 'Dupla classificada') + '</strong>' +
+    '<strong style="color:#e8c34d;">X</strong>' +
+    '<strong style="color:#e8c34d;">AGUARDANDO ADVERSÁRIO</strong>' +
+    '</div><p style="color:#65d68a;">CLASSIFICADA POR SORTEIO</p></div>'
+  );
+});
 
-      <p style="color:#65d68a;">
-        CLASSIFICADA POR SORTEIO
-      </p>
-    </div>
-  `).join('')
-);
-
-// LISTA DE TODAS AS DUPLAS CLASSIFICADAS POR SORTEIO
+// TODAS AS DUPLAS CLASSIFICADAS POR SORTEIO
 if (avancosPublicos.length) {
   const idsClassificados = [
     ...new Set(avancosPublicos.map(av => av.participante_id))
   ];
 
-  htmlDisputas.push(`
-    <div style="margin-top:20px;padding:15px;
-      border:1px solid #00c853;border-radius:10px;">
+  let bloco = '<div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">';
+  bloco += '<h3 style="color:#00c853;">TODAS AS DUPLAS CLASSIFICADAS</h3>';
 
-      <h3 style="color:#00c853;">TODAS AS DUPLAS CLASSIFICADAS</h3>
+  idsClassificados.forEach(id => {
+    bloco += '<p style="color:white;font-weight:bold;margin:8px 0;">' +
+      escapar(nomes[id] || 'Dupla classificada') + '</p>';
+  });
 
-      ${idsClassificados.map(id => `
-        <p style="color:white;font-weight:bold;margin:8px 0;">
-          ${escapar(nomes[id] || 'Dupla classificada')}
-        </p>
-      `).join('')}
-
-    </div>
-  `);
+  bloco += '</div>';
+  htmlDisputas.push(bloco);
 }
 
-// DUPLAS CLASSIFICADAS NOS CONFRONTOS
+// CLASSIFICADOS NOS CONFRONTOS
 const vencedores = [
   ...new Set(
     jogosLista
@@ -22151,20 +22112,16 @@ const vencedores = [
 ];
 
 if (vencedores.length) {
-  htmlDisputas.push(`
-    <div style="margin-top:20px;padding:15px;
-      border:1px solid #00c853;border-radius:10px;">
+  let bloco = '<div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">';
+  bloco += '<h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>';
 
-      <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
+  vencedores.forEach(nome => {
+    bloco += '<p style="color:white;font-weight:bold;margin:8px 0;">' +
+      escapar(nome) + '</p>';
+  });
 
-      ${vencedores.map(nome => `
-        <p style="color:white;font-weight:bold;margin:8px 0;">
-          ${escapar(nome)}
-        </p>
-      `).join('')}
-
-    </div>
-  `);
+  bloco += '</div>';
+  htmlDisputas.push(bloco);
 }
 
 area.innerHTML = htmlDisputas.join('');
