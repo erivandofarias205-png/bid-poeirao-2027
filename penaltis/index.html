@@ -678,7 +678,13 @@ async function penAbrirPainelCompeticao(competicaoId){
                                     return `
                                       <div class="pen-jogo">
                                         <strong>JOGO ${j.numero_jogo}</strong>
+<button
+  type="button"
+  onclick="penAbrirCobrancas('${j.id}')">
+  ABRIR COBRANÇAS
+</button>
 
+<div id="penCobrancas_${j.id}"></div>
                                         <div class="pen-jogo-titulo">
                                           <strong>${escapar(duplaA?.nome || 'Aguardando')}</strong>
                                           <strong>${j.gols_a ?? 0} × ${j.gols_b ?? 0}</strong>
@@ -1273,7 +1279,88 @@ window.penSortearGeralVida = async function(vidaId){
       penEscaparHTML(erro.message||erro)+'</p>';
   }
 };
+// ===== ABRIR COBRANÇAS DO CONFRONTO =====
 
+window.penAbrirCobrancas = async function(confrontoId){
+  const area = $('penCobrancas_'+confrontoId);
+  if(!area) return;
+
+  area.innerHTML = '<p>Carregando cobranças...</p>';
+
+  try {
+    const {data:jogo,error:erroJogo} = await sb
+      .from('pen_confrontos')
+      .select('*')
+      .eq('id',confrontoId)
+      .single();
+
+    if(erroJogo) throw erroJogo;
+
+    const {data:duplas,error:erroDuplas} = await sb
+      .from('pen_participantes')
+      .select('id,nome,goleiro,batedor,representantes_confirmados')
+      .in('id',[jogo.participante_a,jogo.participante_b]);
+
+    if(erroDuplas) throw erroDuplas;
+
+    const {data:cobrancas,error:erroCobrancas} = await sb
+      .from('pen_cobrancas')
+      .select('*')
+      .eq('confronto_id',confrontoId)
+      .order('rodada_cobranca')
+      .order('numero_cobranca');
+
+    if(erroCobrancas) throw erroCobrancas;
+
+    const nome = id =>
+      duplas.find(d=>d.id===id)?.nome || 'Dupla';
+
+    const gols = id =>
+      (cobrancas||[]).filter(c=>
+        c.participante_id===id && c.resultado==='gol'
+      ).length;
+
+    const desenhar = id => {
+      const registros = (cobrancas||[])
+        .filter(c=>c.participante_id===id);
+
+      return `
+        <p><strong>${penEscaparHTML(nome(id))}</strong></p>
+        <p>Gols: ${gols(id)}</p>
+        ${
+          registros.map(c=>`
+            <span>
+              ${c.rodada_cobranca===1?'Série':'Extra'}
+              ${c.numero_cobranca}:
+              ${penEscaparHTML(c.resultado)}
+            </span><br>
+          `).join('') || '<p>Nenhuma cobrança registrada.</p>'
+        }
+      `;
+    };
+
+    area.innerHTML = `
+      <div class="pen-jogo">
+        <h4>REGISTRO DE COBRANÇAS</h4>
+        ${desenhar(jogo.participante_a)}
+        <hr>
+        ${desenhar(jogo.participante_b)}
+        <p>Placar: ${gols(jogo.participante_a)} × ${gols(jogo.participante_b)}</p>
+        ${
+          jogo.vencedor_id
+          ? '<strong>CONFRONTO FINALIZADO</strong>'
+          : '<p>Aguardando registro das cobranças.</p>'
+        }
+      </div>
+    `;
+
+  } catch(erro) {
+    area.innerHTML =
+      '<p style="color:#ff7777">Erro: '+
+      penEscaparHTML(erro.message)+'</p>';
+  }
+};
+  
 // ===== NAVEGAÇÃO ENTRE ABAS =====
 
 function penMostrarAba(aba){
