@@ -18316,7 +18316,8 @@ function renderPublicCompetitions(){
   if (!list) return;
 
 const comps = (db.competitions || []).filter(c =>
-  c.publicada === true
+  c.publicada === true ||
+  String(c.publicada).trim().toLowerCase() === 'true'
 );
   
   if (!comps.length) {
