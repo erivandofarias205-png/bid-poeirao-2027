@@ -20155,7 +20155,7 @@ const extrasVisiveis =
 
               <div style="text-align:center;min-width:0;">
               <strong id="penNome_${j.id}_${j.participante_a}" style="color:${j.vencedor_id === j.participante_a ? '#00c853' : j.perdedor_id === j.participante_a ? '#ff3333' : '#fff'}">
-  ${escapar(a.nome || 'Dupla A')}
+  ${escapar(a?.nome || (j.participante_a ? 'Dupla A' : 'AGUARDANDO ADVERSÁRIO'))}
 </strong>
                 ${representante(a)}
                 <div id="penBolas_${j.id}_${j.participante_a}">
@@ -20175,7 +20175,7 @@ const extrasVisiveis =
 
               <div style="text-align:center;min-width:0;">
              <strong id="penNome_${j.id}_${j.participante_b}" style="color:${j.vencedor_id === j.participante_b ? '#00c853' : j.perdedor_id === j.participante_b ? '#ff3333' : '#fff'}">
-  ${escapar(b.nome || 'Dupla B')}
+ ${escapar(b?.nome || (j.participante_b ? 'Dupla B' : 'AGUARDANDO ADVERSÁRIO'))}
 </strong>
 <div id="penGols_${j.id}_${j.participante_b}" style="font-size:12px;font-weight:bold;">
   ${j.gols_b ?? 0} GOLS
