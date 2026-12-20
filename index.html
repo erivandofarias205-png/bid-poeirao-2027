@@ -23324,7 +23324,7 @@ window.penExcluirDupla = async function(id){
       .from('pen_confrontos')
       .select('id')
       .eq('competicao_id',competenciaId)
-      .or(`participante_a.eq.${id},participante_b.eq.${id}`)
+     .or('participante_a.eq.' + id + ',participante_b.eq.' + id)
       .limit(1);
 
     if(e2) throw e2;
