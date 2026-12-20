@@ -11446,7 +11446,8 @@ if(!comp)return !(db.competitions||[]).length;
   });
 
   if (name === 'profissional') {
-    aplicarVisibilidadeProfissionais();
+  if (typeof window.aplicarVisibilidadeProfissionais === 'function') {
+    window.aplicarVisibilidadeProfissionais();
   }
 }
 
