@@ -27372,7 +27372,15 @@ tbody tr.row-musa td.bid {
     }
 
     lista.innerHTML = data.map(comp => `
-      <div style="background:#172337;padding:12px;margin-bottom:8px;border-radius:8px;color:white">
+     <div style="
+  background:${comp.publicada ? '#174b32' : '#571d24'};
+  border:1px solid ${comp.publicada ? '#28a66a' : '#c44750'};
+  padding:12px;
+  margin-bottom:8px;
+  border-radius:8px;
+  color:white;
+  transition:background .2s ease;
+">
         <strong>${comp.nome}</strong>
 
         <button
