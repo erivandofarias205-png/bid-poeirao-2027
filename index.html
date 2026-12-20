@@ -22016,7 +22016,7 @@ const renderBolas = (jogo, participanteId) => {
   return html;
 };
 
-area.innerHTML = `
+area.innerHTML = String.raw`
       <h3 style="color:#c99b32;">DISPUTAS — TRAVE ${numeroTrave}</h3>
 
       ${jogosLista.map(j => {
