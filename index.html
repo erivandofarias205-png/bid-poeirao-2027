@@ -18315,8 +18315,10 @@ function renderPublicCompetitions(){
   const list = $('publicCompetitionList');
   if (!list) return;
 
-  const comps = db.competitions || [];
-
+const comps = (db.competitions || []).filter(c =>
+  !c._remote || c.publicada === true
+);
+  
   if (!comps.length) {
     list.innerHTML =
       '<p class="empty">Nenhuma competição cadastrada. As competições disponíveis aparecerão aqui quando forem cadastradas.</p>';
@@ -22792,7 +22794,8 @@ async function loadSupabaseCompetitions() {
     try {
       let queryResult = await supabaseClient
         .from(tableName)
-        .select('id,nome,temporada,formato,logo_url,status,regulamento_url,configuracao_fases,quantidade_grupos,equipes_por_grupo')
+
+        .select('id,nome,temporada,formato,logo_url,status,publicada,regulamento_url,configuracao_fases,quantidade_grupos,equipes_por_grupo')
         .order('temporada', { ascending: false });
 
       if (queryResult.error) {
@@ -22801,8 +22804,8 @@ async function loadSupabaseCompetitions() {
         if (/configuracao_fases|regulamento_url|quantidade_grupos|equipes_por_grupo|column .* does not exist|schema cache|could not find/i.test(msg)) {
          queryResult = await supabaseClient
   .from(tableName)
-  .select('id,nome,temporada,formato,logo_url,status')
-  .order('temporada', { ascending: false });
+.select('id,nome,temporada,formato,logo_url,status,publicada')
+.order('temporada', { ascending: false });
         }
       }
 
@@ -22838,6 +22841,7 @@ async function loadSupabaseCompetitions() {
          logo: row.logo_url || '',
           regulationUrl: row.regulamento_url || '',
           status: row.status || 'ativa',
+          publicada: row.publicada === true,
           phaseRules: cfg.phaseRules || {},
           phaseOptions: cfg.phaseOptions || {},
           teamGroups: cfg.teamGroups || {},
