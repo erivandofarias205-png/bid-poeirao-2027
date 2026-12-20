@@ -10653,8 +10653,9 @@ async function carregarListasAdminTVFP() {
   // Verifica se o aplicativo já está instalado
   function verificarInstalacao() {
     const instalado =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true;
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.matchMedia('(display-mode: fullscreen)').matches ||
+  window.navigator.standalone === true;
 
     if (instalado) {
       botao.style.display = 'none';
