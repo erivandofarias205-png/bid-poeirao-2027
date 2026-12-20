@@ -22709,7 +22709,7 @@ async function deleteMatchEvent(eventId) {
   if (column && row.atleta_id != null) {
     const { data: athlete, error: athleteError } = await supabaseClient
       .from('ATLETAS')
-      .select(`id,${column}`)
+     .select('id,' + column)
       .eq('id', row.atleta_id)
       .single();
 
