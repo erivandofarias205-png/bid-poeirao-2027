@@ -24165,9 +24165,11 @@ window.refreshPhotoCompetitionSelect = loadCompetitions;
   let competitions = [];
 
   function loadCompetitions(){
-    competitions = Array.isArray(db.competitions)
-      ? db.competitions.filter(c => c && (c.id || c.dbId))
-      : [];
+   const banco = window.db;
+
+competitions = banco && Array.isArray(banco.competitions)
+  ? banco.competitions.filter(c => c && (c.id || c.dbId))
+  : [];
 
     select.innerHTML = '';
 
