@@ -20316,7 +20316,7 @@ ${avancosAguardando.map(av => {
 }).join('')}
 ${(() => {
   const idsClassificados = [
-    ...(avancosPublicos || []).map(av => av.participante_id),
+   ...(avancos || []).map(av => av.participante_id),
     ...(jogosLista || [])
       .filter(j => j.vencedor_id)
       .map(j => j.vencedor_id)
@@ -20368,6 +20368,16 @@ window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada
     const A = jogo.participante_a;
     const B = jogo.participante_b;
 
+    if (
+  !participanteId ||
+  (participanteId !== A && participanteId !== B)
+) {
+  throw new Error(
+    'NÃO É POSSÍVEL MARCAR!\n\n' +
+    'Cadastre uma dupla neste lado antes de registrar a cobrança.'
+  );
+}
+    
     const { data: registros, error: erroRegistros } = await supabaseClient
       .from('pen_cobrancas')
       .select('*')
@@ -20828,6 +20838,7 @@ if (erroAvancos) throw erroAvancos;
 };
      
 // EDITAR CONFRONTO E CADASTRAR DUPLA DE ÚLTIMA HORA
+
 window.penEditarConfronto = async function(id) {
   try {
     const { data: jogo, error } = await supabaseClient
@@ -20858,13 +20869,16 @@ window.penEditarConfronto = async function(id) {
 
     if (escolha !== '1' && escolha !== '2') return;
 
-    const ladoAtual = escolha === '1'
-      ? jogo.participante_a
-      : jogo.participante_b;
+    const ladoCampo = escolha === '1'
+      ? 'participante_a'
+      : 'participante_b';
 
-    const outroLado = escolha === '1'
-      ? jogo.participante_b
-      : jogo.participante_a;
+    const outroCampo = escolha === '1'
+      ? 'participante_b'
+      : 'participante_a';
+
+    const ladoAtual = jogo[ladoCampo];
+    const outroLado = jogo[outroCampo];
 
     const atual = (participantes || []).find(p => p.id === ladoAtual);
 
@@ -20920,46 +20934,140 @@ window.penEditarConfronto = async function(id) {
       );
     }
 
-    const alteracao = escolha === '1'
-      ? { participante_a: novaDupla.id }
-      : { participante_b: novaDupla.id };
-
-    if (!confirm(
-      'CONFIRMAR CONFRONTO?\n\n' +
-      'Dupla: ' + novaDupla.nome
-    )) return;
-
-    const { error: erroUpdate } = await supabaseClient
-      .from('pen_confrontos')
-      .update(alteracao)
-      .eq('id', id);
-
-    if (erroUpdate) throw erroUpdate;
-
-    // Registrar a dupla na vida deste confronto.
-    const { data: fase, error: erroFase } = await supabaseClient
+    // IDENTIFICAR A FASE ATUAL
+    const { data: faseAtual, error: erroFaseAtual } = await supabaseClient
       .from('pen_fases')
-      .select('vida_id')
+      .select('id,vida_id,numero')
       .eq('id', jogo.fase_id)
       .single();
 
-    if (erroFase) throw erroFase;
+    if (erroFaseAtual) throw erroFaseAtual;
+
+    // PREPARAR O CONFRONTO ATUAL E OS CORRESPONDENTES
+    let confrontosAtualizar = [{
+      id: jogo.id,
+      fase_id: jogo.fase_id,
+      vida_id: faseAtual.vida_id
+    }];
+
+    // SINCRONIZAR SOMENTE NA PRIMEIRA FASE
+    if (Number(faseAtual.numero) === 1) {
+      const { data: fases, error: erroFases } = await supabaseClient
+        .from('pen_fases')
+        .select('id,vida_id,numero')
+        .eq('competicao_id', jogo.competicao_id)
+        .eq('numero', 1);
+
+      if (erroFases) throw erroFases;
+
+      const outrasFases = (fases || []).filter(
+        f => f.id !== faseAtual.id
+      );
+
+      for (const fase of outrasFases) {
+        const { data: correspondente, error: erroCorrespondente } =
+          await supabaseClient
+            .from('pen_confrontos')
+            .select('*')
+            .eq('competicao_id', jogo.competicao_id)
+            .eq('fase_id', fase.id)
+            .eq('numero_jogo', jogo.numero_jogo)
+            .maybeSingle();
+
+        if (erroCorrespondente) throw erroCorrespondente;
+
+        // Se não existir jogo correspondente, não inventar outro.
+        if (!correspondente) continue;
+
+        if (correspondente.vencedor_id) {
+          throw new Error(
+            'O jogo ' + jogo.numero_jogo +
+            ' da outra vida já foi finalizado. Não foi feita a sincronização.'
+          );
+        }
+
+        if (
+          correspondente[ladoCampo] &&
+          correspondente[ladoCampo] !== novaDupla.id
+        ) {
+          throw new Error(
+            'O jogo ' + jogo.numero_jogo +
+            ' da outra vida já possui uma dupla neste lado.'
+          );
+        }
+
+        if (correspondente[outroCampo] === novaDupla.id) {
+          throw new Error(
+            'Esta dupla já está no lado adversário do jogo correspondente.'
+          );
+        }
+
+        const { data: cobrancasCorrespondentes, error: erroCobCorrespondentes } =
+          await supabaseClient
+            .from('pen_cobrancas')
+            .select('id')
+            .eq('confronto_id', correspondente.id)
+            .limit(1);
+
+        if (erroCobCorrespondentes) throw erroCobCorrespondentes;
+
+        if (cobrancasCorrespondentes?.length) {
+          throw new Error(
+            'O jogo ' + jogo.numero_jogo +
+            ' da outra vida já possui cobranças. Não é possível sincronizar.'
+          );
+        }
+
+        confrontosAtualizar.push({
+          id: correspondente.id,
+          fase_id: correspondente.fase_id,
+          vida_id: fase.vida_id
+        });
+      }
+    }
+
+    if (!confirm(
+      'CONFIRMAR CADASTRO?\n\n' +
+      'Dupla: ' + novaDupla.nome + '\n' +
+      'Jogo: ' + jogo.numero_jogo + '\n' +
+      'Lado: ' + (escolha === '1' ? 'A' : 'B') + '\n' +
+      'Confrontos que serão atualizados: ' +
+      confrontosAtualizar.length
+    )) return;
+
+    // ATUALIZAR O MESMO LADO EM TODAS AS VIDAS CORRESPONDENTES
+    for (const confronto of confrontosAtualizar) {
+      const { error: erroUpdate } = await supabaseClient
+        .from('pen_confrontos')
+        .update({ [ladoCampo]: novaDupla.id })
+        .eq('id', confronto.id);
+
+      if (erroUpdate) throw erroUpdate;
+    }
+
+    // REGISTRAR A PARTICIPAÇÃO EM CADA VIDA
+    const participacoes = confrontosAtualizar.map(c => ({
+      competicao_id: jogo.competicao_id,
+      vida_id: c.vida_id,
+      participante_id: novaDupla.id,
+      status: 'inscrito'
+    }));
 
     const { error: erroInscricao } = await supabaseClient
       .from('pen_participacoes')
-      .upsert({
-        competicao_id: jogo.competicao_id,
-        vida_id: fase.vida_id,
-        participante_id: novaDupla.id,
-        status: 'inscrito'
-      }, {
+      .upsert(participacoes, {
         onConflict: 'vida_id,participante_id',
         ignoreDuplicates: true
       });
 
     if (erroInscricao) throw erroInscricao;
 
-    alert('CONFRONTO ATUALIZADO COM SUCESSO!');
+    alert(
+      'CONFRONTO ATUALIZADO!\n\n' +
+      'Dupla: ' + novaDupla.nome + '\n' +
+      'Jogos sincronizados: ' + confrontosAtualizar.length
+    );
+
     await window.penAtualizarVidaAberta();
 
   } catch (erro) {
@@ -20967,7 +21075,6 @@ window.penEditarConfronto = async function(id) {
     console.error(erro);
   }
 };
-
 // EXCLUIR CONFRONTO E COBRANÇAS VINCULADAS
       // EDITAR ADVERSÁRIO DO JOGO CLASSIFICADO POR SORTEIO
 
@@ -21231,46 +21338,139 @@ if (dados.disponiveis.length === 0) {
 if (dados.disponiveis.length === 1) {
   const restante = dados.disponiveis[0];
 
-  // Na primeira fase, a dupla que sobrou recebe um confronto real.
-  if (Number(dados.fase.numero) === 1) {
-    const selectTrave = document.getElementById(
-      'penTraveEscolhida_' + vidaId
-    );
+  
+// NA PRIMEIRA FASE, CRIA O MESMO JOGO EM TODAS AS VIDAS
+if (Number(dados.fase.numero) === 1) {
+  const selectTrave = document.getElementById(
+    'penTraveEscolhida_' + vidaId
+  );
 
-    const traveId = selectTrave?.value;
+  const traveId = selectTrave?.value;
 
-    if (!traveId || !dados.traves.some(t => t.id === traveId)) {
-      throw new Error('Selecione uma trave válida para o confronto.');
-    }
-
-    const numeroJogo = Math.max(
-      0,
-      ...dados.confrontos.map(j => Number(j.numero_jogo) || 0)
-    ) + 1;
-
-    const { error: erroConfronto } = await supabaseClient
-      .from('pen_confrontos')
-      .insert({
-        competicao_id: dados.competenciaId,
-        fase_id: dados.fase.id,
-        trave_id: traveId,
-        participante_a: restante.id,
-        participante_b: null,
-        numero_jogo: numeroJogo,
-        status: 'aguardando'
-      });
-
-    if (erroConfronto) throw erroConfronto;
-
-    area.innerHTML =
-      '<h3 style="color:#65d68a;">CONFRONTO CRIADO!</h3>' +
-      '<strong>' + String(restante.nome) + '</strong>' +
-      '<p>JOGO ' + numeroJogo + '</p>' +
-      '<p>AGUARDANDO ADVERSÁRIO.</p>';
-
-    await window.penCarregarJogosDaVida(vidaId);
-    return;
+  if (!traveId || !dados.traves.some(t => t.id === traveId)) {
+    throw new Error('Selecione uma trave válida para o confronto.');
   }
+
+  const numeroJogo = Math.max(
+    0,
+    ...(dados.confrontos || []).map(j => Number(j.numero_jogo) || 0)
+  ) + 1;
+
+  // BUSCAR A PRIMEIRA FASE DE TODAS AS VIDAS
+  const { data: fases, error: erroFases } = await supabaseClient
+    .from('pen_fases')
+    .select('id,vida_id,numero')
+    .eq('competicao_id', dados.competenciaId)
+    .eq('numero', 1);
+
+  if (erroFases) throw erroFases;
+
+  const fasesAlvo = fases || [];
+
+  if (!fasesAlvo.some(f => f.id === dados.fase.id)) {
+    throw new Error('A primeira fase atual não foi encontrada.');
+  }
+
+  // CONFERIR TODOS OS JOGOS ANTES DE GRAVAR
+  const operacoes = [];
+
+  for (const faseAlvo of fasesAlvo) {
+    const { data: jogoCorrespondente, error: erroBuscaJogo } =
+      await supabaseClient
+        .from('pen_confrontos')
+        .select('*')
+        .eq('competicao_id', dados.competenciaId)
+        .eq('fase_id', faseAlvo.id)
+        .eq('numero_jogo', numeroJogo)
+        .maybeSingle();
+
+    if (erroBuscaJogo) throw erroBuscaJogo;
+
+    if (jogoCorrespondente) {
+      if (
+        jogoCorrespondente.vencedor_id ||
+        (
+          jogoCorrespondente.participante_a &&
+          jogoCorrespondente.participante_a !== restante.id
+        ) ||
+        (
+          jogoCorrespondente.participante_b === restante.id
+        )
+      ) {
+        throw new Error(
+          'Conflito no jogo ' + numeroJogo +
+          ' da outra vida. Nenhum confronto foi alterado.'
+        );
+      }
+
+      operacoes.push({
+        tipo: 'atualizar',
+        id: jogoCorrespondente.id
+      });
+    } else {
+      operacoes.push({
+        tipo: 'criar',
+        fase_id: faseAlvo.id
+      });
+    }
+  }
+
+  // GRAVAR O JOGO CORRESPONDENTE EM CADA VIDA
+  for (const operacao of operacoes) {
+    if (operacao.tipo === 'atualizar') {
+      const { error: erroUpdate } = await supabaseClient
+        .from('pen_confrontos')
+        .update({
+          participante_a: restante.id,
+          status: 'aguardando'
+        })
+        .eq('id', operacao.id);
+
+      if (erroUpdate) throw erroUpdate;
+    } else {
+      const { error: erroInsert } = await supabaseClient
+        .from('pen_confrontos')
+        .insert({
+          competicao_id: dados.competenciaId,
+          fase_id: operacao.fase_id,
+          trave_id: traveId,
+          participante_a: restante.id,
+          participante_b: null,
+          numero_jogo: numeroJogo,
+          status: 'aguardando'
+        });
+
+      if (erroInsert) throw erroInsert;
+    }
+  }
+
+  // GARANTIR A PARTICIPAÇÃO DA DUPLA EM TODAS AS VIDAS
+  const participacoes = fasesAlvo.map(f => ({
+    competicao_id: dados.competenciaId,
+    vida_id: f.vida_id,
+    participante_id: restante.id,
+    status: 'inscrito'
+  }));
+
+  const { error: erroParticipacoes } = await supabaseClient
+    .from('pen_participacoes')
+    .upsert(participacoes, {
+      onConflict: 'vida_id,participante_id',
+      ignoreDuplicates: true
+    });
+
+  if (erroParticipacoes) throw erroParticipacoes;
+
+  area.innerHTML =
+    '<h3 style="color:#65d68a;">CONFRONTOS CRIADOS NAS VIDAS!</h3>' +
+    '<strong>' + String(restante.nome) + '</strong>' +
+    '<p>JOGO ' + numeroJogo + '</p>' +
+    '<p>AGUARDANDO ADVERSÁRIO.</p>' +
+    '<p>Dupla registrada nas ' + operacoes.length + ' vidas.</p>';
+
+  await window.penCarregarJogosDaVida(vidaId);
+  return;
+}
 
   // Nas fases seguintes, mantém o fluxo de avanço já existente.
   const { data: existente, error: erroBusca } = await supabaseClient
@@ -22281,31 +22481,52 @@ htmlDisputas.push(
   escapar(numeroTrave) + '</h3>'
 );
 
-// JOGOS
+// JOGOS — EXIBIÇÃO PÚBLICA
 (jogosLista || []).forEach(j => {
-  const nomeA = nomes[j.participante_a] || 'Participante A';
-  const nomeB = nomes[j.participante_b] || 'Participante B';
+  const nomeA = j.participante_a
+    ? (nomes[j.participante_a] || 'Dupla A')
+    : 'DUPLA A DEFINIR';
 
-  let bloco = '<div class="panel" style="padding:14px;margin:12px 0;border:1px solid #c99b32;">';
+  const nomeB = j.participante_b
+    ? (nomes[j.participante_b] || 'Dupla B')
+    : 'ADVERSÁRIO A DEFINIR';
+
+  const vagaVazia = !j.participante_a && !j.participante_b;
+  const aguardando = Boolean(j.participante_a) !== Boolean(j.participante_b);
+
+  let bloco = '<div class="panel" style="padding:14px;margin:12px 0;border:2px solid #c99b32;border-radius:10px;">';
 
   bloco += '<strong>JOGO ' + escapar(j.numero_jogo ?? 'PENDENTE') + '</strong>';
+
+  if (vagaVazia) {
+    bloco += '<p style="text-align:center;color:#e8c34d;font-weight:bold;margin:12px 0;">VAGA DISPONÍVEL — INSCRIÇÕES NA HORA</p>';
+  }
 
   bloco += '<div style="display:grid;grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);align-items:start;gap:5px;text-align:center;margin-top:15px;">';
 
   bloco += '<div><strong>' + escapar(nomeA) + '</strong>';
-  bloco += renderBolas(j, j.participante_a);
-  bloco += '<p style="font-weight:bold;margin:6px 0;">' + (j.gols_a ?? 0) + ' GOLS</p></div>';
+
+    bloco += renderBolas(j, j.participante_a);
+  bloco += '<p style="font-weight:bold;margin:6px 0;">' + (j.gols_a ?? 0) + ' GOLS</p>';
+  bloco += '</div>';
 
   bloco += '<strong style="color:#e8c34d;">X</strong>';
 
   bloco += '<div><strong>' + escapar(nomeB) + '</strong>';
-  bloco += renderBolas(j, j.participante_b);
-  bloco += '<p style="font-weight:bold;margin:6px 0;">' + (j.gols_b ?? 0) + ' GOLS</p></div>';
 
-  bloco += '</div>';
+    bloco += renderBolas(j, j.participante_b);
+  bloco += '<p style="font-weight:bold;margin:6px 0;">' + (j.gols_b ?? 0) + ' GOLS</p>';
 
-  bloco += '<p class="small" style="margin-top:12px;">Situação: ' +
-    escapar(j.status || 'Aguardando') + '</p>';
+  bloco += '</div></div>';
+
+  if (aguardando) {
+    bloco += '<p style="text-align:center;color:#e8c34d;font-weight:bold;">AGUARDANDO ADVERSÁRIO</p>';
+  }
+
+  if (!vagaVazia) {
+    bloco += '<p class="small" style="margin-top:12px;">Situação: ' +
+      escapar(j.status || 'Aguardando') + '</p>';
+  }
 
   if (j.vencedor_id) {
     bloco += '<p style="color:#00c853;font-weight:bold;">CLASSIFICADO: ' +
@@ -22316,7 +22537,6 @@ htmlDisputas.push(
   htmlDisputas.push(bloco);
 });
 
-// JOGO PENDENTE DA PRIMEIRA FASE
 (avancosAguardandoPublicos || []).forEach(av => {
 
   htmlDisputas.push(
