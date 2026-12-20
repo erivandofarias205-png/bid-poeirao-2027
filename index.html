@@ -5231,8 +5231,18 @@ function montarJogos(grupo, rodada) {
                           <tr style="border-bottom:1px solid #ddd">
                             <td>${equipe.posicao || posicao + 1}</td>
                             <td style="text-align:left;font-weight:800;padding:10px 3px">
-                              ${escapar(nomeEquipe(equipe))}
-                            </td>
+  <div style="display:flex;align-items:center;gap:7px">
+    ${equipe.escudo ? `
+      <img
+        src="${escapar(equipe.escudo)}"
+        alt=""
+        loading="lazy"
+        style="width:25px;height:25px;object-fit:contain;flex-shrink:0"
+      >
+    ` : ''}
+    <span>${escapar(nomeEquipe(equipe))}</span>
+  </div>
+</td>
                             <td>${equipe.pontos ?? equipe.pontos_ganhos ?? 0}</td>
                             <td>${equipe.jogos ?? equipe.jogos_realizados ?? 0}</td>
                             <td>${equipe.vitorias ?? 0}</td>
