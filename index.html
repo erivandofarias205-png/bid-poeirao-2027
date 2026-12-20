@@ -11425,7 +11425,7 @@ if(!comp)return !(db.competitions||[]).length;
     return null;
   }
   function transfer(p){if(p.transferAllowed===true)return 'Pode transferir';if(p.transferAllowed===false)return 'Não pode transferir';return p.played?'Bloqueado após atuar':'Pode transferir'}
-  async function showTab(name){
+  function showTab(name){
   document.body.classList.toggle('penaltis-mode', name === 'penaltis');
 
   const views = [
@@ -11436,9 +11436,24 @@ if(!comp)return !(db.competitions||[]).length;
 
   views.forEach(x => {
     const el = $(x + 'View');
-    if (el) el.classList.toggle('hidden', x !== name);
+    if (el) {
+      el.classList.toggle('hidden', x !== name);
+    }
   });
 
+  document.querySelectorAll('.tab[data-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === name);
+  });
+
+  if (name === 'profissional') {
+    aplicarVisibilidadeProfissionais();
+  }
+}
+
+document.querySelectorAll('.tab[data-tab]').forEach(b => {
+  b.addEventListener('click', () => showTab(b.dataset.tab));
+});
+  
   document.querySelectorAll('.tab[data-tab]').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === name);
   });
