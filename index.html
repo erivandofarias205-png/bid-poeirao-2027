@@ -11425,13 +11425,30 @@ if(!comp)return !(db.competitions||[]).length;
     return null;
   }
   function transfer(p){if(p.transferAllowed===true)return 'Pode transferir';if(p.transferAllowed===false)return 'Não pode transferir';return p.played?'Bloqueado após atuar':'Pode transferir'}
-  function showTab(name){
-    document.body.classList.toggle('penaltis-mode', name === 'penaltis');
-   const views=['public','admin','games','game','profile','classification','teams','photos','highlights','profissional','tvfp','ngn','penaltis'];
-   views.forEach(x=>{
-     const el=$(x+'View');
-     if(el)el.classList.toggle('hidden',x!==name);
-   });
+  async function showTab(name){
+  document.body.classList.toggle('penaltis-mode', name === 'penaltis');
+
+  const views = [
+    'public','admin','games','game','profile',
+    'classification','teams','photos','highlights',
+    'profissional','tvfp','ngn','penaltis'
+  ];
+
+  views.forEach(x => {
+    const el = $(x + 'View');
+    if (el) el.classList.toggle('hidden', x !== name);
+  });
+
+  document.querySelectorAll('.tab[data-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === name);
+  });
+
+  if (name === 'profissional') {
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    await aplicarVisibilidadeProfissionais();
+  }
+}
 
    document.querySelectorAll('.tab[data-tab]').forEach(b=>
      b.classList.toggle('active',b.dataset.tab===name)
