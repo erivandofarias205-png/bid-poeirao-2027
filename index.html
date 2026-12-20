@@ -22073,27 +22073,9 @@ htmlDisputas.push(
 });
 
 // AVANÇOS POR SORTEIO
-(avancosPublicos || []).forEach(av => {
-  if (!av.numero_jogo) return;
-
-  const jaExiste = jogosLista.some(j =>
-    Number(j.numero_jogo) === Number(av.numero_jogo)
-  );
-
-  if (jaExiste) return;
-
-  htmlDisputas.push(
-    '<div style="padding:14px;margin:12px 0;border:2px solid #c99b32;border-radius:10px;">' +
-    '<strong>JOGO ' + escapar(av.numero_jogo) + '</strong>' +
-    '<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;margin-top:15px;">' +
-    '<strong>' + escapar(nomes[av.participante_id] || 'Dupla classificada') + '</strong>' +
-    '<strong style="color:#e8c34d;">X</strong>' +
-    '<strong style="color:#e8c34d;">AGUARDANDO ADVERSÁRIO</strong>' +
-    '</div><p style="color:#65d68a;">CLASSIFICADA POR SORTEIO</p></div>'
-  );
-});
-
-// LISTA ÚNICA DE TODAS AS DUPLAS CLASSIFICADAS
+// Os avanços entram somente na lista de classificadas.
+// Não criar cartões de jogos fictícios.
+    // LISTA ÚNICA DE TODAS AS DUPLAS CLASSIFICADAS
 const idsClassificados = [
   ...(avancosPublicos || []).map(av => av.participante_id),
   ...(jogosLista || [])
