@@ -22457,7 +22457,9 @@ window.aplicarVisibilidadeProfissionais = async function() {
           card.querySelector('strong')?.textContent
         );
 
-        const nomeBanco = mapaCartoes[nomeCartao];
+const nomeBanco = Object.entries(mapaCartoes).find(
+  ([chave]) => normalizar(chave) === nomeCartao
+)?.[1];
 
         // Cartões sem correspondência, como Jogos de Hoje,
         // não são afetados pelo controle de competições.
