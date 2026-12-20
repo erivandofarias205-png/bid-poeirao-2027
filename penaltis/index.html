@@ -283,8 +283,13 @@ $('entrar').onclick=async()=>{
 
 async function carregarAcesso(){
   const {data:{user}}=await sb.auth.getUser();
-  if(!user)return;
-
+if(!user){
+  window.__BID_ADMIN_VERIFIED = false;
+  window.penOperadorAutorizado = false;
+  window.penCompeticaoAtualId = null;
+  return;
+}
+  
   const {data:ehAdmin}=await sb.rpc('is_admin');
   if(ehAdmin===true){
   window.__BID_ADMIN_VERIFIED = true;
@@ -340,6 +345,9 @@ $('adminEntrarPen').onclick=async()=>{
   const email=$('adminEmailPen').value.trim();
   const senha=$('adminSenhaPen').value;
 
+  window.__BID_ADMIN_VERIFIED = false;
+window.penOperadorAutorizado = false;
+window.penCompeticaoAtualId = null;
   $('penMsgAdmin').textContent='Verificando administrador...';
 
   const {error}=await sb.auth.signInWithPassword({
@@ -450,17 +458,22 @@ $('penAutorizarOperador').onclick=async()=>{
 };
   
 $('sair').onclick=async()=>{
+  window.__BID_ADMIN_VERIFIED = false;
+  window.penOperadorAutorizado = false;
+  window.penCompeticaoAtualId = null;
+
   await sb.auth.signOut();
   location.reload();
 };
-
+  
 sb.auth.getSession().then(({data})=>{
   if(data.session)carregarAcesso();
 });
   // ===== PAINEL DE JOGOS DO OPERADOR =====
 
 async function penAbrirPainelCompeticao(competicaoId){
-
+window.penCompeticaoAtualId = competicaoId;
+  
   const painel=$('painelJogosPen');
 
   painel.innerHTML='<p>Carregando jogos...</p>';
