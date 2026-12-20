@@ -1343,10 +1343,8 @@ window.penAbrirCobrancas = async function(confrontoId){
     const desenhar = id => {
       const lista = registros.filter(c=>c.participante_id===id);
       const quantidade = lista.length;
-      const rodada = quantidade<5 ? 1 : 2;
-      const numero = quantidade<5
-        ? quantidade+1
-        : quantidade-4;
+const rodada = Math.floor(quantidade / 5) + 1;
+const numero = (quantidade % 5) + 1;
 
       const podeCobrar =
         !jogo.vencedor_id &&
@@ -1491,11 +1489,9 @@ window.penRegistrarCobranca = async function(
       c=>c.participante_id===participanteId
     );
 
-    const rodadaAtual = daDupla.length<5 ? 1 : 2;
-    const numeroAtual = daDupla.length<5
-      ? daDupla.length+1
-      : daDupla.length-4;
-
+const rodadaAtual = Math.floor(daDupla.length / 5) + 1;
+const numeroAtual = (daDupla.length % 5) + 1;
+    
     if(rodada!==rodadaAtual || numero!==numeroAtual){
       throw new Error('Cobrança fora da sequência.');
     }
