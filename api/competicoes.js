@@ -941,10 +941,6 @@ const localizarEscudo = nome => {
   const chave = normalizarNome(nome);
   return mapaEscudos[chave] || '';
 };
-      const chaveNome = normalizarNome(nome);
-      return mapaEscudos[chaveNome] || '';
-    };
-
     grupos.forEach(grupo => {
       (grupo.jogos || []).forEach(jogo => {
         const mandante = jogo.mandante || {};
