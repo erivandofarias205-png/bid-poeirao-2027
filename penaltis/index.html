@@ -685,16 +685,15 @@ async function penAbrirPainelCompeticao(competicaoId){
 </button>
 
 <div id="penCobrancas_${j.id}"></div>
-                                        <div class="pen-jogo-titulo">
-                                          <strong>${escapar(duplaA?.nome || 'Aguardando')}</strong>
+<div class="pen-jogo-titulo" id="penPlacar_${j.id}">                                          <strong>${escapar(duplaA?.nome || 'Aguardando')}</strong>
                                           <strong>${j.gols_a ?? 0} × ${j.gols_b ?? 0}</strong>
                                           <strong>${escapar(duplaB?.nome || 'Aguardando')}</strong>
                                         </div>
 
-                                        <p>
-                                          Situação:
-                                          ${escapar(j.status || 'Aguardando')}
-                                        </p>
+                                        <p id="penStatus_${j.id}">
+  Situação:
+  ${escapar(j.status || 'Aguardando')}
+</p>
 
                                         ${
                                           j.vencedor_id
@@ -1653,13 +1652,18 @@ window.penRegistrarCobranca = async function(
 
     await window.penAbrirCobrancas(confrontoId);
 
-    const placar = document.querySelector(
-      '#penJogo_'+confrontoId+' .pen-jogo-titulo'
-    );
+const placar = $('penPlacar_'+confrontoId);
 
-    if(placar){
-      placar.children[1].textContent = golsA+' × '+golsB;
-    }
+if(placar && placar.children[1]){
+  placar.children[1].textContent = golsA+' × '+golsB;
+}
+
+if(vencedor){
+  const status = $('penStatus_'+confrontoId);
+  if(status){
+    status.textContent = 'Situação: finalizado';
+  }
+}
 
   } catch(erro) {
     alert('Não foi possível registrar a cobrança: '+erro.message);
