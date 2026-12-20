@@ -470,110 +470,8 @@ sb.auth.getSession().then(({data})=>{
   if(data.session)carregarAcesso();
 });
   
-  // ===== PAINEL DE JOGOS DO OPERADOR =====
 
-async function penAbrirPainelCompeticao(competicaoId){
-window.penCompeticaoAtualId = competicaoId;
   
-  const painel=$('painelJogosPen');
-
-  painel.innerHTML='<p>Carregando jogos...</p>';
-
-  const [vidasR,travesR,fasesR,jogosR,participantesR]=await Promise.all([
-
-    sb.from('pen_vidas')
-      .select('id,numero,nome')
-      .eq('competicao_id',competicaoId)
-      .order('numero'),
-
-    sb.from('pen_traves')
-      .select('id,numero')
-      .eq('competicao_id',competicaoId)
-      .order('numero'),
-
-    sb.from('pen_fases')
-      .select('id,vida_id,numero,nome')
-      .eq('competicao_id',competicaoId)
-      .order('numero'),
-
-    sb.from('pen_confrontos')
-      .select('id,fase_id,trave_id,participante_a,participante_b,numero_jogo,gols_a,gols_b,status,vencedor_id,perdedor_id')
-      .eq('competicao_id',competicaoId)
-      .order('numero_jogo'),
-
-    sb.from('pen_participantes')
-      .select('id,nome')
-      .eq('competicao_id',competicaoId)
-      .order('nome')
-
-  ]);
-
-  const erro=[vidasR,travesR,fasesR,jogosR,participantesR]
-    .find(r=>r.error);
-
-  if(erro){
-    painel.innerHTML=
-      '<p style="color:#ff7777">Erro ao carregar dados: '+
-      erro.error.message+'</p>';
-    return;
-  }
-
-  const vidas=vidasR.data||[];
-  const traves=travesR.data||[];
-  const fases=fasesR.data||[];
-  const jogos=jogosR.data||[];
-  const participantes=participantesR.data||[];
-
-  const nomeParticipante=id=>
-    participantes.find(p=>p.id===id)?.nome||'Aguardando';
-
-  const nomeVida=id=>
-    vidas.find(v=>v.id===id)?.nome||
-    ('Vida '+(vidas.find(v=>v.id===id)?.numero||''));
-
-  const numeroTrave=id=>
-    traves.find(t=>t.id===id)?.numero||'-';
-
-  let html=`
-    <div class="pen-menu">
-      <button onclick="penMostrarAba('resumo')">RESUMO</button>
-      <button onclick="penMostrarAba('vidas')">VIDAS</button>
-      <button onclick="penMostrarAba('jogos')">JOGOS</button>
-      <button onclick="penMostrarAba('config')">CONFIGURAÇÕES</button>
-    </div>
-
-    <section id="penAbaResumo" class="card">
-      <h2>RESUMO DA COMPETIÇÃO</h2>
-      <div class="pen-grid">
-        <div class="pen-jogo">VIDAS<br><strong>${vidas.length}</strong></div>
-        <div class="pen-jogo">TRAVES<br><strong>${traves.length}</strong></div>
-        <div class="pen-jogo">JOGOS<br><strong>${jogos.length}</strong></div>
-        <div class="pen-jogo">PARTICIPANTES<br><strong>${participantes.length}</strong></div>
-      </div>
-    </section>
-
-
-<section id="penAbaVidas" class="card" hidden>
-  <h2>VIDAS DA COMPETIÇÃO</h2>
-
-  ${
-    vidas.map(v=>`
-      <div class="pen-jogo">
-        <h3>${escapar(v.nome || 'VIDA '+v.numero)}</h3>
-
-        <button onclick="penSortearGeralVida('${v.id}')">
-          REALIZAR SORTEIO GERAL
-        </button>
-
-        <div id="penResultadoSorteio_${v.id}"></div>
-      </div>
-    `).join('') || '<p>Nenhuma vida cadastrada.</p>'
-  }
-</section>
-
-    <section id="penAbaJogos" class="card" hidden>
-      <h2>CONFRONTOS</h2>
-
 // ===== PAINEL COMPLETO DA COMPETIÇÃO =====
 
 function penEscaparHTML(valor){
@@ -710,16 +608,24 @@ async function penAbrirPainelCompeticao(competicaoId){
       </section>
 
       <section id="penAbaVidas" class="card" hidden>
-        <h2>VIDAS E TRAVES</h2>
-        <h3>VIDAS</h3>
+        <h2>VIDAS DA COMPETIÇÃO</h2>
+
         ${
           vidas.map(v=>`
             <div class="pen-jogo">
-              <strong>${escapar(v.nome || 'VIDA '+v.numero)}</strong>
+              <h3>${escapar(v.nome || 'VIDA '+v.numero)}</h3>
+
+              <button onclick="penSortearGeralVida('${v.id}')">
+                REALIZAR SORTEIO GERAL
+              </button>
+
+              <div id="penResultadoSorteio_${v.id}"></div>
             </div>
           `).join('') || '<p>Nenhuma vida cadastrada.</p>'
         }
+
         <h3>TRAVES</h3>
+
         ${
           traves.map(t=>`
             <div class="pen-jogo">
@@ -1301,8 +1207,6 @@ window.penSortearGeralVida = async function(vidaId){
         ${listaHtml}
       </div>
     `;
-
-    await penAbrirPainelCompeticao(dados.competenciaId);
 
   }catch(erro){
     console.error('Erro no sorteio geral:',erro);
