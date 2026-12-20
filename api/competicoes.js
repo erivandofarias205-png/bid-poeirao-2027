@@ -896,40 +896,51 @@ try {
         .replace(/\b(saf|fc|ec|sc|ac|ca|se|af|f|clube|associacao|esporte)\b/g, '')
         .replace(/[^a-z0-9]/g, '');
 
-    const mapaEscudos = {};
+    const candidatosEscudos = {};
 
-    Object.values(dadosClubes).forEach(clube => {
-      const escudo = clube.escudos?.['60x60'];
+Object.values(dadosClubes).forEach(clube => {
+  const escudo = clube.escudos?.['60x60'];
+  if (!escudo) return;
 
-      if (!escudo) return;
+  const urlEquipe = clube.url_editoria || '';
+  const slug = urlEquipe
+    .split('/')
+    .filter(Boolean)
+    .pop() || '';
 
-      const urlEquipe = clube.url_editoria || '';
-      const slug = urlEquipe
-        .split('/')
-        .filter(Boolean)
-        .pop() || '';
+  const nomes = [
+    slug,
+    clube.nome,
+    clube.apelido,
+    clube.nome_fantasia,
+    clube.abreviacao
+  ];
 
-      const nomes = [
-        slug,
-        clube.apelido,
-        clube.nome_fantasia
-      ];
+  nomes.forEach(nome => {
+    const chave = normalizarNome(nome);
 
-      nomes.forEach(nome => {
-        const chaveNome = normalizarNome(nome);
+    if (chave.length < 3) return;
 
-        if (chaveNome.length >= 4) {
-          if (mapaEscudos[chaveNome] &&
-              mapaEscudos[chaveNome] !== escudo) {
-            mapaEscudos[chaveNome] = null;
-          } else {
-            mapaEscudos[chaveNome] = escudo;
-          }
-        }
-      });
-    });
+    if (!candidatosEscudos[chave]) {
+      candidatosEscudos[chave] = new Set();
+    }
 
-    const localizarEscudo = nome => {
+    candidatosEscudos[chave].add(escudo);
+  });
+});
+
+const mapaEscudos = {};
+
+Object.entries(candidatosEscudos).forEach(([chave, escudos]) => {
+  if (escudos.size === 1) {
+    mapaEscudos[chave] = [...escudos][0];
+  }
+});
+
+const localizarEscudo = nome => {
+  const chave = normalizarNome(nome);
+  return mapaEscudos[chave] || '';
+};
       const chaveNome = normalizarNome(nome);
       return mapaEscudos[chaveNome] || '';
     };
