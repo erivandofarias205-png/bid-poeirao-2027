@@ -18316,7 +18316,7 @@ function renderPublicCompetitions(){
   if (!list) return;
 
 const comps = (db.competitions || []).filter(c =>
-  !c._remote || c.publicada === true
+  c.publicada === true
 );
   
   if (!comps.length) {
@@ -22395,6 +22395,7 @@ if (penCompeticaoEditandoId) {
 }
 
 
+
 // CONTROLE DE VISIBILIDADE DAS COMPETIÇÕES PROFISSIONAIS
 window.aplicarVisibilidadeProfissionais = async function() {
 
@@ -22404,7 +22405,6 @@ window.aplicarVisibilidadeProfissionais = async function() {
     .trim()
     .toUpperCase();
 
-  // Nome do cartão relacionado à chave real do Supabase.
   const mapaCartoes = {
     'BRASILEIRÃO SÉRIE A': 'brasileirao-a',
     'BRASILEIRÃO SÉRIE B': 'brasileirao-b',
@@ -22434,6 +22434,28 @@ window.aplicarVisibilidadeProfissionais = async function() {
     'AMISTOSOS INTERNACIONAIS': 'amistosos'
   };
 
+  const grids = document.querySelectorAll(
+    '#profissionalView .prof-grid'
+  );
+
+  // Começa ocultando todos os cartões controlados.
+  grids.forEach(grid => {
+    grid.querySelectorAll('.prof-card').forEach(card => {
+      const nome = normalizar(
+        card.querySelector('strong')?.textContent
+      );
+
+      const entrada = Object.entries(mapaCartoes).find(
+        ([titulo]) => normalizar(titulo) === nome
+      );
+
+      if (entrada) {
+        card.hidden = true;
+        card.style.setProperty('display', 'none', 'important');
+      }
+    });
+  });
+
   try {
     const { data, error } = await supabaseClient
       .from('VISIBILIDADE_PROFISSIONAIS')
@@ -22447,32 +22469,28 @@ window.aplicarVisibilidadeProfissionais = async function() {
       visibilidade[comp.chave] = comp.publicada === true;
     });
 
-    document.querySelectorAll(
-      '#profissionalView .prof-grid'
-    ).forEach(grid => {
+    grids.forEach(grid => {
 
       grid.querySelectorAll('.prof-card').forEach(card => {
 
-        const nomeCartao = normalizar(
+        const nome = normalizar(
           card.querySelector('strong')?.textContent
         );
 
-        // Compara os nomes já normalizados, sem depender dos acentos.
         const entrada = Object.entries(mapaCartoes).find(
-          ([nome]) => normalizar(nome) === nomeCartao
+          ([titulo]) => normalizar(titulo) === nome
         );
 
-        // Cartões sem controle, como Jogos de Hoje, permanecem normais.
         if (!entrada) return;
 
         const chave = entrada[1];
         const publicado = visibilidade[chave] === true;
 
+        card.hidden = !publicado;
+
         if (publicado) {
-          card.hidden = false;
           card.style.removeProperty('display');
         } else {
-          card.hidden = true;
           card.style.setProperty('display', 'none', 'important');
         }
       });
@@ -22482,7 +22500,7 @@ window.aplicarVisibilidadeProfissionais = async function() {
       if (categoria?.classList.contains('prof-categoria')) {
         const temVisivel = [
           ...grid.querySelectorAll('.prof-card')
-        ].some(card => card.hidden === false);
+        ].some(card => !card.hidden);
 
         categoria.hidden = !temVisivel;
         grid.hidden = !temVisivel;
@@ -22499,7 +22517,6 @@ window.aplicarVisibilidadeProfissionais = async function() {
 
 window.aplicarVisibilidadeProfissionais();
 
-   
 // Carrega partidas da tabela public.jogos para celular e computador.
 async function loadSupabaseMatches() {
   try {
