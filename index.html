@@ -11450,21 +11450,6 @@ if(!comp)return !(db.competitions||[]).length;
   }
 }
 
-document.querySelectorAll('.tab[data-tab]').forEach(b => {
-  b.addEventListener('click', () => showTab(b.dataset.tab));
-});
-  
-  document.querySelectorAll('.tab[data-tab]').forEach(b => {
-    b.classList.toggle('active', b.dataset.tab === name);
-  });
-
-  if (name === 'profissional') {
-    await new Promise(resolve => setTimeout(resolve, 100));
-
-    await aplicarVisibilidadeProfissionais();
-  }
-}
-
    document.querySelectorAll('.tab[data-tab]').forEach(b=>
      b.classList.toggle('active',b.dataset.tab===name)
    );
