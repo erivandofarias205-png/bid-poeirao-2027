@@ -20042,8 +20042,9 @@ const b = j.participante_b ? (nomes[j.participante_b] || null) : null;
             x.rodada_cobranca - y.rodada_cobranca ||
             x.numero_cobranca - y.numero_cobranca
           );
+const bolas = (id, outroId) => {
+  if (!id) return '';
 
-        const bolas = (id, outroId) => {
   const lista = lado(id);
   const outraLista = lado(outroId);
 
