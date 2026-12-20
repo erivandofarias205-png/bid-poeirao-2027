@@ -21940,14 +21940,17 @@ const { data: vidaPublica, error: erroVidaPublica } =
 if (erroVidaPublica) throw erroVidaPublica;
 
 let avancosPublicos = [];
+let fasesPublicas = [];
 
 if (vidaPublica) {
-  const { data: fasesPublicas, error: erroFasesPublicas } =
-    await supabaseClient
-      .from('pen_fases')
-      .select('id,numero')
-.eq('competicao_id', competicaoId)
-.eq('vida_id', vidaPublica.id);
+  const { data: fasesEncontradas, error: erroFasesPublicas } =
+  await supabaseClient
+    .from('pen_fases')
+    .select('id,numero')
+    .eq('competicao_id', competicaoId)
+    .eq('vida_id', vidaPublica.id);
+
+fasesPublicas = fasesEncontradas || [];
 
   if (erroFasesPublicas) throw erroFasesPublicas;
 
