@@ -21945,16 +21945,16 @@ if (vidaPublica) {
   const { data: fasesPublicas, error: erroFasesPublicas } =
     await supabaseClient
       .from('pen_fases')
-      .select('id')
-      .eq('competicao_id', competicaoId)
-      .eq('vida_id', vidaPublica.id);
+      .select('id,numero')
+.eq('competicao_id', competicaoId)
+.eq('vida_id', vidaPublica.id);
 
   if (erroFasesPublicas) throw erroFasesPublicas;
 
   if (fasesPublicas.length) {
     const { data, error } = await supabaseClient
       .from('pen_avancos')
-      .select('participante_id,numero_jogo,ordem_passagem')
+      .select('participante_id,numero_jogo,ordem_passagem,fase_id')
       .eq('competicao_id', competicaoId)
       .eq('vida_id', vidaPublica.id)
       .in('fase_id', fasesPublicas.map(f => f.id))
@@ -21967,6 +21967,21 @@ if (vidaPublica) {
 }
 
 const jogosLista = jogos || [];
+    // JOGO AGUARDANDO ADVERSÁRIO: SOMENTE NA PRIMEIRA FASE
+const faseInicialPublica = (fasesPublicas || [])
+  .find(f => Number(f.numero) === 1);
+
+const numerosJogosPublicos = new Set(
+  jogosLista.map(j => Number(j.numero_jogo))
+);
+
+const avancosAguardandoPublicos = faseInicialPublica
+  ? (avancosPublicos || []).filter(av =>
+      av.fase_id === faseInicialPublica.id &&
+      av.numero_jogo &&
+      !numerosJogosPublicos.has(Number(av.numero_jogo))
+    )
+  : [];
      const { data: cobrancas, error: erroCobrancas } = await supabaseClient
       .from('pen_cobrancas')
       .select('confronto_id,participante_id,rodada_cobranca,numero_cobranca,resultado')
@@ -22072,9 +22087,30 @@ htmlDisputas.push(
   htmlDisputas.push(bloco);
 });
 
-// AVANÇOS POR SORTEIO
-// Os avanços entram somente na lista de classificadas.
-// Não criar cartões de jogos fictícios.
+// JOGO PENDENTE DA PRIMEIRA FASE
+(avancosAguardandoPublicos || []).forEach(av => {
+
+  htmlDisputas.push(
+    '<div class="panel" style="padding:14px;margin:12px 0;border:2px solid #c99b32;border-radius:10px;">' +
+
+    '<strong>JOGO ' + escapar(av.numero_jogo) + '</strong>' +
+
+    '<div style="display:grid;grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);gap:8px;text-align:center;margin-top:15px;">' +
+
+    '<strong>' + escapar(nomes[av.participante_id] || 'Dupla classificada') + '</strong>' +
+
+    '<strong style="color:#e8c34d;">X</strong>' +
+
+    '<strong style="color:#e8c34d;">AGUARDANDO ADVERSÁRIO</strong>' +
+
+    '</div>' +
+
+    '<p style="color:#65d68a;">CLASSIFICADA POR SORTEIO</p>' +
+
+    '</div>'
+  );
+
+});
     // LISTA ÚNICA DE TODAS AS DUPLAS CLASSIFICADAS
 const idsClassificados = [
   ...(avancosPublicos || []).map(av => av.participante_id),
