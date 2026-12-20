@@ -20165,10 +20165,11 @@ const extrasVisiveis =
                 <div id="penGols_${j.id}_${j.participante_a}" style="font-size:12px;font-weight:bold;">
   ${j.gols_a ?? 0} GOLS
 </div>
-                <div style="display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:5px;">
-                  <button onclick="penDefinirResultado('${j.id}','${j.participante_a}', 'para_fora')">PF</button>
-                  <button onclick="penDefinirResultado('${j.id}','${j.participante_a}', 'defesa_goleiro')">DG</button>
-                  <button onclick="penDefinirResultado('${j.id}','${j.participante_a}', 'defesa_batedor')">DB</button>
+               <div style="display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:5px;">
+  <button ${!j.participante_a ? 'disabled' : ''} onclick="penDefinirResultado('${j.id}','${j.participante_a || ''}', 'para_fora')">PF</button>
+  <button ${!j.participante_a ? 'disabled' : ''} onclick="penDefinirResultado('${j.id}','${j.participante_a || ''}', 'defesa_goleiro')">DG</button>
+  <button ${!j.participante_a ? 'disabled' : ''} onclick="penDefinirResultado('${j.id}','${j.participante_a || ''}', 'defesa_batedor')">DB</button>
+</div>
                 </div>
               </div>
 
