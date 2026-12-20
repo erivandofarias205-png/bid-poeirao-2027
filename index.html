@@ -21131,9 +21131,52 @@ if (dados.disponiveis.length === 0) {
   throw new Error('Não existem duplas disponíveis nesta vida.');
 }
 
+
 if (dados.disponiveis.length === 1) {
   const restante = dados.disponiveis[0];
 
+  // Na primeira fase, a dupla que sobrou recebe um confronto real.
+  if (Number(dados.fase.numero) === 1) {
+    const selectTrave = document.getElementById(
+      'penTraveEscolhida_' + vidaId
+    );
+
+    const traveId = selectTrave?.value;
+
+    if (!traveId || !dados.traves.some(t => t.id === traveId)) {
+      throw new Error('Selecione uma trave válida para o confronto.');
+    }
+
+    const numeroJogo = Math.max(
+      0,
+      ...dados.confrontos.map(j => Number(j.numero_jogo) || 0)
+    ) + 1;
+
+    const { error: erroConfronto } = await supabaseClient
+      .from('pen_confrontos')
+      .insert({
+        competicao_id: dados.competenciaId,
+        fase_id: dados.fase.id,
+        trave_id: traveId,
+        participante_a: restante.id,
+        participante_b: null,
+        numero_jogo: numeroJogo,
+        status: 'aguardando'
+      });
+
+    if (erroConfronto) throw erroConfronto;
+
+    area.innerHTML =
+      '<h3 style="color:#65d68a;">CONFRONTO CRIADO!</h3>' +
+      '<strong>' + String(restante.nome) + '</strong>' +
+      '<p>JOGO ' + numeroJogo + '</p>' +
+      '<p>AGUARDANDO ADVERSÁRIO.</p>';
+
+    await window.penCarregarJogosDaVida(vidaId);
+    return;
+  }
+
+  // Nas fases seguintes, mantém o fluxo de avanço já existente.
   const { data: existente, error: erroBusca } = await supabaseClient
     .from('pen_avancos')
     .select('id')
@@ -21187,6 +21230,7 @@ if (dados.disponiveis.length === 1) {
   await window.penCarregarJogosDaVida(vidaId);
   return;
 }
+
     const selectTrave = document.getElementById(
       'penTraveEscolhida_' + vidaId
     );
