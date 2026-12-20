@@ -238,7 +238,19 @@ input, select, textarea {
 const SUPABASE_URL="https://lsenoxeiqzceodvzmbnl.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+// ===== COMPATIBILIDADE COM O MÓDULO ORIGINAL DO BID =====
 
+window.supabaseClient = sb;
+const supabaseClient = sb;
+
+window.penCompeticaoAtualId = null;
+window.penOperadorAutorizado = false;
+window.penJogoPendente = {};
+
+window.__BID_ADMIN_VERIFIED = false;
+
+// Mantém o cliente Supabase disponível para as funções
+// transferidas do módulo original de Pênaltis.
 const $=id=>document.getElementById(id);
 const mensagem=texto=>$('mensagem').textContent=texto;
 
