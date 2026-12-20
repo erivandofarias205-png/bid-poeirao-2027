@@ -322,7 +322,8 @@ window.penCompeticaoAtualId = null;
     $('dadosAcesso').textContent='Sua conta foi criada, mas ainda não possui uma competição autorizada. Solicite a liberação ao administrador do BID.';
     return;
   }
-
+window.penOperadorAutorizado = true;
+window.penCompeticaoAtualId = acesso.competicao_id;
   const {data:competicao}=await sb.from('pen_competicoes')
     .select('nome')
     .eq('id',acesso.competicao_id)
