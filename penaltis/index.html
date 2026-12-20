@@ -1279,7 +1279,8 @@ window.penSortearGeralVida = async function(vidaId){
       penEscaparHTML(erro.message||erro)+'</p>';
   }
 };
-// ===== ABRIR COBRANÇAS DO CONFRONTO =====
+
+// ===== REGISTRO E CONTROLE DAS COBRANÇAS =====
 
 window.penAbrirCobrancas = async function(confrontoId){
   const area = $('penCobrancas_'+confrontoId);
@@ -1298,7 +1299,7 @@ window.penAbrirCobrancas = async function(confrontoId){
 
     const {data:duplas,error:erroDuplas} = await sb
       .from('pen_participantes')
-      .select('id,nome,goleiro,batedor,representantes_confirmados')
+      .select('id,nome')
       .in('id',[jogo.participante_a,jogo.participante_b]);
 
     if(erroDuplas) throw erroDuplas;
@@ -1307,49 +1308,127 @@ window.penAbrirCobrancas = async function(confrontoId){
       .from('pen_cobrancas')
       .select('*')
       .eq('confronto_id',confrontoId)
-      .order('rodada_cobranca')
-      .order('numero_cobranca');
+      .order('criado_em');
 
     if(erroCobrancas) throw erroCobrancas;
 
     const nome = id =>
-      duplas.find(d=>d.id===id)?.nome || 'Dupla';
+      penEscaparHTML(duplas.find(d=>d.id===id)?.nome || 'Dupla');
 
-    const gols = id =>
-      (cobrancas||[]).filter(c=>
-        c.participante_id===id && c.resultado==='gol'
-      ).length;
+    const registros = cobrancas || [];
+
+    const totalA = registros.filter(
+      c=>c.participante_id===jogo.participante_a
+    ).length;
+
+    const totalB = registros.filter(
+      c=>c.participante_id===jogo.participante_b
+    ).length;
+
+    const esperado = totalA===totalB
+      ? jogo.participante_a
+      : totalA>totalB
+        ? jogo.participante_b
+        : jogo.participante_a;
+
+    const golsA = registros.filter(
+      c=>c.participante_id===jogo.participante_a &&
+         c.resultado==='gol'
+    ).length;
+
+    const golsB = registros.filter(
+      c=>c.participante_id===jogo.participante_b &&
+         c.resultado==='gol'
+    ).length;
 
     const desenhar = id => {
-      const registros = (cobrancas||[])
-        .filter(c=>c.participante_id===id);
+      const lista = registros.filter(c=>c.participante_id===id);
+      const quantidade = lista.length;
+      const rodada = quantidade<5 ? 1 : 2;
+      const numero = quantidade<5
+        ? quantidade+1
+        : quantidade-4;
+
+      const podeCobrar =
+        !jogo.vencedor_id &&
+        esperado===id;
 
       return `
-        <p><strong>${penEscaparHTML(nome(id))}</strong></p>
-        <p>Gols: ${gols(id)}</p>
-        ${
-          registros.map(c=>`
-            <span>
-              ${c.rodada_cobranca===1?'Série':'Extra'}
-              ${c.numero_cobranca}:
-              ${penEscaparHTML(c.resultado)}
-            </span><br>
-          `).join('') || '<p>Nenhuma cobrança registrada.</p>'
-        }
+        <div class="pen-jogo">
+          <h4>${nome(id)}</h4>
+
+          <p>Gols: <strong>${
+            lista.filter(c=>c.resultado==='gol').length
+          }</strong></p>
+
+          <p>
+            Cobranças realizadas: ${quantidade}
+          </p>
+
+          ${
+            lista.map(c=>`
+              <p>
+                ${c.rodada_cobranca===1?'Série inicial':'Cobrança extra'}
+                ${c.numero_cobranca}:
+                <strong>${penEscaparHTML(c.resultado)}</strong>
+              </p>
+            `).join('')
+          }
+
+          ${
+            jogo.vencedor_id
+            ? '<p>Confronto finalizado.</p>'
+            : podeCobrar
+              ? `
+                <p>
+                  <strong>
+                    VEZ DE COBRAR — ${rodada===1?'SÉRIE INICIAL':'EXTRAS'}
+                    ${numero}
+                  </strong>
+                </p>
+
+                <div class="pen-acoes">
+                  <button onclick="penRegistrarCobranca(
+                    '${jogo.id}','${id}',${rodada},${numero},'gol'
+                  )">GOL</button>
+
+                  <button onclick="penRegistrarCobranca(
+                    '${jogo.id}','${id}',${rodada},${numero},'para_fora'
+                  )">PF</button>
+
+                  <button onclick="penRegistrarCobranca(
+                    '${jogo.id}','${id}',${rodada},${numero},'defesa_goleiro'
+                  )">DG</button>
+
+                  <button onclick="penRegistrarCobranca(
+                    '${jogo.id}','${id}',${rodada},${numero},'defesa_batedor'
+                  )">DB</button>
+                </div>
+              `
+              : '<p>Aguardando a cobrança da outra dupla.</p>'
+          }
+        </div>
       `;
     };
 
     area.innerHTML = `
       <div class="pen-jogo">
         <h4>REGISTRO DE COBRANÇAS</h4>
+
+        <h3 style="text-align:center">
+          ${golsA} × ${golsB}
+        </h3>
+
         ${desenhar(jogo.participante_a)}
+
         <hr>
+
         ${desenhar(jogo.participante_b)}
-        <p>Placar: ${gols(jogo.participante_a)} × ${gols(jogo.participante_b)}</p>
+
         ${
           jogo.vencedor_id
-          ? '<strong>CONFRONTO FINALIZADO</strong>'
-          : '<p>Aguardando registro das cobranças.</p>'
+          ? '<h3 style="color:#65d68a">CONFRONTO FINALIZADO</h3>'
+          : ''
         }
       </div>
     `;
@@ -1360,6 +1439,233 @@ window.penAbrirCobrancas = async function(confrontoId){
       penEscaparHTML(erro.message)+'</p>';
   }
 };
+
+
+// ===== GRAVAR UMA COBRANÇA =====
+
+window.penRegistrarCobranca = async function(
+  confrontoId,participanteId,rodada,numero,resultado
+){
+  if(!window.penOperadorAutorizado){
+    alert('Acesso de operador não autorizado.');
+    return;
+  }
+
+  try {
+    const {data:jogo,error:erroJogo} = await sb
+      .from('pen_confrontos')
+      .select('*')
+      .eq('id',confrontoId)
+      .single();
+
+    if(erroJogo) throw erroJogo;
+
+    if(jogo.vencedor_id){
+      throw new Error('Este confronto já foi finalizado.');
+    }
+
+    const {data:registros,error:erroRegistros} = await sb
+      .from('pen_cobrancas')
+      .select('*')
+      .eq('confronto_id',confrontoId)
+      .order('criado_em');
+
+    if(erroRegistros) throw erroRegistros;
+
+    const lista = registros || [];
+
+    const A = jogo.participante_a;
+    const B = jogo.participante_b;
+
+    const totalA = lista.filter(c=>c.participante_id===A).length;
+    const totalB = lista.filter(c=>c.participante_id===B).length;
+
+    const esperado = totalA===totalB
+      ? A
+      : totalA>totalB ? B : A;
+
+    if(participanteId!==esperado){
+      throw new Error('Aguarde a cobrança da outra dupla.');
+    }
+
+    const daDupla = lista.filter(
+      c=>c.participante_id===participanteId
+    );
+
+    const rodadaAtual = daDupla.length<5 ? 1 : 2;
+    const numeroAtual = daDupla.length<5
+      ? daDupla.length+1
+      : daDupla.length-4;
+
+    if(rodada!==rodadaAtual || numero!==numeroAtual){
+      throw new Error('Cobrança fora da sequência.');
+    }
+
+    const {data:sessao} = await sb.auth.getSession();
+    const usuarioId = sessao?.session?.user?.id || null;
+
+    const {error:erroInsert} = await sb
+      .from('pen_cobrancas')
+      .insert({
+        confronto_id:confrontoId,
+        participante_id:participanteId,
+        rodada_cobranca:rodada,
+        numero_cobranca:numero,
+        resultado,
+        registrado_por:usuarioId
+      });
+
+    if(erroInsert) throw erroInsert;
+
+    const {data:atualizadas,error:erroAtualizadas} = await sb
+      .from('pen_cobrancas')
+      .select('*')
+      .eq('confronto_id',confrontoId);
+
+    if(erroAtualizadas) throw erroAtualizadas;
+
+    const cobrancas = atualizadas || [];
+
+    const golsA = cobrancas.filter(
+      c=>c.participante_id===A && c.resultado==='gol'
+    ).length;
+
+    const golsB = cobrancas.filter(
+      c=>c.participante_id===B && c.resultado==='gol'
+    ).length;
+
+    const {error:erroPlacar} = await sb
+      .from('pen_confrontos')
+      .update({gols_a:golsA,gols_b:golsB})
+      .eq('id',confrontoId);
+
+    if(erroPlacar) throw erroPlacar;
+
+    const totalAtualA = cobrancas.filter(
+      c=>c.participante_id===A
+    ).length;
+
+    const totalAtualB = cobrancas.filter(
+      c=>c.participante_id===B
+    ).length;
+
+    let vencedor = null;
+
+    // Encerramento antecipado na série inicial.
+    if(totalAtualA<=5 && totalAtualB<=5){
+      const restantesA = 5-totalAtualA;
+      const restantesB = 5-totalAtualB;
+
+      if(golsA>golsB+restantesB){
+        vencedor=A;
+      }else if(golsB>golsA+restantesA){
+        vencedor=B;
+      }
+    }
+
+    // Cobranças extras: decisão depois de um par completo.
+    if(
+      totalAtualA===totalAtualB &&
+      totalAtualA>5 &&
+      golsA!==golsB
+    ){
+      vencedor=golsA>golsB?A:B;
+    }
+
+    if(vencedor){
+      const perdedor = vencedor===A?B:A;
+
+      const {error:erroFinal} = await sb
+        .from('pen_confrontos')
+        .update({
+          vencedor_id:vencedor,
+          perdedor_id:perdedor,
+          status:'finalizado'
+        })
+        .eq('id',confrontoId);
+
+      if(erroFinal) throw erroFinal;
+
+      const {data:fase,error:erroFase} = await sb
+        .from('pen_fases')
+        .select('id,vida_id')
+        .eq('id',jogo.fase_id)
+        .single();
+
+      if(erroFase) throw erroFase;
+
+      const {error:erroVencedor} = await sb
+        .from('pen_participacoes')
+        .update({status:'classificado'})
+        .eq('vida_id',fase.vida_id)
+        .eq('participante_id',vencedor);
+
+      if(erroVencedor) throw erroVencedor;
+
+      const {error:erroPerdedor} = await sb
+        .from('pen_participacoes')
+        .update({status:'eliminado'})
+        .eq('vida_id',fase.vida_id)
+        .eq('participante_id',perdedor);
+
+      if(erroPerdedor) throw erroPerdedor;
+
+      const {data:existentes,error:erroExistentes} = await sb
+        .from('pen_avancos')
+        .select('ordem_passagem')
+        .eq('vida_id',fase.vida_id)
+        .eq('fase_id',fase.id)
+        .order('ordem_passagem',{ascending:false})
+        .limit(1);
+
+      if(erroExistentes) throw erroExistentes;
+
+      const {data:jaClassificado,error:erroClassificado} = await sb
+        .from('pen_avancos')
+        .select('id')
+        .eq('participante_id',vencedor)
+        .eq('vida_id',fase.vida_id)
+        .eq('fase_id',fase.id);
+
+      if(erroClassificado) throw erroClassificado;
+
+      if(!jaClassificado?.length){
+        const ordem = existentes?.length
+          ? Number(existentes[0].ordem_passagem)+1
+          : 1;
+
+        const {error:erroAvanco} = await sb
+          .from('pen_avancos')
+          .insert({
+            competicao_id:jogo.competicao_id,
+            participante_id:vencedor,
+            vida_id:fase.vida_id,
+            fase_id:fase.id,
+            ordem_passagem:ordem,
+            numero_jogo:jogo.numero_jogo
+          });
+
+        if(erroAvanco) throw erroAvanco;
+      }
+
+      alert('FIM DE JOGO! DUPLA VENCEDORA CLASSIFICADA.');
+    }
+
+    await window.penAbrirCobrancas(confrontoId);
+
+    const placar = document.querySelector(
+      '#penJogo_'+confrontoId+' .pen-jogo-titulo'
+    );
+
+    if(placar){
+      placar.children[1].textContent = golsA+' × '+golsB;
+    }
+
+  } catch(erro) {
+    alert('Não foi possível registrar a cobrança: '+erro.message);
+  }
+};
+
   
 // ===== NAVEGAÇÃO ENTRE ABAS =====
 
