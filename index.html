@@ -22445,7 +22445,7 @@ window.aplicarVisibilidadeProfissionais = async function() {
         const nome = card.querySelector('strong')?.textContent.trim();
         const chave = mapaCartoes[nome];
 
-       if (chave && Object.prototype.hasOwnProperty.call(visibilidade, chave)) {
+       if (chave) {
   card.style.display = visibilidade[chave] === true ? '' : 'none';
 }
       });
