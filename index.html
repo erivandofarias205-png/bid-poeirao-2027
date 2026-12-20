@@ -5298,16 +5298,22 @@ function montarJogos(grupo, rodada) {
           '<p>Artilharia da Copinha aguardando integração.</p>';
       }
 
-    } catch (erro) {
-      console.error('[COPINHA 2027]', erro);
+   } catch (erro) {
+  console.error('[COPINHA 2027]', erro);
 
-      area.innerHTML = `
-        <div style="padding:20px;background:#111;color:#fff;border:1px solid #d4af37;border-radius:10px;text-align:center">
-          <h3 style="color:#e4bd43">ERRO AO CARREGAR A COPINHA</h3>
-          <p>${escapar(erro.message)}</p>
-        </div>
-      `;
-    }
+  area.innerHTML = `
+    <div style="padding:20px;background:#111;color:#fff;border:1px solid #d4af37;border-radius:10px;text-align:center">
+      <h3 style="color:#e4bd43">ERRO AO CARREGAR A COPINHA</h3>
+      <p id="erroCopinhaMensagem"></p>
+    </div>
+  `;
+
+  const mensagem = document.getElementById('erroCopinhaMensagem');
+
+  if (mensagem) {
+    mensagem.textContent = erro?.message || 'Erro desconhecido ao consultar a API.';
+  }
+}
 
     return;
   }
