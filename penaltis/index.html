@@ -359,7 +359,8 @@ $('adminEntrarPen').onclick=async()=>{
     $('penMsgAdmin').textContent='Esta conta não possui permissão de administrador do BID.';
     return;
   }
-
+window.__BID_ADMIN_VERIFIED = true;
+window.penOperadorAutorizado = false;
   $('painelLiberarPen').hidden=false;
   $('penMsgAdmin').textContent='Administrador confirmado. Carregando competições...';
 
