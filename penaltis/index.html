@@ -469,6 +469,7 @@ $('sair').onclick=async()=>{
 sb.auth.getSession().then(({data})=>{
   if(data.session)carregarAcesso();
 });
+  
   // ===== PAINEL DE JOGOS DO OPERADOR =====
 
 async function penAbrirPainelCompeticao(competicaoId){
@@ -562,59 +563,443 @@ window.penCompeticaoAtualId = competicaoId;
 
     <section id="penAbaJogos" class="card" hidden>
       <h2>CONFRONTOS</h2>
-      <div id="penListaJogos"></div>
-    </section>
 
-    <section id="penAbaConfig" class="card" hidden>
-      <h2>CONFIGURAÇÕES</h2>
-      <p>Esta área será usada para reorganizar sorteios, vidas e traves.</p>
-      <p>As alterações de configuração serão liberadas na próxima etapa.</p>
-    </section>
-  `;
+// ===== PAINEL COMPLETO DA COMPETIÇÃO =====
 
-  painel.innerHTML=html;
+function penEscaparHTML(valor){
+  return String(valor ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
 
-  const lista=$('penListaJogos');
+async function penAbrirPainelCompeticao(competicaoId){
+  window.penCompeticaoAtualId = competicaoId;
 
-  if(!jogos.length){
-    lista.innerHTML='<p>Nenhum confronto cadastrado nesta competição.</p>';
-  }else{
+  const painel = $('painelJogosPen');
+  painel.innerHTML = '<p>Carregando painel da competição...</p>';
 
-    lista.innerHTML=jogos.map(j=>{
+  try {
+    const [compR, vidasR, travesR, fasesR, jogosR, participantesR] =
+      await Promise.all([
+        sb.from('pen_competicoes')
+          .select('id,nome,quantidade_vidas,quantidade_traves,configurada_pelo_operador')
+          .eq('id',competicaoId).single(),
 
-      const fase=fases.find(f=>f.id===j.fase_id);
+        sb.from('pen_vidas')
+          .select('id,numero,nome')
+          .eq('competicao_id',competicaoId).order('numero'),
 
-      return `
-        <div class="pen-jogo">
-          <div class="pen-jogo-titulo">
-            <strong>JOGO ${j.numero_jogo}</strong>
-            <small>TRAVE ${numeroTrave(j.trave_id)}</small>
-          </div>
+        sb.from('pen_traves')
+          .select('id,numero')
+          .eq('competicao_id',competicaoId).order('numero'),
 
-          <small>${fase?.nome||'Fase não identificada'} · ${nomeVida(fase?.vida_id)}</small>
+        sb.from('pen_fases')
+          .select('id,vida_id,numero,nome')
+          .eq('competicao_id',competicaoId).order('numero'),
 
-          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:12px;text-align:center">
-            <strong>${nomeParticipante(j.participante_a)}</strong>
-            <strong style="color:#e8c34d">${j.gols_a??0} × ${j.gols_b??0}</strong>
-            <strong>${nomeParticipante(j.participante_b)}</strong>
-          </div>
+        sb.from('pen_confrontos')
+          .select('id,fase_id,trave_id,participante_a,participante_b,numero_jogo,gols_a,gols_b,status,vencedor_id,perdedor_id')
+          .eq('competicao_id',competicaoId).order('numero_jogo'),
 
-          <p style="color:#bdc8d8;font-size:12px">
-            Situação: ${j.status||'Pendente'}
-          </p>
+        sb.from('pen_participantes')
+          .select('id,nome')
+          .eq('competicao_id',competicaoId).order('criado_em')
+      ]);
+
+    const erro = [compR,vidasR,travesR,fasesR,jogosR,participantesR]
+      .find(r => r.error);
+
+    if(erro) throw erro.error;
+
+    const competencia = compR.data;
+    const vidas = vidasR.data || [];
+    const traves = travesR.data || [];
+    const fases = fasesR.data || [];
+    const jogos = jogosR.data || [];
+    const duplas = participantesR.data || [];
+
+    const escapar = penEscaparHTML;
+
+    painel.innerHTML = `
+      <h2>${escapar(competencia.nome)}</h2>
+
+      <div class="pen-menu">
+        <button onclick="penMostrarAba('resumo')">RESUMO</button>
+        <button onclick="penMostrarAba('config')">CONFIGURAÇÃO</button>
+        <button onclick="penMostrarAba('duplas')">DUPLAS</button>
+        <button onclick="penMostrarAba('vidas')">VIDAS</button>
+        <button onclick="penMostrarAba('jogos')">JOGOS</button>
+      </div>
+
+      <section id="penAbaResumo" class="card">
+        <h2>RESUMO DA COMPETIÇÃO</h2>
+        <div class="pen-grid">
+          <div class="pen-jogo">VIDAS<br><strong>${vidas.length}</strong></div>
+          <div class="pen-jogo">TRAVES<br><strong>${traves.length}</strong></div>
+          <div class="pen-jogo">DUPLAS<br><strong>${duplas.length}</strong></div>
+          <div class="pen-jogo">JOGOS<br><strong>${jogos.length}</strong></div>
         </div>
-      `;
-    }).join('');
+      </section>
+
+      <section id="penAbaConfig" class="card" hidden>
+        <h2>CONFIGURAÇÃO INICIAL</h2>
+        ${
+          competencia.configurada_pelo_operador
+          ? `<p style="color:#65d68a;font-weight:bold">
+              CONFIGURAÇÃO JÁ REALIZADA
+             </p>
+             <p>Vidas: ${vidas.length} | Traves: ${traves.length}</p>`
+          : `
+            <label>QUANTIDADE DE VIDAS</label>
+            <input id="penOperadorQtdVidas" type="number"
+              min="1" max="20" value="${competencia.quantidade_vidas || 2}">
+
+            <label>QUANTIDADE DE TRAVES</label>
+            <input id="penOperadorQtdTraves" type="number"
+              min="1" max="30" value="${competencia.quantidade_traves || 1}">
+
+            <button onclick="penSalvarConfiguracaoInicial()">
+              SALVAR CONFIGURAÇÃO
+            </button>
+            <p id="penOperadorConfigMensagem"></p>
+          `
+        }
+      </section>
+
+      <section id="penAbaDuplas" class="card" hidden>
+        <h2>CADASTRO DE DUPLAS</h2>
+        <p>Digite uma dupla por linha.</p>
+        <textarea id="penListaDuplasLote" rows="8"
+          placeholder="Dupla 1&#10;Dupla 2&#10;Dupla 3"></textarea>
+        <p id="penContagemDuplasLote">0 duplas na lista</p>
+        <button onclick="penCadastrarDuplasEmLote()">
+          CADASTRAR DUPLAS
+        </button>
+        <p id="penOperadorDuplaMensagem"></p>
+
+        <h3>DUPLAS CADASTRADAS: ${duplas.length}</h3>
+        <div id="penListaDuplasOperador">
+          ${
+            duplas.map((d,i)=>`
+              <div class="pen-jogo">
+                <strong>${i+1}. ${escapar(d.nome)}</strong>
+                <div class="pen-acoes">
+                  <button class="pen-btn-secundario"
+                    onclick="penEditarDupla('${d.id}')">EDITAR</button>
+                  <button class="pen-btn-perigo"
+                    onclick="penExcluirDupla('${d.id}')">EXCLUIR</button>
+                </div>
+              </div>
+            `).join('') || '<p>Nenhuma dupla cadastrada.</p>'
+          }
+        </div>
+      </section>
+
+      <section id="penAbaVidas" class="card" hidden>
+        <h2>VIDAS E TRAVES</h2>
+        <h3>VIDAS</h3>
+        ${
+          vidas.map(v=>`
+            <div class="pen-jogo">
+              <strong>${escapar(v.nome || 'VIDA '+v.numero)}</strong>
+            </div>
+          `).join('') || '<p>Nenhuma vida cadastrada.</p>'
+        }
+        <h3>TRAVES</h3>
+        ${
+          traves.map(t=>`
+            <div class="pen-jogo">
+              <strong>TRAVE ${t.numero}</strong>
+            </div>
+          `).join('') || '<p>Nenhuma trave cadastrada.</p>'
+        }
+      </section>
+
+      <section id="penAbaJogos" class="card" hidden>
+        <h2>CONFRONTOS</h2>
+        <div id="penListaJogos">
+          ${
+            jogos.map(j=>{
+              const fase = fases.find(f=>f.id===j.fase_id);
+              const nomeA = duplas.find(d=>d.id===j.participante_a)?.nome || 'Aguardando';
+              const nomeB = duplas.find(d=>d.id===j.participante_b)?.nome || 'Aguardando';
+
+              return `
+                <div class="pen-jogo">
+                  <strong>JOGO ${j.numero_jogo ?? '-'}</strong>
+                  <p>${escapar(fase?.nome || 'Fase não identificada')}</p>
+                  <div class="pen-jogo-titulo">
+                    <strong>${escapar(nomeA)}</strong>
+                    <strong>${j.gols_a ?? 0} × ${j.gols_b ?? 0}</strong>
+                    <strong>${escapar(nomeB)}</strong>
+                  </div>
+                  <small>Situação: ${escapar(j.status || 'Pendente')}</small>
+                </div>
+              `;
+            }).join('') || '<p>Nenhum confronto cadastrado.</p>'
+          }
+        </div>
+      </section>
+    `;
+
+    penMostrarAba('resumo');
+
+  } catch(erro) {
+    painel.innerHTML =
+      '<p style="color:#ff7777">Erro ao abrir painel: '+
+      penEscaparHTML(erro.message || erro)+'</p>';
+    console.error('Painel de Pênaltis:',erro);
   }
 }
 
-function penMostrarAba(aba){
+// ===== CONFIGURAR VIDAS, TRAVES E PRIMEIRAS FASES =====
 
-  ['resumo','vidas','jogos','config'].forEach(nome=>{
-    const sec=$('penAba'+nome.charAt(0).toUpperCase()+nome.slice(1));
-    if(sec)sec.hidden=nome!==aba;
+window.penSalvarConfiguracaoInicial = async function(){
+  const vidasQtd = Number($('penOperadorQtdVidas')?.value);
+  const travesQtd = Number($('penOperadorQtdTraves')?.value);
+  const mensagem = $('penOperadorConfigMensagem');
+  const competenciaId = window.penCompeticaoAtualId;
+
+  if(!mensagem) return;
+
+  if(!competenciaId || !window.penOperadorAutorizado){
+    mensagem.textContent = 'Acesso de operador não autorizado.';
+    return;
+  }
+
+  if(!Number.isInteger(vidasQtd) || vidasQtd < 1 || vidasQtd > 20 ||
+     !Number.isInteger(travesQtd) || travesQtd < 1 || travesQtd > 30){
+    mensagem.textContent = 'Informe quantidades válidas.';
+    return;
+  }
+
+  if(!confirm('Confirma a criação de '+vidasQtd+
+      ' vidas e '+travesQtd+' traves?')){
+    return;
+  }
+
+  mensagem.textContent = 'Salvando configuração...';
+
+  try {
+    const {data:competicao,error:erroComp} = await sb
+      .from('pen_competicoes')
+      .select('id,configurada_pelo_operador')
+      .eq('id',competenciaId).single();
+
+    if(erroComp) throw erroComp;
+
+    if(competicao.configurada_pelo_operador === true){
+      throw new Error('Esta competição já foi configurada.');
+    }
+
+    const {data:vidasExistentes,error:erroVidas} = await sb
+      .from('pen_vidas')
+      .select('id,numero')
+      .eq('competicao_id',competenciaId);
+
+    if(erroVidas) throw erroVidas;
+
+    const {data:travesExistentes,error:erroTraves} = await sb
+      .from('pen_traves')
+      .select('id,numero')
+      .eq('competicao_id',competenciaId);
+
+    if(erroTraves) throw erroTraves;
+
+    const vidasNovas = Array.from({length:vidasQtd},(_,i)=>i+1)
+      .filter(n=>!(vidasExistentes||[]).some(v=>Number(v.numero)===n))
+      .map(numero=>({
+        competicao_id:competenciaId,
+        numero,
+        nome:'VIDA '+numero
+      }));
+
+    if(vidasNovas.length){
+      const {error} = await sb.from('pen_vidas').insert(vidasNovas);
+      if(error) throw error;
+    }
+
+    const travesNovas = Array.from({length:travesQtd},(_,i)=>i+1)
+      .filter(n=>!(travesExistentes||[]).some(t=>Number(t.numero)===n))
+      .map(numero=>({competicao_id:competenciaId,numero}));
+
+    if(travesNovas.length){
+      const {error} = await sb.from('pen_traves').insert(travesNovas);
+      if(error) throw error;
+    }
+
+    const {data:todasVidas,error:erroTodas} = await sb
+      .from('pen_vidas')
+      .select('id,numero')
+      .eq('competicao_id',competenciaId)
+      .order('numero');
+
+    if(erroTodas) throw erroTodas;
+
+    const {data:fasesExistentes,error:erroFases} = await sb
+      .from('pen_fases')
+      .select('vida_id,numero')
+      .eq('competicao_id',competenciaId);
+
+    if(erroFases) throw erroFases;
+
+    const fasesNovas = (todasVidas||[])
+      .filter(v=>!(fasesExistentes||[]).some(
+        f=>f.vida_id===v.id && Number(f.numero)===1
+      ))
+      .map(v=>({
+        competicao_id:competenciaId,
+        vida_id:v.id,
+        numero:1,
+        nome:'PRIMEIRA FASE'
+      }));
+
+    if(fasesNovas.length){
+      const {error} = await sb.from('pen_fases').insert(fasesNovas);
+      if(error) throw error;
+    }
+
+    const {error:erroAtualizar} = await sb
+      .from('pen_competicoes')
+      .update({
+        quantidade_vidas:vidasQtd,
+        quantidade_traves:travesQtd,
+        configurada_pelo_operador:true
+      })
+      .eq('id',competenciaId);
+
+    if(erroAtualizar) throw erroAtualizar;
+
+    alert('Configuração salva com sucesso!');
+    await penAbrirPainelCompeticao(competenciaId);
+
+  } catch(erro) {
+    mensagem.textContent = 'Erro ao configurar: '+erro.message;
+    console.error(erro);
+  }
+};
+
+// ===== CADASTRAR DUPLAS EM LOTE =====
+
+document.addEventListener('input',function(event){
+  if(event.target.id !== 'penListaDuplasLote') return;
+
+  const quantidade = event.target.value
+    .split(/\r?\n/).map(x=>x.trim()).filter(Boolean).length;
+
+  const contador = $('penContagemDuplasLote');
+  if(contador) contador.textContent = quantidade+' duplas na lista';
+});
+
+window.penCadastrarDuplasEmLote = async function(){
+  const campo = $('penListaDuplasLote');
+  const mensagem = $('penOperadorDuplaMensagem');
+
+  if(!campo || !mensagem) return;
+
+  if(!window.penOperadorAutorizado || !window.penCompeticaoAtualId){
+    mensagem.textContent = 'Acesso de operador não autorizado.';
+    return;
+  }
+
+  const nomes = campo.value.split(/\r?\n/)
+    .map(x=>x.trim())
+    .map(x=>x.replace(/^\s*(?:\d+\s*[.)-]\s*|[-•]\s*)/,'').trim())
+    .filter(Boolean);
+
+  if(!nomes.length){
+    mensagem.textContent = 'Digite pelo menos uma dupla.';
+    return;
+  }
+
+  if(nomes.length > 200){
+    mensagem.textContent = 'O limite é de 200 duplas por cadastro.';
+    return;
+  }
+
+  if(!confirm('Cadastrar '+nomes.length+' duplas?')) return;
+
+  mensagem.textContent = 'Cadastrando duplas...';
+
+  try {
+    const registros = nomes.map(nome=>({
+      competicao_id:window.penCompeticaoAtualId,
+      nome,
+      modalidade:'dupla'
+    }));
+
+    for(let i=0;i<registros.length;i+=50){
+      const {error} = await sb.from('pen_participantes')
+        .insert(registros.slice(i,i+50));
+      if(error) throw error;
+    }
+
+    alert(nomes.length+' duplas cadastradas!');
+    await penAbrirPainelCompeticao(window.penCompeticaoAtualId);
+
+  } catch(erro) {
+    mensagem.textContent = 'Erro ao cadastrar: '+erro.message;
+  }
+};
+
+// ===== EDITAR E EXCLUIR DUPLAS =====
+
+window.penEditarDupla = async function(id){
+  if(!window.penOperadorAutorizado) return alert('Acesso não autorizado.');
+
+  const atual = $('penListaDuplasOperador');
+  const novoNome = prompt('Digite o novo nome da dupla:');
+  if(novoNome === null) return;
+
+  const nome = novoNome.trim();
+  if(!nome) return alert('O nome não pode ficar vazio.');
+
+  try {
+    const {error} = await sb.from('pen_participantes')
+      .update({nome})
+      .eq('id',id)
+      .eq('competicao_id',window.penCompeticaoAtualId);
+
+    if(error) throw error;
+
+    await penAbrirPainelCompeticao(window.penCompeticaoAtualId);
+  } catch(erro) {
+    alert('Erro ao editar dupla: '+erro.message);
+  }
+};
+
+window.penExcluirDupla = async function(id){
+  if(!window.penOperadorAutorizado) return alert('Acesso não autorizado.');
+
+  if(!confirm('Deseja realmente excluir esta dupla?')) return;
+
+  try {
+    const {error} = await sb.from('pen_participantes')
+      .delete()
+      .eq('id',id)
+      .eq('competicao_id',window.penCompeticaoAtualId);
+
+    if(error) throw error;
+
+    await penAbrirPainelCompeticao(window.penCompeticaoAtualId);
+  } catch(erro) {
+    alert('Erro ao excluir dupla: '+erro.message);
+  }
+};
+
+// ===== NAVEGAÇÃO ENTRE ABAS =====
+
+function penMostrarAba(aba){
+  ['resumo','config','duplas','vidas','jogos'].forEach(nome=>{
+    const sec = $('penAba'+nome.charAt(0).toUpperCase()+nome.slice(1));
+    if(sec) sec.hidden = nome !== aba;
   });
 }
+
 </script>
 </body>
 </html>
