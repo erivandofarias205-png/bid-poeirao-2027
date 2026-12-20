@@ -552,14 +552,24 @@ window.penCompeticaoAtualId = competicaoId;
       </div>
     </section>
 
-    <section id="penAbaVidas" class="card" hidden>
-      <h2>VIDAS DA COMPETIÇÃO</h2>
-      ${vidas.map(v=>`
-        <div class="pen-jogo">
-          <strong>${v.nome||'Vida '+v.numero}</strong>
-        </div>
-      `).join('')||'<p>Nenhuma vida cadastrada.</p>'}
-    </section>
+
+<section id="penAbaVidas" class="card" hidden>
+  <h2>VIDAS DA COMPETIÇÃO</h2>
+
+  ${
+    vidas.map(v=>`
+      <div class="pen-jogo">
+        <h3>${escapar(v.nome || 'VIDA '+v.numero)}</h3>
+
+        <button onclick="penSortearGeralVida('${v.id}')">
+          REALIZAR SORTEIO GERAL
+        </button>
+
+        <div id="penResultadoSorteio_${v.id}"></div>
+      </div>
+    `).join('') || '<p>Nenhuma vida cadastrada.</p>'
+  }
+</section>
 
     <section id="penAbaJogos" class="card" hidden>
       <h2>CONFRONTOS</h2>
@@ -988,6 +998,318 @@ window.penExcluirDupla = async function(id){
     await penAbrirPainelCompeticao(window.penCompeticaoAtualId);
   } catch(erro) {
     alert('Erro ao excluir dupla: '+erro.message);
+  }
+};
+
+// ===== DADOS E REGRAS DO SORTEIO =====
+
+window.penCarregarDadosSorteio = async function(vidaId){
+  const competenciaId = window.penCompeticaoAtualId;
+
+  if(!window.penOperadorAutorizado || !competenciaId){
+    throw new Error('Acesso de operador não autorizado.');
+  }
+
+  const {data:fase,error:erroFase} = await sb
+    .from('pen_fases')
+    .select('id,vida_id,numero,publicado_em')
+    .eq('competicao_id',competenciaId)
+    .eq('vida_id',vidaId)
+    .order('numero',{ascending:false})
+    .limit(1)
+    .maybeSingle();
+
+  if(erroFase) throw erroFase;
+  if(!fase) throw new Error('Nenhuma fase criada para esta vida.');
+
+  const {data:jogos,error:erroJogos} = await sb
+    .from('pen_confrontos')
+    .select('*')
+    .eq('competicao_id',competenciaId)
+    .eq('fase_id',fase.id)
+    .order('numero_jogo');
+
+  if(erroJogos) throw erroJogos;
+
+  const {data:participantes,error:erroParticipantes} = await sb
+    .from('pen_participantes')
+    .select('id,nome,patrocinador')
+    .eq('competicao_id',competenciaId);
+
+  if(erroParticipantes) throw erroParticipantes;
+
+  const participacoesIniciais = (participantes||[]).map(p=>({
+    competicao_id:competenciaId,
+    vida_id:vidaId,
+    participante_id:p.id,
+    status:'inscrito'
+  }));
+
+  if(participacoesIniciais.length){
+    const {error} = await sb
+      .from('pen_participacoes')
+      .upsert(participacoesIniciais,{
+        onConflict:'vida_id,participante_id',
+        ignoreDuplicates:true
+      });
+
+    if(error) throw error;
+  }
+
+  const {data:traves,error:erroTraves} = await sb
+    .from('pen_traves')
+    .select('id,numero')
+    .eq('competicao_id',competenciaId)
+    .order('numero');
+
+  if(erroTraves) throw erroTraves;
+
+  const {data:participacoes,error:erroStatus} = await sb
+    .from('pen_participacoes')
+    .select('participante_id,status,passagem_direta_usada')
+    .eq('vida_id',vidaId);
+
+  if(erroStatus) throw erroStatus;
+
+  const ocupados = new Set();
+
+  (jogos||[]).forEach(j=>{
+    if(j.participante_a) ocupados.add(j.participante_a);
+    if(j.participante_b) ocupados.add(j.participante_b);
+  });
+
+  const eliminados = new Set(
+    (participacoes||[])
+      .filter(p=>p.status==='eliminado')
+      .map(p=>p.participante_id)
+  );
+
+  const disponiveis = (participantes||[]).filter(p=>
+    !ocupados.has(p.id) && !eliminados.has(p.id)
+  );
+
+  return {
+    competenciaId,
+    fase,
+    participantes:participantes||[],
+    confrontos:jogos||[],
+    traves:traves||[],
+    disponiveis
+  };
+};
+
+window.penMisturarListaSorteio = function(lista){
+  const resultado=[...lista];
+
+  for(let i=resultado.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [resultado[i],resultado[j]]=[resultado[j],resultado[i]];
+  }
+
+  return resultado;
+};
+
+window.penMesmoPatrocinador = function(a,b){
+  const patrocinadorA=String(a.patrocinador||'').trim().toLowerCase();
+  const patrocinadorB=String(b.patrocinador||'').trim().toLowerCase();
+
+  return !!patrocinadorA &&
+    !!patrocinadorB &&
+    patrocinadorA===patrocinadorB;
+};
+
+// ===== SORTEIO GERAL DA VIDA =====
+
+window.penSortearGeralVida = async function(vidaId){
+  const area=$('penResultadoSorteio_'+vidaId);
+  if(!area) return;
+
+  if(!window.penOperadorAutorizado){
+    area.textContent='Acesso de operador não autorizado.';
+    return;
+  }
+
+  if(!confirm(
+    'CONFIRMAR SORTEIO GERAL?\n\n'+
+    'Os confrontos restantes desta vida serão sorteados e gravados.\n'+
+    'Duplas com o mesmo patrocinador não ficarão frente a frente.'
+  )) return;
+
+  area.innerHTML='<p>Preparando sorteio...</p>';
+
+  try{
+    const dados=await window.penCarregarDadosSorteio(vidaId);
+
+    if(dados.disponiveis.length<2){
+      throw new Error('Não existem duplas suficientes para novos confrontos.');
+    }
+
+    if(dados.disponiveis.length%2!==0){
+      throw new Error(
+        'A quantidade de participantes restantes é ímpar. '+
+        'O sorteio geral não criará passagem automática.'
+      );
+    }
+
+    if(!dados.traves.length){
+      throw new Error('Nenhuma trave foi cadastrada.');
+    }
+
+    const {data:vida,error:erroVida}=await sb
+      .from('pen_vidas')
+      .select('id,numero,nome')
+      .eq('id',vidaId)
+      .eq('competicao_id',dados.competenciaId)
+      .single();
+
+    if(erroVida) throw erroVida;
+
+    const quantidadeTraves=dados.traves.length;
+    const numeroVida=Number(vida.numero);
+
+    if(quantidadeTraves===3 && numeroVida>2){
+      throw new Error(
+        'A distribuição de três traves está definida para duas vidas.'
+      );
+    }
+
+    if(quantidadeTraves>3){
+      throw new Error('A distribuição automática aceita até três traves.');
+    }
+
+    // Procura combinações sem repetir patrocinador no confronto.
+    let pares=null;
+
+    for(let tentativa=0;tentativa<500;tentativa++){
+      const lista=window.penMisturarListaSorteio(dados.disponiveis);
+      const tentativaPares=[];
+      let valido=true;
+
+      while(lista.length){
+        const primeiro=lista.shift();
+
+        const indice=lista.findIndex(outro=>
+          !window.penMesmoPatrocinador(primeiro,outro)
+        );
+
+        if(indice===-1){
+          valido=false;
+          break;
+        }
+
+        const segundo=lista.splice(indice,1)[0];
+        tentativaPares.push([primeiro,segundo]);
+      }
+
+      if(valido && tentativaPares.length===dados.disponiveis.length/2){
+        pares=tentativaPares;
+        break;
+      }
+    }
+
+    if(!pares){
+      throw new Error(
+        'Não foi encontrada combinação sem repetir patrocinador. '+
+        'Nenhum confronto foi gravado.'
+      );
+    }
+
+    const travePropriaNumero=quantidadeTraves===1 ? 1 : numeroVida;
+
+    const travePropria=dados.traves.find(
+      t=>Number(t.numero)===travePropriaNumero
+    );
+
+    if(!travePropria){
+      throw new Error('A trave própria desta vida não foi encontrada.');
+    }
+
+    let traveCompartilhada=null;
+
+    if(quantidadeTraves===3){
+      traveCompartilhada=dados.traves.find(
+        t=>Number(t.numero)===3
+      );
+
+      if(!traveCompartilhada){
+        throw new Error('A Trave 3 compartilhada não foi encontrada.');
+      }
+    }
+
+    const totalJogos=pares.length;
+
+    const jogosTrave3=quantidadeTraves===3
+      ? Math.floor(totalJogos/3)
+      : 0;
+
+    const jogosTravePropria=totalJogos-jogosTrave3;
+
+    const confrontosNovos=pares.map((par,indice)=>{
+      let traveDestino=travePropria;
+
+      if(quantidadeTraves===3 && indice>=jogosTravePropria){
+        traveDestino=traveCompartilhada;
+      }
+
+      return {
+        competicao_id:dados.competenciaId,
+        fase_id:dados.fase.id,
+        trave_id:traveDestino.id,
+        participante_a:par[0].id,
+        participante_b:par[1].id,
+        numero_jogo:dados.confrontos.length+indice+1,
+        status:'aguardando'
+      };
+    });
+
+    const {error:erroInserir}=await sb
+      .from('pen_confrontos')
+      .insert(confrontosNovos);
+
+    if(erroInserir) throw erroInserir;
+
+    const nomes={};
+    dados.participantes.forEach(p=>nomes[p.id]=p.nome);
+
+    const listaHtml=confrontosNovos.map(j=>{
+      const trave=dados.traves.find(t=>t.id===j.trave_id);
+
+      return `
+        <div class="pen-jogo">
+          <strong>JOGO ${j.numero_jogo} — TRAVE ${trave.numero}</strong>
+          <p>
+            ${penEscaparHTML(nomes[j.participante_a])}
+            <strong style="color:#e8c34d"> X </strong>
+            ${penEscaparHTML(nomes[j.participante_b])}
+          </p>
+        </div>
+      `;
+    }).join('');
+
+    area.innerHTML=`
+      <div style="padding:12px;border:1px solid #65d68a;border-radius:9px">
+        <h3 style="color:#65d68a">SORTEIO REGISTRADO!</h3>
+        <p>Vida ${vida.numero}</p>
+        <p>Novos confrontos: <strong>${confrontosNovos.length}</strong></p>
+        <p>Confrontos anteriores preservados: <strong>${dados.confrontos.length}</strong></p>
+        <p>Trave própria: <strong>${jogosTravePropria}</strong> jogos</p>
+        ${
+          quantidadeTraves===3
+          ? `<p>Trave 3 compartilhada: <strong>${jogosTrave3}</strong> jogos</p>`
+          : ''
+        }
+        ${listaHtml}
+      </div>
+    `;
+
+    await penAbrirPainelCompeticao(dados.competenciaId);
+
+  }catch(erro){
+    console.error('Erro no sorteio geral:',erro);
+
+    area.innerHTML=
+      '<p style="color:#ff7777">SORTEIO NÃO REALIZADO: '+
+      penEscaparHTML(erro.message||erro)+'</p>';
   }
 };
 
