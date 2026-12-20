@@ -22868,7 +22868,8 @@ async function loadSupabaseCompetitions() {
          logo: row.logo_url || '',
           regulationUrl: row.regulamento_url || '',
           status: row.status || 'ativa',
-          publicada: row.publicada === true,
+          publicada: row.publicada === true ||
+  String(row.publicada).trim().toLowerCase() === 'true',
           phaseRules: cfg.phaseRules || {},
           phaseOptions: cfg.phaseOptions || {},
           teamGroups: cfg.teamGroups || {},
