@@ -11491,12 +11491,72 @@ function showTab(name) {
           );
         }
 
-        if (typeof window.carregarPenCompeticoes === 'function') {
-          await window.carregarPenCompeticoes();
+
+        // Busca as competições diretamente, sem depender da função global.
+        const { data, error } = await window.supabaseClient
+          .from('pen_competicoes')
+          .select('id,nome,descricao,foto_url,status,quantidade_vidas,quantidade_traves,data_competicao')
+          .in('status', ['publicada', 'em_andamento', 'encerrada'])
+          .order('data_competicao', {
+            ascending: true,
+            nullsFirst: false
+          });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          area.innerHTML =
+            '<p>Nenhuma competição publicada ainda.</p>';
           return;
         }
 
-        throw new Error('Função de carregamento de competições não encontrada.');
+        area.innerHTML = '';
+
+        data.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'panel';
+          card.style.cssText =
+            'margin:12px 0;border:1px solid #c99b32;';
+
+          const conteudo = document.createElement('div');
+          conteudo.className = 'pad';
+
+          if (c.foto_url) {
+            const img = document.createElement('img');
+            img.src = c.foto_url;
+            img.style.cssText =
+              'width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;';
+            conteudo.appendChild(img);
+          }
+
+          const titulo = document.createElement('h3');
+          titulo.textContent = c.nome || '';
+          titulo.style.color = '#c99b32';
+          conteudo.appendChild(titulo);
+
+          const descricao = document.createElement('p');
+          descricao.textContent = c.descricao || '';
+          conteudo.appendChild(descricao);
+
+          const botao = document.createElement('button');
+          botao.type = 'button';
+          botao.className = 'gold';
+          botao.style.width = '100%';
+          botao.textContent = '⚽ VER DISPUTAS E TRAVES';
+
+          botao.onclick = () => {
+            if (typeof window.abrirPenCompeticao === 'function') {
+              window.abrirPenCompeticao(c.id);
+            } else {
+              alert('A função de abertura da competição não foi inicializada.');
+            }
+          };
+
+          conteudo.appendChild(botao);
+          card.appendChild(conteudo);
+          area.appendChild(card);
+        });
+
 
       } catch (erro) {
         console.error('Falha ao iniciar módulo Pênaltis:', erro);
