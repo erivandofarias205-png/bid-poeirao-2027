@@ -20105,9 +20105,26 @@ window.penCarregarDadosSorteio = async function(vidaId) {
       .filter(p => p.status === 'eliminado')
       .map(p => p.participante_id)
   );
+  // DUPLAS QUE JÁ ESTÃO CLASSIFICADAS NESTA FASE
+  // NÃO PODEM VOLTAR PARA O SORTEIO.
+  const { data: avancosDaFase, error: erroAvancosDaFase } =
+    await supabaseClient
+      .from('pen_avancos')
+      .select('participante_id')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('fase_id', fase.id);
+
+  if (erroAvancosDaFase) throw erroAvancosDaFase;
+
+  const jaClassificados = new Set(
+    (avancosDaFase || []).map(a => a.participante_id)
+  );
 
   const disponiveis = participantes.filter(p =>
-    !ocupados.has(p.id) && !eliminados.has(p.id)
+    !ocupados.has(p.id) &&
+    !eliminados.has(p.id) &&
+    !jaClassificados.has(p.id)
   );
 
   return {
