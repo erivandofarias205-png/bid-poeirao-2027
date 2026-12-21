@@ -20289,12 +20289,12 @@ window.penCarregarJogosDaVida = async function(vidaId) {
   .select('*')
   .eq('competicao_id', competenciaId)
   .eq('vida_id', vidaId)
-  .order('numero', { ascending: false })
-  .limit(1);
+   .order('numero', { ascending: false });
 
 if (erroFase) throw erroFase;
 
 const fase = fases?.[0] || null;
+const fase1 = (fases || []).find(f => Number(f.numero) === 1);
 
     if (erroFase) throw erroFase;
 const { data: dadosVida, error: erroDadosVida } = await supabaseClient
@@ -20342,6 +20342,53 @@ const numeroVida = Number(dadosVida.numero);
 
     const nomes = {};
     (participantes || []).forEach(p => nomes[p.id] = p);
+
+let painelFase1 = '';
+
+if (fase1 && Number(fase.numero) > 1) {
+  const { data: jogosFase1, error: erroJogosFase1 } =
+    await supabaseClient
+      .from('pen_confrontos')
+      .select('*')
+      .eq('competicao_id', competenciaId)
+      .eq('fase_id', fase1.id)
+      .order('numero_jogo');
+
+  if (erroJogosFase1) throw erroJogosFase1;
+
+  painelFase1 = `
+    <details style="margin-top:12px;">
+      <summary style="
+        cursor:pointer;
+        padding:14px;
+        color:#e8c34d;
+        font-weight:900;
+        border:1px solid #c99b32;
+        border-radius:8px;
+        background:#10213b;">
+        FASE 1 — ${(jogosFase1 || []).length} JOGOS
+      </summary>
+
+      <div style="padding:12px;">
+        ${(jogosFase1 || []).map(j => `
+          <p style="
+            padding:9px;
+            border-bottom:1px solid #34445e;
+            color:white;">
+            JOGO ${j.numero_jogo || '-'} —
+            ${escapar(nomes[j.participante_a]?.nome || 'Aguardando dupla')}
+            X
+            ${escapar(nomes[j.participante_b]?.nome || 'Aguardando dupla')}
+            ${j.vencedor_id
+              ? ' — CLASSIFICADO: ' +
+                escapar(nomes[j.vencedor_id]?.nome || '')
+              : ''}
+          </p>
+        `).join('')}
+      </div>
+    </details>
+  `;
+}
 
     const escapar = v => String(v ?? '').replace(/[&<>"']/g, c => ({
       '&':'&amp;',
@@ -20429,7 +20476,9 @@ const faseEncerrada = jogosPendentes.length === 0;
 // AVANÇOS PENDENTES NÃO GERAM CARTÕES FALSOS NA PRIMEIRA FASE
 const avancosAguardando = [];
      
-    area.innerHTML = `
+   area.innerHTML = `
+  ${painelFase1}
+
   <details open style="margin-top:12px;">
     <summary style="
       cursor:pointer;
