@@ -20229,6 +20229,22 @@ if (erroAvancos) throw erroAvancos;
 const duplasClassificadas = (avancos || [])
   .map(a => nomes[a.participante_id])
   .filter(Boolean);
+     // VERIFICAR SE A FASE ATUAL FOI ENCERRADA
+const jogosDaFase = jogos || [];
+
+const jogosPendentes = jogosDaFase.filter(j => {
+  const temDupla = Boolean(j.participante_a || j.participante_b);
+  const finalizado = Boolean(j.vencedor_id) ||
+    j.status === 'finalizado';
+
+  // Vaga totalmente vazia não bloqueia o encerramento.
+  if (!temDupla) return false;
+
+  return !finalizado;
+});
+
+const faseEncerrada = jogosPendentes.length === 0;
+     
      const numerosJogosExistentes = new Set(
   (jogos || []).map(j => Number(j.numero_jogo))
 );
@@ -20237,9 +20253,21 @@ const duplasClassificadas = (avancos || [])
 const avancosAguardando = [];
      
     area.innerHTML = `
-      <h3 style="color:#e8c34d;">CONFRONTOS DA PRIMEIRA FASE</h3>
+  <details open style="margin-top:12px;">
+    <summary style="
+      cursor:pointer;
+      padding:14px;
+      color:#e8c34d;
+      font-weight:900;
+      border:1px solid #c99b32;
+      border-radius:8px;
+      background:#10213b;">
+      CONFRONTOS DA PRIMEIRA FASE — ${jogos.length} JOGOS
+    </summary>
 
+    <div style="padding-top:10px;">
       ${jogos.map(j => {
+        
         const a = j.participante_a ? (nomes[j.participante_a] || null) : null;
 const b = j.participante_b ? (nomes[j.participante_b] || null) : null;
         const registros = (cobrancas || []).filter(c => c.confronto_id === j.id);
