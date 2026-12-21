@@ -20340,8 +20340,16 @@ const numeroVida = Number(dadosVida.numero);
 
     if (erroCobrancas) throw erroCobrancas;
 
-    const nomes = {};
+       const nomes = {};
     (participantes || []).forEach(p => nomes[p.id] = p);
+
+    const escapar = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[c]));
 
 let painelFase1 = '';
 
@@ -20390,15 +20398,7 @@ if (fase1 && Number(fase.numero) > 1) {
   `;
 }
 
-    const escapar = v => String(v ?? '').replace(/[&<>"']/g, c => ({
-      '&':'&amp;',
-      '<':'&lt;',
-      '>':'&gt;',
-      '"':'&quot;',
-      "'":'&#39;'
-    }[c]));
-
-    
+      
     const representante = p => {
   if (!p) return '';
 
