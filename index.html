@@ -21173,6 +21173,291 @@ window.penCriarProximaFase = async function(vidaId) {
     console.error(erro);
   }
 };
+
+      window.penSortearGeralVida = async function(vidaId) {
+  const area = document.getElementById('penResultadoSorteio_' + vidaId);
+  if (!area) return;
+
+  if (!confirm(
+    'CONFIRMAR SORTEIO GERAL?\n\n' +
+    'Todos os confrontos restantes desta vida serão sorteados de uma só vez.'
+  )) return;
+
+  area.innerHTML = '<p>Montando o sorteio geral...</p>';
+
+  try {
+    const dados = await window.penCarregarDadosSorteio(vidaId);
+
+    if (!dados.disponiveis.length) {
+      throw new Error('Não existem duplas disponíveis para o sorteio.');
+    }
+
+    if (!dados.traves.length) {
+      throw new Error('Nenhuma trave foi cadastrada.');
+    }
+
+    const { data: vida, error: erroVida } = await supabaseClient
+      .from('pen_vidas')
+      .select('id,numero,nome')
+      .eq('id', vidaId)
+      .eq('competicao_id', dados.competenciaId)
+      .single();
+
+    if (erroVida) throw erroVida;
+
+    const quantidadeTraves = dados.traves.length;
+    const numeroVida = Number(vida.numero);
+
+    if (quantidadeTraves > 3) {
+      throw new Error('A distribuição automática aceita até três traves.');
+    }
+
+    if (quantidadeTraves === 3 && numeroVida > 2) {
+      throw new Error('A distribuição de três traves está configurada para duas vidas.');
+    }
+
+    const listaDisponivel = [...dados.disponiveis];
+
+    // Nas fases posteriores, não criar sobra como passagem direta.
+    if (
+      Number(dados.fase.numero) > 1 &&
+      listaDisponivel.length % 2 !== 0
+    ) {
+      throw new Error(
+        'Quantidade ímpar de classificados. A sobra precisa ser posicionada no JOGO 1 da próxima fase antes do sorteio.'
+      );
+    }
+
+    const duplaRestante = Number(dados.fase.numero) === 1 &&
+      listaDisponivel.length % 2 !== 0
+        ? listaDisponivel.pop()
+        : null;
+
+    let pares = null;
+
+    for (let tentativa = 0; tentativa < 500; tentativa++) {
+      const lista = window.penMisturarListaSorteio(listaDisponivel);
+      const tentativaPares = [];
+      let valido = true;
+
+      while (lista.length) {
+        const primeiro = lista.shift();
+
+        const indice = Number(dados.fase.numero) === 1
+          ? lista.findIndex(outro =>
+              !window.penMesmoPatrocinador(primeiro, outro)
+            )
+          : 0;
+
+        if (indice === -1) {
+          valido = false;
+          break;
+        }
+
+        const segundo = lista.splice(indice, 1)[0];
+        tentativaPares.push([primeiro, segundo]);
+      }
+
+      if (valido && tentativaPares.length === listaDisponivel.length / 2) {
+        pares = tentativaPares;
+        break;
+      }
+    }
+
+    if (!pares) {
+      throw new Error(
+        'Não foi possível montar os confrontos sem repetir patrocinadores.'
+      );
+    }
+
+    const travePropriaNumero = quantidadeTraves === 1 ? 1 : numeroVida;
+
+    const travePropria = dados.traves.find(
+      t => Number(t.numero) === travePropriaNumero
+    );
+
+    if (!travePropria) {
+      throw new Error('A trave própria desta vida não foi encontrada.');
+    }
+
+    const traveCompartilhada = quantidadeTraves === 3
+      ? dados.traves.find(t => Number(t.numero) === 3)
+      : null;
+
+    if (quantidadeTraves === 3 && !traveCompartilhada) {
+      throw new Error('A Trave 3 compartilhada não foi encontrada.');
+    }
+
+    const maiorNumeroJogo = Math.max(
+      0,
+      ...(dados.confrontos || [])
+        .filter(j =>
+          j.participante_a ||
+          j.participante_b ||
+          j.status !== 'vaga_disponivel'
+        )
+        .map(j => Number(j.numero_jogo) || 0)
+    );
+
+    const totalJogos = pares.length;
+    const jogosTrave3 = quantidadeTraves === 3
+      ? Math.floor(totalJogos / 3)
+      : 0;
+
+    const jogosTravePropria = totalJogos - jogosTrave3;
+
+    const confrontosNovos = pares.map((par, indice) => {
+      let traveDestino = travePropria;
+
+      if (
+        quantidadeTraves === 3 &&
+        indice >= jogosTravePropria
+      ) {
+        traveDestino = traveCompartilhada;
+      }
+
+      return {
+        competicao_id: dados.competenciaId,
+        fase_id: dados.fase.id,
+        trave_id: traveDestino.id,
+        participante_a: par[0].id,
+        participante_b: par[1].id,
+        numero_jogo: maiorNumeroJogo + indice + 1,
+        status: 'aguardando'
+      };
+    });
+
+    if (confrontosNovos.length) {
+      const { error } = await supabaseClient
+        .from('pen_confrontos')
+        .insert(confrontosNovos);
+
+      if (error) throw error;
+    }
+
+    // SOBRA DA PRIMEIRA FASE: sincronizar em todas as vidas.
+    if (duplaRestante) {
+      const numeroJogoRestante = maiorNumeroJogo + confrontosNovos.length + 1;
+
+      const { data: fases, error: erroFases } = await supabaseClient
+        .from('pen_fases')
+        .select('id,vida_id')
+        .eq('competicao_id', dados.competenciaId)
+        .eq('numero', 1);
+
+      if (erroFases) throw erroFases;
+
+      for (const faseAlvo of (fases || [])) {
+        const { data: existente, error: erroBusca } = await supabaseClient
+          .from('pen_confrontos')
+          .select('id,participante_a,participante_b,vencedor_id')
+          .eq('fase_id', faseAlvo.id)
+          .eq('numero_jogo', numeroJogoRestante)
+          .maybeSingle();
+
+        if (erroBusca) throw erroBusca;
+
+        if (existente) {
+          if (
+            existente.vencedor_id ||
+            (existente.participante_a &&
+             existente.participante_a !== duplaRestante.id) ||
+            existente.participante_b === duplaRestante.id
+          ) {
+            throw new Error('Conflito ao sincronizar a sobra entre as vidas.');
+          }
+
+          const { error } = await supabaseClient
+            .from('pen_confrontos')
+            .update({
+              participante_a: duplaRestante.id,
+              status: 'aguardando'
+            })
+            .eq('id', existente.id);
+
+          if (error) throw error;
+        } else {
+          const { error } = await supabaseClient
+            .from('pen_confrontos')
+            .insert({
+              competicao_id: dados.competenciaId,
+              fase_id: faseAlvo.id,
+              trave_id: travePropria.id,
+              participante_a: duplaRestante.id,
+              participante_b: null,
+              numero_jogo: numeroJogoRestante,
+              status: 'aguardando'
+            });
+
+          if (error) throw error;
+        }
+      }
+
+      const participacoes = (fases || []).map(f => ({
+        competicao_id: dados.competenciaId,
+        vida_id: f.vida_id,
+        participante_id: duplaRestante.id,
+        status: 'inscrito'
+      }));
+
+      if (participacoes.length) {
+        const { error } = await supabaseClient
+          .from('pen_participacoes')
+          .upsert(participacoes, {
+            onConflict: 'vida_id,participante_id',
+            ignoreDuplicates: true
+          });
+
+        if (error) throw error;
+      }
+    }
+
+    const nomes = {};
+    dados.participantes.forEach(p => nomes[p.id] = p.nome);
+
+    const listaHtml = confrontosNovos.map(j => {
+      const trave = dados.traves.find(t => t.id === j.trave_id);
+
+      return '<div style="padding:10px;margin:8px 0;background:#10213b;border-radius:8px;">' +
+        '<strong>JOGO ' + j.numero_jogo + ' — TRAVE ' + trave.numero + '</strong>' +
+        '<p>' + String(nomes[j.participante_a] || '') +
+        '<strong style="color:#e8c34d;"> X </strong>' +
+        String(nomes[j.participante_b] || '') + '</p></div>';
+    }).join('');
+
+    const jogoRestanteHtml = duplaRestante
+      ? '<div style="padding:10px;margin:8px 0;background:#10213b;border:1px solid #c99b32;border-radius:8px;">' +
+        '<strong>JOGO ' + (maiorNumeroJogo + confrontosNovos.length + 1) +
+        ' — TRAVE ' + travePropria.numero + '</strong>' +
+        '<p>' + String(duplaRestante.nome || '') +
+        '<strong style="color:#e8c34d;"> X </strong>AGUARDANDO ADVERSÁRIO</p></div>'
+      : '';
+
+    area.innerHTML =
+      '<div style="padding:15px;border:1px solid #c99b32;border-radius:10px;">' +
+      '<h3 style="color:#65d68a;">SORTEIO GERAL REGISTRADO!</h3>' +
+      '<p>VIDA ' + vida.numero + '</p>' +
+      '<p>Novos confrontos: <strong>' + confrontosNovos.length + '</strong></p>' +
+      '<p>Confrontos anteriores preservados: <strong>' + dados.confrontos.length + '</strong></p>' +
+      '<p>Trave própria: <strong>' + jogosTravePropria + '</strong> jogos</p>' +
+      (quantidadeTraves === 3
+        ? '<p>Trave 3 compartilhada: <strong>' + jogosTrave3 + '</strong> jogos desta vida</p>'
+        : '') +
+      listaHtml +
+      jogoRestanteHtml +
+      '</div>';
+
+    await window.penCarregarJogosDaVida(vidaId);
+
+  } catch (erro) {
+    console.error('Erro no sorteio geral:', erro);
+
+    area.innerHTML =
+      '<p style="color:#ff7777;">SORTEIO NÃO REALIZADO: ' +
+      String(erro.message || erro) +
+      '</p>';
+  }
+};
       
       // ===== REGISTRO DAS COBRANÇAS =====
 
