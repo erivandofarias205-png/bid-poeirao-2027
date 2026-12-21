@@ -22230,13 +22230,13 @@ const numeroJogo = maiorNumeroJogo + 1;
 
  
    // FASES POSTERIORES: REGISTRAR A SOBRA COMO JOGO PENDENTE.
-   // NÃO CLASSIFICAR E NÃO CRIAR PASSAGEM DIRETA.
+// NÃO CLASSIFICAR E NÃO CRIAR PASSAGEM DIRETA.
 
-  const selectTrave = document.getElementById(
-    'penTraveEscolhida_' + vidaId
-  );
+const selectTraveFasePosterior = document.getElementById(
+  'penTraveEscolhida_' + vidaId
+);
 
-  const traveId = selectTrave?.value;
+const traveId = selectTraveFasePosterior?.value;
 
   if (!traveId || !dados.traves.some(t => t.id === traveId)) {
     throw new Error('Selecione uma trave válida.');
@@ -22288,12 +22288,12 @@ const numeroJogo = maiorNumeroJogo + 1;
   await window.penCarregarJogosDaVida(vidaId);
   return;
 
-  
-      const selectTrave = document.getElementById(
+
+      const selectTraveOutroConfronto = document.getElementById(
       'penTraveEscolhida_' + vidaId
     );
 
-    const traveId = selectTrave?.value;
+    const traveId = selectTraveOutroConfronto?.value;
 
     if (!traveId || !dados.traves.some(t => t.id === traveId)) {
       throw new Error('Selecione uma trave válida.');
