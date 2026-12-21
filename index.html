@@ -20081,7 +20081,7 @@ window.penCarregarJogosDaVida = async function(vidaId) {
 
     const { data: fase, error: erroFase } = await supabaseClient
       .from('pen_fases')
-      .select('id')
+     .select('id,numero')
       .eq('competicao_id', competenciaId)
       .eq('vida_id', vidaId)
       .eq('numero', 1)
@@ -21843,7 +21843,13 @@ if (!pares) {
     }
 const maiorNumeroJogo = Math.max(
   0,
-  ...(dados.confrontos || []).map(j => Number(j.numero_jogo) || 0)
+  ...(dados.confrontos || [])
+    .filter(j =>
+      j.participante_a ||
+      j.participante_b ||
+      j.status !== 'vaga_disponivel'
+    )
+    .map(j => Number(j.numero_jogo) || 0)
 );
     const totalJogos = pares.length;
     const jogosTrave3 = quantidadeTraves === 3
