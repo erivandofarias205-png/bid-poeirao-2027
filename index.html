@@ -21978,9 +21978,11 @@ window.penEditarAdversarioAvanco = async function(
 
     alert('ADVERSÁRIO CADASTRADO NO JOGO ' + numeroJogo + '!');
 
-    await window.penCarregarJogosDaVida(vidaId);
+     await window.penCarregarJogosDaVida(vidaId);
+  return;
+}
 
-  } catch (erro) {
+} catch (erro) {
     alert('Erro ao cadastrar adversário: ' + erro.message);
     console.error(erro);
   }
@@ -22061,10 +22063,11 @@ window.penConfirmarRepresentantes = async function(id) {
     const painel = document.querySelector('[id^="penPainelVida_"]:not([style*="display: none"])');
     if (painel) {
       const vidaId = painel.id.replace('penPainelVida_', '');
-      await window.penCarregarJogosDaVida(vidaId);
-    }
+       await window.penCarregarJogosDaVida(vidaId);
+  return;
+}
 
-  } catch (erro) {
+} catch (erro) {
     alert('Erro ao confirmar: ' + erro.message);
   }
 };
@@ -22287,7 +22290,7 @@ const traveId = selectTraveFasePosterior?.value;
 
   await window.penCarregarJogosDaVida(vidaId);
   return;
-
+}
 } catch (erro) {
     console.error('Erro no sorteio individual:', erro);
 
