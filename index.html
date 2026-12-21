@@ -19958,8 +19958,10 @@ const ocupados = new Set();
     disponiveis
   };
 };
-// GARANTIR DUAS VAGAS EXTRAS NO FINAL DOS JOGOS DA PRIMEIRA FASE
+
+      // RECUPERAR A DUPLA RESTANTE E GARANTIR AS VAGAS 13 E 14
 window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
+
   const { data: fases, error: erroFases } = await supabaseClient
     .from('pen_fases')
     .select('id,vida_id')
@@ -19977,23 +19979,62 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
   if (erroTraves) throw erroTraves;
 
   for (const fase of (fases || [])) {
+
     const { data: jogos, error: erroJogos } = await supabaseClient
       .from('pen_confrontos')
-      .select('id,participante_a,participante_b,trave_id,numero_jogo,status')
+      .select('*')
       .eq('competicao_id', competenciaId)
       .eq('fase_id', fase.id)
       .order('numero_jogo');
 
     if (erroJogos) throw erroJogos;
 
-    const lista = jogos || [];
+    let lista = jogos || [];
 
-    // JOGOS REAIS: PELO MENOS UMA DUPLA CADASTRADA
+    // RECUPERAR A DUPLA QUE AVANÇOU POR SORTEIO
+    const { data: avancos, error: erroAvancos } = await supabaseClient
+      .from('pen_avancos')
+      .select('participante_id,numero_jogo')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', fase.vida_id)
+      .eq('fase_id', fase.id);
+
+    if (erroAvancos) throw erroAvancos;
+
+    for (const avanco of (avancos || [])) {
+
+      if (!avanco.numero_jogo) continue;
+
+      const jogo = lista.find(j =>
+        Number(j.numero_jogo) === Number(avanco.numero_jogo)
+      );
+
+      if (
+        jogo &&
+        !jogo.participante_a &&
+        !jogo.participante_b
+      ) {
+        const { error } = await supabaseClient
+          .from('pen_confrontos')
+          .update({
+            participante_a: avanco.participante_id,
+            status: 'aguardando'
+          })
+          .eq('id', jogo.id);
+
+        if (error) throw error;
+
+        jogo.participante_a = avanco.participante_id;
+        jogo.status = 'aguardando';
+      }
+    }
+
+    // JOGOS REAIS TÊM PELO MENOS UMA DUPLA
     const jogosReais = lista.filter(j =>
       j.participante_a || j.participante_b
     );
 
-    // VAGAS: OS DOIS LADOS SEM DUPLAS
+    // VAGAS EXTRAS TÊM OS DOIS LADOS VAZIOS
     const vagas = lista.filter(j =>
       !j.participante_a && !j.participante_b
     );
@@ -20012,8 +20053,9 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
       throw new Error('Não foi encontrada uma trave para as vagas extras.');
     }
 
-    // MANTER AS DUAS VAGAS NO FINAL
+    // POSICIONAR AS VAGAS NO FINAL
     for (let i = 0; i < Math.min(vagas.length, 2); i++) {
+
       const { error } = await supabaseClient
         .from('pen_confrontos')
         .update({
@@ -20029,15 +20071,19 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
     const faltam = 2 - Math.min(vagas.length, 2);
 
     if (faltam > 0) {
-      const novasVagas = Array.from({ length: faltam }, (_, i) => ({
-        competicao_id: competenciaId,
-        fase_id: fase.id,
-        trave_id: traveId,
-        participante_a: null,
-        participante_b: null,
-        numero_jogo: maiorNumero + Math.min(vagas.length, 2) + i + 1,
-        status: 'aguardando'
-      }));
+
+      const novasVagas = Array.from(
+        { length: faltam },
+        (_, i) => ({
+          competicao_id: competenciaId,
+          fase_id: fase.id,
+          trave_id: traveId,
+          participante_a: null,
+          participante_b: null,
+          numero_jogo: maiorNumero + Math.min(vagas.length, 2) + i + 1,
+          status: 'aguardando'
+        })
+      );
 
       const { error } = await supabaseClient
         .from('pen_confrontos')
