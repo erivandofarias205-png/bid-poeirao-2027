@@ -21278,61 +21278,25 @@ window.penCriarProximaFase = async function(vidaId) {
       throw new Error('A distribuição de três traves está configurada para duas vidas.');
     }
 
-    const listaDisponivel = [...dados.disponiveis];
+        const listaDisponivel = [...dados.disponiveis];
 
-    // Nas fases posteriores, não criar sobra como passagem direta.
-    if (
-      Number(dados.fase.numero) > 1 &&
-      listaDisponivel.length % 2 !== 0
-    ) {
-      throw new Error(
-        'Quantidade ímpar de classificados. A sobra precisa ser posicionada no JOGO 1 da próxima fase antes do sorteio.'
-      );
-    }
+    let pares = [];
+    let duplaRestante = null;
+    let confrontosNovos = [];
 
-    const duplaRestante = Number(dados.fase.numero) === 1 &&
-      listaDisponivel.length % 2 !== 0
-        ? listaDisponivel.pop()
-        : null;
+    const maiorNumeroJogo = Math.max(
+      0,
+      ...(dados.confrontos || [])
+        .filter(j =>
+          j.participante_a ||
+          j.participante_b ||
+          j.status !== 'vaga_disponivel'
+        )
+        .map(j => Number(j.numero_jogo) || 0)
+    );
 
-    let pares = null;
-
-    for (let tentativa = 0; tentativa < 500; tentativa++) {
-      const lista = window.penMisturarListaSorteio(listaDisponivel);
-      const tentativaPares = [];
-      let valido = true;
-
-      while (lista.length) {
-        const primeiro = lista.shift();
-
-        const indice = Number(dados.fase.numero) === 1
-          ? lista.findIndex(outro =>
-              !window.penMesmoPatrocinador(primeiro, outro)
-            )
-          : 0;
-
-        if (indice === -1) {
-          valido = false;
-          break;
-        }
-
-        const segundo = lista.splice(indice, 1)[0];
-        tentativaPares.push([primeiro, segundo]);
-      }
-
-      if (valido && tentativaPares.length === listaDisponivel.length / 2) {
-        pares = tentativaPares;
-        break;
-      }
-    }
-
-    if (!pares) {
-      throw new Error(
-        'Não foi possível montar os confrontos sem repetir patrocinadores.'
-      );
-    }
-
-    const travePropriaNumero = quantidadeTraves === 1 ? 1 : numeroVida;
+    const travePropriaNumero =
+      quantidadeTraves === 1 ? 1 : numeroVida;
 
     const travePropria = dados.traves.find(
       t => Number(t.numero) === travePropriaNumero
@@ -21350,25 +21314,229 @@ window.penCriarProximaFase = async function(vidaId) {
       throw new Error('A Trave 3 compartilhada não foi encontrada.');
     }
 
-    const maiorNumeroJogo = Math.max(
-      0,
-      ...(dados.confrontos || [])
-        .filter(j =>
-          j.participante_a ||
-          j.participante_b ||
-          j.status !== 'vaga_disponivel'
-        )
-        .map(j => Number(j.numero_jogo) || 0)
-    );
+    // =====================================================
+    // PRIMEIRA FASE: MANTÉM A REGRA DOS PATROCINADORES.
+    // =====================================================
+    if (Number(dados.fase.numero) === 1) {
+
+      const lista = window.penMisturarListaSorteio(listaDisponivel);
+
+      if (lista.length % 2 !== 0) {
+        duplaRestante = lista.pop();
+      }
+
+      for (let tentativa = 0; tentativa < 500; tentativa++) {
+        const embaralhada = window.penMisturarListaSorteio(lista);
+        const tentativaPares = [];
+        let valido = true;
+
+        while (embaralhada.length) {
+          const primeiro = embaralhada.shift();
+
+          const indice = embaralhada.findIndex(outro =>
+            !window.penMesmoPatrocinador(primeiro, outro)
+          );
+
+          if (indice === -1) {
+            valido = false;
+            break;
+          }
+
+          const segundo = embaralhada.splice(indice, 1)[0];
+          tentativaPares.push([primeiro, segundo]);
+        }
+
+        if (valido && tentativaPares.length === lista.length / 2) {
+          pares = tentativaPares;
+          break;
+        }
+      }
+
+      if (!pares) {
+        throw new Error(
+          'Não foi possível montar os confrontos sem repetir patrocinadores.'
+        );
+      }
+
+    } else {
+
+      // =====================================================
+      // FASES SEGUINTES:
+      // QUEM JÁ USOU PASSAGEM DIRETA PRECISA JOGAR.
+      // =====================================================
+
+      const { data: participacoesHistoricas, error: erroHistorico } =
+        await supabaseClient
+          .from('pen_participacoes')
+          .select('participante_id,passagem_direta_usada')
+          .eq('competicao_id', dados.competenciaId)
+          .eq('passagem_direta_usada', true);
+
+      if (erroHistorico) throw erroHistorico;
+
+      const jaUsaramPassagem = new Set(
+        (participacoesHistoricas || []).map(p => p.participante_id)
+      );
+
+      // JOGO 1: a sobra da fase anterior aguarda adversário.
+      const jogoAguardando = (dados.confrontos || []).find(j =>
+        Number(j.numero_jogo) === 1 &&
+        j.participante_a &&
+        !j.participante_b &&
+        !j.vencedor_id
+      );
+
+      if (jogoAguardando) {
+        if (!listaDisponivel.length) {
+          throw new Error(
+            'Não existe adversário disponível para a dupla que aguarda no JOGO 1.'
+          );
+        }
+
+        const adversario = window.penMisturarListaSorteio(
+          listaDisponivel
+        )[0];
+
+        const { error: erroPreencherJogo } = await supabaseClient
+          .from('pen_confrontos')
+          .update({
+            participante_b: adversario.id,
+            status: 'aguardando'
+          })
+          .eq('id', jogoAguardando.id);
+
+        if (erroPreencherJogo) throw erroPreencherJogo;
+
+        listaDisponivel.splice(
+          listaDisponivel.findIndex(p => p.id === adversario.id),
+          1
+        );
+      }
+
+      // Separar quem já usou passagem de quem ainda pode usar.
+      const precisamJogar = listaDisponivel.filter(p =>
+        jaUsaramPassagem.has(p.id)
+      );
+
+      const podemPassar = listaDisponivel.filter(p =>
+        !jaUsaramPassagem.has(p.id)
+      );
+
+      // Se sobrar quantidade ímpar, somente uma dupla que
+      // ainda não usou passagem direta poderá avançar.
+      let duplaPassagem = null;
+
+      if (listaDisponivel.length % 2 !== 0) {
+        if (!podemPassar.length) {
+          throw new Error(
+            'Todas as duplas restantes já utilizaram passagem direta. Não é permitido conceder outra passagem.'
+          );
+        }
+
+        duplaPassagem = window.penMisturarListaSorteio(
+          podemPassar
+        ).pop();
+
+        podemPassar.splice(
+          podemPassar.findIndex(p => p.id === duplaPassagem.id),
+          1
+        );
+      }
+
+      // Quem já usou passagem direta é colocado para jogar
+      // primeiro, enfrentando preferencialmente outra dupla
+      // que também já utilizou esse benefício.
+      const obrigatorias = window.penMisturarListaSorteio(
+        precisamJogar
+      );
+
+      while (obrigatorias.length >= 2) {
+        pares.push([
+          obrigatorias.shift(),
+          obrigatorias.shift()
+        ]);
+      }
+
+      const restantes = [
+        ...obrigatorias,
+        ...window.penMisturarListaSorteio(podemPassar)
+      ];
+
+      while (restantes.length >= 2) {
+        pares.push([
+          restantes.shift(),
+          restantes.shift()
+        ]);
+      }
+
+      if (restantes.length) {
+        throw new Error(
+          'Não foi possível montar os confrontos sem conceder uma segunda passagem direta.'
+        );
+      }
+
+      // Registrar a passagem direta da dupla elegível.
+      if (duplaPassagem) {
+
+        const { data: avancosExistentes, error: erroAvancos } =
+          await supabaseClient
+            .from('pen_avancos')
+            .select('ordem_passagem')
+            .eq('competicao_id', dados.competenciaId)
+            .eq('vida_id', vidaId)
+            .eq('fase_id', dados.fase.id)
+            .order('ordem_passagem', { ascending: false })
+            .limit(1);
+
+        if (erroAvancos) throw erroAvancos;
+
+        const ordem = avancosExistentes?.length
+          ? Number(avancosExistentes[0].ordem_passagem || 0) + 1
+          : 1;
+
+        const { error: erroRegistrarAvanco } = await supabaseClient
+          .from('pen_avancos')
+          .insert({
+            competicao_id: dados.competenciaId,
+            participante_id: duplaPassagem.id,
+            vida_id: vidaId,
+            fase_id: dados.fase.id,
+            ordem_passagem: ordem,
+            numero_jogo: null,
+            passagem_direta: true
+          });
+
+        if (erroRegistrarAvanco) throw erroRegistrarAvanco;
+
+        const { error: erroAtualizarParticipacao } = await supabaseClient
+          .from('pen_participacoes')
+          .update({
+            status: 'classificado',
+            passagem_direta_usada: true
+          })
+          .eq('competicao_id', dados.competenciaId)
+          .eq('vida_id', vidaId)
+          .eq('participante_id', duplaPassagem.id);
+
+        if (erroAtualizarParticipacao) {
+          throw erroAtualizarParticipacao;
+        }
+      }
+    }
+
+    // =====================================================
+    // CRIAR OS CONFRONTOS QUE PRECISAM SER DISPUTADOS.
+    // =====================================================
 
     const totalJogos = pares.length;
+
     const jogosTrave3 = quantidadeTraves === 3
       ? Math.floor(totalJogos / 3)
       : 0;
 
     const jogosTravePropria = totalJogos - jogosTrave3;
 
-    const confrontosNovos = pares.map((par, indice) => {
+    confrontosNovos = pares.map((par, indice) => {
       let traveDestino = travePropria;
 
       if (
@@ -21399,7 +21567,8 @@ window.penCriarProximaFase = async function(vidaId) {
 
     // SOBRA DA PRIMEIRA FASE: sincronizar em todas as vidas.
     if (duplaRestante) {
-      const numeroJogoRestante = maiorNumeroJogo + confrontosNovos.length + 1;
+      const numeroJogoRestante =
+        maiorNumeroJogo + confrontosNovos.length + 1;
 
       const { data: fases, error: erroFases } = await supabaseClient
         .from('pen_fases')
@@ -21426,7 +21595,9 @@ window.penCriarProximaFase = async function(vidaId) {
              existente.participante_a !== duplaRestante.id) ||
             existente.participante_b === duplaRestante.id
           ) {
-            throw new Error('Conflito ao sincronizar a sobra entre as vidas.');
+            throw new Error(
+              'Conflito ao sincronizar a sobra entre as vidas.'
+            );
           }
 
           const { error } = await supabaseClient
@@ -21438,6 +21609,7 @@ window.penCriarProximaFase = async function(vidaId) {
             .eq('id', existente.id);
 
           if (error) throw error;
+
         } else {
           const { error } = await supabaseClient
             .from('pen_confrontos')
