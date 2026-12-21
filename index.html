@@ -11429,8 +11429,9 @@ if(!comp)return !(db.competitions||[]).length;
     return null;
   }
   function transfer(p){if(p.transferAllowed===true)return 'Pode transferir';if(p.transferAllowed===false)return 'Não pode transferir';return p.played?'Bloqueado após atuar':'Pode transferir'}
+  
 
-  async function showTab(name) {
+function showTab(name) {
   document.body.classList.toggle(
     'penaltis-mode',
     name === 'penaltis'
@@ -11444,10 +11445,7 @@ if(!comp)return !(db.competitions||[]).length;
 
   views.forEach(x => {
     const el = document.getElementById(x + 'View');
-
-    if (el) {
-      el.classList.toggle('hidden', x !== name);
-    }
+    if (el) el.classList.toggle('hidden', x !== name);
   });
 
   document.querySelectorAll('.tab[data-tab]').forEach(b => {
@@ -11455,44 +11453,27 @@ if(!comp)return !(db.competitions||[]).length;
   });
 
   if (name === 'profissional') {
-    if (
-      typeof window.aplicarVisibilidadeProfissionais === 'function'
-    ) {
+    if (typeof window.aplicarVisibilidadeProfissionais === 'function') {
       window.aplicarVisibilidadeProfissionais();
     }
   }
 
-  // RECARREGAR COMPETIÇÕES AO ABRIR PÊNALTIS
   if (name === 'penaltis') {
-    const area = document.getElementById(
-      'penCompeticoesPublicas'
-    );
+    const area = document.getElementById('penCompeticoesPublicas');
 
     if (area) {
       area.innerHTML = '<p>Carregando competições...</p>';
     }
 
     if (typeof window.carregarPenCompeticoes === 'function') {
-  await window.carregarPenCompeticoes();
-} else {
-  console.error('Função pública de carregamento não encontrada.');
-  if (area) {
-    area.innerHTML =
-      '<p style="color:#ff7777;">Erro ao iniciar o carregamento das competições.</p>';
-  }
-    } else {
-      console.error(
-        'Função carregarPenCompeticoes não foi inicializada.'
-      );
-
-      if (area) {
-        area.innerHTML =
-          '<p>Erro: carregamento do módulo de Pênaltis não inicializado.</p>';
-      }
+      window.carregarPenCompeticoes();
+    } else if (area) {
+      area.innerHTML =
+        '<p style="color:#ff7777;">Erro ao iniciar o carregamento das competições.</p>';
     }
   }
-  }
-
+}
+  
 // Eventos dos botões ficam fora da função showTab.
 document.querySelectorAll('.tab[data-tab]').forEach(b => {
   b.addEventListener('click', () => showTab(b.dataset.tab));
