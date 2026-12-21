@@ -19988,16 +19988,14 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
 
     const lista = jogos || [];
 
+    // JOGOS REAIS: PELO MENOS UMA DUPLA CADASTRADA
     const jogosReais = lista.filter(j =>
-      j.participante_a ||
-      j.participante_b ||
-      j.status !== 'vaga_disponivel'
+      j.participante_a || j.participante_b
     );
 
+    // VAGAS: OS DOIS LADOS SEM DUPLAS
     const vagas = lista.filter(j =>
-      !j.participante_a &&
-      !j.participante_b &&
-      j.status === 'vaga_disponivel'
+      !j.participante_a && !j.participante_b
     );
 
     const maiorNumero = Math.max(
@@ -20014,20 +20012,20 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
       throw new Error('Não foi encontrada uma trave para as vagas extras.');
     }
 
-    // Atualizar as vagas que já existem
+    // MANTER AS DUAS VAGAS NO FINAL
     for (let i = 0; i < Math.min(vagas.length, 2); i++) {
       const { error } = await supabaseClient
         .from('pen_confrontos')
         .update({
           numero_jogo: maiorNumero + i + 1,
-          status: 'vaga_disponivel'
+          status: 'aguardando'
         })
         .eq('id', vagas[i].id);
 
       if (error) throw error;
     }
 
-    // Criar somente as vagas que estiverem faltando
+    // CRIAR AS VAGAS QUE ESTIVEREM FALTANDO
     const faltam = 2 - Math.min(vagas.length, 2);
 
     if (faltam > 0) {
@@ -20038,7 +20036,7 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
         participante_a: null,
         participante_b: null,
         numero_jogo: maiorNumero + Math.min(vagas.length, 2) + i + 1,
-        status: 'vaga_disponivel'
+        status: 'aguardando'
       }));
 
       const { error } = await supabaseClient
@@ -20049,6 +20047,7 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
     }
   }
 };
+      
 window.penMisturarListaSorteio = function(lista) {
   const resultado = [...lista];
 
@@ -22596,12 +22595,8 @@ fasesPublicas = fasesEncontradas || [];
 
 const jogosLista = jogos || [];
     // JOGO AGUARDANDO ADVERSÁRIO: SOMENTE NA PRIMEIRA FASE
-const faseInicialPublica = (fasesPublicas || [])
-  .find(f => Number(f.numero) === 1);
-
-const numerosJogosPublicos = new Set(
-  jogosLista.map(j => Number(j.numero_jogo))
-);
+// OS AVANÇOS POR SORTEIO JÁ SÃO REPRESENTADOS PELOS CONFRONTOS REAIS
+const avancosAguardandoPublicos = [];
 
 const avancosAguardandoPublicos = faseInicialPublica
   ? (avancosPublicos || []).filter(av =>
