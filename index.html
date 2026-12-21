@@ -20123,13 +20123,13 @@ window.penCarregarJogosDaVida = async function(vidaId) {
 
    try {
     const competenciaId = window.penCompeticaoAtualId;
-
     const { data: fase, error: erroFase } = await supabaseClient
       .from('pen_fases')
-     .select('id,numero')
+      .select('id,numero,nome,status')
       .eq('competicao_id', competenciaId)
       .eq('vida_id', vidaId)
-      .eq('numero', 1)
+      .order('numero', { ascending: false })
+      .limit(1)
       .maybeSingle();
 
     if (erroFase) throw erroFase;
@@ -20233,12 +20233,15 @@ const duplasClassificadas = (avancos || [])
 const jogosDaFase = jogos || [];
 
 const jogosPendentes = jogosDaFase.filter(j => {
-  const temDupla = Boolean(j.participante_a || j.participante_b);
+  const temDuasDuplas = Boolean(
+    j.participante_a && j.participante_b
+  );
+
   const finalizado = Boolean(j.vencedor_id) ||
     j.status === 'finalizado';
 
-  // Vaga totalmente vazia não bloqueia o encerramento.
-  if (!temDupla) return false;
+  // Vaga vazia ou aguardando adversário não bloqueia o encerramento.
+  if (!temDuasDuplas) return false;
 
   return !finalizado;
 });
@@ -20834,18 +20837,16 @@ window.penFinalizarConfronto = async function(id, vencedorEscolhido = null) {
       return;
     }
 
-    if (!jogo.participante_a && !jogo.participante_b) {
-      throw new Error('Este jogo ainda não possui nenhuma dupla cadastrada.');
+        if (!jogo.participante_a || !jogo.participante_b) {
+      throw new Error(
+        'Este confronto ainda aguarda as duas duplas. ' +
+        'Não é permitido classificar ninguém sem disputar o jogo.'
+      );
     }
 
     let vencedor = vencedorEscolhido;
 
-    // Se só existe uma dupla, ela vence ao finalizar o confronto.
-    if (jogo.participante_a && !jogo.participante_b) {
-      vencedor = jogo.participante_a;
-    } else if (!jogo.participante_a && jogo.participante_b) {
-      vencedor = jogo.participante_b;
-    } else if (!vencedor) {
+    if (!vencedor) {
       const opcao = prompt(
         'QUEM VENCEU?\n\n1 - Dupla A\n2 - Dupla B'
       );
@@ -21679,52 +21680,19 @@ if (Number(dados.fase.numero) === 1) {
   return;
 }
 
-  // Nas fases seguintes, mantém o fluxo de avanço já existente.
-  const { data: existente, error: erroBusca } = await supabaseClient
-    .from('pen_avancos')
-    .select('id')
-    .eq('competicao_id', dados.competenciaId)
-    .eq('vida_id', vidaId)
-    .eq('fase_id', dados.fase.id)
-    .eq('participante_id', restante.id)
-    .maybeSingle();
+   // FASES POSTERIORES: A DUPLA FICA AGUARDANDO ADVERSÁRIO.
+  // NÃO CLASSIFICAR, NÃO REGISTRAR AVANÇO E NÃO CRIAR BYE.
+  area.innerHTML =
+    '<div style="padding:15px;border:1px solid #c99b32;border-radius:10px;">' +
+      '<h3 style="color:#e8c34d;">AGUARDANDO ADVERSÁRIO</h3>' +
+      '<strong>' + String(restante.nome).replace(/[&<>"']/g, '') + '</strong>' +
+      '<p>Esta dupla ainda precisa disputar um confronto nesta fase.</p>' +
+      '<p>Nenhuma classificação foi registrada.</p>' +
+    '</div>';
 
-  if (erroBusca) throw erroBusca;
-
-  if (!existente) {
-    const { data: ultimo, error: erroUltimo } = await supabaseClient
-      .from('pen_avancos')
-      .select('ordem_passagem')
-      .eq('vida_id', vidaId)
-      .eq('fase_id', dados.fase.id)
-      .order('ordem_passagem', { ascending: false })
-      .limit(1);
-
-    if (erroUltimo) throw erroUltimo;
-
-    const ordem = ultimo?.length
-      ? Number(ultimo[0].ordem_passagem) + 1
-      : 1;
-
-    const numeroJogo = Math.max(
-      0,
-      ...dados.confrontos.map(j => Number(j.numero_jogo) || 0)
-    ) + 1;
-
-    const { error } = await supabaseClient
-      .from('pen_avancos')
-      .insert({
-        competicao_id: dados.competenciaId,
-        participante_id: restante.id,
-        vida_id: vidaId,
-        fase_id: dados.fase.id,
-        ordem_passagem: ordem,
-        numero_jogo: numeroJogo
-      });
-
-    if (error) throw error;
-  }
-
+  await window.penCarregarJogosDaVida(vidaId);
+  return;
+  
   area.innerHTML =
     '<h3 style="color:#65d68a;">DUPLA CLASSIFICADA POR SORTEIO</h3>' +
     '<strong>' + String(restante.nome) + '</strong>' +
@@ -21900,9 +21868,11 @@ for (let tentativa = 0; tentativa < 500; tentativa++) {
   while (lista.length) {
     const primeiro = lista.shift();
 
-    const indice = lista.findIndex(outro =>
-      !window.penMesmoPatrocinador(primeiro, outro)
-    );
+     const indice = Number(dados.fase.numero) === 1
+      ? lista.findIndex(outro =>
+          !window.penMesmoPatrocinador(primeiro, outro)
+        )
+      : 0;
 
     if (indice === -1) {
       valido = false;
