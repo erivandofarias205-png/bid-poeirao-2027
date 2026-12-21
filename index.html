@@ -19796,143 +19796,197 @@ ${(vidas || []).map(v => `
 // Guarda temporariamente o confronto que o operador ainda precisa aprovar.
 window.penJogoPendente = window.penJogoPendente || {};
 
+
 window.penCarregarDadosSorteio = async function(vidaId) {
   const competenciaId = window.penCompeticaoAtualId;
-   
+
   const { data: fase, error: erroFase } = await supabaseClient
-      .from('pen_fases')
-      .select('id,numero,nome')
-      .eq('competicao_id', competenciaId)
-      .eq('vida_id', vidaId)
-      .order('numero', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    .from('pen_fases')
+    .select('id,numero,nome,status')
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', vidaId)
+    .order('numero', { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
   if (erroFase) throw erroFase;
- if (!fase) {
-  throw new Error('Nenhuma fase criada.');
-}
-  
-const { data: jogos, error: erroJogos } = await supabaseClient
-  .from('pen_confrontos')
-  .select('*')
-  .eq('competicao_id', competenciaId)
-  .eq('fase_id', fase.id)
-  .order('numero_jogo');
-
-if (erroJogos) throw erroJogos;
-
-const { data: participantes, error: erroParticipantes } = await supabaseClient
-  .from('pen_participantes')
-  .select('id,nome,goleiro,batedor,representantes_confirmados,patrocinador')
-  .eq('competicao_id', competenciaId);
-  
-  if (erroParticipantes) throw erroParticipantes;
-  // GARANTE A INSCRIÇÃO DE TODAS AS DUPLAS NESTA VIDA
-const participacoesIniciais = (participantes || []).map(p => ({
-  competicao_id: competenciaId,
-  vida_id: vidaId,
-  participante_id: p.id,
-  status: 'inscrito'
-}));
-
-if (participacoesIniciais.length) {
-  const { error: erroParticipacoes } = await supabaseClient
-    .from('pen_participacoes')
-    .upsert(participacoesIniciais, {
-      onConflict: 'vida_id,participante_id',
-      ignoreDuplicates: true
-    });
-
-  if (erroParticipacoes) throw erroParticipacoes;
-}
-
-  const { data: confrontos, error: erroConfrontos } =
-    await supabaseClient
-      .from('pen_confrontos')
-      .select('id,participante_a,participante_b,trave_id,numero_jogo')
-      .eq('competicao_id', competenciaId)
-      .eq('fase_id', fase.id);
-
-  if (erroConfrontos) throw erroConfrontos;
+  if (!fase) throw new Error('Nenhuma fase criada.');
 
   const { data: traves, error: erroTraves } = await supabaseClient
-  .from('pen_traves')
-  .select('id,numero')
-  .eq('competicao_id', competenciaId)
-  .order('numero');
+    .from('pen_traves')
+    .select('id,numero')
+    .eq('competicao_id', competenciaId)
+    .order('numero');
 
-if (erroTraves) throw erroTraves;
+  if (erroTraves) throw erroTraves;
 
-let confrontosVida = confrontos || [];
+  const { data: todosParticipantes, error: erroParticipantes } =
+    await supabaseClient
+      .from('pen_participantes')
+      .select('id,nome,goleiro,batedor,representantes_confirmados,patrocinador')
+      .eq('competicao_id', competenciaId);
 
-// CRIAR DUAS VAGAS EXTRAS SOMENTE NA PRIMEIRA FASE
-if (Number(fase.numero) === 1) {
-  const vagasExistentes = confrontosVida.filter(j =>
-    !j.participante_a && !j.participante_b
-  );
+  if (erroParticipantes) throw erroParticipantes;
 
-  const faltamCriar = Math.max(0, 2 - vagasExistentes.length);
+  let participantes = todosParticipantes || [];
 
-  if (faltamCriar > 0) {
-    if (!traves || !traves.length) {
-      throw new Error('Nenhuma trave disponível para criar as vagas extras.');
+  // PRIMEIRA FASE: TODAS AS DUPLAS INSCRITAS.
+  if (Number(fase.numero) === 1) {
+
+    const participacoesIniciais = participantes.map(p => ({
+      competicao_id: competenciaId,
+      vida_id: vidaId,
+      participante_id: p.id,
+      status: 'inscrito'
+    }));
+
+    if (participacoesIniciais.length) {
+      const { error } = await supabaseClient
+        .from('pen_participacoes')
+        .upsert(participacoesIniciais, {
+          onConflict: 'vida_id,participante_id',
+          ignoreDuplicates: true
+        });
+
+      if (error) throw error;
     }
 
-    const seletorTrave = document.getElementById(
-      'penTraveEscolhida_' + vidaId
-    );
+  } else {
 
-    const traveSelecionada = traves.find(t =>
-      t.id === seletorTrave?.value
-    ) || traves[0];
-
-    let proximoNumero = Math.max(
-      0,
-      ...confrontosVida.map(j => Number(j.numero_jogo) || 0)
-    ) + 1;
-
-    const novasVagas = Array.from(
-      { length: faltamCriar },
-      (_, indice) => ({
-        competicao_id: competenciaId,
-        fase_id: fase.id,
-        trave_id: traveSelecionada.id,
-        participante_a: null,
-        participante_b: null,
-        numero_jogo: proximoNumero + indice,
-        status: 'aguardando'
-      })
-    );
-
-    const { error: erroVagas } = await supabaseClient
-      .from('pen_confrontos')
-      .insert(novasVagas);
-
-    if (erroVagas) throw erroVagas;
-
-    const { data: confrontosAtualizados, error: erroAtualizarConfrontos } =
+    // FASES SEGUINTES: SOMENTE CLASSIFICADOS DA FASE ANTERIOR.
+    const { data: faseAnterior, error: erroAnterior } =
       await supabaseClient
-        .from('pen_confrontos')
-        .select('id,participante_a,participante_b,trave_id,numero_jogo')
+        .from('pen_fases')
+        .select('id')
         .eq('competicao_id', competenciaId)
-        .eq('fase_id', fase.id)
-        .order('numero_jogo');
+        .eq('vida_id', vidaId)
+        .eq('numero', Number(fase.numero) - 1)
+        .maybeSingle();
 
-    if (erroAtualizarConfrontos) throw erroAtualizarConfrontos;
+    if (erroAnterior) throw erroAnterior;
+    if (!faseAnterior) {
+      throw new Error('A fase anterior não foi encontrada.');
+    }
 
-    confrontosVida = confrontosAtualizados || [];
+    const { data: classificados, error: erroClassificados } =
+      await supabaseClient
+        .from('pen_avancos')
+        .select('participante_id')
+        .eq('competicao_id', competenciaId)
+        .eq('vida_id', vidaId)
+        .eq('fase_id', faseAnterior.id);
+
+    if (erroClassificados) throw erroClassificados;
+
+    const idsClassificados = [
+      ...new Set((classificados || []).map(a => a.participante_id))
+    ];
+
+    participantes = participantes.filter(p =>
+      idsClassificados.includes(p.id)
+    );
+
+    if (!participantes.length) {
+      throw new Error(
+        'Nenhuma dupla classificada foi encontrada na fase anterior.'
+      );
+    }
+
+    const participacoesDaFase = participantes.map(p => ({
+      competicao_id: competenciaId,
+      vida_id: vidaId,
+      participante_id: p.id,
+      status: 'inscrito'
+    }));
+
+    const { error: erroInscricao } = await supabaseClient
+      .from('pen_participacoes')
+      .upsert(participacoesDaFase, {
+        onConflict: 'vida_id,participante_id',
+        ignoreDuplicates: true
+      });
+
+    if (erroInscricao) throw erroInscricao;
   }
-}
 
-const ocupados = new Set();
+  const { data: jogos, error: erroJogos } = await supabaseClient
+    .from('pen_confrontos')
+    .select('*')
+    .eq('competicao_id', competenciaId)
+    .eq('fase_id', fase.id)
+    .order('numero_jogo');
 
-(confrontosVida || []).forEach(j => {
-  if (j.participante_a) ocupados.add(j.participante_a);
-  if (j.participante_b) ocupados.add(j.participante_b);
-});
+  if (erroJogos) throw erroJogos;
 
-    const { data: participacoes, error: erroStatus } = await supabaseClient
+  let confrontosVida = jogos || [];
+
+  // VAGAS EXTRAS SOMENTE NA PRIMEIRA FASE.
+  if (Number(fase.numero) === 1) {
+    const vagasExistentes = confrontosVida.filter(j =>
+      !j.participante_a && !j.participante_b
+    );
+
+    const faltamCriar = Math.max(0, 2 - vagasExistentes.length);
+
+    if (faltamCriar > 0) {
+      if (!traves?.length) {
+        throw new Error('Nenhuma trave disponível para criar vagas extras.');
+      }
+
+      const seletorTrave = document.getElementById(
+        'penTraveEscolhida_' + vidaId
+      );
+
+      const traveSelecionada = traves.find(t =>
+        t.id === seletorTrave?.value
+      ) || traves[0];
+
+      const proximoNumero = Math.max(
+        0,
+        ...confrontosVida.map(j => Number(j.numero_jogo) || 0)
+      ) + 1;
+
+      const novasVagas = Array.from(
+        { length: faltamCriar },
+        (_, indice) => ({
+          competicao_id: competenciaId,
+          fase_id: fase.id,
+          trave_id: traveSelecionada.id,
+          participante_a: null,
+          participante_b: null,
+          numero_jogo: proximoNumero + indice,
+          status: 'aguardando'
+        })
+      );
+
+      const { error } = await supabaseClient
+        .from('pen_confrontos')
+        .insert(novasVagas);
+
+      if (error) throw error;
+
+      const { data: atualizados, error: erroAtualizados } =
+        await supabaseClient
+          .from('pen_confrontos')
+          .select('*')
+          .eq('competicao_id', competenciaId)
+          .eq('fase_id', fase.id)
+          .order('numero_jogo');
+
+      if (erroAtualizados) throw erroAtualizados;
+
+      confrontosVida = atualizados || [];
+    }
+  }
+
+  const ocupados = new Set();
+
+  confrontosVida.forEach(j => {
+    if (j.participante_a) ocupados.add(j.participante_a);
+    if (j.participante_b) ocupados.add(j.participante_b);
+  });
+
+  const { data: participacoes, error: erroStatus } = await supabaseClient
     .from('pen_participacoes')
     .select('participante_id,status,passagem_direta_usada')
     .eq('vida_id', vidaId);
@@ -19945,15 +19999,15 @@ const ocupados = new Set();
       .map(p => p.participante_id)
   );
 
-  const disponiveis = (participantes || []).filter(
-    p => !ocupados.has(p.id) && !eliminados.has(p.id)
+  const disponiveis = participantes.filter(p =>
+    !ocupados.has(p.id) && !eliminados.has(p.id)
   );
 
   return {
     competenciaId,
     fase,
-    participantes: participantes || [],
-  confrontos: confrontosVida || [],
+    participantes,
+    confrontos: confrontosVida,
     traves: traves || [],
     disponiveis
   };
@@ -21280,6 +21334,7 @@ window.penEditarConfronto = async function(id) {
 // EXCLUIR CONFRONTO E COBRANÇAS VINCULADAS
       // EDITAR ADVERSÁRIO DO JOGO CLASSIFICADO POR SORTEIO
 
+
 window.penEditarAdversarioAvanco = async function(
   vidaId,
   participanteId,
@@ -21288,18 +21343,41 @@ window.penEditarAdversarioAvanco = async function(
   try {
     const competenciaId = window.penCompeticaoAtualId;
 
-    // BUSCAR FASE
+    // BUSCAR A FASE ATUAL
     const { data: fase, error: erroFase } = await supabaseClient
       .from('pen_fases')
-      .select('id')
+      .select('id,numero')
       .eq('competicao_id', competenciaId)
       .eq('vida_id', vidaId)
-      .eq('numero', 1)
+      .order('numero', { ascending: false })
+      .limit(1)
       .single();
 
     if (erroFase) throw erroFase;
 
-    // BUSCAR DUPLAS JÁ INSCRITAS
+    // BUSCAR O CONFRONTO QUE ESTÁ AGUARDANDO ADVERSÁRIO
+    const { data: confronto, error: erroConfronto } = await supabaseClient
+      .from('pen_confrontos')
+      .select('id,participante_a,participante_b')
+      .eq('competicao_id', competenciaId)
+      .eq('fase_id', fase.id)
+      .eq('numero_jogo', numeroJogo)
+      .maybeSingle();
+
+    if (erroConfronto) throw erroConfronto;
+
+    if (!confronto) {
+      throw new Error('Confronto aguardando adversário não encontrado.');
+    }
+
+    if (
+      confronto.participante_a !== participanteId ||
+      confronto.participante_b
+    ) {
+      throw new Error('Este confronto não está disponível para receber adversário.');
+    }
+
+    // BUSCAR DUPLAS
     const { data: participantes, error: erroParticipantes } =
       await supabaseClient
         .from('pen_participantes')
@@ -21322,12 +21400,10 @@ window.penEditarAdversarioAvanco = async function(
       return;
     }
 
-    // VERIFICAR SE A DUPLA JÁ ESTÁ INSCRITA
     let adversario = (participantes || []).find(p =>
       p.nome.trim().toLowerCase() === nomeLimpo.toLowerCase()
     );
 
-    // SE NÃO EXISTIR, CADASTRAR AUTOMATICAMENTE
     if (!adversario) {
       const { data: novaDupla, error: erroCadastro } =
         await supabaseClient
@@ -21345,12 +21421,37 @@ window.penEditarAdversarioAvanco = async function(
       adversario = novaDupla;
     }
 
-    // IMPEDIR A MESMA DUPLA NOS DOIS LADOS
     if (adversario.id === participanteId) {
       throw new Error('Uma dupla não pode enfrentar ela mesma.');
     }
 
-    // REGISTRAR TAMBÉM NA VIDA
+    // IMPEDIR DUPLA JÁ UTILIZADA NESTA FASE
+    const { data: participacoes, error: erroParticipacoes } =
+      await supabaseClient
+        .from('pen_participacoes')
+        .select('participante_id,status')
+        .eq('competicao_id', competenciaId)
+        .eq('vida_id', vidaId);
+
+    if (erroParticipacoes) throw erroParticipacoes;
+
+    const jaUtilizada = (participacoes || []).some(p =>
+      p.participante_id === adversario.id &&
+      p.status !== 'eliminado'
+    );
+
+    if (jaUtilizada) {
+      throw new Error('Essa dupla já está participando desta vida.');
+    }
+
+    if (!confirm(
+      'CONFIRMAR ADVERSÁRIO DO JOGO ' + numeroJogo + '?\n\n' +
+      'Dupla: ' +
+      (participantes || []).find(p => p.id === participanteId)?.nome +
+      '\nAdversário: ' + adversario.nome
+    )) return;
+
+    // CADASTRAR PARTICIPAÇÃO NA VIDA
     const { error: erroInscricao } = await supabaseClient
       .from('pen_participacoes')
       .upsert({
@@ -21365,73 +21466,19 @@ window.penEditarAdversarioAvanco = async function(
 
     if (erroInscricao) throw erroInscricao;
 
-    // BUSCAR TRAVE
-    const { data: vida, error: erroVida } = await supabaseClient
-      .from('pen_vidas')
-      .select('numero')
-      .eq('id', vidaId)
-      .single();
-
-    if (erroVida) throw erroVida;
-
-    const { data: traves, error: erroTraves } = await supabaseClient
-      .from('pen_traves')
-      .select('id,numero')
-      .eq('competicao_id', competenciaId)
-      .order('numero');
-
-    if (erroTraves) throw erroTraves;
-
-    if (erroTraves) throw erroTraves;
-
-    const trave = traves.find(t =>
-      Number(t.numero) === Math.min(Number(vida.numero), traves.length)
-    ) || traves[0];
-
-    if (!trave) throw new Error('Nenhuma trave disponível.');
-
-    if (!confirm(
-      'CONFIRMAR JOGO ' + numeroJogo + '?\n\n' +
-      'Dupla classificada: ' +
-      participantes.find(p => p.id === participanteId)?.nome +
-      '\nAdversário: ' + adversario.nome +
-      '\n\nA dupla será cadastrada automaticamente se ainda não existir.'
-    )) return;
-
-    // CRIAR CONFRONTO NORMAL
-    const { error: erroInsert } = await supabaseClient
+    // PREENCHER O CONFRONTO EXISTENTE
+    const { error: erroAtualizacao } = await supabaseClient
       .from('pen_confrontos')
-      .insert({
-        competicao_id: competenciaId,
-        fase_id: fase.id,
-        trave_id: trave.id,
-        participante_a: participanteId,
-        participante_b: adversario.id,
-        numero_jogo: numeroJogo,
-        status: 'aguardando'
-      });
+      .update({
+        participante_b: adversario.id
+      })
+      .eq('id', confronto.id)
+      .eq('fase_id', fase.id)
+      .is('participante_b', null);
 
-    if (erroInsert) throw erroInsert;
+    if (erroAtualizacao) throw erroAtualizacao;
 
-    alert('JOGO ' + numeroJogo + ' CADASTRADO!\n' +
-      adversario.nome + ' também está inscrita na competição.');
-
-    // ATUALIZAR LISTA DE DUPLAS INSCRITAS
-    const lista = document.getElementById('penListaDuplasOperador');
-
-    if (lista && !lista.innerText.includes(adversario.nome)) {
-      const item = document.createElement('div');
-      item.style.padding = '9px 0';
-      item.style.borderBottom = '1px solid #555';
-      item.textContent = adversario.nome;
-      lista.appendChild(item);
-
-      const titulo = lista.previousElementSibling;
-      if (titulo && titulo.tagName === 'H3') {
-        titulo.textContent =
-          'DUPLAS CADASTRADAS: ' + lista.children.length;
-      }
-    }
+    alert('ADVERSÁRIO CADASTRADO NO JOGO ' + numeroJogo + '!');
 
     await window.penCarregarJogosDaVida(vidaId);
 
@@ -21440,7 +21487,8 @@ window.penEditarAdversarioAvanco = async function(
     console.error(erro);
   }
 };
-window.penExcluirConfronto = async function(id) {
+
+      window.penExcluirConfronto = async function(id) {
   try {
     const { data: jogo, error } = await supabaseClient
       .from('pen_confrontos')
