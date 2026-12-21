@@ -18374,10 +18374,7 @@ function renderPublicCompetitions(){
   const list = $('publicCompetitionList');
   if (!list) return;
 
-const comps = (db.competitions || []).filter(c =>
-  c.publicada === true ||
-  String(c.publicada).trim().toLowerCase() === 'true'
-);
+const comps = (db.competitions || []);
   
   if (!comps.length) {
     list.innerHTML =
