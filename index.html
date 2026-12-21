@@ -20133,7 +20133,15 @@ window.penCarregarJogosDaVida = async function(vidaId) {
       .maybeSingle();
 
     if (erroFase) throw erroFase;
+const { data: dadosVida, error: erroDadosVida } = await supabaseClient
+  .from('pen_vidas')
+  .select('numero')
+  .eq('id', vidaId)
+  .single();
 
+if (erroDadosVida) throw erroDadosVida;
+
+const numeroVida = Number(dadosVida.numero);
 
        if (!fase) {
       area.innerHTML = '<p>Nenhuma fase criada.</p>';
@@ -20453,31 +20461,58 @@ ${avancosAguardando.map(av => {
   `;
 }).join('')}
 ${(() => {
-  const idsClassificados = [
-   ...(avancos || []).map(av => av.participante_id),
-   ...(jogos || [])
-  .filter(j => j.vencedor_id)
-  .map(j => j.vencedor_id)
-  ];
 
-  const idsUnicos = [...new Set(idsClassificados)];
+  const classificados = new Map();
 
-  return idsUnicos.length ? `
+  // DUPLAS QUE AVANÇARAM POR SORTEIO
+  (avancos || []).forEach(av => {
+    classificados.set(av.participante_id, {
+      participante_id: av.participante_id,
+      numero_jogo: av.numero_jogo
+    });
+  });
+
+  // DUPLAS QUE VENCERAM CONFRONTOS
+  (jogos || []).forEach(j => {
+    if (j.vencedor_id) {
+      classificados.set(j.vencedor_id, {
+        participante_id: j.vencedor_id,
+        numero_jogo: j.numero_jogo
+      });
+    }
+  });
+
+  const listaClassificados = [...classificados.values()]
+    .sort((a, b) =>
+      Number(a.numero_jogo || 0) - Number(b.numero_jogo || 0)
+    );
+
+  return listaClassificados.length ? `
     <div style="margin-top:20px;padding:15px;
       border:1px solid #00c853;border-radius:10px;">
 
-      <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>
+      <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS — VIDA ${numeroVida}</h3>
 
-      ${idsUnicos.map(id => `
-        <p style="color:white;font-weight:bold;margin:8px 0;">
-          ${escapar(nomes[id]?.nome || nomes[id] || 'Dupla classificada')}
-        </p>
-      `).join('')}
+      ${listaClassificados.map(item => {
+
+        const dupla = nomes[item.participante_id];
+        const jogo = String(item.numero_jogo || 0).padStart(2, '0');
+
+        return `
+          <p style="color:white;font-weight:bold;margin:10px 0;">
+            <span style="color:#e8c34d;">
+              J V${numeroVida}-${jogo}
+            </span>
+            — ${escapar(dupla?.nome || 'Dupla não encontrada')}
+          </p>
+        `;
+
+      }).join('')}
 
     </div>
   ` : '';
-})()}`;
 
+})()}`;
       requestAnimationFrame(() => {
   requestAnimationFrame(() => {
     window.scrollTo(0, posicaoScroll);
