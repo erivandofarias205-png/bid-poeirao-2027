@@ -20177,14 +20177,17 @@ window.penCarregarJogosDaVida = async function(vidaId) {
 
    try {
     const competenciaId = window.penCompeticaoAtualId;
-    const { data: fase, error: erroFase } = await supabaseClient
-      .from('pen_fases')
-      .select('id,numero,nome,status')
-      .eq('competicao_id', competenciaId)
-      .eq('vida_id', vidaId)
-      .order('numero', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: fases, error: erroFase } = await supabaseClient
+  .from('pen_fases')
+  .select('*')
+  .eq('competicao_id', competenciaId)
+  .eq('vida_id', vidaId)
+  .order('numero', { ascending: false })
+  .limit(1);
+
+if (erroFase) throw erroFase;
+
+const fase = fases?.[0] || null;
 
     if (erroFase) throw erroFase;
 const { data: dadosVida, error: erroDadosVida } = await supabaseClient
@@ -20691,13 +20694,12 @@ window.penEncerrarFase = async function(vidaId) {
 
     if (erroJogos) throw erroJogos;
 
-    const pendentes = (jogos || []).filter(j =>
-      j.participante_a &&
-      j.participante_b &&
-      !j.vencedor_id &&
-      j.status !== 'finalizado'
-    );
-
+   const pendentes = (jogos || []).filter(j =>
+  j.participante_a &&
+  j.participante_b &&
+  !j.vencedor_id
+);
+    
     if (pendentes.length) {
       alert(
         'AINDA EXISTEM ' + pendentes.length +
@@ -20781,28 +20783,18 @@ window.penCriarProximaFase = async function(vidaId) {
       ...new Set((avancos || []).map(a => a.participante_id))
     ];
 
-    if (classificados.length < 2) {
-      if (classificados.length === 1) {
-        const { error: erroCampeao } = await supabaseClient
-          .from('pen_competicoes')
-          .update({
-            status: 'finalizada',
-            finalizada_em: new Date().toISOString()
-          })
-          .eq('id', competenciaId);
+   if (classificados.length < 2) {
+  if (classificados.length === 1) {
+    alert(
+      'VIDA FINALIZADA!\n\n' +
+      'A dupla campeã desta vida já está definida.\n' +
+      'As demais vidas da competição continuam normalmente.'
+    );
+    return;
+  }
 
-        if (erroCampeao) throw erroCampeao;
-
-        alert(
-          'COMPETIÇÃO FINALIZADA!\n\n' +
-          'A VIDA terminou com uma única dupla campeã.'
-        );
-        return;
-      }
-
-      throw new Error('Não existem duplas suficientes para a próxima fase.');
-    }
-
+  throw new Error('Não existem duplas suficientes para a próxima fase.');
+}
     const numeroNovaFase = Number(faseAtual.numero) + 1;
 
     const { data: existente, error: erroExistente } = await supabaseClient
@@ -21637,85 +21629,44 @@ window.penConfirmarPassagemDireta = async function(confrontoId) {
       );
     }
 
-    const { data: participacao, error: erroParticipacao } = await supabaseClient
-      .from('pen_participacoes')
-      .select('id,passagem_direta_usada,status')
-      .eq('competicao_id', competenciaId)
-      .eq('participante_id', participanteId)
-.limit(1);
+        // VERIFICAR SE JÁ USOU PASSAGEM DIRETA EM QUALQUER VIDA
+    const { data: passagemUsada, error: erroPassagemUsada } =
+      await supabaseClient
+        .from('pen_participacoes')
+        .select('id')
+        .eq('competicao_id', competenciaId)
+        .eq('participante_id', participanteId)
+        .eq('passagem_direta_usada', true)
+        .limit(1);
 
-    if (erroParticipacao) throw erroParticipacao;
+    if (erroPassagemUsada) throw erroPassagemUsada;
 
-  if ((participacao || []).some(p => p.passagem_direta_usada)) {
-      throw new Error('Esta dupla já utilizou a passagem direta nesta competição.');
+    if (passagemUsada?.length) {
+      throw new Error(
+        'Esta dupla já utilizou a passagem direta nesta competição.'
+      );
     }
 
-    const { data: jaAvancou, error: erroAvanco } = await supabaseClient
-      .from('pen_avancos')
-      .select('id')
-      .eq('competicao_id', competenciaId)
-      .eq('vida_id', fase.vida_id)
-      .eq('fase_id', fase.id)
-      .eq('participante_id', participanteId)
-      .limit(1);
+    // BUSCAR PARTICIPAÇÃO DESTA DUPLA NESTA VIDA
+    const { data: participacaoAtual, error: erroParticipacaoAtual } =
+      await supabaseClient
+        .from('pen_participacoes')
+        .select('id')
+        .eq('competicao_id', competenciaId)
+        .eq('vida_id', fase.vida_id)
+        .eq('participante_id', participanteId)
+        .maybeSingle();
 
-    if (erroAvanco) throw erroAvanco;
+    if (erroParticipacaoAtual) throw erroParticipacaoAtual;
 
-    if (jaAvancou?.length) {
-      throw new Error('Esta dupla já possui avanço registrado nesta fase.');
-    }
-
-    const { data: dupla, error: erroDupla } = await supabaseClient
-      .from('pen_participantes')
-      .select('nome')
-      .eq('id', participanteId)
-      .single();
-
-    if (erroDupla) throw erroDupla;
-
-    if (!confirm(
-      'CONFIRMAR PASSAGEM DIRETA?\n\n' +
-      'Dupla: ' + dupla.nome + '\n' +
-      'Jogo: ' + confronto.numero_jogo + '\n\n' +
-      'A dupla será classificada sem disputar o jogo.\n' +
-      'Este benefício só pode ser usado uma vez.'
-    )) return;
-
-    const { data: ultimoAvanco, error: erroUltimoAvanco } = await supabaseClient
-      .from('pen_avancos')
-      .select('ordem_passagem')
-      .eq('competicao_id', competenciaId)
-      .eq('vida_id', fase.vida_id)
-      .eq('fase_id', fase.id)
-      .order('ordem_passagem', { ascending: false })
-      .limit(1);
-
-    if (erroUltimoAvanco) throw erroUltimoAvanco;
-
-    const ordem = Number(ultimoAvanco?.[0]?.ordem_passagem || 0) + 1;
-
-    const { error: erroInserirAvanco } = await supabaseClient
-      .from('pen_avancos')
-      .insert({
-        competicao_id: competenciaId,
-        participante_id: participanteId,
-        vida_id: fase.vida_id,
-        fase_id: fase.id,
-        ordem_passagem: ordem,
-        numero_jogo: confronto.numero_jogo,
-        passagem_direta: true
-      });
-
-    if (erroInserirAvanco) throw erroInserirAvanco;
-
-    if (participacao) {
+    if (participacaoAtual) {
       const { error } = await supabaseClient
         .from('pen_participacoes')
         .update({
           status: 'classificado',
           passagem_direta_usada: true
         })
-        .eq('id', participacao.id);
+        .eq('id', participacaoAtual.id);
 
       if (error) throw error;
     } else {
@@ -21731,7 +21682,6 @@ window.penConfirmarPassagemDireta = async function(confrontoId) {
 
       if (error) throw error;
     }
-
     alert('PASSAGEM DIRETA REGISTRADA! Dupla classificada.');
 
     await window.penCarregarJogosDaVida(fase.vida_id);
@@ -22198,16 +22148,7 @@ const numeroJogo = maiorNumeroJogo + 1;
   return;
 
   
-  area.innerHTML =
-    '<h3 style="color:#65d68a;">DUPLA CLASSIFICADA POR SORTEIO</h3>' +
-    '<strong>' + String(restante.nome) + '</strong>' +
-    '<p>Avanço registrado para o próximo confronto.</p>';
-
-  await window.penCarregarJogosDaVida(vidaId);
-  return;
-}
-
-    const selectTrave = document.getElementById(
+      const selectTrave = document.getElementById(
       'penTraveEscolhida_' + vidaId
     );
 
