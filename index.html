@@ -19259,20 +19259,19 @@ function addLocalMedia(kind,file,sponsors){
   reader.readAsDataURL(file);
 }
 
-
-
-
 const SUPABASE_URL = "https://lsenoxeiqzceodvzmbnl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN";
 
+let supabaseClient = window.supabaseClient || null;
 
-
-
-const supabaseClient = window.supabaseClient =
-  window.supabase.createClient(
+if (window.supabase && !supabaseClient) {
+  supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_ANON_KEY
   );
+
+  window.supabaseClient = supabaseClient;
+}
       
 window.penAbrirLoginOperador = function() {
   if (!window.penCompeticaoAtualId) {
@@ -24972,12 +24971,14 @@ window.entrarAdminBID = async function() {
       throw new Error('Biblioteca Supabase indisponível.');
     }
 
-    if (!window.supabaseClient) {
-      window.supabaseClient = window.supabase.createClient(
-        'https://lsenoxeiqzceodvzmbnl.supabase.co',
-        'sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN'
-      );
-    }
+        if (!window.supabaseClient) {
+          window.supabaseClient = window.supabase.createClient(
+            'https://lsenoxeiqzceodvzmbnl.supabase.co',
+            'sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN'
+          );
+        }
+
+        supabaseClient = window.supabaseClient;
 
     if (!email || !senha) {
       throw new Error('Informe o e-mail e a senha.');
