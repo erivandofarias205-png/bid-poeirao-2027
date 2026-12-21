@@ -20951,37 +20951,42 @@ ${(() => {
 })()}`;
 
    
-// BOTÕES DE CONTROLE DENTRO DO PAINEL DA FASE
+// BOTÃO DE CONTROLE ABAIXO DOS CLASSIFICADOS
 const painelAtual = area.querySelector('details[open]');
 
 if (painelAtual) {
-  painelAtual.insertAdjacentHTML('beforeend', `
-    <div style="
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-      margin-top:18px;
-      padding:12px;
-      border-top:1px solid #c99b32;">
+  const controles = document.createElement('div');
 
-      ${fase.status !== 'encerrada' ? `
-        <button type="button" class="gold"
-          style="width:100%;"
-          onclick="penEncerrarFase('${vidaId}')">
-          ENCERRAR FASE ${fase.numero}
-        </button>
-      ` : `
-        <button type="button" class="gold"
-          style="width:100%;"
-          onclick="penCriarProximaFase('${vidaId}')">
-          SORTEAR PRÓXIMA FASE
-        </button>
-      `}
-    </div>
-  `);
+  controles.style.cssText = `
+    display:flex;
+    gap:8px;
+    margin:18px 0;
+    padding:12px;
+    border-top:1px solid #c99b32;
+  `;
+
+  if (fase.status === 'encerrada') {
+    controles.innerHTML = `
+      <button type="button" class="gold"
+        style="width:100%;"
+        onclick="penCriarProximaFase('${vidaId}')">
+        SORTEAR PRÓXIMA FASE
+      </button>
+    `;
+  } else {
+    controles.innerHTML = `
+      <button type="button" class="gold"
+        style="width:100%;"
+        onclick="penEncerrarFase('${vidaId}')">
+        ENCERRAR FASE ${fase.numero}
+      </button>
+    `;
+  }
+
+  painelAtual.appendChild(controles);
 }
-
-    requestAnimationFrame(() => {
+     
+     requestAnimationFrame(() => {
 
   requestAnimationFrame(() => {
     window.scrollTo(0, posicaoScroll);
@@ -21112,18 +21117,19 @@ window.penCriarProximaFase = async function(vidaId) {
       ...new Set((avancos || []).map(a => a.participante_id))
     ];
 
-   if (classificados.length < 2) {
-  if (classificados.length === 1) {
-    alert(
-      'VIDA FINALIZADA!\n\n' +
-      'A dupla campeã desta vida já está definida.\n' +
-      'As demais vidas da competição continuam normalmente.'
-    );
-    return;
-  }
+    if (classificados.length < 2) {
+      if (classificados.length === 1) {
+        alert(
+          'VIDA FINALIZADA!\n\n' +
+          'A dupla campeã desta vida já está definida.\n' +
+          'As demais vidas continuam normalmente.'
+        );
+        return;
+      }
 
-  throw new Error('Não existem duplas suficientes para a próxima fase.');
-}
+      throw new Error('Não existem duplas suficientes para a próxima fase.');
+    }
+
     const numeroNovaFase = Number(faseAtual.numero) + 1;
 
     const { data: existente, error: erroExistente } = await supabaseClient
@@ -21143,7 +21149,7 @@ window.penCriarProximaFase = async function(vidaId) {
     if (!confirm(
       'CRIAR FASE ' + numeroNovaFase + '?\n\n' +
       'Duplas classificadas: ' + classificados.length +
-      '\n\nO sorteio dos confrontos será feito nesta nova fase.'
+      '\n\nOs confrontos serão sorteados automaticamente.'
     )) return;
 
     const { error: erroCriar } = await supabaseClient
@@ -21158,22 +21164,17 @@ window.penCriarProximaFase = async function(vidaId) {
 
     if (erroCriar) throw erroCriar;
 
-    alert(
-      'FASE ' + numeroNovaFase +
-      ' CRIADA COM ' + classificados.length +
-      ' DUPLAS CLASSIFICADAS.\n\n' +
-      'Agora faça o sorteio dos confrontos.'
-    );
-
     await window.penCarregarJogosDaVida(vidaId);
+
+    await window.penSortearGeralVida(vidaId);
 
   } catch (erro) {
     alert('Erro ao criar próxima fase: ' + erro.message);
     console.error(erro);
   }
 };
-
-// ===== REGISTRO DAS COBRANÇAS =====
+      
+      // ===== REGISTRO DAS COBRANÇAS =====
 
 
 window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
@@ -22453,297 +22454,68 @@ const numeroJogo = maiorNumeroJogo + 1;
 } else {
 
  
-   // FASES POSTERIORES: REGISTRAR A SOBRA COMO JOGO PENDENTE.
-// NÃO CLASSIFICAR E NÃO CRIAR PASSAGEM DIRETA.
+    // FASES POSTERIORES:
+    // A DUPLA RESTANTE FICA CLASSIFICADA PARA A PRÓXIMA FASE.
+    // NÃO É PASSAGEM DIRETA E NÃO RECEBE VIDA EXTRA.
 
-const selectTraveFasePosterior = document.getElementById(
-  'penTraveEscolhida_' + vidaId
-);
+    const { data: avancoExistente, error: erroBuscaAvanco } =
+      await supabaseClient
+        .from('pen_avancos')
+        .select('id')
+        .eq('competicao_id', dados.competenciaId)
+        .eq('vida_id', vidaId)
+        .eq('fase_id', dados.fase.id)
+        .eq('participante_id', duplaRestante.id)
+        .maybeSingle();
 
-const traveId = selectTraveFasePosterior?.value;
+    if (erroBuscaAvanco) throw erroBuscaAvanco;
 
-  if (!traveId || !dados.traves.some(t => t.id === traveId)) {
-    throw new Error('Selecione uma trave válida.');
-  }
+    if (!avancoExistente) {
+      const { data: ultimoAvanco, error: erroUltimoAvanco } =
+        await supabaseClient
+          .from('pen_avancos')
+          .select('ordem_passagem')
+          .eq('vida_id', vidaId)
+          .eq('fase_id', dados.fase.id)
+          .order('ordem_passagem', { ascending: false })
+          .limit(1);
 
-  const maiorNumeroJogo = Math.max(
-    0,
-    ...(dados.confrontos || []).map(j =>
-      Number(j.numero_jogo) || 0
-    )
-  );
+      if (erroUltimoAvanco) throw erroUltimoAvanco;
 
-  const numeroJogo = maiorNumeroJogo + 1;
+      const ordem = ultimoAvanco?.length
+        ? Number(ultimoAvanco[0].ordem_passagem) + 1
+        : 1;
 
-  const { error: erroCriarSobra } = await supabaseClient
-    .from('pen_confrontos')
-    .insert({
-      competicao_id: dados.competenciaId,
-      fase_id: dados.fase.id,
-      trave_id: traveId,
-      participante_a: restante.id,
-      participante_b: null,
-      numero_jogo: numeroJogo,
-      status: 'aguardando'
-    });
+      const { error: erroRegistrarSobra } = await supabaseClient
+        .from('pen_avancos')
+        .insert({
+          competicao_id: dados.competenciaId,
+          participante_id: duplaRestante.id,
+          vida_id: vidaId,
+          fase_id: dados.fase.id,
+          ordem_passagem: ordem,
+          numero_jogo: null,
+          passagem_direta: false
+        });
 
-  if (erroCriarSobra) throw erroCriarSobra;
+      if (erroRegistrarSobra) throw erroRegistrarSobra;
+    }
 
-  const { error: erroParticipacaoSobra } = await supabaseClient
-    .from('pen_participacoes')
-    .upsert({
-      competicao_id: dados.competenciaId,
-      vida_id: vidaId,
-      participante_id: restante.id,
-      status: 'inscrito'
-    }, {
-      onConflict: 'vida_id,participante_id',
-      ignoreDuplicates: true
-    });
-
-  if (erroParticipacaoSobra) throw erroParticipacaoSobra;
-
-  area.innerHTML =
-    '<h3 style="color:#e8c34d;">AGUARDANDO ADVERSÁRIO</h3>' +
-    '<strong>' + String(restante.nome).replace(/[&<>"']/g, '') + '</strong>' +
-    '<p>JOGO ' + numeroJogo + '</p>' +
-    '<p>Nenhuma classificação foi registrada.</p>';
-
-  await window.penCarregarJogosDaVida(vidaId);
-  return;
-}
-  }
-} catch (erro) {
-    console.error('Erro no sorteio individual:', erro);
-
-    area.innerHTML =
-      '<p style="color:#ff7777;">' +
-      String(erro.message || erro) +
-      '</p>';
-  }
-};
-
-// O confronto só é gravado depois da aprovação do operador.
-window.penConfirmarJogoIndividual = async function(vidaId) {
-  const area = document.getElementById('penResultadoSorteio_' + vidaId);
-  const pendente = window.penJogoPendente[vidaId];
-
-  if (!pendente) {
-    alert('Não existe confronto aguardando aprovação.');
-    return;
-  }
-
-  try {
-    const { error } = await supabaseClient
-      .from('pen_confrontos')
-      .insert({
-        competicao_id: window.penCompeticaoAtualId,
-        fase_id: pendente.faseId,
-        trave_id: pendente.traveId,
-        participante_a: pendente.participanteA.id,
-        participante_b: pendente.participanteB.id,
-        numero_jogo: pendente.numeroJogo,
-        status: 'aguardando'
+    const { error: erroParticipacaoSobra } = await supabaseClient
+      .from('pen_participacoes')
+      .upsert({
+        competicao_id: dados.competenciaId,
+        vida_id: vidaId,
+        participante_id: duplaRestante.id,
+        status: 'classificado'
+      }, {
+        onConflict: 'vida_id,participante_id',
+        ignoreDuplicates: true
       });
 
-    if (error) throw error;
-
-    delete window.penJogoPendente[vidaId];
-
-    area.innerHTML =
-      '<p style="color:#65d68a;font-weight:bold;">' +
-      'JOGO ' + pendente.numeroJogo + ' CONFIRMADO E PUBLICADO!' +
-      '</p>' +
-      '<p>Preparando o próximo confronto...</p>';
-
-    await window.penCarregarJogosDaVida(vidaId);
-    await window.penSortearJogoIndividual(vidaId);
-
-  } catch (erro) {
-    console.error('Erro ao registrar o jogo:', erro);
-
-    area.innerHTML =
-      '<p style="color:#ff7777;">' +
-      'Erro ao registrar o jogo: ' + String(erro.message || erro) +
-      '</p>';
-  }
-};
+    if (erroParticipacaoSobra) throw erroParticipacaoSobra;
   
-window.penRejeitarJogoIndividual = function(vidaId) {
-  delete window.penJogoPendente[vidaId];
-  window.penSortearJogoIndividual(vidaId);
-};
-
-// SORTEIO GERAL: monta todos os confrontos restantes da vida.
-window.penSortearGeralVida = async function(vidaId) {
-  const area = document.getElementById('penResultadoSorteio_' + vidaId);
-  if (!area) return;
-
-  if (!confirm(
-    'CONFIRMAR SORTEIO GERAL?\n\n' +
-    'Todos os confrontos restantes desta vida serão sorteados e gravados de uma só vez.\n' +
-    'Duplas com o mesmo patrocinador não serão colocadas frente a frente.'
-  )) return;
-
-  area.innerHTML = '<p>Montando o sorteio geral...</p>';
-
-  try {
-    const dados = await window.penCarregarDadosSorteio(vidaId);
-
-   if (dados.disponiveis.length === 0) {
-  throw new Error('Não existem duplas disponíveis para novos confrontos.');
-}
-    if (!dados.traves.length) {
-      throw new Error('Nenhuma trave foi cadastrada.');
-    }
-
-    const { data: vida, error: erroVida } = await supabaseClient
-      .from('pen_vidas')
-      .select('id,numero,nome')
-      .eq('id', vidaId)
-      .eq('competicao_id', dados.competenciaId)
-      .single();
-
-    if (erroVida) throw erroVida;
-
-    const quantidadeTraves = dados.traves.length;
-    const numeroVida = Number(vida.numero);
-
-    if (quantidadeTraves === 3 && numeroVida > 2) {
-      throw new Error(
-        'A distribuição de três traves foi definida para duas vidas. Esta vida precisa de uma regra de distribuição própria.'
-      );
-    }
-
-    if (quantidadeTraves > 3) {
-      throw new Error('A distribuição automática está configurada para até três traves.');
-    }
-
-// SEPARA UMA DUPLA QUANDO A QUANTIDADE FOR ÍMPAR
-const listaDisponivel = [...dados.disponiveis];
-
-const duplaRestante = listaDisponivel.length % 2 !== 0
-  ? listaDisponivel.pop()
-  : null;
-
-// Tenta formar todos os pares sem repetir patrocinador.
-let pares = null;
-
-for (let tentativa = 0; tentativa < 500; tentativa++) {
-  const lista = window.penMisturarListaSorteio(listaDisponivel);
-  const tentativaPares = [];
-  let valido = true;
-
-  while (lista.length) {
-    const primeiro = lista.shift();
-
-     const indice = Number(dados.fase.numero) === 1
-      ? lista.findIndex(outro =>
-          !window.penMesmoPatrocinador(primeiro, outro)
-        )
-      : 0;
-
-    if (indice === -1) {
-      valido = false;
-      break;
-    }
-
-    const segundo = lista.splice(indice, 1)[0];
-    tentativaPares.push([primeiro, segundo]);
-  }
-
-  if (valido && tentativaPares.length === listaDisponivel.length / 2) {
-    pares = tentativaPares;
-    break;
-  }
-}
-
-if (!pares) {
-  throw new Error(
-    'Não foi possível encontrar uma combinação sem duplas do mesmo patrocinador. O sorteio não foi gravado.'
-  );
-}
-
-    // Define a trave de cada confronto.
-    const travePropriaNumero = quantidadeTraves === 1
-      ? 1
-      : numeroVida;
-
-    const travePropria = dados.traves.find(
-      t => Number(t.numero) === travePropriaNumero
-    );
-
-    if (!travePropria) {
-      throw new Error('A trave própria desta vida não foi encontrada.');
-    }
-
-    let traveCompartilhada = null;
-
-    if (quantidadeTraves === 3) {
-      traveCompartilhada = dados.traves.find(
-        t => Number(t.numero) === 3
-      );
-
-      if (!traveCompartilhada) {
-        throw new Error('A Trave 3 compartilhada não foi encontrada.');
-      }
-    }
-const maiorNumeroJogo = Math.max(
-  0,
-  ...(dados.confrontos || [])
-    .filter(j =>
-      j.participante_a ||
-      j.participante_b ||
-      j.status !== 'vaga_disponivel'
-    )
-    .map(j => Number(j.numero_jogo) || 0)
-);
-    const totalJogos = pares.length;
-    const jogosTrave3 = quantidadeTraves === 3
-      ? Math.floor(totalJogos / 3)
-      : 0;
-
-    const jogosTravePropria = totalJogos - jogosTrave3;
-
-    const confrontosNovos = pares.map((par, indice) => {
-      let traveDestino = travePropria;
-
-      // Primeiro ficam 2/3 na trave própria.
-      // O último terço vai para a Trave 3 compartilhada.
-      if (
-        quantidadeTraves === 3 &&
-        indice >= jogosTravePropria
-      ) {
-        traveDestino = traveCompartilhada;
-      }
-
-      return {
-        competicao_id: dados.competenciaId,
-        fase_id: dados.fase.id,
-        trave_id: traveDestino.id,
-        participante_a: par[0].id,
-        participante_b: par[1].id,
-       numero_jogo: maiorNumeroJogo + indice + 1,
-        status: 'aguardando'
-      };
-    });
-    
-const numeroJogoRestante = duplaRestante
-  ? maiorNumeroJogo + confrontosNovos.length + 1
-  : null;
-    
-   // GRAVA OS CONFRONTOS NORMAIS
-if (confrontosNovos.length) {
-  const { error: erroInserir } = await supabaseClient
-    .from('pen_confrontos')
-    .insert(confrontosNovos);
-
-  if (erroInserir) throw erroInserir;
-}
-
-
-// TRATAMENTO DA DUPLA RESTANTE
-if (duplaRestante) {
+  if (duplaRestante) {
 
   // PRIMEIRA FASE: sincronizar a sobra em todas as vidas.
   if (Number(dados.fase.numero) === 1) {
