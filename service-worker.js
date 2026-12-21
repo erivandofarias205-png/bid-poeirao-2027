@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'bid-futebol-amador-shell-v4';
+const CACHE_NAME = 'bid-futebol-amador-shell-v5';
 
 const APP_SHELL = [
   '/',
