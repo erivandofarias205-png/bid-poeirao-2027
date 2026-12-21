@@ -19799,14 +19799,14 @@ window.penJogoPendente = window.penJogoPendente || {};
 window.penCarregarDadosSorteio = async function(vidaId) {
   const competenciaId = window.penCompeticaoAtualId;
 
-  const { data: fase, error: erroFase } = await supabaseClient
-    .from('pen_fases')
-    .select('id,vida_id,numero,publicado_em')
-    .eq('competicao_id', competenciaId)
-    .eq('vida_id', vidaId)
-   .order('numero', { ascending: false })
-.limit(1)
-.maybeSingle();
+    const { data: fase, error: erroFase } = await supabaseClient
+      .from('pen_fases')
+      .select('id,numero,nome')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', vidaId)
+      .order('numero', { ascending: false })
+      .limit(1)
+      .maybeSingle();
 
   if (erroFase) throw erroFase;
  if (!fase) {
@@ -20262,7 +20262,7 @@ const avancosAguardando = [];
       border:1px solid #c99b32;
       border-radius:8px;
       background:#10213b;">
-      CONFRONTOS DA PRIMEIRA FASE — ${jogos.length} JOGOS
+        ${escapar(fase.nome || ('FASE ' + fase.numero))} — ${jogos.length} JOGOS
     </summary>
 
     <div style="padding-top:10px;">
