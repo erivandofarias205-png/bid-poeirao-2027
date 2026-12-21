@@ -20351,6 +20351,7 @@ const numeroVida = Number(dadosVida.numero);
       "'":'&#39;'
     }[c]));
 
+     
 let painelFase1 = '';
 
 if (fase1 && Number(fase.numero) > 1) {
@@ -20363,6 +20364,104 @@ if (fase1 && Number(fase.numero) > 1) {
       .order('numero_jogo');
 
   if (erroJogosFase1) throw erroJogosFase1;
+
+  const idsJogosFase1 = (jogosFase1 || []).map(j => j.id);
+  let cobrancasFase1 = [];
+
+  if (idsJogosFase1.length > 0) {
+    const { data, error } = await supabaseClient
+      .from('pen_cobrancas')
+      .select('*')
+      .in('confronto_id', idsJogosFase1);
+
+    if (error) throw error;
+    cobrancasFase1 = data || [];
+  }
+
+  const mostrarBolasHistorico = (jogo, participanteId) => {
+    if (!participanteId) return '';
+
+    const registros = cobrancasFase1
+      .filter(c =>
+        c.confronto_id === jogo.id &&
+        c.participante_id === participanteId
+      )
+      .sort((a, b) =>
+        Number(a.rodada_cobranca) - Number(b.rodada_cobranca) ||
+        Number(a.numero_cobranca) - Number(b.numero_cobranca)
+      );
+
+    const rodada1 = registros.filter(c =>
+      Number(c.rodada_cobranca) === 1
+    );
+
+    const rodada2 = registros.filter(c =>
+      Number(c.rodada_cobranca) === 2
+    );
+
+    const desenharBola = registro => {
+      if (!registro) {
+        return `
+          <span style="
+            display:inline-flex;
+            width:23px;height:23px;
+            border:1px solid #8793a5;
+            border-radius:50%;
+            margin:2px;">
+          </span>
+        `;
+      }
+
+      const gol = registro.resultado === 'gol';
+
+      return `
+        <span title="${escapar(registro.resultado)}" style="
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:23px;height:23px;
+          border-radius:50%;
+          margin:2px;
+          background:${gol ? '#00c853' : '#e60000'};
+          color:white;
+          font-size:12px;
+          font-weight:bold;">
+          ${gol ? '✓' : '✕'}
+        </span>
+      `;
+    };
+
+    const cinco = Array.from({ length: 5 }, (_, i) =>
+      desenharBola(
+        rodada1.find(c => Number(c.numero_cobranca) === i + 1)
+      )
+    ).join('');
+
+    const quantidadeExtras = Math.max(
+      0,
+      ...rodada2.map(c => Number(c.numero_cobranca) || 0)
+    );
+
+    const extras = Array.from(
+      { length: quantidadeExtras },
+      (_, i) => desenharBola(
+        rodada2.find(c => Number(c.numero_cobranca) === i + 1)
+      )
+    ).join('');
+
+    return `
+      <div style="margin-top:7px;">
+        <div style="font-size:11px;color:#e8c34d;font-weight:bold;">
+          COBRANÇAS
+        </div>
+        <div>${cinco}</div>
+        ${extras ? `
+          <div style="font-size:10px;color:#c5d2e5;">COBRANÇAS EXTRAS</div>
+          <div>${extras}</div>
+        ` : ''}
+      </div>
+    `;
+  };
 
   painelFase1 = `
     <details style="margin-top:12px;">
@@ -20378,27 +20477,89 @@ if (fase1 && Number(fase.numero) > 1) {
       </summary>
 
       <div style="padding:12px;">
-        ${(jogosFase1 || []).map(j => `
-          <p style="
-            padding:9px;
-            border-bottom:1px solid #34445e;
-            color:white;">
-            JOGO ${j.numero_jogo || '-'} —
-            ${escapar(nomes[j.participante_a]?.nome || 'Aguardando dupla')}
-            X
-            ${escapar(nomes[j.participante_b]?.nome || 'Aguardando dupla')}
-            ${j.vencedor_id
-              ? ' — CLASSIFICADO: ' +
-                escapar(nomes[j.vencedor_id]?.nome || '')
-              : ''}
-          </p>
-        `).join('')}
+        ${(jogosFase1 || []).map(j => {
+          const a = nomes[j.participante_a];
+          const b = nomes[j.participante_b];
+          const vencedor = nomes[j.vencedor_id];
+
+          return `
+            <div style="
+              padding:12px;
+              margin:12px 0;
+              border:1px solid #34496b;
+              border-radius:9px;
+              color:white;
+              background:#08162d;">
+
+              <strong style="color:#e8c34d;">
+                JOGO ${j.numero_jogo || '-'}
+              </strong>
+
+              <div style="
+                display:grid;
+                grid-template-columns:1fr auto 1fr;
+                gap:8px;
+                align-items:start;
+                text-align:center;
+                margin-top:12px;">
+
+                <div>
+                  <strong>
+                    ${escapar(a?.nome || 'Aguardando dupla')}
+                  </strong>
+
+                  ${mostrarBolasHistorico(j, j.participante_a)}
+
+                  <div style="font-weight:bold;margin-top:6px;">
+                    ${j.gols_a ?? 0} GOLS
+                  </div>
+                </div>
+
+                <strong style="color:#e8c34d;">X</strong>
+
+                <div>
+                  <strong>
+                    ${escapar(b?.nome || 'Aguardando dupla')}
+                  </strong>
+
+                  ${mostrarBolasHistorico(j, j.participante_b)}
+
+                  <div style="font-weight:bold;margin-top:6px;">
+                    ${j.gols_b ?? 0} GOLS
+                  </div>
+                </div>
+              </div>
+
+              ${vencedor ? `
+                <div style="
+                  margin-top:12px;
+                  padding:10px;
+                  border:1px solid #00c853;
+                  border-radius:7px;
+                  color:#65d68a;
+                  font-weight:bold;
+                  text-align:center;">
+                  CLASSIFICADO: ${escapar(vencedor.nome)}
+                </div>
+              ` : `
+                <div style="
+                  margin-top:10px;
+                  color:#c5d2e5;
+                  text-align:center;">
+                  ${j.participante_a && j.participante_b
+                    ? 'CONFRONTO SEM CLASSIFICADO'
+                    : 'AGUARDANDO DUPLA'}
+                </div>
+              `}
+            </div>
+          `;
+        }).join('')}
       </div>
     </details>
   `;
 }
 
-      
+     
     const representante = p => {
   if (!p) return '';
 
@@ -20789,26 +20950,38 @@ ${(() => {
 
 })()}`;
 
-    // BOTÕES DE CONTROLE DA FASE
-    area.insertAdjacentHTML('beforeend', `
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;">
+   
+// BOTÕES DE CONTROLE DENTRO DO PAINEL DA FASE
+const painelAtual = area.querySelector('details[open]');
 
-        ${fase.status !== 'encerrada' ? `
-          <button type="button" class="gold"
-            onclick="penEncerrarFase('${vidaId}')">
-            ENCERRAR FASE ${fase.numero}
-          </button>
-        ` : `
-          <button type="button" class="gold"
-            onclick="penCriarProximaFase('${vidaId}')">
-            SORTEAR PRÓXIMA FASE
-          </button>
-        `}
+if (painelAtual) {
+  painelAtual.insertAdjacentHTML('beforeend', `
+    <div style="
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:18px;
+      padding:12px;
+      border-top:1px solid #c99b32;">
 
-      </div>
-    `);
+      ${fase.status !== 'encerrada' ? `
+        <button type="button" class="gold"
+          style="width:100%;"
+          onclick="penEncerrarFase('${vidaId}')">
+          ENCERRAR FASE ${fase.numero}
+        </button>
+      ` : `
+        <button type="button" class="gold"
+          style="width:100%;"
+          onclick="penCriarProximaFase('${vidaId}')">
+          SORTEAR PRÓXIMA FASE
+        </button>
+      `}
+    </div>
+  `);
+}
 
-      requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
 
   requestAnimationFrame(() => {
     window.scrollTo(0, posicaoScroll);
