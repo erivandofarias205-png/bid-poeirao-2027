@@ -21683,7 +21683,41 @@ window.penConfirmarPassagemDireta = async function(confrontoId) {
       if (error) throw error;
     }
     alert('PASSAGEM DIRETA REGISTRADA! Dupla classificada.');
+// REGISTRAR A PASSAGEM DIRETA NA LISTA DE AVANÇOS
+const { data: avancosExistentes, error: erroAvancos } =
+  await supabaseClient
+    .from('pen_avancos')
+    .select('id,ordem_passagem')
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', fase.vida_id)
+    .eq('fase_id', fase.id)
+    .order('ordem_passagem', { ascending: false });
 
+if (erroAvancos) throw erroAvancos;
+
+const jaAvancou = (avancosExistentes || []).some(
+  a => a.participante_id === participanteId
+);
+
+if (!jaAvancou) {
+  const ordem = avancosExistentes?.length
+    ? Number(avancosExistentes[0].ordem_passagem || 0) + 1
+    : 1;
+
+  const { error: erroRegistrarAvanco } = await supabaseClient
+    .from('pen_avancos')
+    .insert({
+      competicao_id: competenciaId,
+      participante_id: participanteId,
+      vida_id: fase.vida_id,
+      fase_id: fase.id,
+      ordem_passagem: ordem,
+      numero_jogo: confronto.numero_jogo,
+      passagem_direta: true
+    });
+
+  if (erroRegistrarAvanco) throw erroRegistrarAvanco;
+}
     await window.penCarregarJogosDaVida(fase.vida_id);
 
   } catch (erro) {
