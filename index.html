@@ -11461,16 +11461,68 @@ function showTab(name) {
   if (name === 'penaltis') {
     const area = document.getElementById('penCompeticoesPublicas');
 
-    if (area) {
-      area.innerHTML = '<p>Carregando competições...</p>';
-    }
+    if (!area) return;
 
-    if (typeof window.carregarPenCompeticoes === 'function') {
-      window.carregarPenCompeticoes();
-    } else if (area) {
-      area.innerHTML =
-        '<p style="color:#ff7777;">Erro ao iniciar o carregamento das competições.</p>';
-    }
+    area.innerHTML = '<p>Carregando competições...</p>';
+
+    const iniciarCarregamento = async () => {
+      try {
+        const cliente = window.supabaseClient;
+
+        if (!cliente) {
+          throw new Error('Conexão com o banco de dados não inicializada.');
+        }
+
+        if (typeof window.carregarPenCompeticoes === 'function') {
+          await window.carregarPenCompeticoes();
+          return;
+        }
+
+        const { data, error } = await cliente
+          .from('pen_competicoes')
+          .select('id,nome,descricao,foto_url,status')
+          .in('status', ['publicada', 'em_andamento', 'encerrada'])
+          .order('data_competicao', {
+            ascending: true,
+            nullsFirst: false
+          });
+
+        if (error) throw error;
+
+        if (!data || data.length === 0) {
+          area.innerHTML =
+            '<p class="empty">Nenhuma competição publicada ainda.</p>';
+          return;
+        }
+
+        area.innerHTML = data.map(c => `
+          <div class="panel" style="margin:12px 0;border:1px solid #c99b32;">
+            <div class="pad">
+              ${c.foto_url ? `
+                <img src="${c.foto_url}"
+                  style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;">
+              ` : ''}
+              <h3 style="color:#c99b32;">${c.nome || ''}</h3>
+              <p>${c.descricao || ''}</p>
+              <span class="pill">${String(c.status || '').replace('_', ' ').toUpperCase()}</span>
+              <button type="button" class="gold"
+                style="width:100%;margin-top:14px;"
+                onclick="window.abrirPenCompeticao('${c.id}')">
+                ⚽ VER DISPUTAS E TRAVES
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+      } catch (erro) {
+        console.error('Erro ao iniciar Pênaltis:', erro);
+        area.innerHTML =
+          '<p style="color:#ff7777;">Erro ao carregar competições: ' +
+          String(erro.message || erro) + '</p>';
+      }
+    };
+
+    iniciarCarregamento();
   }
 }
   
