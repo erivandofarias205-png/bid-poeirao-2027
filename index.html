@@ -19798,8 +19798,8 @@ window.penJogoPendente = window.penJogoPendente || {};
 
 window.penCarregarDadosSorteio = async function(vidaId) {
   const competenciaId = window.penCompeticaoAtualId;
-
-    const { data: fase, error: erroFase } = await supabaseClient
+   
+  const { data: fase, error: erroFase } = await supabaseClient
       .from('pen_fases')
       .select('id,numero,nome')
       .eq('competicao_id', competenciaId)
