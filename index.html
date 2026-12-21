@@ -22594,17 +22594,9 @@ fasesPublicas = fasesEncontradas || [];
 }
 
 const jogosLista = jogos || [];
-    // JOGO AGUARDANDO ADVERSÁRIO: SOMENTE NA PRIMEIRA FASE
-// OS AVANÇOS POR SORTEIO JÁ SÃO REPRESENTADOS PELOS CONFRONTOS REAIS
+   // OS AVANÇOS POR SORTEIO JÁ SÃO REPRESENTADOS PELOS CONFRONTOS REAIS
 const avancosAguardandoPublicos = [];
-
-const avancosAguardandoPublicos = faseInicialPublica
-  ? (avancosPublicos || []).filter(av =>
-      av.fase_id === faseInicialPublica.id &&
-      av.numero_jogo &&
-      !numerosJogosPublicos.has(Number(av.numero_jogo))
-    )
-  : [];
+    
      const { data: cobrancas, error: erroCobrancas } = await supabaseClient
       .from('pen_cobrancas')
       .select('confronto_id,participante_id,rodada_cobranca,numero_cobranca,resultado')
