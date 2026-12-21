@@ -11458,19 +11458,37 @@ function showTab(name) {
     }
   }
 
+
   if (name === 'penaltis') {
     const area = document.getElementById('penCompeticoesPublicas');
 
     if (!area) return;
 
-    area.innerHTML = '<p>Carregando competições...</p>';
+    area.innerHTML = '<p>Conectando ao banco de dados...</p>';
 
     const iniciarCarregamento = async () => {
       try {
-        const cliente = window.supabaseClient;
+        // Carrega a biblioteca Supabase, se necessário.
+        if (!window.supabase) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        }
 
-        if (!cliente) {
-          throw new Error('Conexão com o banco de dados não inicializada.');
+        if (!window.supabase) {
+          throw new Error('Biblioteca Supabase não foi carregada.');
+        }
+
+        // Cria a conexão caso ainda não exista.
+        if (!window.supabaseClient) {
+          window.supabaseClient = window.supabase.createClient(
+            'https://lsenoxeiqzceodvzmbnl.supabase.co',
+            'sb_publishable_lDnODTcqGCPz9WH-KZbWHA_RIBG-iMN'
+          );
         }
 
         if (typeof window.carregarPenCompeticoes === 'function') {
@@ -11478,53 +11496,20 @@ function showTab(name) {
           return;
         }
 
-        const { data, error } = await cliente
-          .from('pen_competicoes')
-          .select('id,nome,descricao,foto_url,status')
-          .in('status', ['publicada', 'em_andamento', 'encerrada'])
-          .order('data_competicao', {
-            ascending: true,
-            nullsFirst: false
-          });
-
-        if (error) throw error;
-
-        if (!data || data.length === 0) {
-          area.innerHTML =
-            '<p class="empty">Nenhuma competição publicada ainda.</p>';
-          return;
-        }
-
-        area.innerHTML = data.map(c => `
-          <div class="panel" style="margin:12px 0;border:1px solid #c99b32;">
-            <div class="pad">
-              ${c.foto_url ? `
-                <img src="${c.foto_url}"
-                  style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;">
-              ` : ''}
-              <h3 style="color:#c99b32;">${c.nome || ''}</h3>
-              <p>${c.descricao || ''}</p>
-              <span class="pill">${String(c.status || '').replace('_', ' ').toUpperCase()}</span>
-              <button type="button" class="gold"
-                style="width:100%;margin-top:14px;"
-                onclick="window.abrirPenCompeticao('${c.id}')">
-                ⚽ VER DISPUTAS E TRAVES
-              </button>
-            </div>
-          </div>
-        `).join('');
+        throw new Error('Função de carregamento de competições não encontrada.');
 
       } catch (erro) {
-        console.error('Erro ao iniciar Pênaltis:', erro);
+        console.error('Falha ao iniciar módulo Pênaltis:', erro);
+
         area.innerHTML =
-          '<p style="color:#ff7777;">Erro ao carregar competições: ' +
+          '<p style="color:#ff7777;">ERRO AO CARREGAR COMPETIÇÕES: ' +
           String(erro.message || erro) + '</p>';
       }
     };
 
     iniciarCarregamento();
   }
-}
+
   
 // Eventos dos botões ficam fora da função showTab.
 document.querySelectorAll('.tab[data-tab]').forEach(b => {
