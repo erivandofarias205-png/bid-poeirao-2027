@@ -21106,10 +21106,11 @@ window.penCriarProximaFase = async function(vidaId) {
 
     const { data: avancos, error: erroAvancos } = await supabaseClient
       .from('pen_avancos')
-      .select('participante_id')
+      .select('participante_id,ordem_passagem')
       .eq('competicao_id', competenciaId)
       .eq('vida_id', vidaId)
-      .eq('fase_id', faseAtual.id);
+      .eq('fase_id', faseAtual.id)
+      .order('ordem_passagem', { ascending: true });
 
     if (erroAvancos) throw erroAvancos;
 
@@ -21141,18 +21142,39 @@ window.penCriarProximaFase = async function(vidaId) {
       .maybeSingle();
 
     if (erroExistente) throw erroExistente;
-
-    if (existente) {
-      throw new Error('A próxima fase já foi criada.');
-    }
+    if (existente) throw new Error('A próxima fase já foi criada.');
 
     if (!confirm(
       'CRIAR FASE ' + numeroNovaFase + '?\n\n' +
-      'Duplas classificadas: ' + classificados.length +
-      '\n\nOs confrontos serão sorteados automaticamente.'
+      'Duplas classificadas: ' + classificados.length
     )) return;
 
-    const { error: erroCriar } = await supabaseClient
+    const { data: traves, error: erroTraves } = await supabaseClient
+      .from('pen_traves')
+      .select('id,numero')
+      .eq('competicao_id', competenciaId)
+      .order('numero');
+
+    if (erroTraves) throw erroTraves;
+    if (!traves?.length) throw new Error('Nenhuma trave cadastrada.');
+
+    const numeroVida = await supabaseClient
+      .from('pen_vidas')
+      .select('numero')
+      .eq('id', vidaId)
+      .single();
+
+    if (numeroVida.error) throw numeroVida.error;
+
+    const traveNumero = traves.length === 1
+      ? 1
+      : Number(numeroVida.data.numero);
+
+    const trave = traves.find(t => Number(t.numero) === traveNumero);
+
+    if (!trave) throw new Error('Trave desta vida não encontrada.');
+
+    const { data: novaFase, error: erroCriar } = await supabaseClient
       .from('pen_fases')
       .insert({
         competicao_id: competenciaId,
@@ -21160,20 +21182,60 @@ window.penCriarProximaFase = async function(vidaId) {
         numero: numeroNovaFase,
         nome: 'FASE ' + numeroNovaFase,
         status: 'aberta'
-      });
+      })
+      .select('id')
+      .single();
 
     if (erroCriar) throw erroCriar;
 
-    await window.penCarregarJogosDaVida(vidaId);
+    // QUANTIDADE ÍMPAR: a última classificada abre o JOGO 1.
+    if (classificados.length % 2 !== 0) {
+      const duplaRestante = classificados[classificados.length - 1];
 
-    await window.penSortearGeralVida(vidaId);
+      const { error: erroJogo } = await supabaseClient
+        .from('pen_confrontos')
+        .insert({
+          competicao_id: competenciaId,
+          fase_id: novaFase.id,
+          trave_id: trave.id,
+          participante_a: duplaRestante,
+          participante_b: null,
+          numero_jogo: 1,
+          status: 'aguardando'
+        });
+
+      if (erroJogo) throw erroJogo;
+
+      const { error: erroParticipacao } = await supabaseClient
+        .from('pen_participacoes')
+        .upsert({
+          competicao_id: competenciaId,
+          vida_id: vidaId,
+          participante_id: duplaRestante,
+          status: 'inscrito'
+        }, {
+          onConflict: 'vida_id,participante_id',
+          ignoreDuplicates: true
+        });
+
+      if (erroParticipacao) throw erroParticipacao;
+    }
+
+    alert(
+      'FASE ' + numeroNovaFase + ' CRIADA!\n\n' +
+      'Duplas classificadas: ' + classificados.length +
+      (classificados.length % 2 !== 0
+        ? '\n\nA dupla restante está no JOGO 1, aguardando adversário.'
+        : '')
+    );
+
+    await window.penCarregarJogosDaVida(vidaId);
 
   } catch (erro) {
     alert('Erro ao criar próxima fase: ' + erro.message);
     console.error(erro);
   }
 };
-
       window.penSortearGeralVida = async function(vidaId) {
   const area = document.getElementById('penResultadoSorteio_' + vidaId);
   if (!area) return;
