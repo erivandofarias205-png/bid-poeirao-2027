@@ -19958,7 +19958,97 @@ const ocupados = new Set();
     disponiveis
   };
 };
+// GARANTIR DUAS VAGAS EXTRAS NO FINAL DOS JOGOS DA PRIMEIRA FASE
+window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
+  const { data: fases, error: erroFases } = await supabaseClient
+    .from('pen_fases')
+    .select('id,vida_id')
+    .eq('competicao_id', competenciaId)
+    .eq('numero', 1);
 
+  if (erroFases) throw erroFases;
+
+  const { data: traves, error: erroTraves } = await supabaseClient
+    .from('pen_traves')
+    .select('id,numero')
+    .eq('competicao_id', competenciaId)
+    .order('numero');
+
+  if (erroTraves) throw erroTraves;
+
+  for (const fase of (fases || [])) {
+    const { data: jogos, error: erroJogos } = await supabaseClient
+      .from('pen_confrontos')
+      .select('id,participante_a,participante_b,trave_id,numero_jogo,status')
+      .eq('competicao_id', competenciaId)
+      .eq('fase_id', fase.id)
+      .order('numero_jogo');
+
+    if (erroJogos) throw erroJogos;
+
+    const lista = jogos || [];
+
+    const jogosReais = lista.filter(j =>
+      j.participante_a ||
+      j.participante_b ||
+      j.status !== 'vaga_disponivel'
+    );
+
+    const vagas = lista.filter(j =>
+      !j.participante_a &&
+      !j.participante_b &&
+      j.status === 'vaga_disponivel'
+    );
+
+    const maiorNumero = Math.max(
+      0,
+      ...jogosReais.map(j => Number(j.numero_jogo) || 0)
+    );
+
+    const traveId =
+      vagas[0]?.trave_id ||
+      jogosReais.find(j => j.trave_id)?.trave_id ||
+      traves?.[0]?.id;
+
+    if (!traveId) {
+      throw new Error('Não foi encontrada uma trave para as vagas extras.');
+    }
+
+    // Atualizar as vagas que já existem
+    for (let i = 0; i < Math.min(vagas.length, 2); i++) {
+      const { error } = await supabaseClient
+        .from('pen_confrontos')
+        .update({
+          numero_jogo: maiorNumero + i + 1,
+          status: 'vaga_disponivel'
+        })
+        .eq('id', vagas[i].id);
+
+      if (error) throw error;
+    }
+
+    // Criar somente as vagas que estiverem faltando
+    const faltam = 2 - Math.min(vagas.length, 2);
+
+    if (faltam > 0) {
+      const novasVagas = Array.from({ length: faltam }, (_, i) => ({
+        competicao_id: competenciaId,
+        fase_id: fase.id,
+        trave_id: traveId,
+        participante_a: null,
+        participante_b: null,
+        numero_jogo: maiorNumero + Math.min(vagas.length, 2) + i + 1,
+        status: 'vaga_disponivel'
+      }));
+
+      const { error } = await supabaseClient
+        .from('pen_confrontos')
+        .insert(novasVagas);
+
+      if (error) throw error;
+    }
+  }
+};
 window.penMisturarListaSorteio = function(lista) {
   const resultado = [...lista];
 
@@ -20000,9 +20090,14 @@ window.penCarregarJogosDaVida = async function(vidaId) {
     if (erroFase) throw erroFase;
 
 
-    if (!fase) {
+       if (!fase) {
       area.innerHTML = '<p>Nenhuma fase criada.</p>';
       return;
+    }
+
+    // GARANTIR AS DUAS VAGAS EXTRAS EM TODAS AS VIDAS
+    if (Number(fase.numero) === 1) {
+      await window.penGarantirVagasPrimeiraFase(competenciaId);
     }
 
     const { data: jogos, error: erroJogos } = await supabaseClient
@@ -20085,10 +20180,9 @@ const duplasClassificadas = (avancos || [])
   (jogos || []).map(j => Number(j.numero_jogo))
 );
 
-const avancosAguardando = (avancos || []).filter(a =>
-  a.numero_jogo &&
-  !numerosJogosExistentes.has(Number(a.numero_jogo))
-);
+// AVANÇOS PENDENTES NÃO GERAM CARTÕES FALSOS NA PRIMEIRA FASE
+const avancosAguardando = [];
+     
     area.innerHTML = `
       <h3 style="color:#e8c34d;">CONFRONTOS DA PRIMEIRA FASE</h3>
 
@@ -21350,10 +21444,16 @@ if (Number(dados.fase.numero) === 1) {
     throw new Error('Selecione uma trave válida para o confronto.');
   }
 
-  const numeroJogo = Math.max(
-    0,
-    ...(dados.confrontos || []).map(j => Number(j.numero_jogo) || 0)
-  ) + 1;
+ const maiorNumeroJogo = Math.max(
+  0,
+  ...(dados.confrontos || [])
+    .filter(j =>
+      j.participante_a ||
+      j.participante_b ||
+      j.status !== 'vaga_disponivel'
+    )
+    .map(j => Number(j.numero_jogo) || 0)
+);
 
   // BUSCAR A PRIMEIRA FASE DE TODAS AS VIDAS
   const { data: fases, error: erroFases } = await supabaseClient
@@ -22520,10 +22620,13 @@ const avancosAguardandoPublicos = faseInicialPublica
 
     
 const renderBolas = (jogo, participanteId) => {
-  const lista = (cobrancas || []).filter(c =>
-    c.confronto_id === jogo.id &&
-    c.participante_id === participanteId
-  );
+  const lista = participanteId
+  ? (cobrancas || []).filter(c =>
+      c.confronto_id === jogo.id &&
+      c.participante_id === participanteId
+    )
+  : [];
+    
 
   const rodadas = Math.max(
     1,
