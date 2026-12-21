@@ -22288,50 +22288,7 @@ const traveId = selectTraveFasePosterior?.value;
   await window.penCarregarJogosDaVida(vidaId);
   return;
 
-
-      const selectTraveOutroConfronto = document.getElementById(
-      'penTraveEscolhida_' + vidaId
-    );
-
-    const traveId = selectTraveOutroConfronto?.value;
-
-    if (!traveId || !dados.traves.some(t => t.id === traveId)) {
-      throw new Error('Selecione uma trave válida.');
-    }
-
-    const sorteadas = window.penMisturarListaSorteio(dados.disponiveis);
-    const a = sorteadas[0];
-    const b = sorteadas[1];
-
-    window.penJogoPendente[vidaId] = {
-      faseId: dados.fase.id,
-      traveId,
-      participanteA: a,
-      participanteB: b,
-      numeroJogo: dados.confrontos.length + 1
-    };
-
-    const trave = dados.traves.find(t => t.id === traveId);
-
-   area.innerHTML =
-  '<div style="padding:15px;border:2px solid #c99b32;border-radius:10px;">' +
-    '<h3 style="color:#e8c34d;">CONFRONTO SORTEADO</h3>' +
-    '<p><strong>TRAVE ' + trave.numero + '</strong></p>' +
-    '<div style="padding:15px;background:#10213b;border-radius:8px;text-align:center;">' +
-      '<h3>' + String(a.nome) + '</h3>' +
-      '<h2 style="color:#e8c34d;">X</h2>' +
-      '<h3>' + String(b.nome) + '</h3>' +
-    '</div>' +
-    '<p>O operador decide se este confronto pode acontecer.</p>' +
-    '<button type="button" class="gold" onclick="penConfirmarJogoIndividual(\'' + vidaId + '\')">' +
-      'PODE ACONTECER — CONFIRMAR JOGO' +
-    '</button>' +
-    '<button type="button" style="margin-top:8px;background:#a32626;color:white;" onclick="penRejeitarJogoIndividual(\'' + vidaId + '\')">' +
-      'REJEITAR — SORTEAR OUTRO' +
-    '</button>' +
-  '</div>';
-
-  } catch (erro) {
+} catch (erro) {
     console.error('Erro no sorteio individual:', erro);
 
     area.innerHTML =
