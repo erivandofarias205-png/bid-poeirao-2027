@@ -757,55 +757,79 @@ header .season {
   .tvfp-contact-logo { width: 92px !important; }
 }
 </style>
+
 <style id="bid-tvfp-champions-grass-theme">
-/* Tema de estádio: substitui as texturas escuras tipo couro por gramado de futebol */
+/* NOVA IDENTIDADE: PRETO E OURO */
+
 :root {
-  --bid-grass-dark: #06240f;
-  --bid-grass: #0b5520;
-  --bid-grass-light: #19752b;
+  --bid-grass-dark: #080808;
+  --bid-grass: #151515;
+  --bid-grass-light: #242424;
   --bid-gold: #d6ad36;
 }
+
+/* FUNDO GERAL */
 html, body {
-  background-color: #06170b !important;
+  background: #080808 !important;
+  background-color: #080808 !important;
   background-image:
-    repeating-linear-gradient(0deg, rgba(17,89,29,.24) 0 2px, rgba(4,35,13,.18) 2px 4px),
-    repeating-linear-gradient(90deg, rgba(49,128,43,.13) 0 48px, rgba(0,0,0,.08) 48px 96px),
-    radial-gradient(ellipse at 50% 0%, #17632a 0%, #092b14 52%, #040b06 100%) !important;
+    radial-gradient(
+      ellipse at 50% 0%,
+      #201a0c 0%,
+      #101010 48%,
+      #050505 100%
+    ) !important;
   background-attachment: fixed !important;
-}
-body {
   color: #f8f8f2 !important;
+  min-height: 100%;
 }
-header, .header, .site-header, .brand-header, .hero, .hero-header {
-  background-color: #06240f !important;
-  background-image:
-    linear-gradient(90deg, rgba(2,12,5,.86), rgba(5,42,17,.55), rgba(2,12,5,.88)),
-    repeating-linear-gradient(0deg, rgba(30,117,39,.32) 0 3px, rgba(2,32,12,.26) 3px 6px),
-    radial-gradient(ellipse at 55% 100%, #17632a, #06240f 72%) !important;
-  border-bottom: 4px solid var(--bid-gold) !important;
-  box-shadow: 0 10px 30px rgba(0,0,0,.42) !important;
+
+/* CABEÇALHO */
+header, .header, .site-header, .brand-header {
+  background: #080808 !important;
+  background-image: linear-gradient(
+    135deg, #171717, #050505
+  ) !important;
+  border-bottom: 3px solid #d6ad36 !important;
+  box-shadow: 0 8px 25px #0009 !important;
 }
-header::after, .hero::after, .hero-header::after {
-  content: "";
-  display: block;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: .2;
-  background:
-    linear-gradient(90deg, transparent 49.7%, rgba(255,255,255,.65) 50%, transparent 50.3%),
-    radial-gradient(ellipse at center, transparent 0 33%, rgba(255,255,255,.65) 33.2% 33.5%, transparent 33.7%);
+
+/* CONTEÚDO PRINCIPAL */
+main {
+  background: transparent !important;
 }
-main, .panel, .card, .section, .content-card, .stat-card, .team-card, .match-card {
-  background-color: rgba(5,18,9,.88) !important;
-  border-color: rgba(214,173,54,.55) !important;
+
+/* PAINÉIS E CARTÕES */
+.panel,
+.card,
+.section,
+.content-card,
+.stat-card,
+.team-card,
+.match-card {
+  background-color: #111111 !important;
+  background-image: linear-gradient(
+    145deg, #191919, #090909
+  ) !important;
+  border-color: rgba(214,173,54,.65) !important;
 }
-button, .button, .btn {
-  border-color: var(--bid-gold) !important;
+
+/* CONTORNOS DOURADOS */
+.panel, .card, .section {
+  border-color: #8e7028 !important;
 }
+
+/* CARTÕES DE CONTATO */
 .tvfp-contact-card {
-  background: linear-gradient(135deg, #082814, #07130b 75%) !important;
+  background: linear-gradient(
+    135deg, #191919, #050505
+  ) !important;
   border-color: rgba(214,173,54,.72) !important;
+}
+
+/* BOTÕES */
+button, .button, .btn {
+  border-color: #d6ad36 !important;
 }
 </style>
 <style id="tvfpModernRefresh">
