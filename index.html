@@ -20871,7 +20871,7 @@ const representante = p => {
      
   const { data: avancos, error: erroAvancos } = await supabaseClient
   .from('pen_avancos')
-  .select('participante_id,ordem_passagem,numero_jogo')
+  .select('participante_id,ordem_passagem,numero_jogo,passagem_direta')
   .eq('competicao_id', competenciaId)
   .eq('vida_id', vidaId)
   .eq('fase_id', fase.id)
@@ -21247,36 +21247,52 @@ ${avancosAguardando.map(av => {
 }).join('')}
 ${(() => {
 
-  const classificados = new Map();
+const classificados = new Map();
 
-  // 1. PRIMEIRO: CS ORIGINAL DA FASE 1
+// CS DA PRIMEIRA FASE:
+// SÓ APARECE COMO CLASSIFICADO POR SORTEIO NA FASE 2.
+if (Number(fase.numero) === 2) {
   (sorteadosFase1 || []).forEach(av => {
-    classificados.set(av.participante_id, {
-      participante_id: av.participante_id,
-      numero_jogo: 0,
-      tipo: 'CS'
-    });
-  });
+    const id = av.participante_id;
 
-  // 2. DEPOIS: DUPLAS CLASSIFICADAS POR SORTEIO NA FASE ATUAL
-  (avancos || []).forEach(av => {
-    classificados.set(av.participante_id, {
-      participante_id: av.participante_id,
-      numero_jogo: av.numero_jogo,
-      tipo: 'SORTEIO'
-    });
-  });
-
-  // 3. DEPOIS: VENCEDORES DOS JOGOS DA FASE ATUAL
-  (jogos || []).forEach(j => {
-    if (j.vencedor_id) {
-      classificados.set(j.vencedor_id, {
-        participante_id: j.vencedor_id,
-        numero_jogo: j.numero_jogo,
-        tipo: 'JOGO'
+    if (nomes[id]) {
+      classificados.set(id, {
+        participante_id: id,
+        numero_jogo: 0,
+        tipo: 'CS'
       });
     }
   });
+}
+
+// PASSAGENS DIRETAS DA FASE ATUAL.
+// NÃO REPETIR O CS ORIGINAL COMO NOVA PASSAGEM.
+(avancos || []).forEach(av => {
+  const id = av.participante_id;
+
+  if (
+    nomes[id] &&
+    av.passagem_direta === true &&
+    !classificados.has(id)
+  ) {
+    classificados.set(id, {
+      participante_id: id,
+      numero_jogo: av.numero_jogo,
+      tipo: 'SORTEIO'
+    });
+  }
+});
+
+// CLASSIFICADOS POR VITÓRIA NOS JOGOS DA FASE ATUAL.
+(jogos || []).forEach(j => {
+  if (j.vencedor_id && nomes[j.vencedor_id]) {
+    classificados.set(j.vencedor_id, {
+      participante_id: j.vencedor_id,
+      numero_jogo: j.numero_jogo,
+      tipo: 'JOGO'
+    });
+  }
+});
 
   const listaClassificados = [...classificados.values()].sort((a, b) => {
   // CS ORIGINAL DA FASE 1 SEMPRE APARECE PRIMEIRO
