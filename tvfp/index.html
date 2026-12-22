@@ -10362,11 +10362,31 @@ document.getElementById('btnEnviarTransmissoesTVFP')
     mensagem.textContent = 'Enviando imagens...';
 
     try {
-      const { data: sessao } = await tvfpSupabase.auth.getSession();
+      // SOMENTE PROPRIETÁRIO PODE CADASTRAR TRANSMISSÕES
+const { data: usuario, error: erroUsuario } =
+  await tvfpSupabase.auth.getUser();
 
-      if (!sessao.session) {
-        throw new Error('Faça login como administrador.');
-      }
+if (erroUsuario || !usuario.user) {
+  throw new Error('Sessão não encontrada. Entre novamente.');
+}
+
+const { data: perfil, error: erroPerfil } =
+  await tvfpSupabase
+    .from('tvfp_estudio_permissoes')
+    .select('perfil, ativo')
+    .eq('user_id', usuario.user.id)
+    .maybeSingle();
+
+if (
+  erroPerfil ||
+  !perfil ||
+  perfil.perfil !== 'proprietario' ||
+  perfil.ativo !== true
+) {
+  throw new Error(
+    'ACESSO NEGADO! Somente o proprietário pode cadastrar próximas transmissões.'
+  );
+}
 
       for (const arquivo of arquivos) {
 
