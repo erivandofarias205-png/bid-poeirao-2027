@@ -20819,15 +20819,36 @@ for (const faseHistorica of fasesAnteriores) {
   `;
 }
  
-    const representante = p => {
+    
+const representante = p => {
   if (!p) return '';
 
+  // FASE 2 EM DIANTE: SOMENTE EXIBIR OS NOMES
+  if (Number(fase.numero) > 1) {
+    if (!p.goleiro && !p.batedor) return '';
+
+    return `
+      <div style="
+        font-size:9px;
+        color:#aebbd0;
+        line-height:1.3;
+        margin-top:2px;
+        font-weight:normal;
+      ">
+        ${p.goleiro ? 'G: ' + escapar(p.goleiro) : ''}
+        ${p.goleiro && p.batedor ? ' · ' : ''}
+        ${p.batedor ? 'B: ' + escapar(p.batedor) : ''}
+      </div>
+    `;
+  }
+
+  // PRIMEIRA FASE: PERMITIR CADASTRO OU EXIBIR NOMES CONFIRMADOS
   return `
     <div style="font-size:10px;color:#c5d2e5;margin-top:5px;">
       ${p.representantes_confirmados
         ? `
-          ${p.goleiro ? 'Goleiro: '+escapar(p.goleiro)+'<br>' : ''}
-          ${p.batedor ? 'Batedor: '+escapar(p.batedor) : ''}
+          ${p.goleiro ? 'G: '+escapar(p.goleiro)+'<br>' : ''}
+          ${p.batedor ? 'B: '+escapar(p.batedor) : ''}
           ${!p.goleiro && !p.batedor ? 'Da própria dupla' : ''}
         `
         : `
@@ -20846,6 +20867,7 @@ for (const faseHistorica of fasesAnteriores) {
     </div>
   `;
 };
+
      
   const { data: avancos, error: erroAvancos } = await supabaseClient
   .from('pen_avancos')
