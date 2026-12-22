@@ -21534,6 +21534,22 @@ for (const registro of (sorteadosFase1 || [])) {
 if (duplaCS && !classificados.includes(duplaCS)) {
   classificados.unshift(duplaCS);
 }
+    // MARCAR A PASSAGEM DIRETA COMO JÁ UTILIZADA.
+// A PARTIR DA FASE 2, ESSA DUPLA É OBRIGADA A JOGAR.
+if (duplaCS) {
+  const { error: erroMarcarPassagem } = await supabaseClient
+    .from('pen_participacoes')
+    .update({
+      passagem_direta_usada: true,
+      status: 'classificado'
+    })
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('participante_id', duplaCS);
+
+  if (erroMarcarPassagem) throw erroMarcarPassagem;
+}
+    
     if (classificados.length < 2) {
       if (classificados.length === 1) {
         alert(
