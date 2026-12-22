@@ -20449,22 +20449,23 @@ if (fase1 && Number(fase.numero) > 1) {
 
     if (erroJogosFase1) throw erroJogosFase1;
 
-  const { data: avancosFase1, error: erroAvancosFase1 } =
+   const { data: avancosFase2, error: erroAvancosFase2 } =
     await supabaseClient
       .from('pen_avancos')
-      .select('participante_id,numero_jogo')
+      .select('participante_id,numero_jogo,passagem_direta')
       .eq('competicao_id', competenciaId)
       .eq('vida_id', vidaId)
-      .eq('fase_id', fase1.id);
+      .eq('fase_id', fase.id)
+      .eq('passagem_direta', true);
 
-  if (erroAvancosFase1) throw erroAvancosFase1;
+  if (erroAvancosFase2) throw erroAvancosFase2;
 
   const classificadosFase1 = new Map();
 
-  (avancosFase1 || []).forEach(av => {
+  (avancosFase2 || []).forEach(av => {
     classificadosFase1.set(av.participante_id, av);
   });
-
+  
   (jogosFase1 || []).forEach(j => {
     if (j.vencedor_id) {
       classificadosFase1.set(j.vencedor_id, {
