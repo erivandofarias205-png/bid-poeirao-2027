@@ -23774,17 +23774,57 @@ async function carregarPenCompeticoes() {
     status.textContent = String(c.status || '').replace('_', ' ').toUpperCase();
     conteudo.appendChild(status);
 
-    const botao = document.createElement('button');
-    botao.type = 'button';
-    botao.className = 'gold';
-    botao.style.cssText = 'width:100%;margin-top:14px;';
-    botao.textContent = '⚽ VER DISPUTAS E TRAVES';
-    botao.setAttribute(
-  'onclick',
-  'window.abrirPenCompeticao(' + JSON.stringify(String(c.id)) + ')'
-);
+if (ehAdmin) {
 
-conteudo.appendChild(botao);
+  // BOTÃO PUBLICAR — SOMENTE ADMINISTRADOR
+  const botaoPublicar = document.createElement('button');
+
+  botaoPublicar.type = 'button';
+  botaoPublicar.className = 'gold';
+  botaoPublicar.style.cssText =
+    'width:100%;margin-top:14px;padding:14px;font-weight:900;';
+
+  if (c.status === 'publicada' ||
+      c.status === 'em_andamento' ||
+      c.status === 'encerrada') {
+
+    botaoPublicar.textContent = '✓ COMPETIÇÃO JÁ PUBLICADA';
+    botaoPublicar.disabled = true;
+
+  } else {
+
+    botaoPublicar.textContent = '📢 PUBLICAR COMPETIÇÃO';
+
+    botaoPublicar.setAttribute(
+      'onclick',
+      'window.publicarPenCompeticao(' +
+        JSON.stringify(String(c.id)) + ',' +
+        JSON.stringify(String(c.nome || '')) +
+      ')'
+    );
+  }
+
+  conteudo.appendChild(botaoPublicar);
+
+} else {
+
+  // CONSULTA PÚBLICA DAS DISPUTAS
+  const botao = document.createElement('button');
+
+  botao.type = 'button';
+  botao.className = 'gold';
+  botao.style.cssText = 'width:100%;margin-top:14px;';
+  botao.textContent = '⚽ VER DISPUTAS E TRAVES';
+
+  botao.setAttribute(
+    'onclick',
+    'window.abrirPenCompeticao(' +
+      JSON.stringify(String(c.id)) +
+    ')'
+  );
+
+  conteudo.appendChild(botao);
+}
 
 // BOTÃO PARA ZERAR A COMPETIÇÃO — SOMENTE ADMINISTRADOR
 if (ehAdmin) {
