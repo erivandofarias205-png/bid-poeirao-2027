@@ -20380,7 +20380,37 @@ if (fase1 && Number(fase.numero) > 1) {
       .eq('fase_id', fase1.id)
       .order('numero_jogo');
 
-  if (erroJogosFase1) throw erroJogosFase1;
+    if (erroJogosFase1) throw erroJogosFase1;
+
+  const { data: avancosFase1, error: erroAvancosFase1 } =
+    await supabaseClient
+      .from('pen_avancos')
+      .select('participante_id,numero_jogo')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('fase_id', fase1.id);
+
+  if (erroAvancosFase1) throw erroAvancosFase1;
+
+  const classificadosFase1 = new Map();
+
+  (avancosFase1 || []).forEach(av => {
+    classificadosFase1.set(av.participante_id, av);
+  });
+
+  (jogosFase1 || []).forEach(j => {
+    if (j.vencedor_id) {
+      classificadosFase1.set(j.vencedor_id, {
+        participante_id: j.vencedor_id,
+        numero_jogo: j.numero_jogo
+      });
+    }
+  });
+
+  const listaClassificadosFase1 = [...classificadosFase1.values()]
+    .sort((a, b) =>
+      Number(a.numero_jogo || 0) - Number(b.numero_jogo || 0)
+    );
 
   const idsJogosFase1 = (jogosFase1 || []).map(j => j.id);
   let cobrancasFase1 = [];
@@ -20571,6 +20601,34 @@ if (fase1 && Number(fase.numero) > 1) {
             </div>
           `;
         }).join('')}
+           </div>
+
+      <div style="
+        margin-top:18px;
+        padding:14px;
+        border:1px solid #00c853;
+        border-radius:9px;">
+
+        <h3 style="color:#65d68a;margin-top:0;">
+          DUPLAS CLASSIFICADAS — FASE 1
+        </h3>
+
+        ${listaClassificadosFase1.length
+          ? listaClassificadosFase1.map((item, indice) => `
+              <p style="color:white;font-weight:bold;margin:9px 0;">
+                ${indice + 1}. 
+                ${escapar(nomes[item.participante_id]?.nome || 'Dupla não encontrada')}
+              </p>
+            `).join('')
+          : '<p style="color:#c5d2e5;">Nenhuma dupla classificada ainda.</p>'
+        }
+
+        <button type="button" class="gold"
+          style="width:100%;margin-top:12px;"
+          onclick="penSortearGeralVida('${vidaId}')">
+          SORTEIO DA SEGUNDA FASE
+        </button>
+
       </div>
     </details>
   `;
