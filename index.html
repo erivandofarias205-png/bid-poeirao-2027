@@ -21418,39 +21418,43 @@ if (duplaCS && !classificados.includes(duplaCS)) {
 
     if (erroCriar) throw erroCriar;
 
-    // QUANTIDADE ÍMPAR: a última classificada abre o JOGO 1.
-    if (classificados.length % 2 !== 0) {
-      const duplaRestante = classificados[classificados.length - 1];
+   // O CS SEMPRE ABRE O JOGO 1 DA PRÓXIMA FASE.
+ // O ADVERSÁRIO SERÁ DEFINIDO NO SORTEIO GERAL.
+const duplaPrimeiroJogo = duplaCS ||
+  (classificados.length % 2 !== 0
+    ? classificados[classificados.length - 1]
+    : null);
 
-      const { error: erroJogo } = await supabaseClient
-        .from('pen_confrontos')
-        .insert({
-          competicao_id: competenciaId,
-          fase_id: novaFase.id,
-          trave_id: trave.id,
-          participante_a: duplaRestante,
-          participante_b: null,
-          numero_jogo: 1,
-          status: 'aguardando'
-        });
+if (duplaPrimeiroJogo) {
 
-      if (erroJogo) throw erroJogo;
+  const { error: erroJogo } = await supabaseClient
+    .from('pen_confrontos')
+    .insert({
+      competicao_id: competenciaId,
+      fase_id: novaFase.id,
+      trave_id: trave.id,
+      participante_a: duplaPrimeiroJogo,
+      participante_b: null,
+      numero_jogo: 1,
+      status: 'aguardando'
+    });
 
-      const { error: erroParticipacao } = await supabaseClient
-        .from('pen_participacoes')
-        .upsert({
-          competicao_id: competenciaId,
-          vida_id: vidaId,
-          participante_id: duplaRestante,
-          status: 'inscrito'
-        }, {
-          onConflict: 'vida_id,participante_id',
-          ignoreDuplicates: true
-        });
+  if (erroJogo) throw erroJogo;
 
-      if (erroParticipacao) throw erroParticipacao;
-    }
+  const { error: erroParticipacao } = await supabaseClient
+    .from('pen_participacoes')
+    .upsert({
+      competicao_id: competenciaId,
+      vida_id: vidaId,
+      participante_id: duplaPrimeiroJogo,
+      status: 'inscrito'
+    }, {
+      onConflict: 'vida_id,participante_id',
+      ignoreDuplicates: true
+    });
 
+  if (erroParticipacao) throw erroParticipacao;
+}
     alert(
       'FASE ' + numeroNovaFase + ' CRIADA!\n\n' +
       'Duplas classificadas: ' + classificados.length +
