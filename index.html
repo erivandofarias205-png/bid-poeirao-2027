@@ -20449,36 +20449,40 @@ if (fase1 && Number(fase.numero) > 1) {
 
     if (erroJogosFase1) throw erroJogosFase1;
 
-   const { data: avancosFase2, error: erroAvancosFase2 } =
-    await supabaseClient
-      .from('pen_avancos')
-      .select('participante_id,numero_jogo,passagem_direta')
-      .eq('competicao_id', competenciaId)
-      .eq('vida_id', vidaId)
-      .eq('fase_id', fase.id)
-      .eq('passagem_direta', true);
+ const { data: avancosFase1, error: erroAvancosFase1 } =
+  await supabaseClient
+    .from('pen_avancos')
+    .select('participante_id,numero_jogo,passagem_direta,ordem_passagem')
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('fase_id', fase1.id)
+    .eq('passagem_direta', true);
 
-  if (erroAvancosFase2) throw erroAvancosFase2;
+if (erroAvancosFase1) throw erroAvancosFase1;
 
-  const classificadosFase1 = new Map();
+const classificadosFase1 = new Map();
 
-  (avancosFase2 || []).forEach(av => {
-    classificadosFase1.set(av.participante_id, av);
+// A SOBRA DA FASE 1 DEVE SER SEMPRE A PRIMEIRA.
+(avancosFase1 || []).forEach(av => {
+  classificadosFase1.set(av.participante_id, {
+    ...av,
+    ordem_exibicao: 0
   });
-  
-  (jogosFase1 || []).forEach(j => {
-    if (j.vencedor_id) {
-      classificadosFase1.set(j.vencedor_id, {
-        participante_id: j.vencedor_id,
-        numero_jogo: j.numero_jogo
-      });
-    }
-  });
+});
 
-  const listaClassificadosFase1 = [...classificadosFase1.values()]
-    .sort((a, b) =>
-      Number(a.numero_jogo || 0) - Number(b.numero_jogo || 0)
-    );
+// DEPOIS, OS VENCEDORES DOS JOGOS DA FASE 1.
+(jogosFase1 || []).forEach(j => {
+  if (j.vencedor_id) {
+    classificadosFase1.set(j.vencedor_id, {
+      participante_id: j.vencedor_id,
+      numero_jogo: j.numero_jogo,
+      ordem_exibicao: Number(j.numero_jogo) || 999
+    });
+  }
+});
+
+const listaClassificadosFase1 = [...classificadosFase1.values()]
+  .sort((a, b) => a.ordem_exibicao - b.ordem_exibicao);
 
   const idsJogosFase1 = (jogosFase1 || []).map(j => j.id);
   let cobrancasFase1 = [];
