@@ -33621,5 +33621,39 @@ button:hover, .btn:hover {
 }
 </style>
 
+<style id="bid-fundo-preto-ouro-final">
+/* FUNDO GERAL DO BID */
+html {
+  background: #080808 !important;
+  background-color: #080808 !important;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at top,
+      #211b0d 0%,
+      #101010 38%,
+      #050505 100%
+    ) !important;
+  background-color: #080808 !important;
+  color: #f5f5f5 !important;
+  min-height: 100vh;
+}
+
+/* EVITAR FAIXAS VERDES NAS LATERAIS */
+body::before,
+body::after {
+  background: transparent !important;
+}
+
+/* MANTER O VISUAL DOS PAINÉIS */
+.panel,
+.card,
+.competition-choice {
+  color: #f5f5f5;
+}
+</style>
+
 </body>
 </html>
