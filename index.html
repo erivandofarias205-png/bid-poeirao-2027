@@ -24348,34 +24348,35 @@ window.zerarPenCompeticao = async function(id, nomeCompeticao) {
     return;
   }
 
-  const confirmacao = prompt(
-    'ATENÇÃO! VOCÊ VAI ZERAR TODA A COMPETIÇÃO!\n\n' +
-    'Serão apagados:\n' +
-    '- Todas as duplas\n' +
-    '- Todas as traves\n' +
-    '- Todas as vidas\n' +
-    '- Todas as fases\n' +
-    '- Todos os sorteios e avanços\n' +
-    '- Todos os confrontos\n' +
-    '- Todas as cobranças e resultados\n\n' +
-    'A competição e os operadores serão preservados.\n\n' +
-    'Para confirmar, digite exatamente:\n' + nomeCompeticao
+  const primeiraConfirmacao = confirm(
+    'ATENÇÃO! VAI ZERAR A COMPETIÇÃO!\n\n' +
+    'Competição: ' + nomeCompeticao + '\n\n' +
+    'Serão apagados todos os dados das disputas:\n' +
+    '- Duplas\n' +
+    '- Traves e vidas\n' +
+    '- Fases e sorteios\n' +
+    '- Avanços e classificações\n' +
+    '- Confrontos\n' +
+    '- Cobranças e resultados\n\n' +
+    'O cadastro da competição e os operadores serão preservados.\n\n' +
+    'Deseja continuar?'
   );
 
-if (
-  confirmacao === null ||
-  confirmacao.trim().toLocaleLowerCase('pt-BR') !==
-  String(nomeCompeticao).trim().toLocaleLowerCase('pt-BR')
-) {
-  alert('Operação cancelada. A competição não foi zerada.');
-  return;
-}
+  if (!primeiraConfirmacao) {
+    alert('Operação cancelada.');
+    return;
+  }
 
-  if (!confirm(
+  const segundaConfirmacao = confirm(
     'ÚLTIMA CONFIRMAÇÃO!\n\n' +
-    'Deseja realmente apagar TODOS os dados da competição ' +
+    'Tem certeza que deseja ZERAR ' +
     nomeCompeticao + '?'
-  )) return;
+  );
+
+  if (!segundaConfirmacao) {
+    alert('Operação cancelada.');
+    return;
+  }
 
   const cliente = window.supabaseClient;
 
