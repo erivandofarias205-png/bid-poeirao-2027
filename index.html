@@ -11611,12 +11611,24 @@ function showTab(name) {
           botao.style.width = '100%';
           botao.textContent = '⚽ VER DISPUTAS E TRAVES';
 
-          botao.onclick = () => {
-            if (typeof window.abrirPenCompeticao === 'function') {
-              window.abrirPenCompeticao(c.id);
-            } else {
-              alert('A função de abertura da competição não foi inicializada.');
+                   botao.onclick = async () => {
+            const competenciaId = c.id;
+
+            if (typeof window.abrirPenCompeticao !== 'function') {
+              console.error(
+                'Função abrirPenCompeticao indisponível.',
+                'Verifique se o script do módulo Pênaltis foi carregado.'
+              );
+
+              alert(
+                'O módulo de abertura não foi carregado. ' +
+                'Atualize a página e tente novamente.'
+              );
+
+              return;
             }
+
+            await window.abrirPenCompeticao(competenciaId);
           };
 
           conteudo.appendChild(botao);
