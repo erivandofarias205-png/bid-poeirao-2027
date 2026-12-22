@@ -21157,7 +21157,14 @@ ${(() => {
     }
   });
 
-  const listaClassificados = [...classificados.values()];
+  const listaClassificados = [...classificados.values()].sort((a, b) => {
+  // CS ORIGINAL DA FASE 1 SEMPRE APARECE PRIMEIRO
+  if (a.tipo === 'CS') return -1;
+  if (b.tipo === 'CS') return 1;
+
+  // DEMAIS CLASSIFICADOS: ORDEM NUMÉRICA DOS JOGOS
+  return Number(a.numero_jogo || 0) - Number(b.numero_jogo || 0);
+});
 
   return listaClassificados.length ? `
     <div style="margin-top:20px;padding:15px;
