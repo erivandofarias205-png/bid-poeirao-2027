@@ -23874,6 +23874,45 @@ if (document.readyState === 'loading') {
 } else {
   carregarPenCompeticoes();
 }
+   // PUBLICAR COMPETIÇÃO — SOMENTE ADMINISTRADOR
+window.publicarPenCompeticao = async function(id, nome) {
+  if (window.__BID_ADMIN_VERIFIED !== true) {
+    alert('Acesso exclusivo do administrador.');
+    return;
+  }
+
+  const confirmar = confirm(
+    'PUBLICAR COMPETIÇÃO?\n\n' +
+    nome + '\n\n' +
+    'A competição ficará disponível para consulta pública.'
+  );
+
+  if (!confirmar) return;
+
+  const cliente = window.supabaseClient;
+
+  if (!cliente) {
+    alert('Supabase não inicializado.');
+    return;
+  }
+
+  try {
+    const { error } = await cliente
+      .from('pen_competicoes')
+      .update({ status: 'publicada' })
+      .eq('id', id);
+
+    if (error) throw error;
+
+    alert('COMPETIÇÃO PUBLICADA COM SUCESSO!');
+
+    await carregarPenCompeticoes();
+
+  } catch (erro) {
+    console.error('ERRO AO PUBLICAR:', erro);
+    alert('ERRO AO PUBLICAR COMPETIÇÃO:\n\n' + erro.message);
+  }
+};
       
 // ABRIR A PÁGINA DE UMA COMPETIÇÃO
 
