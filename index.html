@@ -24362,10 +24362,14 @@ window.zerarPenCompeticao = async function(id, nomeCompeticao) {
     'Para confirmar, digite exatamente:\n' + nomeCompeticao
   );
 
-  if (confirmacao !== nomeCompeticao) {
-    alert('Operação cancelada. A competição não foi zerada.');
-    return;
-  }
+if (
+  confirmacao === null ||
+  confirmacao.trim().toLocaleLowerCase('pt-BR') !==
+  String(nomeCompeticao).trim().toLocaleLowerCase('pt-BR')
+) {
+  alert('Operação cancelada. A competição não foi zerada.');
+  return;
+}
 
   if (!confirm(
     'ÚLTIMA CONFIRMAÇÃO!\n\n' +
