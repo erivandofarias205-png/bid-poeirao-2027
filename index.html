@@ -20691,11 +20691,13 @@ if (fase1 && Number(fase.numero) > 1) {
           : '<p style="color:#c5d2e5;">Nenhuma dupla classificada ainda.</p>'
         }
 
-        <button type="button" class="gold"
-          style="width:100%;margin-top:12px;"
-          onclick="penSortearGeralVida('${vidaId}')">
-          SORTEIO DA SEGUNDA FASE
-        </button>
+                ${(!jogos || jogos.length === 0) ? `
+          <button type="button" class="gold"
+            style="width:100%;margin-top:12px;"
+            onclick="penSortearGeralVida('${vidaId}')">
+            SORTEIO DA SEGUNDA FASE
+          </button>
+        ` : ''}
 
       </div>
     </details>
