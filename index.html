@@ -20137,7 +20137,7 @@ window.penCarregarDadosSorteio = async function(vidaId) {
   };
 };
 
-      // RECUPERAR A DUPLA RESTANTE E GARANTIR AS VAGAS 13 E 14
+  // RECUPERAR A DUPLA RESTANTE E GARANTIR AS VAGAS 13 E 14
 window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
 
   const { data: fases, error: erroFases } = await supabaseClient
@@ -20170,7 +20170,442 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
     let lista = jogos || [];
 
     // RECUPERAR A DUPLA QUE AVANÇOU POR SORTEIO
-     let { data: avancos, error: erroAvancos } = await supabaseClient
+    const { data: avancos, error: erroAvancos } = await supabaseClient
+      .from('pen_avancos')
+      .select('participante_id,numero_jogo')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', fase.vida_id)
+      .eq('fase_id', fase.id);
+
+    if (erroAvancos) throw erroAvancos;
+
+    for (const avanco of (avancos || [])) {
+
+      if (!avanco.numero_jogo) continue;
+
+      const jogo = lista.find(j =>
+        Number(j.numero_jogo) === Number(avanco.numero_jogo)
+      );
+
+      if (
+        jogo &&
+        !jogo.participante_a &&
+        !jogo.participante_b
+      ) {
+        const { error } = await supabaseClient
+          .from('pen_confrontos')
+          .update({
+            participante_a: avanco.participante_id,
+            status: 'aguardando'
+          })
+          .eq('id', jogo.id);
+
+        if (error) throw error;
+
+        jogo.participante_a = avanco.participante_id;
+        jogo.status = 'aguardando';
+      }
+    }
+
+    // JOGOS REAIS TÊM PELO MENOS UMA DUPLA
+    const jogosReais = lista.filter(j =>
+      j.participante_a || j.participante_b
+    );
+
+    // VAGAS EXTRAS TÊM OS DOIS LADOS VAZIOS
+    const vagas = lista.filter(j =>
+      !j.participante_a && !j.participante_b
+    );
+
+    const maiorNumero = Math.max(
+      0,
+      ...jogosReais.map(j => Number(j.numero_jogo) || 0)
+    );
+
+    const traveId =
+      vagas[0]?.trave_id ||
+      jogosReais.find(j => j.trave_id)?.trave_id ||
+      traves?.[0]?.id;
+
+    if (!traveId) {
+      throw new Error('Não foi encontrada uma trave para as vagas extras.');
+    }
+
+    // POSICIONAR AS VAGAS NO FINAL
+    for (let i = 0; i < Math.min(vagas.length, 2); i++) {
+
+      const { error } = await supabaseClient
+        .from('pen_confrontos')
+        .update({
+          numero_jogo: maiorNumero + i + 1,
+          status: 'aguardando'
+        })
+        .eq('id', vagas[i].id);
+
+      if (error) throw error;
+    }
+
+    // CRIAR AS VAGAS QUE ESTIVEREM FALTANDO
+    const faltam = 2 - Math.min(vagas.length, 2);
+
+    if (faltam > 0) {
+
+      const novasVagas = Array.from(
+        { length: faltam },
+        (_, i) => ({
+          competicao_id: competenciaId,
+          fase_id: fase.id,
+          trave_id: traveId,
+          participante_a: null,
+          participante_b: null,
+          numero_jogo: maiorNumero + Math.min(vagas.length, 2) + i + 1,
+          status: 'aguardando'
+        })
+      );
+
+      const { error } = await supabaseClient
+        .from('pen_confrontos')
+        .insert(novasVagas);
+
+      if (error) throw error;
+    }
+  }
+};
+      
+window.penMisturarListaSorteio = function(lista) {
+  const resultado = [...lista];
+
+  for (let i = resultado.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [resultado[i], resultado[j]] = [resultado[j], resultado[i]];
+  }
+
+  return resultado;
+};
+
+window.penMesmoPatrocinador = function(a, b) {
+  const patrocinadorA = String(a.patrocinador || '').trim().toLowerCase();
+  const patrocinadorB = String(b.patrocinador || '').trim().toLowerCase();
+
+  return !!patrocinadorA &&
+    !!patrocinadorB &&
+    patrocinadorA === patrocinadorB;
+};
+// ===== LISTAR CONFRONTOS E CLASSIFICADOS DA VIDA =====
+
+
+window.penCarregarJogosDaVida = async function(vidaId) {
+  const posicaoScroll = window.scrollY;
+  const area = document.getElementById('penListaJogosVida_' + vidaId);
+  if (!area) return;
+
+   try {
+    const competenciaId = window.penCompeticaoAtualId;
+    const { data: fases, error: erroFase } = await supabaseClient
+  .from('pen_fases')
+  .select('*')
+  .eq('competicao_id', competenciaId)
+  .eq('vida_id', vidaId)
+   .order('numero', { ascending: false });
+
+if (erroFase) throw erroFase;
+
+const fase = fases?.[0] || null;
+const fase1 = (fases || []).find(f => Number(f.numero) === 1);
+
+    if (erroFase) throw erroFase;
+const { data: dadosVida, error: erroDadosVida } = await supabaseClient
+  .from('pen_vidas')
+  .select('numero')
+  .eq('id', vidaId)
+  .single();
+
+if (erroDadosVida) throw erroDadosVida;
+
+const numeroVida = Number(dadosVida.numero);
+
+       if (!fase) {
+      area.innerHTML = '<p>Nenhuma fase criada.</p>';
+      return;
+    }
+
+    // GARANTIR AS DUAS VAGAS EXTRAS EM TODAS AS VIDAS
+    if (Number(fase.numero) === 1) {
+      await window.penGarantirVagasPrimeiraFase(competenciaId);
+    }
+
+    const { data: jogos, error: erroJogos } = await supabaseClient
+      .from('pen_confrontos')
+      .select('*')
+      .eq('competicao_id', competenciaId)
+      .eq('fase_id', fase.id)
+      .order('numero_jogo');
+
+    if (erroJogos) throw erroJogos;
+
+    const { data: participantes, error: erroParticipantes } = await supabaseClient
+      .from('pen_participantes')
+      .select('id,nome,goleiro,batedor,representantes_confirmados')
+      .eq('competicao_id', competenciaId);
+
+    if (erroParticipantes) throw erroParticipantes;
+
+    const { data: cobrancas, error: erroCobrancas } = await supabaseClient
+      .from('pen_cobrancas')
+      .select('*')
+      .in('confronto_id', (jogos || []).map(j => j.id));
+
+    if (erroCobrancas) throw erroCobrancas;
+
+       const nomes = {};
+    (participantes || []).forEach(p => nomes[p.id] = p);
+
+    const escapar = v => String(v ?? '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[c]));
+
+     
+let painelFase1 = '';
+
+if (fase1 && Number(fase.numero) > 1) {
+  const { data: jogosFase1, error: erroJogosFase1 } =
+    await supabaseClient
+      .from('pen_confrontos')
+      .select('*')
+      .eq('competicao_id', competenciaId)
+      .eq('fase_id', fase1.id)
+      .order('numero_jogo');
+
+  if (erroJogosFase1) throw erroJogosFase1;
+
+  const idsJogosFase1 = (jogosFase1 || []).map(j => j.id);
+  let cobrancasFase1 = [];
+
+  if (idsJogosFase1.length > 0) {
+    const { data, error } = await supabaseClient
+      .from('pen_cobrancas')
+      .select('*')
+      .in('confronto_id', idsJogosFase1);
+
+    if (error) throw error;
+    cobrancasFase1 = data || [];
+  }
+
+  const mostrarBolasHistorico = (jogo, participanteId) => {
+    if (!participanteId) return '';
+
+    const registros = cobrancasFase1
+      .filter(c =>
+        c.confronto_id === jogo.id &&
+        c.participante_id === participanteId
+      )
+      .sort((a, b) =>
+        Number(a.rodada_cobranca) - Number(b.rodada_cobranca) ||
+        Number(a.numero_cobranca) - Number(b.numero_cobranca)
+      );
+
+    const rodada1 = registros.filter(c =>
+      Number(c.rodada_cobranca) === 1
+    );
+
+    const rodada2 = registros.filter(c =>
+      Number(c.rodada_cobranca) === 2
+    );
+
+    const desenharBola = registro => {
+      if (!registro) {
+        return `
+          <span style="
+            display:inline-flex;
+            width:23px;height:23px;
+            border:1px solid #8793a5;
+            border-radius:50%;
+            margin:2px;">
+          </span>
+        `;
+      }
+
+      const gol = registro.resultado === 'gol';
+
+      return `
+        <span title="${escapar(registro.resultado)}" style="
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          width:23px;height:23px;
+          border-radius:50%;
+          margin:2px;
+          background:${gol ? '#00c853' : '#e60000'};
+          color:white;
+          font-size:12px;
+          font-weight:bold;">
+          ${gol ? '✓' : '✕'}
+        </span>
+      `;
+    };
+
+    const cinco = Array.from({ length: 5 }, (_, i) =>
+      desenharBola(
+        rodada1.find(c => Number(c.numero_cobranca) === i + 1)
+      )
+    ).join('');
+
+    const quantidadeExtras = Math.max(
+      0,
+      ...rodada2.map(c => Number(c.numero_cobranca) || 0)
+    );
+
+    const extras = Array.from(
+      { length: quantidadeExtras },
+      (_, i) => desenharBola(
+        rodada2.find(c => Number(c.numero_cobranca) === i + 1)
+      )
+    ).join('');
+
+    return `
+      <div style="margin-top:7px;">
+        <div style="font-size:11px;color:#e8c34d;font-weight:bold;">
+          COBRANÇAS
+        </div>
+        <div>${cinco}</div>
+        ${extras ? `
+          <div style="font-size:10px;color:#c5d2e5;">COBRANÇAS EXTRAS</div>
+          <div>${extras}</div>
+        ` : ''}
+      </div>
+    `;
+  };
+
+  painelFase1 = `
+    <details style="margin-top:12px;">
+      <summary style="
+        cursor:pointer;
+        padding:14px;
+        color:#e8c34d;
+        font-weight:900;
+        border:1px solid #c99b32;
+        border-radius:8px;
+        background:#10213b;">
+        FASE 1 — ${(jogosFase1 || []).length} JOGOS
+      </summary>
+
+      <div style="padding:12px;">
+        ${(jogosFase1 || []).map(j => {
+          const a = nomes[j.participante_a];
+          const b = nomes[j.participante_b];
+          const vencedor = nomes[j.vencedor_id];
+
+          return `
+            <div style="
+              padding:12px;
+              margin:12px 0;
+              border:1px solid #34496b;
+              border-radius:9px;
+              color:white;
+              background:#08162d;">
+
+              <strong style="color:#e8c34d;">
+                JOGO ${j.numero_jogo || '-'}
+              </strong>
+
+              <div style="
+                display:grid;
+                grid-template-columns:1fr auto 1fr;
+                gap:8px;
+                align-items:start;
+                text-align:center;
+                margin-top:12px;">
+
+                <div>
+                  <strong>
+                    ${escapar(a?.nome || 'Aguardando dupla')}
+                  </strong>
+
+                  ${mostrarBolasHistorico(j, j.participante_a)}
+
+                  <div style="font-weight:bold;margin-top:6px;">
+                    ${j.gols_a ?? 0} GOLS
+                  </div>
+                </div>
+
+                <strong style="color:#e8c34d;">X</strong>
+
+                <div>
+                  <strong>
+                    ${escapar(b?.nome || 'Aguardando dupla')}
+                  </strong>
+
+                  ${mostrarBolasHistorico(j, j.participante_b)}
+
+                  <div style="font-weight:bold;margin-top:6px;">
+                    ${j.gols_b ?? 0} GOLS
+                  </div>
+                </div>
+              </div>
+
+              ${vencedor ? `
+                <div style="
+                  margin-top:12px;
+                  padding:10px;
+                  border:1px solid #00c853;
+                  border-radius:7px;
+                  color:#65d68a;
+                  font-weight:bold;
+                  text-align:center;">
+                  CLASSIFICADO: ${escapar(vencedor.nome)}
+                </div>
+              ` : `
+                <div style="
+                  margin-top:10px;
+                  color:#c5d2e5;
+                  text-align:center;">
+                  ${j.participante_a && j.participante_b
+                    ? 'CONFRONTO SEM CLASSIFICADO'
+                    : 'AGUARDANDO DUPLA'}
+                </div>
+              `}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </details>
+  `;
+}
+
+     
+    const representante = p => {
+  if (!p) return '';
+
+  return `
+    <div style="font-size:10px;color:#c5d2e5;margin-top:5px;">
+      ${p.representantes_confirmados
+        ? `
+          ${p.goleiro ? 'Goleiro: '+escapar(p.goleiro)+'<br>' : ''}
+          ${p.batedor ? 'Batedor: '+escapar(p.batedor) : ''}
+          ${!p.goleiro && !p.batedor ? 'Da própria dupla' : ''}
+        `
+        : `
+          <input id="penGoleiro_${p.id}" placeholder="Nome do goleiro"
+            value="${escapar(p.goleiro || '')}"
+            style="width:100%;padding:6px;margin-top:4px;">
+          <input id="penBatedor_${p.id}" placeholder="Nome do batedor"
+            value="${escapar(p.batedor || '')}"
+            style="width:100%;padding:6px;margin-top:4px;">
+          <button type="button" class="gold"
+            style="padding:5px 9px;font-size:10px;"
+            onclick="penConfirmarRepresentantes('${p.id}')">
+            CONFIRMAR
+          </button>
+        `}
+    </div>
+  `;
+};
+     
+  const { data: avancos, error: erroAvancos } = await supabaseClient
   .from('pen_avancos')
   .select('participante_id,ordem_passagem,numero_jogo')
   .eq('competicao_id', competenciaId)
@@ -20180,31 +20615,9 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
 
 if (erroAvancos) throw erroAvancos;
 
-// Se a fase ainda não tem resultados, mostrar
-// as duplas classificadas na fase anterior.
-if (Number(fase.numero) > 1 && !(avancos || []).length) {
-  const faseAnterior = (fases || []).find(
-    f => Number(f.numero) === Number(fase.numero) - 1
-  );
-
-  if (faseAnterior) {
-    const resultadoAnterior = await supabaseClient
-      .from('pen_avancos')
-      .select('participante_id,ordem_passagem,numero_jogo')
-      .eq('competicao_id', competenciaId)
-      .eq('vida_id', vidaId)
-      .eq('fase_id', faseAnterior.id)
-      .order('ordem_passagem');
-
-    if (resultadoAnterior.error) throw resultadoAnterior.error;
-
-    avancos = resultadoAnterior.data || [];
-  }
-}
-
 const duplasClassificadas = (avancos || [])
   .map(a => nomes[a.participante_id])
-  .filter(Boolean); 
+  .filter(Boolean);
      // VERIFICAR SE A FASE ATUAL FOI ENCERRADA
 const jogosDaFase = jogos || [];
 
