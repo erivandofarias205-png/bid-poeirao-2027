@@ -21116,44 +21116,60 @@ ${(() => {
 
   const classificados = new Map();
 
-  // DUPLAS QUE AVANÇARAM POR SORTEIO
-  (avancos || []).forEach(av => {
+  // 1. PRIMEIRO: CS ORIGINAL DA FASE 1
+  (sorteadosFase1 || []).forEach(av => {
     classificados.set(av.participante_id, {
       participante_id: av.participante_id,
-      numero_jogo: av.numero_jogo
+      numero_jogo: 0,
+      tipo: 'CS'
     });
   });
 
-  // DUPLAS QUE VENCERAM CONFRONTOS
+  // 2. DEPOIS: DUPLAS CLASSIFICADAS POR SORTEIO NA FASE ATUAL
+  (avancos || []).forEach(av => {
+    classificados.set(av.participante_id, {
+      participante_id: av.participante_id,
+      numero_jogo: av.numero_jogo,
+      tipo: 'SORTEIO'
+    });
+  });
+
+  // 3. DEPOIS: VENCEDORES DOS JOGOS DA FASE ATUAL
   (jogos || []).forEach(j => {
     if (j.vencedor_id) {
       classificados.set(j.vencedor_id, {
         participante_id: j.vencedor_id,
-        numero_jogo: j.numero_jogo
+        numero_jogo: j.numero_jogo,
+        tipo: 'JOGO'
       });
     }
   });
 
-  const listaClassificados = [...classificados.values()]
-    .sort((a, b) =>
-      Number(a.numero_jogo || 0) - Number(b.numero_jogo || 0)
-    );
+  const listaClassificados = [...classificados.values()];
 
   return listaClassificados.length ? `
     <div style="margin-top:20px;padding:15px;
       border:1px solid #00c853;border-radius:10px;">
 
-      <h3 style="color:#00c853;">DUPLAS CLASSIFICADAS — VIDA ${numeroVida}</h3>
+      <h3 style="color:#00c853;">
+        DUPLAS CLASSIFICADAS — VIDA ${numeroVida}
+      </h3>
 
       ${listaClassificados.map(item => {
 
         const dupla = nomes[item.participante_id];
-        const jogo = String(item.numero_jogo || 0).padStart(2, '0');
+
+        const identificacao = item.tipo === 'CS'
+          ? 'CS — CLASSIFICADO SORTEIO'
+          : item.tipo === 'SORTEIO'
+            ? 'CLASSIFICADO POR SORTEIO'
+            : 'J V' + numeroVida + '-' +
+              String(item.numero_jogo || 0).padStart(2, '0');
 
         return `
           <p style="color:white;font-weight:bold;margin:10px 0;">
             <span style="color:#e8c34d;">
-              J V${numeroVida}-${jogo}
+              ${identificacao}
             </span>
             — ${escapar(dupla?.nome || 'Dupla não encontrada')}
           </p>
@@ -21164,10 +21180,7 @@ ${(() => {
     </div>
   ` : '';
 
-
-})()}`;
-
-   
+})()}   
  
      requestAnimationFrame(() => {
 
