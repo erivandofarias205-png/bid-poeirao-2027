@@ -23296,6 +23296,7 @@ window.penConfirmarRepresentantes = async function(id) {
     alert('Erro ao confirmar: ' + erro.message);
   }
 };
+      
 // SORTEIO DE JOGO: mostra um confronto e espera a decisão do operador.
 window.penSortearJogoIndividual = async function(vidaId) {
   const area = document.getElementById('penResultadoSorteio_' + vidaId);
@@ -23433,44 +23434,344 @@ const numeroJogo = maiorNumeroJogo + 1;
     competicao_id: dados.competenciaId,
     vida_id: f.vida_id,
     participante_id: restante.id,
-    status: 'inscrito'
-  }));
 
-  const { error: erroParticipacoes } = await supabaseClient
-    .from('pen_participacoes')
-    .upsert(participacoes, {
-      onConflict: 'vida_id,participante_id',
-      ignoreDuplicates: true
-    });
+// SORTEIO INDIVIDUAL: PRIMEIRO MOSTRA, DEPOIS AGUARDA CONFIRMAÇÃO.
+window.penSortearJogoIndividual = async function(vidaId) {
+  const area = document.getElementById('penResultadoSorteio_' + vidaId);
+  if (!area) return;
 
-  if (erroParticipacoes) throw erroParticipacoes;
+  try {
+    const dados = await window.penCarregarDadosSorteio(vidaId);
 
-  area.innerHTML =
-    '<h3 style="color:#65d68a;">CONFRONTOS CRIADOS NAS VIDAS!</h3>' +
-    '<strong>' + String(restante.nome) + '</strong>' +
-    '<p>JOGO ' + numeroJogo + '</p>' +
-    '<p>AGUARDANDO ADVERSÁRIO.</p>' +
-    '<p>Dupla registrada nas ' + operacoes.length + ' vidas.</p>';
+    if (dados.disponiveis.length < 2) {
+      throw new Error(
+        'São necessárias pelo menos duas duplas disponíveis para sortear um jogo.'
+      );
+    }
 
-  await window.penCarregarJogosDaVida(vidaId);
-  return;
-} else {
-  throw new Error(
-    'Nas fases posteriores, utilize o SORTEIO GERAL.'
-  );
-}
-}
-    
+    const seletor = document.getElementById('penTraveEscolhida_' + vidaId);
+    const traveId = seletor?.value;
+
+    if (!traveId || !dados.traves.some(t => t.id === traveId)) {
+      throw new Error('Selecione uma trave válida.');
+    }
+
+    // NA PRIMEIRA FASE, NÃO PODE REPETIR PATROCINADOR.
+    let paresPossiveis = [];
+
+    for (let i = 0; i < dados.disponiveis.length; i++) {
+      for (let j = i + 1; j < dados.disponiveis.length; j++) {
+        const a = dados.disponiveis[i];
+        const b = dados.disponiveis[j];
+
+        if (
+          Number(dados.fase.numero) !== 1 ||
+          !window.penMesmoPatrocinador(a, b)
+        ) {
+          paresPossiveis.push([a, b]);
+        }
+      }
+    }
+
+    if (!paresPossiveis.length) {
+      throw new Error(
+        'Não foi possível encontrar duas duplas com patrocinadores diferentes.'
+      );
+    }
+
+    const par = paresPossiveis[
+      Math.floor(Math.random() * paresPossiveis.length)
+    ];
+
+    const [duplaA, duplaB] = par;
+
+    const maiorNumero = Math.max(
+      0,
+      ...(dados.confrontos || []).map(j =>
+        Number(j.numero_jogo) || 0
+      )
+    );
+
+    const numeroJogo = maiorNumero + 1;
+
+    // GUARDAR TEMPORARIAMENTE. NADA É GRAVADO AINDA.
+    window.penJogoPendente = window.penJogoPendente || {};
+
+    window.penJogoPendente[vidaId] = {
+      competenciaId: dados.competenciaId,
+      faseId: dados.fase.id,
+      numeroFase: Number(dados.fase.numero),
+      numeroJogo,
+      traveId,
+      participanteA: duplaA.id,
+      participanteB: duplaB.id,
+      nomeA: duplaA.nome,
+      nomeB: duplaB.nome
+    };
+
+    const escapar = valor => String(valor || '').replace(
+      /[&<>"']/g,
+      caractere => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[caractere]
+    );
+
+    area.innerHTML = `
+      <div style="
+        padding:18px;
+        margin-top:12px;
+        border:2px solid #e8c34d;
+        border-radius:12px;
+        background:#10213b;
+        text-align:center;">
+
+        <h3 style="color:#e8c34d;">
+          CONFERIR SORTEIO — JOGO ${numeroJogo}
+        </h3>
+
+        <p style="color:#65d68a;font-weight:bold;">
+          ${escapar(duplaA.nome)}
+        </p>
+
+        <h2 style="color:#e8c34d;">X</h2>
+
+        <p style="color:#65d68a;font-weight:bold;">
+          ${escapar(duplaB.nome)}
+        </p>
+
+        <p style="color:white;">
+          Confira as duplas antes de confirmar.
+        </p>
+
+        <button type="button"
+          class="gold"
+          style="width:100%;margin-top:12px;"
+          onclick="penConfirmarSorteioIndividual('${vidaId}')">
+          ✓ CONFIRMAR SORTEIO
+        </button>
+
+        <button type="button"
+          class="secondary"
+          style="width:100%;margin-top:8px;"
+          onclick="penCancelarSorteioIndividual('${vidaId}')">
+          ✕ CANCELAR E SORTEAR NOVAMENTE
+        </button>
+      </div>
+    `;
+
   } catch (erro) {
-    console.error('Erro no sorteio geral:', erro);
+    console.error('ERRO NO SORTEIO INDIVIDUAL:', erro);
 
-   area.innerHTML =
-  '<p style="color:#ff7777;">' +
-  'SORTEIO NÃO REALIZADO: ' +
-  String(erro.message || erro) +
-  '</p>';
+    area.innerHTML =
+      '<p style="color:#ff7777;">' +
+      String(erro.message || erro) +
+      '</p>';
   }
 };
+
+
+// CANCELAR: DESCARTA A ESCOLHA SEM GRAVAR NO BANCO.
+window.penCancelarSorteioIndividual = function(vidaId) {
+  if (window.penJogoPendente) {
+    delete window.penJogoPendente[vidaId];
+  }
+
+  const area = document.getElementById('penResultadoSorteio_' + vidaId);
+
+  if (area) {
+    area.innerHTML = `
+      <p style="color:#e8c34d;font-weight:bold;">
+        SORTEIO CANCELADO. AS DUAS DUPLAS VOLTARAM AO POTE.
+        <br>Você pode sortear novamente.
+      </p>
+    `;
+  }
+};
+
+
+// CONFIRMAR: SOMENTE AQUI O CONFRONTO É GRAVADO.
+window.penConfirmarSorteioIndividual = async function(vidaId) {
+  const area = document.getElementById('penResultadoSorteio_' + vidaId);
+  const pendente = window.penJogoPendente?.[vidaId];
+
+  if (!pendente) {
+    alert('Não existe sorteio aguardando confirmação.');
+    return;
+  }
+
+  try {
+    area.innerHTML = '<p>Salvando somente este confronto...</p>';
+
+    // CONFERIR SE AS DUPLAS AINDA ESTÃO DISPONÍVEIS.
+    const dados = await window.penCarregarDadosSorteio(vidaId);
+
+    const idsDisponiveis = new Set(
+      dados.disponiveis.map(p => p.id)
+    );
+
+    if (
+      !idsDisponiveis.has(pendente.participanteA) ||
+      !idsDisponiveis.has(pendente.participanteB)
+    ) {
+      throw new Error(
+        'Uma das duplas não está mais disponível. Faça um novo sorteio.'
+      );
+    }
+
+    if (
+      pendente.numeroFase === 1 &&
+      dados.fase.id !== pendente.faseId
+    ) {
+      throw new Error('A fase mudou. Faça um novo sorteio.');
+    }
+
+    let fasesAlvo = [{
+      id: pendente.faseId,
+      vida_id: vidaId
+    }];
+
+    // PRIMEIRA FASE: MANTER O MESMO JOGO EM TODAS AS VIDAS.
+    if (pendente.numeroFase === 1) {
+      const { data: fases, error: erroFases } = await supabaseClient
+        .from('pen_fases')
+        .select('id,vida_id')
+        .eq('competicao_id', pendente.competenciaId)
+        .eq('numero', 1);
+
+      if (erroFases) throw erroFases;
+
+      fasesAlvo = fases || [];
+
+      if (!fasesAlvo.some(f => f.id === pendente.faseId)) {
+        throw new Error('A primeira fase não foi encontrada.');
+      }
+    }
+
+    // CONFERIR TODAS AS VIDAS ANTES DE GRAVAR.
+    const operacoes = [];
+
+    for (const faseAlvo of fasesAlvo) {
+      const { data: existente, error: erroBusca } = await supabaseClient
+        .from('pen_confrontos')
+        .select('id,participante_a,participante_b,vencedor_id')
+        .eq('competicao_id', pendente.competenciaId)
+        .eq('fase_id', faseAlvo.id)
+        .eq('numero_jogo', pendente.numeroJogo)
+        .maybeSingle();
+
+      if (erroBusca) throw erroBusca;
+
+      if (existente) {
+        if (
+          existente.vencedor_id ||
+          existente.participante_a ||
+          existente.participante_b
+        ) {
+          throw new Error(
+            'O JOGO ' + pendente.numeroJogo +
+            ' já está ocupado em uma das vidas. Nenhum novo confronto foi gravado.'
+          );
+        }
+
+        operacoes.push({
+          tipo: 'atualizar',
+          id: existente.id,
+          fase_id: faseAlvo.id,
+          vida_id: faseAlvo.vida_id
+        });
+
+      } else {
+        operacoes.push({
+          tipo: 'criar',
+          fase_id: faseAlvo.id,
+          vida_id: faseAlvo.vida_id
+        });
+      }
+    }
+
+    // GRAVAR APENAS O JOGO QUE FOI CONFIRMADO.
+    for (const operacao of operacoes) {
+      const confronto = {
+        competicao_id: pendente.competenciaId,
+        fase_id: operacao.fase_id,
+        trave_id: pendente.traveId,
+        participante_a: pendente.participanteA,
+        participante_b: pendente.participanteB,
+        numero_jogo: pendente.numeroJogo,
+        status: 'aguardando'
+      };
+
+      if (operacao.tipo === 'atualizar') {
+        const { error } = await supabaseClient
+          .from('pen_confrontos')
+          .update(confronto)
+          .eq('id', operacao.id);
+
+        if (error) throw error;
+
+      } else {
+        const { error } = await supabaseClient
+          .from('pen_confrontos')
+          .insert(confronto);
+
+        if (error) throw error;
+      }
+    }
+
+    // REGISTRAR A PARTICIPAÇÃO NAS VIDAS DA PRIMEIRA FASE.
+    const participacoes = operacoes.map(f => ({
+      competicao_id: pendente.competenciaId,
+      vida_id: f.vida_id,
+      participante_id: pendente.participanteA,
+      status: 'inscrito'
+    }));
+
+    const participacoesB = operacoes.map(f => ({
+      competicao_id: pendente.competenciaId,
+      vida_id: f.vida_id,
+      participante_id: pendente.participanteB,
+      status: 'inscrito'
+    }));
+
+    const { error: erroParticipacoes } = await supabaseClient
+      .from('pen_participacoes')
+      .upsert(
+        [...participacoes, ...participacoesB],
+        {
+          onConflict: 'vida_id,participante_id',
+          ignoreDuplicates: true
+        }
+      );
+
+    if (erroParticipacoes) throw erroParticipacoes;
+
+    delete window.penJogoPendente[vidaId];
+
+    alert(
+      'SORTEIO CONFIRMADO!\n\n' +
+      'JOGO ' + pendente.numeroJogo + '\n' +
+      pendente.nomeA + ' x ' + pendente.nomeB
+    );
+
+    await window.penCarregarJogosDaVida(vidaId);
+
+  } catch (erro) {
+    console.error('ERRO AO CONFIRMAR SORTEIO:', erro);
+
+    area.innerHTML =
+      '<p style="color:#ff7777;">' +
+      'NÃO FOI POSSÍVEL CONFIRMAR: ' +
+      String(erro.message || erro) +
+      '</p>';
+
+    alert('ERRO AO CONFIRMAR SORTEIO:\n\n' + erro.message);
+  }
+};
+
 
 window.penEditarDupla = async function(id) {
   const novoNome = prompt('Digite o novo nome da dupla:');
