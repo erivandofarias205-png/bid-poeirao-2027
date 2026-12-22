@@ -21026,41 +21026,7 @@ ${(() => {
 })()}`;
 
    
-// BOTÃO DE CONTROLE ABAIXO DOS CLASSIFICADOS
-const painelAtual = area.querySelector('details[open]');
-
-if (painelAtual) {
-  const controles = document.createElement('div');
-
-  controles.style.cssText = `
-    display:flex;
-    gap:8px;
-    margin:18px 0;
-    padding:12px;
-    border-top:1px solid #c99b32;
-  `;
-
-  if (fase.status === 'encerrada') {
-    controles.innerHTML = `
-      <button type="button" class="gold"
-        style="width:100%;"
-        onclick="penCriarProximaFase('${vidaId}')">
-        SORTEAR PRÓXIMA FASE
-      </button>
-    `;
-  } else {
-    controles.innerHTML = `
-      <button type="button" class="gold"
-        style="width:100%;"
-        onclick="penEncerrarFase('${vidaId}')">
-        ENCERRAR FASE ${fase.numero}
-      </button>
-    `;
-  }
-
-  painelAtual.appendChild(controles);
-}
-     
+ 
      requestAnimationFrame(() => {
 
   requestAnimationFrame(() => {
