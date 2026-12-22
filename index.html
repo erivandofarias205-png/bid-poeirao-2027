@@ -23783,9 +23783,35 @@ async function carregarPenCompeticoes() {
   'onclick',
   'window.abrirPenCompeticao(' + JSON.stringify(String(c.id)) + ')'
 );
-    conteudo.appendChild(botao);
 
-    card.appendChild(conteudo);
+conteudo.appendChild(botao);
+
+// BOTÃO PARA ZERAR A COMPETIÇÃO — SOMENTE ADMINISTRADOR
+if (ehAdmin) {
+  const botaoZerar = document.createElement('button');
+
+  botaoZerar.type = 'button';
+  botaoZerar.textContent = '🗑️ ZERAR COMPETIÇÃO';
+
+  botaoZerar.style.cssText =
+    'width:100%;margin-top:10px;' +
+    'background:#a51d2d;color:white;' +
+    'border:2px solid #dc3545;' +
+    'padding:14px;border-radius:8px;' +
+    'font-weight:900;cursor:pointer;';
+
+  botaoZerar.onclick = function() {
+    window.zerarPenCompeticao(
+      String(c.id),
+      String(c.nome || '')
+    );
+  };
+
+  conteudo.appendChild(botaoZerar);
+}
+
+card.appendChild(conteudo);
+
     return card.outerHTML;
   }).join('');
 };
@@ -24314,33 +24340,159 @@ const { data, error } = await window.supabaseClient
     mensagem.textContent = 'ERRO AO ABRIR: ' + erro.message;
   }
 };
-   window.excluirPenCompeticao = async function(id) {
+
+window.zerarPenCompeticao = async function(id, nomeCompeticao) {
   if (window.__BID_ADMIN_VERIFIED !== true) {
     alert('Acesso exclusivo do administrador.');
     return;
   }
 
-  const confirmar = confirm(
-    'ATENÇÃO!\n\nDeseja realmente excluir esta competição de pênaltis?\n\nEsta ação não poderá ser desfeita.'
+  const confirmacao = prompt(
+    'ATENÇÃO! VOCÊ VAI ZERAR TODA A COMPETIÇÃO!\n\n' +
+    'Serão apagados:\n' +
+    '- Todas as duplas\n' +
+    '- Todas as traves\n' +
+    '- Todas as vidas\n' +
+    '- Todas as fases\n' +
+    '- Todos os sorteios e avanços\n' +
+    '- Todos os confrontos\n' +
+    '- Todas as cobranças e resultados\n\n' +
+    'A competição e os operadores serão preservados.\n\n' +
+    'Para confirmar, digite exatamente:\n' + nomeCompeticao
   );
 
-  if (!confirmar) return;
+  if (confirmacao !== nomeCompeticao) {
+    alert('Operação cancelada. A competição não foi zerada.');
+    return;
+  }
+
+  if (!confirm(
+    'ÚLTIMA CONFIRMAÇÃO!\n\n' +
+    'Deseja realmente apagar TODOS os dados da competição ' +
+    nomeCompeticao + '?'
+  )) return;
+
+  const cliente = window.supabaseClient;
+
+  if (!cliente) {
+    alert('Supabase não inicializado.');
+    return;
+  }
 
   try {
-    const { error } = await supabaseClient
-      .from('pen_competicoes')
+    // 1. BUSCAR TODOS OS CONFRONTOS
+    const { data: confrontos, error: erroBusca } = await cliente
+      .from('pen_confrontos')
+      .select('id')
+      .eq('competicao_id', id);
+
+    if (erroBusca) throw erroBusca;
+
+    const idsConfrontos = (confrontos || []).map(j => j.id);
+
+    // 2. APAGAR COBRANÇAS
+    if (idsConfrontos.length) {
+      const { error } = await cliente
+        .from('pen_cobrancas')
+        .delete()
+        .in('confronto_id', idsConfrontos);
+
+      if (error) throw error;
+    }
+
+    // 3. APAGAR AVANÇOS E CLASSIFICAÇÕES
+    const { error: erroAvancos } = await cliente
+      .from('pen_avancos')
       .delete()
+      .eq('competicao_id', id);
+
+    if (erroAvancos) throw erroAvancos;
+
+    // 4. APAGAR PARTICIPAÇÕES
+    const { error: erroParticipacoes } = await cliente
+      .from('pen_participacoes')
+      .delete()
+      .eq('competicao_id', id);
+
+    if (erroParticipacoes) throw erroParticipacoes;
+
+    // 5. APAGAR TODOS OS CONFRONTOS
+    const { error: erroConfrontos } = await cliente
+      .from('pen_confrontos')
+      .delete()
+      .eq('competicao_id', id);
+
+    if (erroConfrontos) throw erroConfrontos;
+
+    // 6. APAGAR TODAS AS FASES
+    const { error: erroFases } = await cliente
+      .from('pen_fases')
+      .delete()
+      .eq('competicao_id', id);
+
+    if (erroFases) throw erroFases;
+
+    // 7. APAGAR TODAS AS VIDAS
+    const { error: erroVidas } = await cliente
+      .from('pen_vidas')
+      .delete()
+      .eq('competicao_id', id);
+
+    if (erroVidas) throw erroVidas;
+
+    // 8. APAGAR TODAS AS TRAVES
+    const { error: erroTraves } = await cliente
+      .from('pen_traves')
+      .delete()
+      .eq('competicao_id', id);
+
+    if (erroTraves) throw erroTraves;
+
+    // 9. APAGAR TODAS AS DUPLAS
+    const { error: erroDuplas } = await cliente
+      .from('pen_participantes')
+      .delete()
+      .eq('competicao_id', id);
+
+    if (erroDuplas) throw erroDuplas;
+
+    // 10. REINICIAR A CONFIGURAÇÃO DA COMPETIÇÃO
+    const { error: erroCompeticao } = await cliente
+      .from('pen_competicoes')
+      .update({
+        status: 'rascunho',
+        quantidade_vidas: 0,
+        quantidade_traves: 0,
+        configurada_pelo_operador: false
+      })
       .eq('id', id);
 
-    if (error) throw error;
+    if (erroCompeticao) throw erroCompeticao;
 
-    alert('Competição excluída com sucesso!');
+    window.penCompeticaoAtualId = null;
+
+    alert(
+      'COMPETIÇÃO ZERADA COM SUCESSO!\n\n' +
+      'Todas as duplas, traves, vidas, fases, sorteios, ' +
+      'confrontos e resultados foram apagados.\n\n' +
+      'A competição está pronta para começar novamente.'
+    );
+
     await carregarPenCompeticoes();
 
   } catch (erro) {
-    alert('Não foi possível excluir: ' + erro.message);
+    console.error('ERRO AO ZERAR COMPETIÇÃO:', erro);
+
+    alert(
+      'ERRO AO ZERAR A COMPETIÇÃO!\n\n' +
+      erro.message +
+      '\n\nVerifique o banco de dados antes de tentar novamente.'
+    );
   }
 };
+
+
+      
 if (penSalvar) {
     penSalvar.addEventListener('click', async () => {
     const mensagem = document.getElementById('penMensagemCadastro');
