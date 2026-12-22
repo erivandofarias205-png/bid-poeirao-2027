@@ -20720,7 +20720,105 @@ const listaClassificadosFase1 = [...classificadosFase1.values()]
      `;
 }
 
-     
+    
+// HISTÓRICO RECOLHÍVEL DAS FASES 2, 3, 4 E SEGUINTES
+let painelFasesAnteriores = '';
+
+const fasesAnteriores = (fases || [])
+  .filter(f => Number(f.numero) > 1 && Number(f.numero) < Number(fase.numero))
+  .sort((a, b) => Number(a.numero) - Number(b.numero));
+
+for (const faseHistorica of fasesAnteriores) {
+  const { data: jogosHistoricos, error: erroJogosHistoricos } =
+    await supabaseClient
+      .from('pen_confrontos')
+      .select('*')
+      .eq('competicao_id', competenciaId)
+      .eq('fase_id', faseHistorica.id)
+      .order('numero_jogo');
+
+  if (erroJogosHistoricos) throw erroJogosHistoricos;
+
+  const { data: avancosHistoricos, error: erroAvancosHistoricos } =
+    await supabaseClient
+      .from('pen_avancos')
+      .select('participante_id,numero_jogo,ordem_passagem')
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('fase_id', faseHistorica.id)
+      .order('ordem_passagem');
+
+  if (erroAvancosHistoricos) throw erroAvancosHistoricos;
+
+  const classificadosHistoricos = new Map();
+
+  (avancosHistoricos || []).forEach(av => {
+    classificadosHistoricos.set(av.participante_id, {
+      id: av.participante_id,
+      jogo: Number(av.numero_jogo) || 0
+    });
+  });
+
+  (jogosHistoricos || []).forEach(j => {
+    if (j.vencedor_id) {
+      classificadosHistoricos.set(j.vencedor_id, {
+        id: j.vencedor_id,
+        jogo: Number(j.numero_jogo) || 0
+      });
+    }
+  });
+
+  const listaHistorica = [...classificadosHistoricos.values()]
+    .sort((a, b) => a.jogo - b.jogo);
+
+  painelFasesAnteriores += `
+    <details style="margin-top:12px;">
+      <summary style="cursor:pointer;padding:14px;color:#e8c34d;font-weight:900;border:1px solid #c99b32;border-radius:8px;background:#10213b;">
+        FASE ${faseHistorica.numero} — ${(jogosHistoricos || []).length} JOGOS
+      </summary>
+
+      <div style="padding:12px;">
+        ${(jogosHistoricos || []).map(j => `
+          <div style="padding:12px;margin:10px 0;border:1px solid #34496b;border-radius:9px;color:white;background:#08162d;">
+            <strong style="color:#e8c34d;">JOGO ${j.numero_jogo || '-'}</strong>
+
+            <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;margin-top:12px;">
+              <strong>${escapar(nomes[j.participante_a]?.nome || 'Aguardando dupla')}</strong>
+              <strong style="color:#e8c34d;">X</strong>
+              <strong>${escapar(nomes[j.participante_b]?.nome || 'Aguardando dupla')}</strong>
+            </div>
+
+            <div style="display:flex;justify-content:space-around;margin-top:8px;font-weight:bold;">
+              <span>${j.gols_a ?? 0} GOLS</span>
+              <span>${j.gols_b ?? 0} GOLS</span>
+            </div>
+
+            ${j.vencedor_id ? `
+              <p style="color:#65d68a;font-weight:bold;text-align:center;">
+                CLASSIFICADO: ${escapar(nomes[j.vencedor_id]?.nome || 'Dupla não encontrada')}
+              </p>
+            ` : ''}
+          </div>
+        `).join('')}
+
+        <div style="margin-top:16px;padding:12px;border:1px solid #00c853;border-radius:9px;">
+          <h3 style="color:#65d68a;margin-top:0;">
+            DUPLAS CLASSIFICADAS — FASE ${faseHistorica.numero}
+          </h3>
+
+          ${listaHistorica.length
+            ? listaHistorica.map((item, indice) => `
+                <p style="color:white;font-weight:bold;margin:9px 0;">
+                  ${indice + 1}. ${escapar(nomes[item.id]?.nome || 'Dupla não encontrada')}
+                </p>
+              `).join('')
+            : '<p style="color:#c5d2e5;">Nenhuma dupla classificada.</p>'}
+        </div>
+      </div>
+    </details>
+  `;
+}
+ 
     const representante = p => {
   if (!p) return '';
 
@@ -20868,6 +20966,7 @@ const avancosAguardando = [];
      
    area.innerHTML = `
   ${painelFase1}
+    ${painelFasesAnteriores}
 
   <details open style="margin-top:12px;">
     <summary style="
