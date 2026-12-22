@@ -23800,12 +23800,13 @@ if (ehAdmin) {
     'padding:14px;border-radius:8px;' +
     'font-weight:900;cursor:pointer;';
 
-  botaoZerar.onclick = function() {
-    window.zerarPenCompeticao(
-      String(c.id),
-      String(c.nome || '')
-    );
-  };
+  botaoZerar.setAttribute(
+  'onclick',
+  'window.zerarPenCompeticao(' +
+    JSON.stringify(String(c.id)) + ',' +
+    JSON.stringify(String(c.nome || '')) +
+  ')'
+);
 
   conteudo.appendChild(botaoZerar);
 }
