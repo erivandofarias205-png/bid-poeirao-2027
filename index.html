@@ -21199,9 +21199,44 @@ ${(() => {
     </div>
   ` : '';
 
-})()}`;
- 
-     requestAnimationFrame(() => {
+})()}
+
+${faseEncerrada && fase.status !== 'encerrada' ? `
+  <div style="margin-top:18px;padding:15px;border:1px solid #c99b32;border-radius:10px;text-align:center;">
+    <p style="color:#65d68a;font-weight:bold;">
+      FASE ${fase.numero} CONCLUÍDA
+    </p>
+    <button type="button" class="gold"
+      onclick="penEncerrarFase('${vidaId}')">
+      ENCERRAR FASE ${fase.numero}
+    </button>
+  </div>
+` : ''}
+
+${fase.status === 'encerrada' ? `
+  <div style="margin-top:18px;padding:15px;border:1px solid #c99b32;border-radius:10px;text-align:center;">
+    <p style="color:#65d68a;font-weight:bold;">
+      FASE ${fase.numero} ENCERRADA
+    </p>
+    <button type="button" class="gold"
+      onclick="penCriarProximaFase('${vidaId}')">
+      INICIAR FASE ${Number(fase.numero) + 1}
+    </button>
+  </div>
+` : ''}
+
+${Number(fase.numero) > 1 &&
+  fase.status !== 'encerrada' &&
+  !(jogos || []).some(j => j.participante_a && j.participante_b) ? `
+  <div style="margin-top:18px;text-align:center;">
+    <button type="button" class="gold"
+      onclick="penSortearGeralVida('${vidaId}')">
+      REALIZAR SORTEIO GERAL — FASE ${fase.numero}
+    </button>
+  </div>
+` : ''}`;
+
+requestAnimationFrame(() => {
 
   requestAnimationFrame(() => {
     window.scrollTo(0, posicaoScroll);
@@ -21304,15 +21339,35 @@ window.penCriarProximaFase = async function(vidaId) {
   try {
     const competenciaId = window.penCompeticaoAtualId;
 
-   const { data: avancos, error: erroAvancos } = await supabaseClient
-  .from('pen_avancos')
-  .select('participante_id,ordem_passagem')
-  .eq('competicao_id', competenciaId)
-  .eq('vida_id', vidaId)
-  .eq('fase_id', faseAtual.id)
-  .order('ordem_passagem', { ascending: true });
+    // BUSCAR A ÚLTIMA FASE DESTA VIDA
+    const { data: faseAtual, error: erroFaseAtual } =
+      await supabaseClient
+        .from('pen_fases')
+        .select('id,numero,nome,status')
+        .eq('competicao_id', competenciaId)
+        .eq('vida_id', vidaId)
+        .order('numero', { ascending: false })
+        .limit(1)
+        .single();
 
-if (erroAvancos) throw erroAvancos;
+    if (erroFaseAtual) throw erroFaseAtual;
+    if (!faseAtual) throw new Error('Fase atual não encontrada.');
+
+    if (faseAtual.status !== 'encerrada') {
+      throw new Error('Encerre a fase atual antes de criar a próxima.');
+    }
+
+    // BUSCAR CLASSIFICADOS DA FASE ENCERRADA
+    const { data: avancos, error: erroAvancos } =
+      await supabaseClient
+        .from('pen_avancos')
+        .select('participante_id,ordem_passagem')
+        .eq('competicao_id', competenciaId)
+        .eq('vida_id', vidaId)
+        .eq('fase_id', faseAtual.id)
+        .order('ordem_passagem', { ascending: true });
+
+    if (erroAvancos) throw erroAvancos;
 
 // CLASSIFICADOS NORMAIS DA FASE ATUAL
 const classificados = [
