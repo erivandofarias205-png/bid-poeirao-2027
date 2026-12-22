@@ -24465,12 +24465,12 @@ window.zerarPenCompeticao = async function(id, nomeCompeticao) {
     // 10. REINICIAR A CONFIGURAÇÃO DA COMPETIÇÃO
     const { error: erroCompeticao } = await cliente
       .from('pen_competicoes')
-      .update({
-        status: 'rascunho',
-        quantidade_vidas: 0,
-        quantidade_traves: 0,
-        configurada_pelo_operador: false
-      })
+.update({
+  status: 'rascunho',
+  quantidade_vidas: 1,
+  quantidade_traves: 1,
+  configurada_pelo_operador: false
+})
       .eq('id', id);
 
     if (erroCompeticao) throw erroCompeticao;
