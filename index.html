@@ -862,82 +862,125 @@ tbody tr:nth-child(even){background:#d1d5db!important;color:#111!important}
 tbody tr td{color:#111!important;background:#151515!important}.box{background:#111!important;border-color:#373737!important}.detail{border-color:#303030!important}.detail span:first-child,.muted,.teammeta{color:#bbb5a8!important}.chip{background:#262318!important;color:#f0d77f!important}.fixture{background:linear-gradient(145deg,#171717,#0a0a0a)!important;color:#f7f4eb!important;border:1px solid #645020!important}.fixture .versus{color:#e4bd45!important}.fixture-date{border-radius:12px 12px 0 0;background:linear-gradient(90deg,#b98b20,#f0d268,#b98b20)!important;color:#14110a!important}.note{background:#211b0c!important;border-color:#66501d!important;color:#f2d98e!important}.pill{border-radius:999px!important}.danger,button.danger{background:linear-gradient(135deg,#d43a32,#9e1717)!important;color:white!important}.green,button.green{background:linear-gradient(135deg,#268457,#155a3a)!important;color:white!important}footer{color:#aaa596!important}
 @media(max-width:700px){header .wrap{padding:0 14px}.brand{gap:12px!important;align-items:center}.brand .logo,.tvfp-brand-logo{width:60px!important;height:60px!important;border-radius:16px!important}.season{display:none}.hero{padding:17px;border-radius:19px}.panel .ph{padding:14px 16px!important}.pad{padding:14px!important}main{padding:0 12px 30px!important;margin-top:16px!important}.tabs{gap:7px}.tab{padding:10px 12px!important;font-size:12px}}
 </style>
+
 <style id="tvfp-champions-inspired-theme">
-/* Visual premium inspirado em noites europeias de futebol; identidade própria TVFP */
-:root{
- --bg:#050b1c!important;--ink:#f5f7ff!important;--muted:#b7c4df!important;
- --gold:#d6ad36;--line:#263c69!important;--white:#f7f9ff!important;
- --green:#157347;--red:#b42318;
- --cl-blue:#071b49;--cl-blue2:#0c327a;--cl-cyan:#73c8ff;--cl-silver:#dce7ff;
+/* IDENTIDADE PRETO E OURO BID */
+
+:root {
+  --bg: #080808 !important;
+  --ink: #f7f4eb !important;
+  --muted: #c2c2c2 !important;
+  --gold: #d6ad36;
+  --line: #49402a !important;
+  --white: #fff !important;
 }
-html{background:#040918!important}
-body{
- background:
- radial-gradient(ellipse at 50% -12%,rgba(50,112,221,.42),transparent 44%),
- radial-gradient(ellipse at 10% 35%,rgba(20,69,151,.2),transparent 38%),
- radial-gradient(ellipse at 90% 50%,rgba(35,85,175,.18),transparent 35%),
- linear-gradient(180deg,#06112c 0%,#030817 58%,#020611 100%)!important;
- color:#f5f7ff!important;
- font-family:Arial,Helvetica,sans-serif!important;
+
+/* FUNDO DO SITE */
+html, body, body:before {
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
 }
-body:before{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.14;
- background-image:
- radial-gradient(circle at 50% 14%,transparent 0 2px,rgba(190,220,255,.5) 2.5px,transparent 3px),
- radial-gradient(circle at 15% 25%,rgba(150,195,255,.9) 0 1px,transparent 2px),
- radial-gradient(circle at 78% 19%,rgba(150,195,255,.9) 0 1px,transparent 2px),
- radial-gradient(circle at 32% 62%,rgba(150,195,255,.9) 0 1px,transparent 2px),
- radial-gradient(circle at 88% 75%,rgba(150,195,255,.9) 0 1px,transparent 2px);
- background-size:100% 100%;
+
+body {
+  color: #ffffff !important;
 }
-body>*{position:relative;z-index:1}
-header,.header,.topbar,.brand,.hero,.hero-header{
- background:linear-gradient(112deg,#071638 0%,#0a2860 48%,#07122b 100%)!important;
- color:#fff!important;border-color:#4a83d8!important;
+
+/* REMOVE EFEITOS AZUIS */
+body:before {
+  display: none !important;
 }
-header h1,.header h1,.brand h1,.hero h1,.hero-header h1{
- color:#f1f6ff!important;text-shadow:0 2px 16px rgba(80,156,255,.45)!important;
- letter-spacing:.045em;
+
+/* CABEÇALHO */
+header, .header, .topbar, .brand, .hero, .hero-header {
+  background: #080808 !important;
+  color: #fff !important;
+  border-color: #d6ad36 !important;
 }
-h1,h2,h3,.section-title,.panel-title{color:#e7f0ff!important}
-button,.btn{
- border:1px solid rgba(132,185,255,.5)!important;
- border-radius:12px!important;
- background:linear-gradient(135deg,#174a9c,#0b2862)!important;
- color:#fff!important;box-shadow:0 5px 18px rgba(0,0,0,.25)!important;
+
+/* TÍTULOS */
+h1, h2, h3, .section-title, .panel-title {
+  color: #f3d36a !important;
 }
-button:hover,.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
-button.gold,.gold,.primary,.active{
- background:linear-gradient(135deg,#e2c76a,#b88c25)!important;color:#08142d!important;
- border-color:#f4dc86!important;
+
+/* BOTÕES */
+button, .btn {
+  border: 1px solid #d6ad36 !important;
+  background: linear-gradient(
+    135deg, #242424, #090909
+  ) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px #0008 !important;
 }
-input,select,textarea{
- background:#07142d!important;color:#f5f7ff!important;
- border:1px solid #2c4a7e!important;border-radius:10px!important;
+
+button.gold, .gold, .primary, .active {
+  background: linear-gradient(
+    135deg, #f0ce5d, #bd8c20
+  ) !important;
+  color: #171207 !important;
+  border-color: #f4dc86 !important;
 }
-input::placeholder,textarea::placeholder{color:#a4b7d8!important}
-.panel,.card,.box,.section,.stat-card,.competition-choice,.profile,.fixture-card,
-[id*="panel"],[class*="panel"]{
- background:linear-gradient(145deg,rgba(9,25,57,.96),rgba(4,12,30,.97))!important;
- color:#f5f7ff!important;border:1px solid rgba(80,135,215,.38)!important;
- border-radius:18px!important;box-shadow:0 12px 32px rgba(0,0,0,.28)!important;
+
+/* CAMPOS */
+input, select, textarea {
+  background: #181818 !important;
+  color: #fff !important;
+  border: 1px solid #62502a !important;
 }
-.ph,.panel-header,.section-header,.card-header{
- background:linear-gradient(100deg,#102f6d,#0a1d46)!important;color:#f4f7ff!important;
- border-bottom:1px solid rgba(115,200,255,.45)!important;border-radius:16px 16px 0 0!important;
+
+/* PAINÉIS */
+.panel, .card, .box, .section,
+.stat-card, .competition-choice,
+.profile, .fixture-card,
+[id*="panel"], [class*="panel"] {
+  background: linear-gradient(
+    145deg, #191919, #080808
+  ) !important;
+  color: #f5f5f5 !important;
+  border: 1px solid #8e7028 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 25px #0008 !important;
 }
-table{background:rgba(4,12,30,.82)!important;color:#f5f7ff!important;border-color:#263e6a!important}
-thead,th{background:#12336f!important;color:#eaf2ff!important}
-td,tr{border-color:#23385f!important;color:#f5f7ff!important}
-tr:nth-child(even){background:rgba(29,63,119,.18)!important}
-.muted,.small,.subtitle,.description{color:#b7c4df!important}
-.badge,.pill,.status{border-radius:999px!important}
-a{color:#8ecaff!important}
-hr,.divider{border-color:#284572!important}
-footer{color:#b7c4df!important}
-@media(max-width:700px){
- header h1,.header h1,.brand h1,.hero h1{letter-spacing:.015em!important}
- .panel,.card,.box,.section{border-radius:14px!important}
+
+/* CABEÇALHOS DOS PAINÉIS */
+.ph, .panel-header, .section-header, .card-header {
+  background: linear-gradient(
+    100deg, #e5bd45, #b88b20
+  ) !important;
+  color: #171207 !important;
+  border-color: #d6ad36 !important;
+}
+
+/* TABELAS */
+table {
+  background: #111 !important;
+  color: #fff !important;
+}
+
+thead, th {
+  background: #d6ad36 !important;
+  color: #171207 !important;
+}
+
+td, tr {
+  border-color: #353535 !important;
+  color: #fff !important;
+}
+
+tr:nth-child(even) {
+  background: #191919 !important;
+}
+
+.muted, .small, .subtitle, .description {
+  color: #c2c2c2 !important;
+}
+
+a {
+  color: #f0ce5d !important;
+}
+
+footer {
+  color: #c2c2c2 !important;
 }
 </style>
 <style id="game-promo-readable-style">
@@ -21346,8 +21389,10 @@ window.penCriarProximaFase = async function(vidaId) {
         const listaDisponivel = [...dados.disponiveis];
 
     let pares = [];
-    let duplaRestante = null;
-    let confrontosNovos = [];
+let duplaRestante = null;
+let duplaPassagem = null;
+let duplasJogo1 = [];
+let confrontosNovos = [];
 
     const maiorNumeroJogo = Math.max(
       0,
@@ -21461,7 +21506,11 @@ window.penCriarProximaFase = async function(vidaId) {
         const adversario = window.penMisturarListaSorteio(
           listaDisponivel
         )[0];
-
+        duplasJogo1 = [
+          jogoAguardando.participante_a,
+          adversario.id
+        ];
+        
         const { error: erroPreencherJogo } = await supabaseClient
           .from('pen_confrontos')
           .update({
@@ -21489,7 +21538,6 @@ window.penCriarProximaFase = async function(vidaId) {
 
       // Se sobrar quantidade ímpar, somente uma dupla que
       // ainda não usou passagem direta poderá avançar.
-      let duplaPassagem = null;
 
       if (listaDisponivel.length % 2 !== 0) {
         if (!podemPassar.length) {
@@ -21714,38 +21762,43 @@ window.penCriarProximaFase = async function(vidaId) {
     const nomes = {};
     dados.participantes.forEach(p => nomes[p.id] = p.nome);
 
-    const listaHtml = confrontosNovos.map(j => {
-      const trave = dados.traves.find(t => t.id === j.trave_id);
+        const idsClassificados = new Set();
 
-      return '<div style="padding:10px;margin:8px 0;background:#10213b;border-radius:8px;">' +
-        '<strong>JOGO ' + j.numero_jogo + ' — TRAVE ' + trave.numero + '</strong>' +
-        '<p>' + String(nomes[j.participante_a] || '') +
-        '<strong style="color:#e8c34d;"> X </strong>' +
-        String(nomes[j.participante_b] || '') + '</p></div>';
-    }).join('');
+    confrontosNovos.forEach(j => {
+      idsClassificados.add(j.participante_a);
+      idsClassificados.add(j.participante_b);
+    });
 
-    const jogoRestanteHtml = duplaRestante
-      ? '<div style="padding:10px;margin:8px 0;background:#10213b;border:1px solid #c99b32;border-radius:8px;">' +
-        '<strong>JOGO ' + (maiorNumeroJogo + confrontosNovos.length + 1) +
-        ' — TRAVE ' + travePropria.numero + '</strong>' +
-        '<p>' + String(duplaRestante.nome || '') +
-        '<strong style="color:#e8c34d;"> X </strong>AGUARDANDO ADVERSÁRIO</p></div>'
-      : '';
+    if (duplaRestante) {
+      idsClassificados.add(duplaRestante.id);
+    }
+
+    if (duplaPassagem) {
+      idsClassificados.add(duplaPassagem.id);
+    }
+
+    duplasJogo1.forEach(id => idsClassificados.add(id));
+
+    const classificados = [...idsClassificados]
+      .filter(Boolean)
+      .map(id => ({
+        id,
+        nome: nomes[id] || 'Dupla não encontrada'
+      }));
 
     area.innerHTML =
-      '<div style="padding:15px;border:1px solid #c99b32;border-radius:10px;">' +
-      '<h3 style="color:#65d68a;">SORTEIO GERAL REGISTRADO!</h3>' +
-      '<p>VIDA ' + vida.numero + '</p>' +
-      '<p>Novos confrontos: <strong>' + confrontosNovos.length + '</strong></p>' +
-      '<p>Confrontos anteriores preservados: <strong>' + dados.confrontos.length + '</strong></p>' +
-      '<p>Trave própria: <strong>' + jogosTravePropria + '</strong> jogos</p>' +
-      (quantidadeTraves === 3
-        ? '<p>Trave 3 compartilhada: <strong>' + jogosTrave3 + '</strong> jogos desta vida</p>'
-        : '') +
-      listaHtml +
-      jogoRestanteHtml +
+      '<div style="padding:15px;border:1px solid #00c853;border-radius:10px;">' +
+      '<h3 style="color:#65d68a;">DUPLAS CLASSIFICADAS</h3>' +
+      classificados.map((dupla, indice) =>
+        '<p style="padding:9px;margin:6px 0;background:#10213b;border-radius:7px;color:white;font-weight:bold;">' +
+        (indice + 1) + '. ' + String(dupla.nome) +
+        (duplaRestante && dupla.id === duplaRestante.id
+          ? ' — AGUARDANDO ADVERSÁRIO'
+          : '') +
+        '</p>'
+      ).join('') +
       '</div>';
-
+    
     await window.penCarregarJogosDaVida(vidaId);
 
   } catch (erro) {
