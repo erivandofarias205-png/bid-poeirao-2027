@@ -19592,11 +19592,7 @@ window.penSalvarConfiguracaoInicial = async function() {
 
     if (erroCompeticao) throw erroCompeticao;
 
-    if (competencia.configurada_pelo_operador === true) {
-      throw new Error('Esta competição já foi configurada pelo operador.');
-    }
-
-    const { data: vidasExistentes, error: erroBuscaVidas } = await supabaseClient
+       const { data: vidasExistentes, error: erroBuscaVidas } = await supabaseClient
       .from('pen_vidas')
       .select('id,numero,nome')
       .eq('competicao_id', competenciaId);
@@ -19796,16 +19792,42 @@ if (competencia.configurada_pelo_operador === true) {
          
 <h3>1. CONFIGURAÇÃO DA COMPETIÇÃO</h3>
 
-${competencia.configurada_pelo_operador === true ? `
-  <div style="padding:15px;border:1px solid #c99b32;border-radius:10px;background:#10213b;">
-    <p style="color:#65d68a;font-weight:900;">✓ CONFIGURAÇÃO REALIZADA PELO OPERADOR</p>
-    <p>QUANTIDADE DE VIDAS: <strong>${vidas.length}</strong></p>
-    <p>QUANTIDADE DE TRAVES: <strong>${traves.length}</strong></p>
-    <div style="margin-top:12px">
+
+<div style="padding:15px;border:1px solid #c99b32;border-radius:10px;background:#10213b;">
+
+  <p style="color:#65d68a;font-weight:900;">
+    CONFIGURAÇÃO EDITÁVEL PELO OPERADOR
+  </p>
+
+  <p>VIDAS CADASTRADAS: <strong>${vidas.length}</strong></p>
+  <p>TRAVES CADASTRADAS: <strong>${traves.length}</strong></p>
+
+  <label>QUANTIDADE DE VIDAS</label>
+  <input id="penOperadorQtdVidas" type="number"
+    min="1" max="20"
+    value="${vidas.length || ''}"
+    placeholder="Ex.: 2">
+
+  <label>QUANTIDADE DE TRAVES</label>
+  <input id="penOperadorQtdTraves" type="number"
+    min="1" max="30"
+    value="${traves.length || ''}"
+    placeholder="Ex.: 3">
+
+  <button class="gold" type="button"
+    onclick="penSalvarConfiguracaoInicial()">
+    SALVAR / ATUALIZAR CONFIGURAÇÃO
+  </button>
+
+  <p id="penOperadorConfigMensagem"></p>
+
+  <hr style="margin:15px 0;">
+
   <strong>GERENCIAR VIDAS</strong>
+
   ${vidas.map(v=>`
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #34445d">
-      <span>${v.nome||'VIDA '+v.numero}</span>
+      <span>${v.nome || 'VIDA '+v.numero}</span>
       <button type="button" class="secondary"
         style="background:#922f2f;color:white;padding:7px 10px"
         onclick="penExcluirVida('${v.id}')">
@@ -19813,10 +19835,11 @@ ${competencia.configurada_pelo_operador === true ? `
       </button>
     </div>
   `).join('')}
-</div>
 
-<div style="margin-top:14px">
+  <hr style="margin:15px 0;">
+
   <strong>GERENCIAR TRAVES</strong>
+
   ${traves.map(t=>`
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #34445d">
       <span>TRAVE ${t.numero}</span>
@@ -19827,23 +19850,9 @@ ${competencia.configurada_pelo_operador === true ? `
       </button>
     </div>
   `).join('')}
+
 </div>
-  </div>
-` : `
-  <label>QUANTIDADE DE VIDAS</label>
-  <input id="penOperadorQtdVidas" type="number" min="1" max="20"
-    value="${competencia.quantidade_vidas || ''}" placeholder="Ex.: 2">
 
-  <label>QUANTIDADE DE TRAVES</label>
-  <input id="penOperadorQtdTraves" type="number" min="1" max="30"
-    value="${competencia.quantidade_traves || ''}" placeholder="Ex.: 2">
-
-  <button class="gold" type="button" onclick="penSalvarConfiguracaoInicial()">
-    CRIAR CONFIGURAÇÃO E CADASTRAR TRAVES
-  </button>
-
-  <p id="penOperadorConfigMensagem"></p>
-`}
 
           <hr style="margin:22px 0;">
 
