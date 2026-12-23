@@ -20115,65 +20115,6 @@ window.penCarregarDadosSorteio = async function(vidaId) {
 
   let confrontosVida = jogos || [];
 
-  // VAGAS EXTRAS SOMENTE NA PRIMEIRA FASE.
-  if (Number(fase.numero) === 1) {
-    const vagasExistentes = confrontosVida.filter(j =>
-      !j.participante_a && !j.participante_b
-    );
-
-    const faltamCriar = Math.max(0, 2 - vagasExistentes.length);
-
-    if (faltamCriar > 0) {
-      if (!traves?.length) {
-        throw new Error('Nenhuma trave disponível para criar vagas extras.');
-      }
-
-      const seletorTrave = document.getElementById(
-        'penTraveEscolhida_' + vidaId
-      );
-
-      const traveSelecionada = traves.find(t =>
-        t.id === seletorTrave?.value
-      ) || traves[0];
-
-      const proximoNumero = Math.max(
-        0,
-        ...confrontosVida.map(j => Number(j.numero_jogo) || 0)
-      ) + 1;
-
-      const novasVagas = Array.from(
-        { length: faltamCriar },
-        (_, indice) => ({
-          competicao_id: competenciaId,
-          fase_id: fase.id,
-          trave_id: traveSelecionada.id,
-          participante_a: null,
-          participante_b: null,
-          numero_jogo: proximoNumero + indice,
-          status: 'aguardando'
-        })
-      );
-
-      const { error } = await supabaseClient
-        .from('pen_confrontos')
-        .insert(novasVagas);
-
-      if (error) throw error;
-
-      const { data: atualizados, error: erroAtualizados } =
-        await supabaseClient
-          .from('pen_confrontos')
-          .select('*')
-          .eq('competicao_id', competenciaId)
-          .eq('fase_id', fase.id)
-          .order('numero_jogo');
-
-      if (erroAtualizados) throw erroAtualizados;
-
-      confrontosVida = atualizados || [];
-    }
-  }
-
   const ocupados = new Set();
 
   confrontosVida.forEach(j => {
@@ -20416,13 +20357,21 @@ const numeroVida = Number(dadosVida.numero);
       area.innerHTML = '<p>Nenhuma fase criada.</p>';
       return;
     }
+// REMOVER VAGAS EXTRAS VAZIAS DA PRIMEIRA FASE.
+if (Number(fase.numero) === 1) {
+  const { error: erroVagasVazias } = await supabaseClient
+    .from('pen_confrontos')
+    .delete()
+    .eq('competicao_id', competenciaId)
+    .eq('fase_id', fase.id)
+    .is('participante_a', null)
+    .is('participante_b', null)
+    .is('vencedor_id', null);
 
-    // GARANTIR AS DUAS VAGAS EXTRAS EM TODAS AS VIDAS
-    if (Number(fase.numero) === 1) {
-      await window.penGarantirVagasPrimeiraFase(competenciaId);
-    }
-
-    const { data: jogos, error: erroJogos } = await supabaseClient
+  if (erroVagasVazias) throw erroVagasVazias;
+}
+     
+       const { data: jogos, error: erroJogos } = await supabaseClient
       .from('pen_confrontos')
       .select('*')
       .eq('competicao_id', competenciaId)
