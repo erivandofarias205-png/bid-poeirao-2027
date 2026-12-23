@@ -20935,7 +20935,9 @@ const jogosPendentes = jogosDaFase.filter(j => {
   return !finalizado;
 });
 
-const faseEncerrada = jogosPendentes.length === 0;
+const faseEncerrada =
+  jogosDaFase.length > 0 &&
+  jogosPendentes.length === 0;
      
      const numerosJogosExistentes = new Set(
   (jogos || []).map(j => Number(j.numero_jogo))
@@ -23282,23 +23284,16 @@ const traveId = seletor?.value;
 if (!traveId || !dados.traves.some(t => t.id === traveId)) {
   throw new Error('Selecione uma trave válida.');
 }
-
-// LOCALIZAR A PRIMEIRA VAGA LIVRE.
-const vagasLivres = (dados.confrontos || [])
-  .filter(j =>
-    !j.participante_a &&
-    !j.participante_b &&
-    !j.vencedor_id
+    
+// DEFINIR O PRÓXIMO NÚMERO SEM CRIAR JOGOS VAZIOS.
+const maiorNumeroExistente = Math.max(
+  0,
+  ...(dados.confrontos || []).map(j =>
+    Number(j.numero_jogo) || 0
   )
-  .sort((a, b) =>
-    Number(a.numero_jogo) - Number(b.numero_jogo)
-  );
+);
 
-const vaga = vagasLivres[0];
-
-if (!vaga) {
-  throw new Error('Não existe vaga livre para receber o próximo jogo.');
-}
+const numeroJogo = maiorNumeroExistente + 1;
 
 // SORTEAR DUAS DUPLAS OU, NA SOBRA ÍMPAR DA PRIMEIRA FASE,
 // COLOCAR A ÚLTIMA DUPLA AGUARDANDO ADVERSÁRIO.
@@ -23339,9 +23334,6 @@ if (dados.disponiveis.length === 1) {
     Math.floor(Math.random() * paresPossiveis.length)
   ];
 }
-
-const numeroJogo = Number(vaga.numero_jogo);
-
 
     // GUARDAR TEMPORARIAMENTE. NADA É GRAVADO AINDA.
     window.penJogoPendente = window.penJogoPendente || {};
