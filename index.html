@@ -23476,15 +23476,8 @@ ${duplaB
 };
 
 
-// CANCELAR: DESCARTA A ESCOLHA SEM GRAVAR NO BANCO.
-window.penCancelarSorteioIndividual = function(vidaId) {
-  if (window.penJogoPendente) {
-    delete window.penJogoPendente[vidaId];
-  }
-
-  const area = document.getElementById('penResultadoSorteio_' + vidaId);
-
-  window.penCancelarSorteioIndividual = async function(vidaId) {
+// CANCELAR E SORTEAR OUTRA COMBINAÇÃO PARA O MESMO JOGO.
+window.penCancelarSorteioIndividual = async function(vidaId) {
   if (window.penJogoPendente) {
     delete window.penJogoPendente[vidaId];
   }
@@ -23501,7 +23494,7 @@ window.penCancelarSorteioIndividual = function(vidaId) {
 
   await window.penSortearJogoIndividual(vidaId);
 };
-
+      
 // CONFIRMAR: SOMENTE AQUI O CONFRONTO É GRAVADO.
 window.penConfirmarSorteioIndividual = async function(vidaId) {
   const area = document.getElementById('penResultadoSorteio_' + vidaId);
@@ -23672,7 +23665,7 @@ window.penConfirmarSorteioIndividual = async function(vidaId) {
       pendente.nomeA + ' x ' + pendente.nomeB
     );
 
-    aawait window.penCarregarJogosDaVida(vidaId);
+    await window.penCarregarJogosDaVida(vidaId);
 
 // APRESENTAR AUTOMATICAMENTE O PRÓXIMO JOGO
 await window.penSortearJogoIndividual(vidaId);
