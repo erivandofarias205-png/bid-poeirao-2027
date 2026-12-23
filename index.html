@@ -23316,7 +23316,13 @@ window.penSortearJogoIndividual = async function(vidaId) {
 
 
 if (!dados.disponiveis.length) {
-  throw new Error('Não existem duplas disponíveis para sortear.');
+  area.innerHTML = `
+    <div style="padding:18px;text-align:center;border:2px solid #65d68a;border-radius:10px;">
+      <h3 style="color:#65d68a;">✓ SORTEIO CONCLUÍDO!</h3>
+      <p>Todas as duplas disponíveis já foram distribuídas.</p>
+    </div>
+  `;
+  return;
 }
 
 const seletor = document.getElementById(
@@ -23478,16 +23484,23 @@ window.penCancelarSorteioIndividual = function(vidaId) {
 
   const area = document.getElementById('penResultadoSorteio_' + vidaId);
 
+  window.penCancelarSorteioIndividual = async function(vidaId) {
+  if (window.penJogoPendente) {
+    delete window.penJogoPendente[vidaId];
+  }
+
+  const area = document.getElementById('penResultadoSorteio_' + vidaId);
+
   if (area) {
     area.innerHTML = `
       <p style="color:#e8c34d;font-weight:bold;">
-        SORTEIO CANCELADO. AS DUAS DUPLAS VOLTARAM AO POTE.
-        <br>Você pode sortear novamente.
+        SORTEIO CANCELADO. ESCOLHENDO OUTRO CONFRONTO...
       </p>
     `;
   }
-};
 
+  await window.penSortearJogoIndividual(vidaId);
+};
 
 // CONFIRMAR: SOMENTE AQUI O CONFRONTO É GRAVADO.
 window.penConfirmarSorteioIndividual = async function(vidaId) {
@@ -23510,9 +23523,13 @@ window.penConfirmarSorteioIndividual = async function(vidaId) {
     );
 
     if (
-      !idsDisponiveis.has(pendente.participanteA) ||
-      !idsDisponiveis.has(pendente.participanteB)
-    ) {
+  !idsDisponiveis.has(pendente.participanteA) ||
+  (
+    pendente.participanteB &&
+    !idsDisponiveis.has(pendente.participanteB)
+  )
+) {
+      
       throw new Error(
         'Uma das duplas não está mais disponível. Faça um novo sorteio.'
       );
@@ -23626,12 +23643,14 @@ window.penConfirmarSorteioIndividual = async function(vidaId) {
       status: 'inscrito'
     }));
 
-    const participacoesB = operacoes.map(f => ({
+    const participacoesB = pendente.participanteB
+  ? operacoes.map(f => ({
       competicao_id: pendente.competenciaId,
       vida_id: f.vida_id,
       participante_id: pendente.participanteB,
       status: 'inscrito'
-    }));
+    }))
+  : [];
 
     const { error: erroParticipacoes } = await supabaseClient
       .from('pen_participacoes')
@@ -23653,7 +23672,10 @@ window.penConfirmarSorteioIndividual = async function(vidaId) {
       pendente.nomeA + ' x ' + pendente.nomeB
     );
 
-    await window.penCarregarJogosDaVida(vidaId);
+    aawait window.penCarregarJogosDaVida(vidaId);
+
+// APRESENTAR AUTOMATICAMENTE O PRÓXIMO JOGO
+await window.penSortearJogoIndividual(vidaId);
 
   } catch (erro) {
     console.error('ERRO AO CONFIRMAR SORTEIO:', erro);
