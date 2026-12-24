@@ -21271,122 +21271,41 @@ ${avancosAguardando.map(av => {
 }).join('')}
 ${(() => {
 
-const classificados = new Map();
+  // SOMENTE VENCEDORES DE CONFRONTOS COM DUAS DUPLAS.
+  const classificados = (jogos || [])
+    .filter(j =>
+      j.participante_a &&
+      j.participante_b &&
+      j.vencedor_id
+    )
+    .sort((a, b) =>
+      Number(a.numero_jogo) - Number(b.numero_jogo)
+    );
 
-// CS DA PRIMEIRA FASE:
-// SÓ APARECE COMO CLASSIFICADO POR SORTEIO NA FASE 2.
-if (Number(fase.numero) === 2) {
-  (sorteadosFase1 || []).forEach(av => {
-    const id = av.participante_id;
+  // NÃO MOSTRAR PAINEL SEM RESULTADOS.
+  if (!classificados.length) return '';
 
-    if (nomes[id]) {
-      classificados.set(id, {
-        participante_id: id,
-        numero_jogo: 0,
-        tipo: 'CS'
-      });
-    }
-  });
-}
-
-// PASSAGENS DIRETAS DA FASE ATUAL.
-// NÃO REPETIR O CS ORIGINAL COMO NOVA PASSAGEM.
-(avancos || []).forEach(av => {
-  const id = av.participante_id;
-
-  if (
-    nomes[id] &&
-    av.passagem_direta === true &&
-    !classificados.has(id)
-  ) {
-    classificados.set(id, {
-      participante_id: id,
-      numero_jogo: av.numero_jogo,
-      tipo: 'SORTEIO'
-    });
-  }
-});
-
-// CLASSIFICADOS POR VITÓRIA NOS JOGOS DA FASE ATUAL.
-(jogos || []).forEach(j => {
-  if (j.vencedor_id && nomes[j.vencedor_id]) {
-    classificados.set(j.vencedor_id, {
-      participante_id: j.vencedor_id,
-      numero_jogo: j.numero_jogo,
-      tipo: 'JOGO'
-    });
-  }
-});
-
-  const listaClassificados = [...classificados.values()].sort((a, b) => {
-  // CS ORIGINAL DA FASE 1 SEMPRE APARECE PRIMEIRO
-  if (a.tipo === 'CS') return -1;
-  if (b.tipo === 'CS') return 1;
-
-  // DEMAIS CLASSIFICADOS: ORDEM NUMÉRICA DOS JOGOS
-  return Number(a.numero_jogo || 0) - Number(b.numero_jogo || 0);
-});
-
-    return `
+  return `
     <div style="margin-top:20px;padding:15px;
       border:1px solid #00c853;border-radius:10px;">
 
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        flex-wrap:wrap;
-        gap:10px;">
+      <h3 style="color:#00c853;">
+        DUPLAS CLASSIFICADAS — VIDA ${numeroVida}
+      </h3>
 
-        <h3 style="color:#00c853;margin:0;">
-          DUPLAS CLASSIFICADAS — VIDA ${numeroVida}
-        </h3>
+      ${classificados.map(j => `
+        <p style="color:white;font-weight:bold;margin:10px 0;">
+          <span style="color:#e8c34d;">
+            J V${numeroVida}-${String(j.numero_jogo).padStart(2, '0')}
+          </span>
+          — ${escapar(nomes[j.vencedor_id]?.nome || 'Dupla')}
+        </p>
+      `).join('')}
 
-        ${fase.status !== 'encerrada' ? `
-          <button type="button"
-            class="gold"
-            onclick="penAdicionarConfrontoManual('${vidaId}')">
-            + ADICIONAR CONFRONTO
-          </button>
-        ` : ''}
-
-      </div>
-
-      <div style="margin-top:15px;">
-
-        ${listaClassificados.length
-          ? listaClassificados.map(item => {
-
-              const dupla = nomes[item.participante_id];
-
-              const identificacao = item.tipo === 'CS'
-                ? 'CS — CLASSIFICADO SORTEIO'
-                : item.tipo === 'SORTEIO'
-                  ? 'CLASSIFICADO POR SORTEIO'
-                  : 'J V' + numeroVida + '-' +
-                    String(item.numero_jogo || 0).padStart(2, '0');
-
-              return `
-                <p style="color:white;font-weight:bold;margin:10px 0;">
-                  <span style="color:#e8c34d;">
-                    ${identificacao}
-                  </span>
-                  — ${escapar(dupla?.nome || 'Dupla não encontrada')}
-                </p>
-              `;
-
-            }).join('')
-
-          : `<p style="color:#c5d2e5;">
-               Nenhuma dupla classificada ainda.
-             </p>`
-        }
-
-      </div>
     </div>
   `;
-})()}
 
+})()}
 ${faseEncerrada && fase.status !== 'encerrada' ? `
   <div style="margin-top:18px;padding:15px;border:1px solid #c99b32;border-radius:10px;text-align:center;">
     <p style="color:#65d68a;font-weight:bold;">
