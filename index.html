@@ -23545,7 +23545,25 @@ window.penConfirmarSorteioIndividual = async function(vidaId) {
 
       if (erroBusca) throw erroBusca;
 
-      if (existente) {
+           if (existente) {
+        const mesmoConfronto =
+          (
+            existente.participante_a === pendente.participanteA &&
+            (existente.participante_b || null) ===
+              (pendente.participanteB || null)
+          ) ||
+          (
+            existente.participante_a === pendente.participanteB &&
+            existente.participante_b === pendente.participanteA
+          );
+
+        // SE O MESMO CONFRONTO JÁ EXISTE NESTA VIDA,
+        // NÃO GRAVAR NOVAMENTE E NÃO APRESENTAR ERRO.
+        if (mesmoConfronto) {
+          continue;
+        }
+
+        // PROTEGER CONFRONTOS DIFERENTES CONTRA SOBRESCRITA.
         if (
           existente.vencedor_id ||
           existente.participante_a ||
@@ -23553,7 +23571,8 @@ window.penConfirmarSorteioIndividual = async function(vidaId) {
         ) {
           throw new Error(
             'O JOGO ' + pendente.numeroJogo +
-            ' já está ocupado em uma das vidas. Nenhum novo confronto foi gravado.'
+            ' já está ocupado por outro confronto. ' +
+            'Atualize a página e realize o sorteio novamente.'
           );
         }
 
