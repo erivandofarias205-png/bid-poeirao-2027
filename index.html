@@ -23285,13 +23285,46 @@ if (!traveId || !dados.traves.some(t => t.id === traveId)) {
   throw new Error('Selecione uma trave válida.');
 }
     
-// DEFINIR O PRÓXIMO NÚMERO SEM CRIAR JOGOS VAZIOS.
-const maiorNumeroExistente = Math.max(
-  0,
-  ...(dados.confrontos || []).map(j =>
-    Number(j.numero_jogo) || 0
-  )
-);
+// DEFINIR O PRÓXIMO NÚMERO CONSIDERANDO TODAS AS VIDAS.
+let maiorNumeroExistente = 0;
+
+if (Number(dados.fase.numero) === 1) {
+  const { data: fasesPrimeiraFase, error: erroFasesPrimeiraFase } =
+    await supabaseClient
+      .from('pen_fases')
+      .select('id')
+      .eq('competicao_id', dados.competicaoId)
+      .eq('numero', 1);
+
+  if (erroFasesPrimeiraFase) throw erroFasesPrimeiraFase;
+
+  const idsFasesPrimeiraFase = (fasesPrimeiraFase || []).map(f => f.id);
+
+  if (idsFasesPrimeiraFase.length) {
+    const { data: confrontosTodasVidas, error: erroConfrontosTodasVidas } =
+      await supabaseClient
+        .from('pen_confrontos')
+        .select('numero_jogo')
+        .eq('competicao_id', dados.competicaoId)
+        .in('fase_id', idsFasesPrimeiraFase);
+
+    if (erroConfrontosTodasVidas) throw erroConfrontosTodasVidas;
+
+    maiorNumeroExistente = Math.max(
+      0,
+      ...(confrontosTodasVidas || []).map(j =>
+        Number(j.numero_jogo) || 0
+      )
+    );
+  }
+} else {
+  maiorNumeroExistente = Math.max(
+    0,
+    ...(dados.confrontos || []).map(j =>
+      Number(j.numero_jogo) || 0
+    )
+  );
+}
 
 const numeroJogo = maiorNumeroExistente + 1;
 
