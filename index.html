@@ -19964,11 +19964,34 @@ ${(vidas || []).map(v => `
 
     <label>ESCOLHA A TRAVE</label>
     <select id="penTraveEscolhida_${v.id}"
-      style="width:100%;padding:10px;margin:8px 0;">
-      ${(traves || []).map(t => `
-        <option value="${t.id}">TRAVE ${t.numero}</option>
-      `).join('')}
-    </select>
+  style="width:100%;padding:10px;margin:8px 0;"
+  onchange="
+    const numeroTrave = Number(
+      this.options[this.selectedIndex].dataset.numero
+    );
+
+    const outraVida = ${(JSON.stringify(vidas || []))
+      .replace(/"/g, '&quot;')}.find(
+        vida => Number(vida.numero) === numeroTrave
+      );
+
+    if (outraVida && outraVida.id !== '${v.id}') {
+      penAbrirVida(outraVida.id);
+    }
+  ">
+
+  ${(traves || []).map(t => `
+    <option
+      value="${t.id}"
+      data-numero="${t.numero}"
+      ${Number(t.numero) === Number(v.numero) ? 'selected' : ''}>
+
+      TRAVE ${t.numero}
+
+    </option>
+  `).join('')}
+
+</select>
 
     <button type="button" class="gold"
       onclick="penSortearJogoIndividual('${v.id}')">
