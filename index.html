@@ -22246,79 +22246,90 @@ const traveCompartilhada = null;
     // CRIAR OS CONFRONTOS QUE PRECISAM SER DISPUTADOS.
     // =====================================================
 
-    const totalJogos = pares.length;
+   confrontosNovos = pares.map((par, indice) => ({
+  competicao_id: dados.competenciaId,
+  fase_id: dados.fase.id,
+  trave_id: travePropria.id,
+  participante_a: par[0].id,
+  participante_b: par[1].id,
+  numero_jogo: maiorNumeroJogo + indice + 1,
+  status: 'aguardando'
+}));
 
-   const jogosTrave3 = 0;
+if (duplasJogo1.length === 2) {
+  const jogo1 = (dados.confrontos || []).find(j =>
+    j.trave_id === travePropria.id &&
+    Number(j.numero_jogo) === 1 &&
+    j.participante_a === duplasJogo1[0] &&
+    !j.participante_b &&
+    !j.vencedor_id
+  );
 
-    const jogosTravePropria = totalJogos - jogosTrave3;
+  if (!jogo1) {
+    throw new Error('O JOGO 1 foi alterado.');
+  }
 
-    confrontosNovos = pares.map((par, indice) => {
-      let traveDestino = travePropria;
-
-      if (
-        quantidadeTraves === 3 &&
-        indice >= jogosTravePropria
-      ) {
-        traveDestino = traveCompartilhada;
-      }
-
-      return {
-        competicao_id: dados.competenciaId,
-        fase_id: dados.fase.id,
-        trave_id: traveDestino.id,
-        participante_a: par[0].id,
-        participante_b: par[1].id,
-        numero_jogo: maiorNumeroJogo + indice + 1,
-        status: 'aguardando'
-      };
-    });
-
-   // INCLUIR A DUPLA QUE SOBROU
-// SOMENTE NA TRAVE SELECIONADA.
+  confrontosNovos.unshift({
+    id: jogo1.id,
+    competicao_id: dados.competenciaId,
+    fase_id: dados.fase.id,
+    trave_id: travePropria.id,
+    participante_a: duplasJogo1[0],
+    participante_b: duplasJogo1[1],
+    numero_jogo: 1,
+    status: 'aguardando'
+  });
+}
 
 if (duplaRestante) {
+  const maiorNumeroNovo = Math.max(
+    maiorNumeroJogo,
+    ...confrontosNovos.map(j => Number(j.numero_jogo))
+  );
+
   confrontosNovos.push({
     competicao_id: dados.competenciaId,
     fase_id: dados.fase.id,
     trave_id: travePropria.id,
     participante_a: duplaRestante.id,
     participante_b: null,
-    numero_jogo:
-      maiorNumeroJogo + confrontosNovos.length + 1,
+    numero_jogo: maiorNumeroNovo + 1,
     status: 'aguardando'
   });
 }
 
-// REAPROVEITAR AS VAGAS VAZIAS.
-
 const confrontosParaSalvar = confrontosNovos.map(confronto => {
-
   const existente = (dados.confrontos || []).find(j =>
     j.fase_id === confronto.fase_id &&
     j.trave_id === confronto.trave_id &&
-    Number(j.numero_jogo) ===
-      Number(confronto.numero_jogo)
+    Number(j.numero_jogo) === Number(confronto.numero_jogo)
   );
 
-  if (
-    existente &&
-    (existente.participante_a || existente.participante_b)
-  ) {
-    throw new Error(
-      'O JOGO ' + confronto.numero_jogo +
-      ' já está ocupado nesta trave.'
-    );
+  if (existente) {
+    const mesmoJogo1 =
+      Number(confronto.numero_jogo) === 1 &&
+      existente.id === confronto.id &&
+      existente.participante_a === confronto.participante_a &&
+      !existente.participante_b &&
+      !existente.vencedor_id;
+
+    const vagaVazia =
+      !existente.participante_a &&
+      !existente.participante_b;
+
+    if (!mesmoJogo1 && !vagaVazia) {
+      throw new Error(
+        'O JOGO ' + confronto.numero_jogo +
+        ' já está ocupado nesta trave.'
+      );
+    }
   }
 
   return {
     ...confronto,
-    id: existente
-      ? existente.id
-      : crypto.randomUUID()
+    id: existente ? existente.id : crypto.randomUUID()
   };
 });
-
-// SALVAR TODOS OS CONFRONTOS DE UMA VEZ.
 
 if (confrontosParaSalvar.length) {
   const { error } = await supabaseClient
@@ -22329,7 +22340,7 @@ if (confrontosParaSalvar.length) {
 
   if (error) throw error;
 }
-
+    
       // Registrar a passagem direta da dupla elegível.
       if (duplaPassagem) {
 
