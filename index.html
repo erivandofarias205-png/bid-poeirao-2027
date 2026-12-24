@@ -22087,23 +22087,38 @@ if (
 
         const listaDisponivel = [...dados.disponiveis];
 
+    // VERIFICAR SE ESTA FASE JÁ CONCEDEU PASSAGEM DIRETA.
+const { data: passagensExistentes, error: erroPassagensExistentes } =
+  await supabaseClient
+    .from('pen_avancos')
+    .select('id')
+    .eq('competicao_id', dados.competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('fase_id', dados.fase.id)
+    .eq('passagem_direta', true);
+
+if (erroPassagensExistentes) throw erroPassagensExistentes;
+
+// NUNCA CONCEDER DUAS PASSAGENS NA MESMA FASE.
+if (
+  listaDisponivel.length % 2 !== 0 &&
+  passagensExistentes &&
+  passagensExistentes.length > 0
+) {
+  throw new Error(
+    'Esta fase já possui uma passagem direta. ' +
+    'Não é permitido conceder outra passagem. ' +
+    'As duplas restantes devem disputar confrontos.'
+  );
+}
+    
     let pares = [];
 let duplaRestante = null;
 let duplaPassagem = null;
 let duplasJogo1 = [];
 let confrontosNovos = [];
 
-  const maiorNumeroJogo = Math.max(
-  0,
-  ...(dados.confrontos || [])
-    .filter(j =>
-      j.participante_a ||
-      j.participante_b
-    )
-    .map(j => Number(j.numero_jogo) || 0)
-);
-
-    const travePropriaNumero =
+      const travePropriaNumero =
       quantidadeTraves === 1 ? 1 : numeroVida;
 
     const travePropria = dados.traves.find(
@@ -22113,7 +22128,17 @@ let confrontosNovos = [];
     if (!travePropria) {
       throw new Error('A trave própria desta vida não foi encontrada.');
     }
-
+// NUMERAÇÃO EXCLUSIVA DA TRAVE ATUAL.
+const maiorNumeroJogo = Math.max(
+  0,
+  ...(dados.confrontos || [])
+    .filter(j =>
+      j.trave_id === travePropria.id &&
+      (j.participante_a || j.participante_b)
+    )
+    .map(j => Number(j.numero_jogo) || 0)
+);
+    
   // CADA VIDA UTILIZA SOMENTE SUA PRÓPRIA TRAVE.
 const traveCompartilhada = null;
 
@@ -24154,7 +24179,50 @@ const fasesAlvo = [{
 const participacoes = [];
 const passagensDiretas = [];
 
+    // PERMITIR SOMENTE UMA PASSAGEM DIRETA POR LOTE.
+const totalPassagensDiretas = lote.jogos.filter(
+  jogo => jogo.passagemDireta
+).length;
+
+if (totalPassagensDiretas > 1) {
+  throw new Error(
+    'Não é permitido salvar mais de uma passagem direta ' +
+    'na mesma fase desta trave.'
+  );
+}
+    // CONSULTAR PASSAGENS JÁ REGISTRADAS NESTA FASE.
+const { data: avancosSalvos, error: erroAvancosSalvos } =
+  await supabaseClient
+    .from('pen_avancos')
+    .select('participante_id')
+    .eq('competicao_id', dados.competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('fase_id', dados.fase.id)
+    .eq('passagem_direta', true);
+
+if (erroAvancosSalvos) throw erroAvancosSalvos;
+
+const idsPassagensSalvas = new Set(
+  (avancosSalvos || []).map(a => a.participante_id)
+);
+    
     for (const jogo of lote.jogos) {
+      // IDENTIFICAR CONFRONTO JÁ GRAVADO CORRETAMENTE.
+const confrontoSalvo = (dados.confrontos || []).find(j =>
+  j.trave_id === jogo.traveId &&
+  Number(j.numero_jogo) === Number(jogo.numeroJogo) &&
+  j.participante_a === jogo.participanteA &&
+  (j.participante_b || null) === (jogo.participanteB || null)
+);
+
+const passagemSalva =
+  jogo.passagemDireta &&
+  idsPassagensSalvas.has(jogo.participanteA);
+
+// IGNORAR SOMENTE REGISTROS QUE JÁ EXISTEM CORRETAMENTE.
+if (confrontoSalvo || passagemSalva) {
+  continue;
+}
       if (
         !idsDisponiveis.has(jogo.participanteA) ||
         (
@@ -24175,6 +24243,43 @@ const passagensDiretas = [];
       }
 // PASSAGEM DIRETA NÃO CRIA CONFRONTO.
 if (jogo.passagemDireta) {
+
+  // VERIFICAR SE JÁ UTILIZOU ESSE BENEFÍCIO NESTA VIDA.
+  const { data: participacaoExistente, error: erroConsultaPassagem } =
+    await supabaseClient
+      .from('pen_participacoes')
+      .select('passagem_direta_usada')
+      .eq('competicao_id', jogo.competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('participante_id', jogo.participanteA)
+      .maybeSingle();
+
+  if (erroConsultaPassagem) throw erroConsultaPassagem;
+
+    if (participacaoExistente?.passagem_direta_usada) {
+
+    const { data: avancoNestaFase, error: erroAvancoNestaFase } =
+      await supabaseClient
+        .from('pen_avancos')
+        .select('id')
+        .eq('competicao_id', jogo.competenciaId)
+        .eq('vida_id', vidaId)
+        .eq('fase_id', jogo.faseId)
+        .eq('participante_id', jogo.participanteA)
+        .eq('passagem_direta', true)
+        .maybeSingle();
+
+    if (erroAvancoNestaFase) throw erroAvancoNestaFase;
+
+    // RECUPERAR SOMENTE A MESMA PASSAGEM JÁ REGISTRADA.
+    if (!avancoNestaFase) {
+      throw new Error(
+        'Esta dupla já utilizou a passagem direta nesta trave. ' +
+        'Ela precisa disputar um confronto.'
+      );
+    }
+  }
+
   passagensDiretas.push(jogo);
   continue;
 }
@@ -24220,23 +24325,34 @@ const confrontosParaSalvar = confrontos.map(confronto => {
       Number(confronto.numero_jogo)
   );
 
-  if (
+   if (
     existente &&
     (existente.participante_a || existente.participante_b)
   ) {
+
+    const mesmoConfronto =
+      existente.participante_a === confronto.participante_a &&
+      (existente.participante_b || null) ===
+        (confronto.participante_b || null);
+
+    // PRESERVAR O JOGO JÁ GRAVADO.
+      if (mesmoConfronto) {
+      return null;
+    }
+
     throw new Error(
       'O JOGO ' + confronto.numero_jogo +
       ' já está ocupado nesta trave.'
     );
   }
 
-  return {
+    return {
     ...confronto,
     id: existente
       ? existente.id
       : crypto.randomUUID()
   };
-});
+}).filter(Boolean);
 
 // GRAVAR SOMENTE SE EXISTIREM CONFRONTOS.
 if (confrontosParaSalvar.length > 0) {
@@ -24250,13 +24366,19 @@ if (confrontosParaSalvar.length > 0) {
   if (erroConfrontos) throw erroConfrontos;
 }
     
-    // REGISTRAR TODAS AS PARTICIPAÇÕES DE UMA VEZ.
-    const { error: erroParticipacoes } = await supabaseClient
-      .from('pen_participacoes')
-      .upsert(participacoes, {
-        onConflict: 'vida_id,participante_id',
-        ignoreDuplicates: true
-      });
+   // REGISTRAR PARTICIPAÇÕES SOMENTE SE EXISTIREM.
+let erroParticipacoes = null;
+
+if (participacoes.length > 0) {
+  const resultadoParticipacoes = await supabaseClient
+    .from('pen_participacoes')
+    .upsert(participacoes, {
+      onConflict: 'vida_id,participante_id',
+      ignoreDuplicates: true
+    });
+
+  erroParticipacoes = resultadoParticipacoes.error;
+}
 
     if (erroParticipacoes) {
       console.error(erroParticipacoes);
@@ -24273,6 +24395,25 @@ if (confrontosParaSalvar.length > 0) {
 
     // REGISTRAR AS DUPLAS QUE AVANÇARAM SEM DISPUTAR.
 for (const jogo of passagensDiretas) {
+
+  // VERIFICAR SE ESTA DUPLA JÁ AVANÇOU NESTA FASE.
+  const { data: avancoExistente, error: erroAvancoExistente } =
+    await supabaseClient
+      .from('pen_avancos')
+      .select('id')
+      .eq('competicao_id', jogo.competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('fase_id', jogo.faseId)
+      .eq('participante_id', jogo.participanteA)
+      .eq('passagem_direta', true)
+      .limit(1);
+
+  if (erroAvancoExistente) throw erroAvancoExistente;
+
+  // NÃO REGISTRAR UMA SEGUNDA PASSAGEM DIRETA.
+  if (avancoExistente && avancoExistente.length > 0) {
+    continue;
+  }
 
   const { data: ultimoAvanco, error: erroBuscaAvanco } =
     await supabaseClient
