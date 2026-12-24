@@ -23944,7 +23944,7 @@ async function carregarPenCompeticoes() {
     '"':'&quot;', "'":'&#39;'
   }[x]));
 
- const montarCards = function(lista, vazio) {
+const montarCards = function(lista, vazio, areaAdministrativa = false) {
   if (!lista || lista.length === 0) {
     return '<p class="empty">' + vazio + '</p>';
   }
@@ -23979,8 +23979,8 @@ async function carregarPenCompeticoes() {
     status.textContent = String(c.status || '').replace('_', ' ').toUpperCase();
     conteudo.appendChild(status);
 
-if (ehAdmin) {
-
+if (areaAdministrativa && ehAdmin) {
+  
   // BOTÃO PUBLICAR — SOMENTE ADMINISTRADOR
   const botaoPublicar = document.createElement('button');
 
@@ -24032,7 +24032,7 @@ if (ehAdmin) {
 }
 
 // BOTÃO PARA ZERAR A COMPETIÇÃO — SOMENTE ADMINISTRADOR
-if (ehAdmin) {
+if (areaAdministrativa && ehAdmin) {
   const botaoZerar = document.createElement('button');
 
   botaoZerar.type = 'button';
@@ -24093,11 +24093,12 @@ let consulta = window.supabaseClient
       );
     }
 
-    if (areaAdmin && ehAdmin) {
-      areaAdmin.innerHTML = montarCards(
-        data,
-        'Nenhuma competição cadastrada ainda.'
-      );
+   if (areaAdmin && ehAdmin) {
+  areaAdmin.innerHTML = montarCards(
+    data,
+    'Nenhuma competição cadastrada ainda.',
+    true
+  );
     }
 
   } catch (erro) {
