@@ -19938,7 +19938,29 @@ ${(vidas || []).map(v => `
   <div id="penPainelVida_${v.id}" class="panel"
     style="display:none;padding:14px;margin-top:12px;border:1px solid #c99b32;">
 
-    <h3 style="color:#e8c34d;">${v.nome || 'VIDA '+v.numero}</h3>
+   <div style="
+  display:flex;
+  gap:8px;
+  margin:10px 0 18px 0;">
+
+  ${(vidas || []).map(outraVida => `
+    <button
+      type="button"
+      class="${outraVida.id === v.id ? 'gold' : 'secondary'}"
+      style="
+        flex:1;
+        margin:0;
+        padding:12px;
+        font-weight:bold;
+      "
+      onclick="penAbrirVida('${outraVida.id}')">
+
+      VIDA ${outraVida.numero}
+
+    </button>
+  `).join('')}
+
+</div>
 
     <label>ESCOLHA A TRAVE</label>
     <select id="penTraveEscolhida_${v.id}"
