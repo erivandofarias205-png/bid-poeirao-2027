@@ -22053,16 +22053,15 @@ let duplaPassagem = null;
 let duplasJogo1 = [];
 let confrontosNovos = [];
 
-    const maiorNumeroJogo = Math.max(
-      0,
-      ...(dados.confrontos || [])
-        .filter(j =>
-          j.participante_a ||
-          j.participante_b ||
-          j.status !== 'vaga_disponivel'
-        )
-        .map(j => Number(j.numero_jogo) || 0)
-    );
+  const maiorNumeroJogo = Math.max(
+  0,
+  ...(dados.confrontos || [])
+    .filter(j =>
+      j.participante_a ||
+      j.participante_b
+    )
+    .map(j => Number(j.numero_jogo) || 0)
+);
 
     const travePropriaNumero =
       quantidadeTraves === 1 ? 1 : numeroVida;
@@ -22322,92 +22321,63 @@ const traveCompartilhada = null;
       };
     });
 
-    if (confrontosNovos.length) {
-      const { error } = await supabaseClient
-        .from('pen_confrontos')
-        .insert(confrontosNovos);
+   // INCLUIR A DUPLA QUE SOBROU
+// SOMENTE NA TRAVE SELECIONADA.
 
-      if (error) throw error;
-    }
+if (duplaRestante) {
+  confrontosNovos.push({
+    competicao_id: dados.competenciaId,
+    fase_id: dados.fase.id,
+    trave_id: travePropria.id,
+    participante_a: duplaRestante.id,
+    participante_b: null,
+    numero_jogo:
+      maiorNumeroJogo + confrontosNovos.length + 1,
+    status: 'aguardando'
+  });
+}
 
-    // SOBRA DA PRIMEIRA FASE: sincronizar em todas as vidas.
-    if (duplaRestante) {
-      const numeroJogoRestante =
-        maiorNumeroJogo + confrontosNovos.length + 1;
+// REAPROVEITAR AS VAGAS VAZIAS.
 
-      const fases = [{
-  id: dados.fase.id,
-  vida_id: vidaId
-}];
+const confrontosParaSalvar = confrontosNovos.map(confronto => {
 
-      for (const faseAlvo of (fases || [])) {
-        const { data: existente, error: erroBusca } = await supabaseClient
-          .from('pen_confrontos')
-          .select('id,participante_a,participante_b,vencedor_id')
-          .eq('fase_id', faseAlvo.id)
-          .eq('numero_jogo', numeroJogoRestante)
-          .maybeSingle();
+  const existente = (dados.confrontos || []).find(j =>
+    j.fase_id === confronto.fase_id &&
+    j.trave_id === confronto.trave_id &&
+    Number(j.numero_jogo) ===
+      Number(confronto.numero_jogo)
+  );
 
-        if (erroBusca) throw erroBusca;
+  if (
+    existente &&
+    (existente.participante_a || existente.participante_b)
+  ) {
+    throw new Error(
+      'O JOGO ' + confronto.numero_jogo +
+      ' já está ocupado nesta trave.'
+    );
+  }
 
-        if (existente) {
-          if (
-            existente.vencedor_id ||
-            (existente.participante_a &&
-             existente.participante_a !== duplaRestante.id) ||
-            existente.participante_b === duplaRestante.id
-          ) {
-            throw new Error(
-              'Conflito ao sincronizar a sobra entre as vidas.'
-            );
-          }
+  return {
+    ...confronto,
+    id: existente
+      ? existente.id
+      : crypto.randomUUID()
+  };
+});
 
-          const { error } = await supabaseClient
-            .from('pen_confrontos')
-            .update({
-              participante_a: duplaRestante.id,
-              status: 'aguardando'
-            })
-            .eq('id', existente.id);
+// SALVAR TODOS OS CONFRONTOS DE UMA VEZ.
 
-          if (error) throw error;
+if (confrontosParaSalvar.length) {
+  const { error } = await supabaseClient
+    .from('pen_confrontos')
+    .upsert(confrontosParaSalvar, {
+      onConflict: 'id'
+    });
 
-        } else {
-          const { error } = await supabaseClient
-            .from('pen_confrontos')
-            .insert({
-              competicao_id: dados.competenciaId,
-              fase_id: faseAlvo.id,
-              trave_id: travePropria.id,
-              participante_a: duplaRestante.id,
-              participante_b: null,
-              numero_jogo: numeroJogoRestante,
-              status: 'aguardando'
-            });
-
-          if (error) throw error;
-        }
-      }
-
-      const participacoes = (fases || []).map(f => ({
-        competicao_id: dados.competenciaId,
-        vida_id: f.vida_id,
-        participante_id: duplaRestante.id,
-        status: 'inscrito'
-      }));
-
-      if (participacoes.length) {
-        const { error } = await supabaseClient
-          .from('pen_participacoes')
-          .upsert(participacoes, {
-            onConflict: 'vida_id,participante_id',
-            ignoreDuplicates: true
-          });
-
-        if (error) throw error;
-      }
-    }
-
+  if (error) throw error;
+}
+    
     const nomes = {};
     dados.participantes.forEach(p => nomes[p.id] = p.nome);
 
@@ -23661,7 +23631,10 @@ const lote = window.penLoteSorteio[vidaId];
 let maiorNumeroExistente = Math.max(
   0,
   ...(dados.confrontos || [])
-    .filter(j => j.trave_id === traveId)
+    .filter(j =>
+      j.trave_id === traveId &&
+      (j.participante_a || j.participante_b)
+    )
     .map(j => Number(j.numero_jogo) || 0)
 );
 
@@ -24150,13 +24123,46 @@ const fasesAlvo = [{
       }
     }
 
-    // SALVAR TODOS OS CONFRONTOS DE UMA VEZ.
-    const { error: erroConfrontos } = await supabaseClient
-      .from('pen_confrontos')
-      .insert(confrontos);
+    // REAPROVEITAR VAGAS VAZIAS E PREPARAR
+// TODOS OS CONFRONTOS PARA UMA ÚNICA GRAVAÇÃO.
 
-    if (erroConfrontos) throw erroConfrontos;
+const confrontosParaSalvar = confrontos.map(confronto => {
 
+  const existente = (dados.confrontos || []).find(j =>
+    j.fase_id === confronto.fase_id &&
+    j.trave_id === confronto.trave_id &&
+    Number(j.numero_jogo) ===
+      Number(confronto.numero_jogo)
+  );
+
+  if (
+    existente &&
+    (existente.participante_a || existente.participante_b)
+  ) {
+    throw new Error(
+      'O JOGO ' + confronto.numero_jogo +
+      ' já está ocupado nesta trave.'
+    );
+  }
+
+  return {
+    ...confronto,
+    id: existente
+      ? existente.id
+      : crypto.randomUUID()
+  };
+});
+
+// GRAVAR TODO O LOTE DE UMA ÚNICA VEZ.
+const { error: erroConfrontos } =
+  await supabaseClient
+    .from('pen_confrontos')
+    .upsert(confrontosParaSalvar, {
+      onConflict: 'id'
+    });
+
+if (erroConfrontos) throw erroConfrontos;
+    
     // REGISTRAR TODAS AS PARTICIPAÇÕES DE UMA VEZ.
     const { error: erroParticipacoes } = await supabaseClient
       .from('pen_participacoes')
@@ -25125,26 +25131,46 @@ if (!jogosLista.length) {
   );
 
 });
-    // LISTA ÚNICA DE TODAS AS DUPLAS CLASSIFICADAS
-const idsClassificados = [
-  ...(avancosPublicos || []).map(av => av.participante_id),
-  ...(jogosLista || [])
+    // CLASSIFICADOS EXCLUSIVAMENTE DA TRAVE E FASE SELECIONADAS.
+const vencedoresJogos = new Set(
+  jogosLista
     .filter(j => j.vencedor_id)
     .map(j => j.vencedor_id)
+);
+
+const idsClassificados = [
+  ...new Set([
+    ...avancosPublicos.map(av => av.participante_id),
+    ...vencedoresJogos
+  ])
 ];
 
-const idsUnicos = [...new Set(idsClassificados)];
+if (idsClassificados.length) {
 
-if (idsUnicos.length) {
-  let bloco = '<div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">';
+  let bloco =
+    '<div style="margin-top:20px;padding:15px;' +
+    'border:1px solid #00c853;border-radius:10px;">';
+
   bloco += '<h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>';
 
-  idsUnicos.forEach(id => {
-    bloco += '<p style="color:white;font-weight:bold;margin:8px 0;">' +
-      escapar(nomes[id] || 'Dupla classificada') + '</p>';
+  idsClassificados.forEach(id => {
+
+    const classificacao = vencedoresJogos.has(id)
+      ? 'CLASSIFICADA NA DISPUTA'
+      : 'CLASSIFICADA POR PASSAGEM DIRETA';
+
+    bloco +=
+      '<div style="margin:12px 0;">' +
+      '<strong>' +
+      escapar(nomes[id] || 'Dupla classificada') +
+      '</strong>' +
+      '<p style="color:#65d68a;font-size:12px;">' +
+      classificacao +
+      '</p></div>';
   });
 
   bloco += '</div>';
+
   htmlDisputas.push(bloco);
 }
 
@@ -25157,8 +25183,16 @@ if (idsUnicos.length) {
 area.innerHTML = htmlDisputas.join('');
 
 } catch (erro) {
+
+    if (
+      consultaAtual !== window.penConsultaPublicaAtual
+    ) {
+      return;
+    }
+
     console.error('Erro no painel público de pênaltis:', erro);
     area.innerHTML =
+      
       '<p>Erro ao carregar as disputas: ' +
       String(erro.message || erro) + '</p>';
   }
