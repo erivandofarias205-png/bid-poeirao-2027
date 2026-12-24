@@ -20468,6 +20468,22 @@ if (Number(fase.numero) === 1) {
       "'":'&#39;'
     }[c]));
 
+const nomeFaseExtenso = numero => {
+  const nomes = {
+    1: 'PRIMEIRA FASE',
+    2: 'SEGUNDA FASE',
+    3: 'TERCEIRA FASE',
+    4: 'QUARTA FASE',
+    5: 'QUINTA FASE',
+    6: 'SEXTA FASE',
+    7: 'SÉTIMA FASE',
+    8: 'OITAVA FASE',
+    9: 'NONA FASE',
+    10: 'DÉCIMA FASE'
+  };
+
+  return nomes[Number(numero)] || `FASE ${numero}`;
+};
      
 let painelFase1 = '';
 
@@ -20615,23 +20631,7 @@ const listaClassificadosFase1 = [...classificadosFase1.values()]
     `;
   };
   
-const nomeFaseExtenso = numero => {
-  const nomes = {
-    1: 'PRIMEIRA FASE',
-    2: 'SEGUNDA FASE',
-    3: 'TERCEIRA FASE',
-    4: 'QUARTA FASE',
-    5: 'QUINTA FASE',
-    6: 'SEXTA FASE',
-    7: 'SÉTIMA FASE',
-    8: 'OITAVA FASE',
-    9: 'NONA FASE',
-    10: 'DÉCIMA FASE'
-  };
-
-  return nomes[Number(numero)] || `FASE ${numero}`;
-};
-  
+ 
   painelFase1 = `
     <details style="margin-top:12px;">
       <summary style="
