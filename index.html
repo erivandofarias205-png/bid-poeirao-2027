@@ -22058,7 +22058,54 @@ if (
     const dados = await window.penCarregarDadosSorteio(vidaId);
 
     if (!dados.disponiveis.length) {
+         const dados = await window.penCarregarDadosSorteio(vidaId);
+
+    // RECUPERAR PASSAGENS DIRETAS JÁ REGISTRADAS.
+    const { data: passagensRecuperar, error: erroPassagensRecuperar } =
+      await supabaseClient
+        .from('pen_avancos')
+        .select('participante_id')
+        .eq('competicao_id', dados.competenciaId)
+        .eq('vida_id', vidaId)
+        .eq('fase_id', dados.fase.id)
+        .eq('passagem_direta', true);
+
+    if (erroPassagensRecuperar) throw erroPassagensRecuperar;
+
+    for (const passagem of passagensRecuperar || []) {
+
+      const { error: erroCriarParticipacao } =
+        await supabaseClient
+          .from('pen_participacoes')
+          .upsert({
+            competicao_id: dados.competenciaId,
+            vida_id: vidaId,
+            participante_id: passagem.participante_id,
+            status: 'inscrito'
+          }, {
+            onConflict: 'vida_id,participante_id',
+            ignoreDuplicates: true
+          });
+
+      if (erroCriarParticipacao) throw erroCriarParticipacao;
+
+      const { error: erroRecuperarStatus } =
+        await supabaseClient
+          .from('pen_participacoes')
+          .update({
+            status: 'classificado',
+            passagem_direta_usada: true
+          })
+          .eq('competicao_id', dados.competenciaId)
+          .eq('vida_id', vidaId)
+          .eq('participante_id', passagem.participante_id);
+
+      if (erroRecuperarStatus) throw erroRecuperarStatus;
+    }
+
+    if (!dados.disponiveis.length) {
       throw new Error('Não existem duplas disponíveis para o sorteio.');
+    }
     }
 
     if (!dados.traves.length) {
@@ -24221,6 +24268,35 @@ const passagemSalva =
 
 // PRESERVAR CONFRONTO JÁ GRAVADO.
 if (confrontoSalvo) {
+
+  const { error: erroRecuperacaoParticipacoes } =
+    await supabaseClient
+      .from('pen_participacoes')
+      .upsert(
+        [
+          {
+            competicao_id: jogo.competenciaId,
+            vida_id: vidaId,
+            participante_id: jogo.participanteA,
+            status: 'inscrito'
+          },
+          {
+            competicao_id: jogo.competenciaId,
+            vida_id: vidaId,
+            participante_id: jogo.participanteB,
+            status: 'inscrito'
+          }
+        ],
+        {
+          onConflict: 'vida_id,participante_id',
+          ignoreDuplicates: true
+        }
+      );
+
+  if (erroRecuperacaoParticipacoes) {
+    throw erroRecuperacaoParticipacoes;
+  }
+
   continue;
 }
 
