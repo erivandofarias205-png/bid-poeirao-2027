@@ -20241,7 +20241,28 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
 
     if (erroJogos) throw erroJogos;
 
-    let lista = jogos || [];
+   const { data: vidaAtual, error: erroVidaAtual } = await supabaseClient
+  .from('pen_vidas')
+  .select('numero')
+  .eq('id', fase.vida_id)
+  .eq('competicao_id', competenciaId)
+  .single();
+
+if (erroVidaAtual) throw erroVidaAtual;
+
+const traveDaVida = (traves || []).find(
+  t => Number(t.numero) === Number(vidaAtual.numero)
+);
+
+if (!traveDaVida) {
+  throw new Error('Trave correspondente à vida não encontrada.');
+}
+
+const traveId = traveDaVida.id;
+
+let lista = (jogos || []).filter(
+  j => j.trave_id === traveId
+);
 
     // RECUPERAR A DUPLA QUE AVANÇOU POR SORTEIO
     const { data: avancos, error: erroAvancos } = await supabaseClient
@@ -20285,7 +20306,13 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
     const jogosReais = lista.filter(j =>
       j.participante_a || j.participante_b
     );
-
+    
+// NÃO CRIAR JOGOS EM UMA TRAVE QUE AINDA
+// NÃO REALIZOU SEU SORTEIO.
+if (!jogosReais.length) {
+  continue;
+}
+    
     // VAGAS EXTRAS TÊM OS DOIS LADOS VAZIOS
     const vagas = lista.filter(j =>
       !j.participante_a && !j.participante_b
@@ -20296,16 +20323,7 @@ window.penGarantirVagasPrimeiraFase = async function(competenciaId) {
       ...jogosReais.map(j => Number(j.numero_jogo) || 0)
     );
 
-    const traveId =
-      vagas[0]?.trave_id ||
-      jogosReais.find(j => j.trave_id)?.trave_id ||
-      traves?.[0]?.id;
-
-    if (!traveId) {
-      throw new Error('Não foi encontrada uma trave para as vagas extras.');
-    }
-
-    // POSICIONAR AS VAGAS NO FINAL
+        // POSICIONAR AS VAGAS NO FINAL
     for (let i = 0; i < Math.min(vagas.length, 2); i++) {
 
       const { error } = await supabaseClient
@@ -21418,6 +21436,24 @@ requestAnimationFrame(() => {
 
 window.penAdicionarConfrontoManual = async function(vidaId) {
   try {
+    // NÃO ALTERAR OS CONFRONTOS ENQUANTO
+// EXISTIR UM SORTEIO INDIVIDUAL PENDENTE.
+const lotePendente = window.penLoteSorteio?.[vidaId];
+const jogoPendente = window.penJogoPendente?.[vidaId];
+
+if (
+  (lotePendente && lotePendente.jogos.length > 0) ||
+  jogoPendente
+) {
+  alert(
+    'EXISTE UM SORTEIO PENDENTE NESTA TRAVE!\n\n' +
+    'Salve os confrontos sorteados antes de adicionar ' +
+    'um confronto manual.'
+  );
+
+  return;
+}
+    
     const competenciaId = window.penCompeticaoAtualId;
 
     const { data: fase, error: erroFase } = await supabaseClient
@@ -21623,9 +21659,10 @@ window.penEncerrarFase = async function(vidaId) {
 
     if (erroJogos) throw erroJogos;
 
-   const pendentes = (jogos || []).filter(j =>
-  j.participante_a &&
-  j.participante_b &&
+  // CONSIDERAR TAMBÉM OS JOGOS QUE
+// AINDA AGUARDAM UMA SEGUNDA DUPLA.
+const pendentes = (jogos || []).filter(j =>
+  (j.participante_a || j.participante_b) &&
   !j.vencedor_id
 );
     
@@ -21647,6 +21684,38 @@ window.penEncerrarFase = async function(vidaId) {
 
     if (erroAvancos) throw erroAvancos;
 
+    // VERIFICAR SOMENTE AS DUPLAS DISPONÍVEIS
+// NA VIDA QUE ESTÁ SENDO ENCERRADA.
+const dadosSorteio =
+  await window.penCarregarDadosSorteio(vidaId);
+
+if (dadosSorteio.disponiveis.length > 0) {
+  alert(
+    'AINDA EXISTEM ' +
+    dadosSorteio.disponiveis.length +
+    ' DUPLAS SEM SORTEIO NESTA TRAVE.\n\n' +
+    'Realize os confrontos restantes antes de encerrar a fase.'
+  );
+
+  return;
+}
+
+// IMPEDIR ENCERRAMENTO COM SORTEIO NÃO SALVO.
+const lotePendente = window.penLoteSorteio?.[vidaId];
+const jogoPendente = window.penJogoPendente?.[vidaId];
+
+if (
+  (lotePendente && lotePendente.jogos.length > 0) ||
+  jogoPendente
+) {
+  alert(
+    'EXISTE UM SORTEIO PENDENTE!\n\n' +
+    'Salve os confrontos antes de encerrar a fase.'
+  );
+
+  return;
+}
+    
     const classificados = [
       ...new Set((avancos || []).map(a => a.participante_id))
     ];
@@ -21921,7 +21990,23 @@ if (duplaPrimeiroJogo) {
       window.penSortearGeralVida = async function(vidaId) {
   const area = document.getElementById('penResultadoSorteio_' + vidaId);
   if (!area) return;
+        
+// IMPEDIR MISTURA DE SORTEIO GERAL E INDIVIDUAL.
+const lotePendente = window.penLoteSorteio?.[vidaId];
+const jogoPendente = window.penJogoPendente?.[vidaId];
 
+if (
+  (lotePendente && lotePendente.jogos.length > 0) ||
+  jogoPendente
+) {
+  alert(
+    'EXISTE UM SORTEIO INDIVIDUAL PENDENTE!\n\n' +
+    'Finalize e salve o sorteio individual desta trave ' +
+    'antes de iniciar o sorteio geral.'
+  );
+
+  return;
+}
   if (!confirm(
     'CONFIRMAR SORTEIO GERAL?\n\n' +
     'Todos os confrontos restantes desta vida serão sorteados de uma só vez.'
@@ -22031,7 +22116,7 @@ const traveCompartilhada = null;
         }
       }
 
-      if (!pares) {
+   if (pares.length !== lista.length / 2) {
         throw new Error(
           'Não foi possível montar os confrontos sem repetir patrocinadores.'
         );
@@ -23340,7 +23425,7 @@ window.penExcluirConfronto = async function(id) {
   try {
     const { data: jogo, error } = await supabaseClient
       .from('pen_confrontos')
-      .select('id,competicao_id,fase_id,numero_jogo,vencedor_id')
+.select('id,competicao_id,fase_id,trave_id,numero_jogo,vencedor_id')
       .eq('id', id)
       .single();
 
@@ -23365,18 +23450,19 @@ window.penExcluirConfronto = async function(id) {
 
     const { data: jogosAlvo, error: erroJogos } = await supabaseClient
       .from('pen_confrontos')
-      .select('id,fase_id,numero_jogo,vencedor_id')
+.select('id,fase_id,trave_id,numero_jogo,vencedor_id')
       .eq('competicao_id', jogo.competicao_id)
       .in('fase_id', idsFases)
-      .gte('numero_jogo', jogo.numero_jogo)
+.eq('trave_id', jogo.trave_id)
+.gte('numero_jogo', jogo.numero_jogo)
       .order('numero_jogo', { ascending: true });
 
     if (erroJogos) throw erroJogos;
 
     const jogoExcluir = (jogosAlvo || []).filter(j =>
-      Number(j.numero_jogo) === Number(jogo.numero_jogo)
-    );
-
+  j.id === jogo.id
+);
+    
     if (jogoExcluir.some(j => j.vencedor_id)) {
       alert(
         'Não é possível excluir este confronto porque existe ' +
@@ -23446,27 +23532,24 @@ window.penExcluirConfronto = async function(id) {
         if (erroNumero) throw erroNumero;
       }
 
-      // ATUALIZAR TAMBÉM A NUMERAÇÃO DOS AVANÇOS.
-      const { data: avancos, error: erroAvancos } = await supabaseClient
-        .from('pen_avancos')
-        .select('id,numero_jogo')
-        .eq('competicao_id', jogo.competicao_id)
-        .eq('fase_id', faseAlvo.id)
-        .gt('numero_jogo', jogo.numero_jogo)
-        .order('numero_jogo', { ascending: true });
+     // ATUALIZAR SOMENTE OS AVANÇOS DOS JOGOS
+// QUE FORAM RENÚMERADOS NESTA TRAVE.
+for (const posterior of posteriores) {
+  if (!posterior.vencedor_id) continue;
 
-      if (erroAvancos) throw erroAvancos;
+  const { error: erroAtualizarAvanco } = await supabaseClient
+    .from('pen_avancos')
+    .update({
+      numero_jogo: Number(posterior.numero_jogo) - 1
+    })
+    .eq('competicao_id', jogo.competicao_id)
+    .eq('fase_id', faseAlvo.id)
+    .eq('vida_id', faseAlvo.vida_id)
+    .eq('participante_id', posterior.vencedor_id)
+    .eq('numero_jogo', posterior.numero_jogo);
 
-      for (const avanco of (avancos || [])) {
-        const { error: erroAtualizarAvanco } = await supabaseClient
-          .from('pen_avancos')
-          .update({
-            numero_jogo: Number(avanco.numero_jogo) - 1
-          })
-          .eq('id', avanco.id);
-
-        if (erroAtualizarAvanco) throw erroAtualizarAvanco;
-      }
+  if (erroAtualizarAvanco) throw erroAtualizarAvanco;
+}
     }
 
     alert(
@@ -24667,7 +24750,9 @@ window.abrirPenCompeticao = async function(competicaoId) {
       html += '<div id="penBotoesTraves" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">';
 
       traves.forEach(function(t) {
-        html += '<button type="button" class="gold" onclick="penCarregarTrave(' +
+        html += '<button type="button" data-pen-trave="' +
+  t.id +
+  '" class="secondary" onclick="penCarregarTrave(' +
           "'" + competicaoId + "','" + t.id + "','" + t.numero + "'" +
           ')">TRAVE ' + t.numero + '</button>';
       });
@@ -24700,10 +24785,35 @@ window.abrirPenCompeticao = async function(competicaoId) {
 // CARREGAR OS JOGOS DA TRAVE SELECIONADA
 
 
-window.penCarregarTrave = async function(competicaoId, traveId, numeroTrave) {
+window.penCarregarTrave = async function(
+  competicaoId,
+  traveId,
+  numeroTrave,
+  faseSelecionadaId = null
+) {
+  
   const area = document.getElementById('penJogosTrave');
   area.innerHTML = '<p>Carregando disputas da Trave ' + numeroTrave + '...</p>';
 
+  // GARANTIR QUE SOMENTE A ÚLTIMA CONSULTA
+// SEJA EXIBIDA NO PAINEL PÚBLICO.
+window.penConsultaPublicaAtual =
+  (window.penConsultaPublicaAtual || 0) + 1;
+
+const consultaAtual = window.penConsultaPublicaAtual;
+  // DESTACAR A TRAVE QUE O PÚBLICO ESTÁ CONSULTANDO.
+document
+  .querySelectorAll('[data-pen-trave]')
+  .forEach(botao => {
+
+    const selecionada =
+      botao.dataset.penTrave === String(traveId);
+
+    botao.classList.toggle('gold', selecionada);
+    botao.classList.toggle('secondary', !selecionada);
+
+  });
+  
   try {
     const { data: jogos, error } = await supabaseClient
       .from('pen_confrontos')
@@ -24766,18 +24876,59 @@ fasesPublicas = fasesEncontradas || [];
   }
 }
 
-const jogosLista = jogos || [];
+// ORGANIZAR AS FASES DESTA TRAVE.
+fasesPublicas.sort((a, b) =>
+  Number(b.numero) - Number(a.numero)
+);
+
+const faseAtualPublica =
+  fasesPublicas.find(f => f.id === faseSelecionadaId) ||
+  fasesPublicas[0] ||
+  null;
+
+// MOSTRAR SOMENTE OS JOGOS DA FASE SELECIONADA.
+const jogosLista = faseAtualPublica
+  ? (jogos || [])
+      .filter(j => j.fase_id === faseAtualPublica.id)
+      .sort((a, b) =>
+        Number(a.numero_jogo) - Number(b.numero_jogo)
+      )
+  : [];
+
+// CLASSIFICADOS SOMENTE DESTA FASE E TRAVE.
+avancosPublicos = faseAtualPublica
+  ? avancosPublicos.filter(
+      a => a.fase_id === faseAtualPublica.id
+    )
+  : [];
+    
    // OS AVANÇOS POR SORTEIO JÁ SÃO REPRESENTADOS PELOS CONFRONTOS REAIS
 const avancosAguardandoPublicos = [];
     
-     const { data: cobrancas, error: erroCobrancas } = await supabaseClient
-      .from('pen_cobrancas')
-      .select('confronto_id,participante_id,rodada_cobranca,numero_cobranca,resultado')
-      .in('confronto_id', jogos.map(j => j.id))
-      .order('rodada_cobranca')
-      .order('numero_cobranca');
+    // COBRANÇAS SOMENTE DOS JOGOS DA FASE SELECIONADA.
+let cobrancas = [];
 
-    if (erroCobrancas) throw erroCobrancas;
+if (jogosLista.length > 0) {
+
+  const {
+    data: cobrancasEncontradas,
+    error: erroCobrancas
+  } = await supabaseClient
+    .from('pen_cobrancas')
+    .select(
+      'confronto_id,participante_id,rodada_cobranca,numero_cobranca,resultado'
+    )
+    .in(
+      'confronto_id',
+      jogosLista.map(j => j.id)
+    )
+    .order('rodada_cobranca')
+    .order('numero_cobranca');
+
+  if (erroCobrancas) throw erroCobrancas;
+
+  cobrancas = cobrancasEncontradas || [];
+}
 
     const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, x => ({
       '&':'&amp;', '<':'&lt;', '>':'&gt;',
@@ -24842,7 +24993,59 @@ htmlDisputas.push(
   '<h3 style="color:#c99b32;">DISPUTAS — TRAVE ' +
   escapar(numeroTrave) + '</h3>'
 );
+// NAVEGAÇÃO PÚBLICA ENTRE AS FASES.
+if (fasesPublicas.length > 0) {
 
+  let botoesFases =
+    '<div style="display:flex;gap:8px;overflow-x:auto;margin:15px 0;">';
+
+  fasesPublicas
+    .slice()
+    .sort((a, b) => Number(a.numero) - Number(b.numero))
+    .forEach(f => {
+
+      const ativa = faseAtualPublica &&
+        f.id === faseAtualPublica.id;
+
+      botoesFases +=
+        '<button type="button" class="' +
+        (ativa ? 'gold' : 'secondary') +
+        '" style="flex:1;min-width:90px;" ' +
+        'onclick="penCarregarTrave(\'' +
+        competicaoId + '\',\'' +
+        traveId + '\',\'' +
+        numeroTrave + '\',\'' +
+        f.id + '\')">' +
+        'FASE ' + escapar(f.numero) +
+        '</button>';
+    });
+
+  botoesFases += '</div>';
+
+  htmlDisputas.push(botoesFases);
+}
+
+    // AVISO QUANDO ESTA TRAVE NÃO POSSUI CONFRONTOS.
+if (!jogosLista.length) {
+  htmlDisputas.push(
+    '<div class="panel" style="' +
+    'padding:18px;' +
+    'margin:12px 0;' +
+    'border:1px solid #c99b32;' +
+    'text-align:center;">' +
+
+    '<strong style="color:#c99b32;">' +
+    'NENHUM CONFRONTO DISPONÍVEL' +
+    '</strong>' +
+
+    '<p style="margin-top:8px;">' +
+    'Os jogos desta trave ainda não foram sorteados.' +
+    '</p>' +
+
+    '</div>'
+  );
+}
+    
 // JOGOS — EXIBIÇÃO PÚBLICA
 (jogosLista || []).forEach(j => {
   const nomeA = j.participante_a
@@ -24945,6 +25148,12 @@ if (idsUnicos.length) {
   htmlDisputas.push(bloco);
 }
 
+    if (
+  consultaAtual !== window.penConsultaPublicaAtual
+) {
+  return;
+}
+    
 area.innerHTML = htmlDisputas.join('');
 
 } catch (erro) {
