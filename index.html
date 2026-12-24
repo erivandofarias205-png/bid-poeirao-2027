@@ -21137,7 +21137,8 @@ const extrasVisiveis =
                   style="font-size:9px;padding:5px 7px;margin:0;"
                   onclick="penEditarConfronto('${j.id}')">EDITAR</button>
                 
-                  ${ultimoJogoSemAdversario?.id === j.id ? `
+                  ${ultimoJogoSemAdversario?.id === j.id && !j.vencedor_id ? `
+                  
   <button type="button" class="gold"
     style="font-size:9px;padding:5px 7px;margin:0;"
     onclick="penConfirmarPassagemDireta('${j.id}')">
@@ -23337,7 +23338,7 @@ window.penConfirmarPassagemDireta = async function(confrontoId) {
 const { data: avancosExistentes, error: erroAvancos } =
   await supabaseClient
     .from('pen_avancos')
-    .select('id,ordem_passagem')
+   .select('id,participante_id,ordem_passagem')
     .eq('competicao_id', competenciaId)
     .eq('vida_id', fase.vida_id)
     .eq('fase_id', fase.id)
@@ -23368,6 +23369,19 @@ if (!jaAvancou) {
 
   if (erroRegistrarAvanco) throw erroRegistrarAvanco;
 }
+// ATUALIZAR O CONFRONTO COMO CLASSIFICADO PELO SORTEIO
+const { error: erroAtualizarConfronto } = await supabaseClient
+  .from('pen_confrontos')
+  .update({
+    vencedor_id: participanteId,
+    perdedor_id: null,
+    status: 'finalizado'
+  })
+  .eq('id', confrontoId)
+  .eq('competicao_id', competenciaId);
+
+if (erroAtualizarConfronto) throw erroAtualizarConfronto;
+    
     await window.penCarregarJogosDaVida(fase.vida_id);
 
   } catch (erro) {
@@ -25062,11 +25076,7 @@ window.abrirPenCompeticao = async function(competicaoId) {
 
     html += '<button type="button" class="secondary" onclick="fecharPenCompeticao()">← VOLTAR ÀS COMPETIÇÕES</button>';
 
-    if (competicao.foto_url) {
-      html += '<img src="' + String(competicao.foto_url).replace(/"/g, '&quot;') + '" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:15px;">';
-    }
-
-    html += '<h2 style="color:#c99b32;">' + String(competicao.nome || '') + '</h2>';
+   html += '<h2 style="color:#c99b32;">' + String(competicao.nome || '') + '</h2>';
     html += '<p>' + String(competicao.descricao || '') + '</p>';
 
     if (traves.length > 0) {
