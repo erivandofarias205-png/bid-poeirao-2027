@@ -22132,9 +22132,9 @@ const traveCompartilhada = null;
         await supabaseClient
           .from('pen_participacoes')
           .select('participante_id,passagem_direta_usada')
-          .eq('competicao_id', dados.competenciaId)
-          .eq('passagem_direta_usada', true);
-
+         .eq('competicao_id', dados.competenciaId)
+.eq('vida_id', vidaId)
+.eq('passagem_direta_usada', true);
       if (erroHistorico) throw erroHistorico;
 
       const jaUsaramPassagem = new Set(
@@ -22164,15 +22164,15 @@ const traveCompartilhada = null;
           adversario.id
         ];
         
-        const { error: erroPreencherJogo } = await supabaseClient
-          .from('pen_confrontos')
-          .update({
-            participante_b: adversario.id,
-            status: 'aguardando'
-          })
-          .eq('id', jogoAguardando.id);
-
-        if (erroPreencherJogo) throw erroPreencherJogo;
+       confrontosNovos.push({
+  competicao_id: dados.competenciaId,
+  fase_id: dados.fase.id,
+  trave_id: jogoAguardando.trave_id,
+  participante_a: jogoAguardando.participante_a,
+  participante_b: adversario.id,
+  numero_jogo: jogoAguardando.numero_jogo,
+  status: 'aguardando'
+});
 
         listaDisponivel.splice(
           listaDisponivel.findIndex(p => p.id === adversario.id),
@@ -22241,55 +22241,7 @@ const traveCompartilhada = null;
         );
       }
 
-      // Registrar a passagem direta da dupla elegível.
-      if (duplaPassagem) {
-
-        const { data: avancosExistentes, error: erroAvancos } =
-          await supabaseClient
-            .from('pen_avancos')
-            .select('ordem_passagem')
-            .eq('competicao_id', dados.competenciaId)
-            .eq('vida_id', vidaId)
-            .eq('fase_id', dados.fase.id)
-            .order('ordem_passagem', { ascending: false })
-            .limit(1);
-
-        if (erroAvancos) throw erroAvancos;
-
-        const ordem = avancosExistentes?.length
-          ? Number(avancosExistentes[0].ordem_passagem || 0) + 1
-          : 1;
-
-        const { error: erroRegistrarAvanco } = await supabaseClient
-          .from('pen_avancos')
-          .insert({
-            competicao_id: dados.competenciaId,
-            participante_id: duplaPassagem.id,
-            vida_id: vidaId,
-            fase_id: dados.fase.id,
-            ordem_passagem: ordem,
-            numero_jogo: null,
-            passagem_direta: true
-          });
-
-        if (erroRegistrarAvanco) throw erroRegistrarAvanco;
-
-        const { error: erroAtualizarParticipacao } = await supabaseClient
-          .from('pen_participacoes')
-          .update({
-            status: 'classificado',
-            passagem_direta_usada: true
-          })
-          .eq('competicao_id', dados.competenciaId)
-          .eq('vida_id', vidaId)
-          .eq('participante_id', duplaPassagem.id);
-
-        if (erroAtualizarParticipacao) {
-          throw erroAtualizarParticipacao;
-        }
-      }
-    }
-
+      
     // =====================================================
     // CRIAR OS CONFRONTOS QUE PRECISAM SER DISPUTADOS.
     // =====================================================
@@ -22377,7 +22329,56 @@ if (confrontosParaSalvar.length) {
 
   if (error) throw error;
 }
-    
+
+      // Registrar a passagem direta da dupla elegível.
+      if (duplaPassagem) {
+
+        const { data: avancosExistentes, error: erroAvancos } =
+          await supabaseClient
+            .from('pen_avancos')
+            .select('ordem_passagem')
+            .eq('competicao_id', dados.competenciaId)
+            .eq('vida_id', vidaId)
+            .eq('fase_id', dados.fase.id)
+            .order('ordem_passagem', { ascending: false })
+            .limit(1);
+
+        if (erroAvancos) throw erroAvancos;
+
+        const ordem = avancosExistentes?.length
+          ? Number(avancosExistentes[0].ordem_passagem || 0) + 1
+          : 1;
+
+        const { error: erroRegistrarAvanco } = await supabaseClient
+          .from('pen_avancos')
+          .insert({
+            competicao_id: dados.competenciaId,
+            participante_id: duplaPassagem.id,
+            vida_id: vidaId,
+            fase_id: dados.fase.id,
+            ordem_passagem: ordem,
+            numero_jogo: null,
+            passagem_direta: true
+          });
+
+        if (erroRegistrarAvanco) throw erroRegistrarAvanco;
+
+        const { error: erroAtualizarParticipacao } = await supabaseClient
+          .from('pen_participacoes')
+          .update({
+            status: 'classificado',
+            passagem_direta_usada: true
+          })
+          .eq('competicao_id', dados.competenciaId)
+          .eq('vida_id', vidaId)
+          .eq('participante_id', duplaPassagem.id);
+
+        if (erroAtualizarParticipacao) {
+          throw erroAtualizarParticipacao;
+        }
+      }
+    }
+
     const nomes = {};
     dados.participantes.forEach(p => nomes[p.id] = p.nome);
 
