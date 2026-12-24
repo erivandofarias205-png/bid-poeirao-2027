@@ -22189,7 +22189,7 @@ const traveCompartilhada = null;
       const lista = window.penMisturarListaSorteio(listaDisponivel);
 
      if (lista.length % 2 !== 0) {
-  duplaPassagem = lista.pop();
+  duplaRestante = lista.pop();
 }
 
       for (let tentativa = 0; tentativa < 500; tentativa++) {
@@ -23781,7 +23781,9 @@ let maiorNumeroExistente = Math.max(
 if (lote && lote.jogos.length) {
   maiorNumeroExistente = Math.max(
     maiorNumeroExistente,
-    ...lote.jogos.map(j => Number(j.numero_jogo) || 0)
+    ...lote.jogos
+      .filter(j => j.traveId === traveId)
+      .map(j => Number(j.numeroJogo) || 0)
   );
 }
 
@@ -24328,49 +24330,6 @@ if (passagemSalva) {
       if (jogo.participanteB) {
         idsDisponiveis.delete(jogo.participanteB);
       }
-// PASSAGEM DIRETA NÃO CRIA CONFRONTO.
-if (jogo.passagemDireta) {
-
-  // VERIFICAR SE JÁ UTILIZOU ESSE BENEFÍCIO NESTA VIDA.
-  const { data: participacaoExistente, error: erroConsultaPassagem } =
-    await supabaseClient
-      .from('pen_participacoes')
-      .select('passagem_direta_usada')
-      .eq('competicao_id', jogo.competenciaId)
-      .eq('vida_id', vidaId)
-      .eq('participante_id', jogo.participanteA)
-      .maybeSingle();
-
-  if (erroConsultaPassagem) throw erroConsultaPassagem;
-
-    if (participacaoExistente?.passagem_direta_usada) {
-
-    const { data: avancoNestaFase, error: erroAvancoNestaFase } =
-      await supabaseClient
-        .from('pen_avancos')
-        .select('id')
-        .eq('competicao_id', jogo.competenciaId)
-        .eq('vida_id', vidaId)
-        .eq('fase_id', jogo.faseId)
-        .eq('participante_id', jogo.participanteA)
-        .eq('passagem_direta', true)
-        .maybeSingle();
-
-    if (erroAvancoNestaFase) throw erroAvancoNestaFase;
-
-    // RECUPERAR SOMENTE A MESMA PASSAGEM JÁ REGISTRADA.
-    if (!avancoNestaFase) {
-      throw new Error(
-        'Esta dupla já utilizou a passagem direta nesta trave. ' +
-        'Ela precisa disputar um confronto.'
-      );
-    }
-  }
-
-  passagensDiretas.push(jogo);
-  continue;
-}
-
 for (const fase of fasesAlvo) {
   confrontos.push({
           competicao_id: jogo.competenciaId,
