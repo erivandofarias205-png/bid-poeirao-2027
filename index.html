@@ -21131,12 +21131,12 @@ ${j.participante_a && !j.participante_b && !j.vencedor_id ? `
              <strong id="penNome_${j.id}_${j.participante_b}" style="color:${j.vencedor_id === j.participante_b ? '#00c853' : j.perdedor_id === j.participante_b ? '#ff3333' : '#fff'}">
  ${escapar(b?.nome || (j.participante_b ? 'Dupla B' : 'AGUARDANDO ADVERSÁRIO'))}
 </strong>
-<div id="penGols_${j.id}_${j.participante_b}" style="font-size:12px;font-weight:bold;">
-  ${j.gols_b ?? 0} GOLS
-</div>
                 ${representante(b)}
               <div id="penBolas_${j.id}_${j.participante_b}">
   ${bolas(j.participante_b,j.participante_a)}
+</div>
+<div id="penGols_${j.id}_${j.participante_b}" style="font-size:12px;font-weight:bold;">
+  ${j.gols_b ?? 0} GOLS
 </div>
                 <div style="display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:5px;">
   <button ${!j.participante_b ? 'disabled' : ''} onclick="penDefinirResultado('${j.id}','${j.participante_b || ''}', 'para_fora')">PF</button>
