@@ -23281,14 +23281,15 @@ window.penConfirmarPassagemDireta = async function(confrontoId) {
     }
 
         // VERIFICAR SE JÁ USOU PASSAGEM DIRETA EM QUALQUER VIDA
-    const { data: passagemUsada, error: erroPassagemUsada } =
-      await supabaseClient
-        .from('pen_participacoes')
-        .select('id')
-        .eq('competicao_id', competenciaId)
-        .eq('participante_id', participanteId)
-        .eq('passagem_direta_usada', true)
-        .limit(1);
+   const { data: passagemUsada, error: erroPassagemUsada } =
+  await supabaseClient
+    .from('pen_participacoes')
+    .select('id')
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', fase.vida_id)
+    .eq('participante_id', participanteId)
+    .eq('passagem_direta_usada', true)
+    .limit(1);
 
     if (erroPassagemUsada) throw erroPassagemUsada;
 
