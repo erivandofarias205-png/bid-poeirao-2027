@@ -21763,15 +21763,7 @@ window.penCriarProximaFase = async function(vidaId) {
     
     const competenciaId = window.penCompeticaoAtualId;
 
-    // IMPEDIR CLIQUES DUPLOS NA CRIAÇÃO DA FASE.
-window.penCriandoFase = window.penCriandoFase || {};
-
-if (window.penCriandoFase[vidaId]) {
-  return;
-}
-
-window.penCriandoFase[vidaId] = true;
-    
+  
     // BUSCAR A ÚLTIMA FASE DESTA VIDA
     const { data: faseAtual, error: erroFaseAtual } =
       await supabaseClient
