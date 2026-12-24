@@ -23271,6 +23271,12 @@ if (!dados.disponiveis.length) {
     <div style="padding:18px;text-align:center;border:2px solid #65d68a;border-radius:10px;">
       <h3 style="color:#65d68a;">✓ SORTEIO CONCLUÍDO!</h3>
       <p>Todas as duplas disponíveis já foram distribuídas.</p>
+      <button type="button"
+  class="gold"
+  style="width:100%;margin-top:12px;"
+  onclick="penSalvarLoteSorteio('${vidaId}')">
+  💾 SALVAR TODOS OS SORTEIOS
+</button>
     </div>
   `;
   return;
@@ -23286,9 +23292,11 @@ if (!traveId || !dados.traves.some(t => t.id === traveId)) {
 }
     
 // DEFINIR O PRÓXIMO NÚMERO CONSIDERANDO TODAS AS VIDAS.
-let maiorNumeroExistente = 0;
+let maiorNumeroExistente = lote
+  ? lote.proximoNumero - 1
+  : 0;
 
-if (Number(dados.fase.numero) === 1) {
+if (!lote && Number(dados.fase.numero) === 1) {
   const { data: fasesPrimeiraFase, error: erroFasesPrimeiraFase } =
     await supabaseClient
       .from('pen_fases')
@@ -23317,7 +23325,7 @@ if (Number(dados.fase.numero) === 1) {
       )
     );
   }
-} else {
+} else if (!lote) {
   maiorNumeroExistente = Math.max(
     0,
     ...(dados.confrontos || []).map(j =>
@@ -23327,7 +23335,14 @@ if (Number(dados.fase.numero) === 1) {
 }
 
 const numeroJogo = maiorNumeroExistente + 1;
-
+if (!window.penLoteSorteio[vidaId]) {
+  window.penLoteSorteio[vidaId] = {
+    dados,
+    jogos: [],
+    proximoNumero: numeroJogo
+  };
+}
+    
 // SORTEAR DUAS DUPLAS OU, NA SOBRA ÍMPAR DA PRIMEIRA FASE,
 // COLOCAR A ÚLTIMA DUPLA AGUARDANDO ADVERSÁRIO.
 let duplaA = null;
@@ -23478,12 +23493,39 @@ window.penConfirmarSorteioIndividual = async function(vidaId) {
     alert('Não existe sorteio aguardando confirmação.');
     return;
   }
+const lote = window.penLoteSorteio?.[vidaId];
 
+if (!lote) {
+  throw new Error('Lote de sorteio não encontrado.');
+}
+
+lote.jogos.push({ ...pendente });
+lote.proximoNumero++;
+
+delete window.penJogoPendente[vidaId];
+
+await window.penSortearJogoIndividual(vidaId);
+return;
+  
   try {
     area.innerHTML = '<p>Salvando somente este confronto...</p>';
 
     // CONFERIR SE AS DUPLAS AINDA ESTÃO DISPONÍVEIS.
-    const dados = await window.penCarregarDadosSorteio(vidaId);
+   window.penLoteSorteio = window.penLoteSorteio || {};
+
+const lote = window.penLoteSorteio[vidaId];
+
+const dados = lote
+  ? {
+      ...lote.dados,
+      disponiveis: lote.dados.disponiveis.filter(p =>
+        !lote.jogos.some(j =>
+          j.participanteA === p.id ||
+          j.participanteB === p.id
+        )
+      )
+    }
+  : await window.penCarregarDadosSorteio(vidaId);
 
     const idsDisponiveis = new Set(
       dados.disponiveis.map(p => p.id)
@@ -23676,7 +23718,164 @@ await window.penSortearJogoIndividual(vidaId);
   }
 };
 
+window.penSalvarLoteSorteio = async function(vidaId) {
+  const lote = window.penLoteSorteio?.[vidaId];
+  const area = document.getElementById(
+    'penResultadoSorteio_' + vidaId
+  );
 
+  if (!lote || !lote.jogos.length) {
+    alert('Não existem sorteios para salvar.');
+    return;
+  }
+
+  if (!confirm(
+    'SALVAR TODOS OS SORTEIOS?\n\n' +
+    'Total de confrontos: ' + lote.jogos.length
+  )) return;
+
+  const posicao = window.scrollY;
+
+  try {
+    area.innerHTML = `
+      <p style="color:#e8c34d;font-weight:bold;">
+        SALVANDO TODOS OS SORTEIOS...
+      </p>
+    `;
+
+    // Recupera os dados atualizados uma única vez.
+    const dados = await window.penCarregarDadosSorteio(vidaId);
+
+    if (dados.fase.id !== lote.dados.fase.id) {
+      throw new Error('A fase mudou durante o sorteio.');
+    }
+
+    const idsDisponiveis = new Set(
+      dados.disponiveis.map(p => p.id)
+    );
+
+    const fasesAlvo = Number(dados.fase.numero) === 1
+      ? (
+          await supabaseClient
+            .from('pen_fases')
+            .select('id,vida_id')
+            .eq('competicao_id', lote.dados.competenciaId)
+            .eq('numero', 1)
+            .throwOnError()
+        ).data
+      : [{
+          id: dados.fase.id,
+          vida_id: vidaId
+        }];
+
+    const confrontos = [];
+    const participacoes = [];
+
+    for (const jogo of lote.jogos) {
+      if (
+        !idsDisponiveis.has(jogo.participanteA) ||
+        (
+          jogo.participanteB &&
+          !idsDisponiveis.has(jogo.participanteB)
+        )
+      ) {
+        throw new Error(
+          'Uma dupla já não está disponível. ' +
+          'Nenhum confronto foi enviado para gravação.'
+        );
+      }
+
+      idsDisponiveis.delete(jogo.participanteA);
+
+      if (jogo.participanteB) {
+        idsDisponiveis.delete(jogo.participanteB);
+      }
+
+      for (const fase of fasesAlvo) {
+        confrontos.push({
+          competicao_id: jogo.competenciaId,
+          fase_id: fase.id,
+          trave_id: jogo.traveId,
+          participante_a: jogo.participanteA,
+          participante_b: jogo.participanteB,
+          numero_jogo: jogo.numeroJogo,
+          status: 'aguardando'
+        });
+
+        participacoes.push({
+          competicao_id: jogo.competenciaId,
+          vida_id: fase.vida_id,
+          participante_id: jogo.participanteA,
+          status: 'inscrito'
+        });
+
+        if (jogo.participanteB) {
+          participacoes.push({
+            competicao_id: jogo.competenciaId,
+            vida_id: fase.vida_id,
+            participante_id: jogo.participanteB,
+            status: 'inscrito'
+          });
+        }
+      }
+    }
+
+    // SALVAR TODOS OS CONFRONTOS DE UMA VEZ.
+    const { error: erroConfrontos } = await supabaseClient
+      .from('pen_confrontos')
+      .insert(confrontos);
+
+    if (erroConfrontos) throw erroConfrontos;
+
+    // REGISTRAR TODAS AS PARTICIPAÇÕES DE UMA VEZ.
+    const { error: erroParticipacoes } = await supabaseClient
+      .from('pen_participacoes')
+      .upsert(participacoes, {
+        onConflict: 'vida_id,participante_id',
+        ignoreDuplicates: true
+      });
+
+    if (erroParticipacoes) {
+      console.error(erroParticipacoes);
+
+      delete window.penLoteSorteio[vidaId];
+
+      await window.penCarregarJogosDaVida(vidaId);
+
+      throw new Error(
+        'Os confrontos foram gravados, mas houve erro ' +
+        'ao registrar as participações. Não repita o sorteio.'
+      );
+    }
+
+    delete window.penLoteSorteio[vidaId];
+    delete window.penJogoPendente[vidaId];
+
+    await window.penCarregarJogosDaVida(vidaId);
+
+    window.scrollTo({
+      top: posicao,
+      behavior: 'instant'
+    });
+
+    alert(
+      'SORTEIO SALVO COM SUCESSO!\n\n' +
+      'Todos os confrontos foram registrados.'
+    );
+
+  } catch (erro) {
+    console.error('ERRO AO SALVAR SORTEIOS:', erro);
+
+    area.innerHTML = `
+      <p style="color:#ff7777;">
+        ERRO AO SALVAR: ${String(erro.message || erro)}
+      </p>
+    `;
+
+    alert(erro.message);
+  }
+};
+      
 window.penEditarDupla = async function(id) {
   const novoNome = prompt('Digite o novo nome da dupla:');
   if (novoNome === null) return;
