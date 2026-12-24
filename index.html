@@ -21882,8 +21882,9 @@ for (const registro of (sorteadosFase1 || [])) {
 }
 
 // A DUPLA CS ENTRA COMO PRIMEIRA CLASSIFICADA
+// NÃO RECOLOCAR DUPLA QUE NÃO SE CLASSIFICOU.
 if (duplaCS && !classificados.includes(duplaCS)) {
-  classificados.unshift(duplaCS);
+  duplaCS = null;
 }
     // MARCAR A PASSAGEM DIRETA COMO JÁ UTILIZADA.
 // A PARTIR DA FASE 2, ESSA DUPLA É OBRIGADA A JOGAR.
@@ -24313,10 +24314,15 @@ for (const jogo of passagensDiretas) {
     .eq('vida_id', vidaId)
     .eq('participante_id', jogo.participanteA);
 
-  if (erroParticipacao) throw erroParticipacao;
+   if (erroParticipacao) throw erroParticipacao;
 }
-    await window.penCarregarJogosDaVida(vidaId);
 
+// LIMPAR O SORTEIO SOMENTE APÓS SALVAR TUDO.
+delete window.penLoteSorteio[vidaId];
+delete window.penJogoPendente[vidaId];
+
+await window.penCarregarJogosDaVida(vidaId);
+    
     window.scrollTo({
       top: posicao,
       behavior: 'instant'
