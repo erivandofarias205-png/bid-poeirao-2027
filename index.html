@@ -20614,7 +20614,24 @@ const listaClassificadosFase1 = [...classificadosFase1.values()]
       </div>
     `;
   };
+  
+const nomeFaseExtenso = numero => {
+  const nomes = {
+    1: 'PRIMEIRA FASE',
+    2: 'SEGUNDA FASE',
+    3: 'TERCEIRA FASE',
+    4: 'QUARTA FASE',
+    5: 'QUINTA FASE',
+    6: 'SEXTA FASE',
+    7: 'SÉTIMA FASE',
+    8: 'OITAVA FASE',
+    9: 'NONA FASE',
+    10: 'DÉCIMA FASE'
+  };
 
+  return nomes[Number(numero)] || `FASE ${numero}`;
+};
+  
   painelFase1 = `
     <details style="margin-top:12px;">
       <summary style="
@@ -20625,7 +20642,7 @@ const listaClassificadosFase1 = [...classificadosFase1.values()]
         border:1px solid #c99b32;
         border-radius:8px;
         background:#10213b;">
-        FASE 1 — ${(jogosFase1 || []).length} JOGOS
+       ${nomeFaseExtenso(1)} — ${(jogosFase1 || []).length} JOGOS
       </summary>
 
       <div style="padding:12px;">
@@ -20721,8 +20738,11 @@ const listaClassificadosFase1 = [...classificadosFase1.values()]
         ${listaClassificadosFase1.length
           ? listaClassificadosFase1.map((item, indice) => `
               <p style="color:white;font-weight:bold;margin:9px 0;">
-                ${indice + 1}. 
-                ${escapar(nomes[item.participante_id]?.nome || 'Dupla não encontrada')}
+              ${indice + 1}.
+${escapar(nomes[item.participante_id]?.nome || 'Dupla não encontrada')}
+${item.passagem_direta === true
+  ? '<span style="color:#e8c34d;"> (CS)</span>'
+  : ''}
               </p>
             `).join('')
           : '<p style="color:#c5d2e5;">Nenhuma dupla classificada ainda.</p>'
@@ -20795,7 +20815,7 @@ for (const faseHistorica of fasesAnteriores) {
   painelFasesAnteriores += `
     <details style="margin-top:12px;">
       <summary style="cursor:pointer;padding:14px;color:#e8c34d;font-weight:900;border:1px solid #c99b32;border-radius:8px;background:#10213b;">
-        FASE ${faseHistorica.numero} — ${(jogosHistoricos || []).length} JOGOS
+       ${nomeFaseExtenso(faseHistorica.numero)} — ${(jogosHistoricos || []).length} JOGOS
       </summary>
 
       <div style="padding:12px;">
@@ -21022,7 +21042,7 @@ const avancosAguardando = [];
       border:1px solid #c99b32;
       border-radius:8px;
       background:#10213b;">
-        ${escapar(fase.nome || ('FASE ' + fase.numero))} — ${jogos.length} JOGOS
+        ${nomeFaseExtenso(fase.numero)} — ${jogos.length} JOGOS
     </summary>
 
     <div style="padding-top:10px;">
