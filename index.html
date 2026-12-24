@@ -21309,41 +21309,68 @@ ${avancosAguardando.map(av => {
 }).join('')}
 ${(() => {
 
-  // SOMENTE VENCEDORES DE CONFRONTOS COM DUAS DUPLAS.
-  const classificados = (jogos || [])
+  // DUPLAS QUE PASSARAM POR SORTEIO NESTA FASE.
+  const sorteados = (avancos || [])
+    .filter(av => av.passagem_direta === true);
+
+  const idsSorteadosFase = new Set(
+    sorteados.map(av => av.participante_id)
+  );
+
+  // VENCEDORES DOS JOGOS DESTA FASE.
+  const vencedores = (jogos || [])
     .filter(j =>
       j.participante_a &&
       j.participante_b &&
-      j.vencedor_id
+      j.vencedor_id &&
+      !idsSorteadosFase.has(j.vencedor_id)
     )
     .sort((a, b) =>
       Number(a.numero_jogo) - Number(b.numero_jogo)
     );
 
-  // NÃO MOSTRAR PAINEL SEM RESULTADOS.
-  if (!classificados.length) return '';
+  const lista = [
+    ...sorteados.map(av => ({
+      id: av.participante_id,
+      cs: true
+    })),
+    ...vencedores.map(j => ({
+      id: j.vencedor_id,
+      cs: false
+    }))
+  ];
+
+  if (!lista.length) return '';
 
   return `
     <div style="margin-top:20px;padding:15px;
       border:1px solid #00c853;border-radius:10px;">
 
       <h3 style="color:#00c853;">
-        DUPLAS CLASSIFICADAS — VIDA ${numeroVida}
+        DUPLAS CLASSIFICADAS
       </h3>
 
-      ${classificados.map(j => `
-        <p style="color:white;font-weight:bold;margin:10px 0;">
-          <span style="color:#e8c34d;">
-            J V${numeroVida}-${String(j.numero_jogo).padStart(2, '0')}
-          </span>
-          — ${escapar(nomes[j.vencedor_id]?.nome || 'Dupla')}
-        </p>
+      ${lista.map((item, indice) => `
+        <div style="
+          background:#10213b;
+          padding:12px;
+          margin:7px 0;
+          border-radius:7px;
+          color:white;
+          font-weight:bold;">
+
+          ${indice + 1}.
+          ${escapar(nomes[item.id]?.nome || 'Dupla')}
+          ${item.cs ? ' (CS)' : ''}
+
+        </div>
       `).join('')}
 
     </div>
   `;
 
 })()}
+
 ${faseEncerrada && fase.status !== 'encerrada' ? `
   <div style="margin-top:18px;padding:15px;border:1px solid #c99b32;border-radius:10px;text-align:center;">
     <p style="color:#65d68a;font-weight:bold;">
