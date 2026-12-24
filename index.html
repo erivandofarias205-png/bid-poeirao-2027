@@ -22156,9 +22156,34 @@ const traveCompartilhada = null;
           );
         }
 
-        const adversario = window.penMisturarListaSorteio(
-          listaDisponivel
-        )[0];
+        // PRESERVAR UMA DUPLA ELEGÍVEL PARA
+// A PASSAGEM DIRETA, QUANDO NECESSÁRIO.
+
+let candidatosAdversario = [...listaDisponivel];
+
+const elegiveis = listaDisponivel.filter(p =>
+  !jaUsaramPassagem.has(p.id)
+);
+
+if (
+  listaDisponivel.length % 2 === 0 &&
+  elegiveis.length === 1
+) {
+  candidatosAdversario = listaDisponivel.filter(p =>
+    jaUsaramPassagem.has(p.id)
+  );
+}
+
+if (!candidatosAdversario.length) {
+  throw new Error(
+    'Não existe combinação válida para o JOGO 1.'
+  );
+}
+
+const adversario = window.penMisturarListaSorteio(
+  candidatosAdversario
+)[0];
+        
         duplasJogo1 = [
           jogoAguardando.participante_a,
           adversario.id
@@ -24906,7 +24931,10 @@ const faseAtualPublica =
 // MOSTRAR SOMENTE OS JOGOS DA FASE SELECIONADA.
 const jogosLista = faseAtualPublica
   ? (jogos || [])
-      .filter(j => j.fase_id === faseAtualPublica.id)
+      .filter(j =>
+  j.fase_id === faseAtualPublica.id &&
+  (j.participante_a || j.participante_b)
+)
       .sort((a, b) =>
         Number(a.numero_jogo) - Number(b.numero_jogo)
       )
@@ -25056,7 +25084,7 @@ if (!jogosLista.length) {
     '</strong>' +
 
     '<p style="margin-top:8px;">' +
-    'Os jogos desta trave ainda não foram sorteados.' +
+    'Não há jogos sorteados nesta fase da trave.' +
     '</p>' +
 
     '</div>'
