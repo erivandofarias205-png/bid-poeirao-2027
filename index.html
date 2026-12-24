@@ -23281,23 +23281,42 @@ window.penConfirmarPassagemDireta = async function(confrontoId) {
     }
 
         // VERIFICAR SE JÁ USOU PASSAGEM DIRETA EM QUALQUER VIDA
-   const { data: passagemUsada, error: erroPassagemUsada } =
+      if (erroPassagemUsada) throw erroPassagemUsada;
+
+   // VERIFICAR PASSAGENS DIRETAS REAIS DESTA VIDA.
+const { data: passagensRegistradas, error: erroPassagensRegistradas } =
   await supabaseClient
-    .from('pen_participacoes')
-    .select('id')
+    .from('pen_avancos')
+    .select('participante_id,fase_id')
     .eq('competicao_id', competenciaId)
     .eq('vida_id', fase.vida_id)
-    .eq('participante_id', participanteId)
-    .eq('passagem_direta_usada', true)
-    .limit(1);
+    .eq('passagem_direta', true);
 
-    if (erroPassagemUsada) throw erroPassagemUsada;
+if (erroPassagensRegistradas) {
+  throw erroPassagensRegistradas;
+}
 
-    if (passagemUsada?.length) {
-      throw new Error(
-        'Esta dupla já utilizou a passagem direta nesta competição.'
-      );
-    }
+const passagemEmOutraFase = (passagensRegistradas || []).some(
+  av => av.participante_id === participanteId &&
+        av.fase_id !== fase.id
+);
+
+if (passagemEmOutraFase) {
+  throw new Error(
+    'Esta dupla já utilizou a passagem direta nesta vida.'
+  );
+}
+
+const outraDuplaNaFase = (passagensRegistradas || []).some(
+  av => av.fase_id === fase.id &&
+        av.participante_id !== participanteId
+);
+
+if (outraDuplaNaFase) {
+  throw new Error(
+    'Outra dupla já recebeu passagem direta nesta fase.'
+  );
+}
 
     // BUSCAR PARTICIPAÇÃO DESTA DUPLA NESTA VIDA
     const { data: participacaoAtual, error: erroParticipacaoAtual } =
