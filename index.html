@@ -23293,7 +23293,7 @@ if (Number(dados.fase.numero) === 1) {
     await supabaseClient
       .from('pen_fases')
       .select('id')
-      .eq('competicao_id', dados.competicaoId)
+     .eq('competicao_id', dados.competenciaId)
       .eq('numero', 1);
 
   if (erroFasesPrimeiraFase) throw erroFasesPrimeiraFase;
@@ -23305,7 +23305,7 @@ if (Number(dados.fase.numero) === 1) {
       await supabaseClient
         .from('pen_confrontos')
         .select('numero_jogo')
-        .eq('competicao_id', dados.competicaoId)
+        .eq('competicao_id', dados.competenciaId)
         .in('fase_id', idsFasesPrimeiraFase);
 
     if (erroConfrontosTodasVidas) throw erroConfrontosTodasVidas;
