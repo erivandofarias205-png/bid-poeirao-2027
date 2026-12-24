@@ -20443,6 +20443,22 @@ if (Number(fase.numero) === 1) {
 
     if (erroJogos) throw erroJogos;
 
+     // IDENTIFICAR DUPLAS QUE JÁ PASSARAM POR SORTEIO
+// NESTA VIDA/TRAVE.
+const { data: duplasCS, error: erroDuplasCS } =
+  await supabaseClient
+    .from('pen_avancos')
+    .select('participante_id')
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('passagem_direta', true);
+
+if (erroDuplasCS) throw erroDuplasCS;
+
+const idsDuplasCS = new Set(
+  (duplasCS || []).map(item => item.participante_id)
+);
+     
     const { data: participantes, error: erroParticipantes } = await supabaseClient
       .from('pen_participantes')
       .select('id,nome,goleiro,batedor,representantes_confirmados')
@@ -21194,6 +21210,7 @@ ${j.participante_a && !j.participante_b && !j.vencedor_id ? `
               <div style="text-align:center;min-width:0;">
               <strong id="penNome_${j.id}_${j.participante_a}" style="color:${j.vencedor_id === j.participante_a ? '#00c853' : j.perdedor_id === j.participante_a ? '#ff3333' : '#fff'}">
   ${escapar(a?.nome || (j.participante_a ? 'Dupla A' : 'AGUARDANDO ADVERSÁRIO'))}
+${idsDuplasCS.has(j.participante_a) ? ' (CS)' : ''}
 </strong>
                 ${representante(a)}
                 <div id="penBolas_${j.id}_${j.participante_a}">
@@ -21213,7 +21230,8 @@ ${j.participante_a && !j.participante_b && !j.vencedor_id ? `
 
               <div style="text-align:center;min-width:0;">
              <strong id="penNome_${j.id}_${j.participante_b}" style="color:${j.vencedor_id === j.participante_b ? '#00c853' : j.perdedor_id === j.participante_b ? '#ff3333' : '#fff'}">
- ${escapar(b?.nome || (j.participante_b ? 'Dupla B' : 'AGUARDANDO ADVERSÁRIO'))}
+${escapar(b?.nome || (j.participante_b ? 'Dupla B' : 'AGUARDANDO ADVERSÁRIO'))}
+${idsDuplasCS.has(j.participante_b) ? ' (CS)' : ''}
 </strong>
                 ${representante(b)}
               <div id="penBolas_${j.id}_${j.participante_b}">
@@ -21234,7 +21252,7 @@ ${j.participante_a && !j.participante_b && !j.vencedor_id ? `
 
             ${j.vencedor_id ? `
   <p style="color:#65d68a;font-weight:bold;">
-    CLASSIFICADO: ${escapar(nomes[j.vencedor_id]?.nome || '')}
+    CLASSIFICADO: ${escapar(nomes[j.vencedor_id]?.nome || '')}${idsDuplasCS.has(j.vencedor_id) ? ' (CS)' : ''}
   </p>
 ` : (j.participante_a || j.participante_b) ? `
   <button type="button" class="gold"
