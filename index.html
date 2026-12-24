@@ -24219,10 +24219,29 @@ const passagemSalva =
   jogo.passagemDireta &&
   idsPassagensSalvas.has(jogo.participanteA);
 
-// IGNORAR SOMENTE REGISTROS QUE JÁ EXISTEM CORRETAMENTE.
-if (confrontoSalvo || passagemSalva) {
+// PRESERVAR CONFRONTO JÁ GRAVADO.
+if (confrontoSalvo) {
   continue;
 }
+
+// RECUPERAR O STATUS DA PASSAGEM DIRETA JÁ REGISTRADA.
+if (passagemSalva) {
+
+  const { error: erroRecuperacao } =
+    await supabaseClient
+      .from('pen_participacoes')
+      .update({
+        status: 'classificado',
+        passagem_direta_usada: true
+      })
+      .eq('competicao_id', dados.competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('participante_id', jogo.participanteA);
+
+  if (erroRecuperacao) throw erroRecuperacao;
+
+  continue;
+}  
       if (
         !idsDisponiveis.has(jogo.participanteA) ||
         (
@@ -24380,16 +24399,13 @@ if (participacoes.length > 0) {
   erroParticipacoes = resultadoParticipacoes.error;
 }
 
-    if (erroParticipacoes) {
+       if (erroParticipacoes) {
       console.error(erroParticipacoes);
 
-      delete window.penLoteSorteio[vidaId];
-
-      await window.penCarregarJogosDaVida(vidaId);
-
       throw new Error(
-        'Os confrontos foram gravados, mas houve erro ' +
-        'ao registrar as participações. Não repita o sorteio.'
+        'Os confrontos podem já ter sido gravados, ' +
+        'mas houve erro ao registrar as participações. ' +
+        'Tente salvar o mesmo sorteio novamente.'
       );
     }
 
