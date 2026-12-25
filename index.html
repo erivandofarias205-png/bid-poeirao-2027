@@ -23539,7 +23539,17 @@ if (erroPerdedor) throw erroPerdedor;
     }
 
    
-        let vidaAtualId =
+           // EVITA RECARREGAR TODOS OS JOGOS
+    // A CADA COBRANÇA.
+    const precisaNovaRodada =
+      totalAtualA === totalAtualB &&
+      totalAtualA >= 5;
+
+    if (!vencedor && !precisaNovaRodada) {
+      return;
+    }
+
+    let vidaAtualId =
       window.penVidaPorFase?.[jogo.fase_id];
 
     if (!vidaAtualId) {
