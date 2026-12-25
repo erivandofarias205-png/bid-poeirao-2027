@@ -21894,10 +21894,12 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
     const escapar = valor => String(valor ?? '')
       .replace(/[&<>"']/g, '');
 
-    const nomes = Object.fromEntries(
+       const nomes = Object.fromEntries(
       duplas.map(d => [
         d.id,
-        d.nome + ' (V' + d.numero_vida_origem + ')'
+        d.nome +
+        ' (V' + d.numero_vida_origem + ')' +
+        (d.passagem_direta_usada ? ' (CS)' : '')
       ])
     );
 
@@ -22023,9 +22025,19 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
               ${j.vencedor_id ? `
                 <p>${escapar(nomes[j.dupla_a] || 'A definir')}</p>
 
-                <p>X</p>
+                ${j.dupla_b ? `
 
-                <p>${escapar(nomes[j.dupla_b] || 'A definir')}</p>
+  <p>X</p>
+
+  <p>${escapar(nomes[j.dupla_b])}</p>
+
+` : `
+
+  <p style="color:#c99b32;">
+    PASSAGEM DIRETA POR SORTEIO (CS)
+  </p>
+
+`}
 
                 <strong style="color:#35b96f;">
                   CLASSIFICADO:
