@@ -21998,7 +21998,19 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
           </div>
         ` : ''}
 
-        <div id="penJogosUnificados">
+        ${faseAtual.status === 'aberta' ? `
+
+  <button type="button"
+    class="gold"
+    style="width:100%;margin-bottom:15px;"
+    onclick="penEncerrarFaseUnificada('${unificacaoId}')">
+
+    ENCERRAR FASE
+
+  </button>
+
+` : ''}
+<div id="penJogosUnificados">
 
           ${jogos.length ? jogos.map(j => `
             <div class="panel" style="padding:12px;
@@ -22042,9 +22054,42 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
 
         </div>
 
-        <h3 style="color:#c99b32;">
-          DUPLAS ATIVAS
-        </h3>
+        ${unificacao.status === 'encerrada' ? `
+
+  <div style="
+    padding:22px;
+    margin:15px 0;
+    text-align:center;
+    background:linear-gradient(135deg,#4b3100,#b88920,#4b3100);
+    border:2px solid #ffd700;
+    border-radius:12px;
+    color:#fff;
+  ">
+
+    <div style="font-size:42px;">🏆</div>
+
+    <h2 style="color:#fff3b0;">
+      CAMPEÃO DAS TRAVES UNIFICADAS
+    </h2>
+
+    <strong style="font-size:22px;">
+      ${escapar(
+        nomes[duplas.find(d => d.status === 'campea')?.id]
+        || 'Dupla campeã'
+      )}
+    </strong>
+
+    <p>COMPETIÇÃO ENCERRADA</p>
+
+  </div>
+
+` : `
+
+  <h3 style="color:#c99b32;">
+    DUPLAS ATIVAS
+  </h3>
+
+`}
 
         ${duplas.filter(d => d.status === 'ativa')
           .map((d,i) => `
@@ -22128,148 +22173,40 @@ window.penCobrarUnificacao = async function(
     delete window.penCobrancaUnificadaPendente[jogoId];
   }
 };
-      // ===== SORTEIO GERAL DAS TRAVES UNIFICADAS =====
+// ===== SORTEIO GERAL DAS TRAVES UNIFICADAS =====
 
-window.penSortearUnificacaoGeral = async function(unificacaoId) {
+window.penSortearUnificacaoGeral =
+async function(unificacaoId) {
+
+  window.penSorteioGeralUnificado =
+    window.penSorteioGeralUnificado || {};
+
+  if (
+    window.penSorteioGeralUnificado[unificacaoId]
+  ) return;
+
+  if (!confirm(
+    'REALIZAR SORTEIO GERAL DAS TRAVES UNIFICADAS?'
+  )) return;
+
+  window.penSorteioGeralUnificado[unificacaoId] = true;
 
   try {
 
-    const { data: fase, error: erroFase } =
-      await supabaseClient
-        .from('pen_unificacao_fases')
-        .select('*')
-        .eq('unificacao_id', unificacaoId)
-        .order('numero', { ascending: false })
-        .limit(1)
-        .single();
+    const { data, error } =
+      await supabaseClient.rpc(
+        'pen_sortear_geral_unificado',
+        {
+          p_unificacao_id: unificacaoId
+        }
+      );
 
-    if (erroFase) throw erroFase;
+    if (error) throw error;
 
-    if (fase.status !== 'aberta') {
-      alert('Esta fase já foi encerrada.');
-      return;
-    }
-
-    const { data: duplas, error: erroDuplas } =
-      await supabaseClient
-        .from('pen_unificacao_duplas')
-        .select('*')
-        .eq('unificacao_id', unificacaoId)
-        .eq('status', 'ativa');
-
-    if (erroDuplas) throw erroDuplas;
-
-    const { data: jogos, error: erroJogos } =
-      await supabaseClient
-        .from('pen_unificacao_jogos')
-        .select('*')
-        .eq('fase_id', fase.id)
-        .order('numero_jogo');
-
-    if (erroJogos) throw erroJogos;
-
-    const ocupadas = new Set(
-      (jogos || [])
-        .flatMap(j => [j.dupla_a, j.dupla_b])
-        .filter(Boolean)
+    alert(
+      'SORTEIO GERAL REALIZADO!\n\n' +
+      data + ' confronto(s) sorteado(s).'
     );
-
-    const disponiveis = (duplas || [])
-      .filter(d => !ocupadas.has(d.id));
-
-    const pendente = (jogos || []).find(j =>
-      j.dupla_a &&
-      !j.dupla_b &&
-      !j.vencedor_id
-    );
-
-    if (!disponiveis.length) {
-      alert('Não existem duplas disponíveis.');
-      return;
-    }
-
-    if (!confirm(
-      'REALIZAR SORTEIO GERAL?\n\n' +
-      'Duplas disponíveis: ' + disponiveis.length
-    )) return;
-
-    // EMBARALHAR.
-    for (let i = disponiveis.length - 1; i > 0; i--) {
-
-      const j = Math.floor(Math.random() * (i + 1));
-
-      [disponiveis[i], disponiveis[j]] =
-        [disponiveis[j], disponiveis[i]];
-
-    }
-
-    // COMPLETAR PRIMEIRO O JOGO PENDENTE.
-    if (pendente) {
-
-      const adversario = disponiveis.shift();
-
-      const { error: erroAtualizar } =
-        await supabaseClient
-          .from('pen_unificacao_jogos')
-          .update({ dupla_b: adversario.id })
-          .eq('id', pendente.id)
-          .is('dupla_b', null);
-
-      if (erroAtualizar) throw erroAtualizar;
-
-    }
-
-    let numeroJogo = Math.max(
-      0,
-      ...(jogos || []).map(j =>
-        Number(j.numero_jogo)
-      )
-    );
-
-    const novosJogos = [];
-
-    while (disponiveis.length >= 2) {
-
-      novosJogos.push({
-
-        unificacao_id: unificacaoId,
-        fase_id: fase.id,
-        numero_jogo: ++numeroJogo,
-        dupla_a: disponiveis.shift().id,
-        dupla_b: disponiveis.shift().id,
-        status: 'aguardando'
-
-      });
-
-    }
-
-    if (disponiveis.length === 1) {
-
-      novosJogos.push({
-
-        unificacao_id: unificacaoId,
-        fase_id: fase.id,
-        numero_jogo: ++numeroJogo,
-        dupla_a: disponiveis[0].id,
-        dupla_b: null,
-        status: 'aguardando'
-
-      });
-
-    }
-
-    if (novosJogos.length) {
-
-      const { error: erroSalvar } =
-        await supabaseClient
-          .from('pen_unificacao_jogos')
-          .insert(novosJogos);
-
-      if (erroSalvar) throw erroSalvar;
-
-    }
-
-    alert('SORTEIO GERAL REALIZADO!');
 
     await window.penAbrirTravesUnificadas(
       unificacaoId
@@ -22282,8 +22219,46 @@ window.penSortearUnificacaoGeral = async function(unificacaoId) {
       erro.message
     );
 
+  } finally {
+
+    delete window.penSorteioGeralUnificado[
+      unificacaoId
+    ];
+
   }
 };
+      // ===== ENCERRAR FASE DAS TRAVES UNIFICADAS =====
+
+window.penEncerrarFaseUnificada = async function(unificacaoId) {
+  try {
+    if (!confirm(
+      'ENCERRAR ESTA FASE DAS TRAVES UNIFICADAS?'
+    )) return;
+
+    const { data, error } = await supabaseClient.rpc(
+      'pen_encerrar_fase_unificada',
+      { p_unificacao_id: unificacaoId }
+    );
+
+    if (error) throw error;
+
+    if (data.resultado === 'campeao') {
+      alert('TEMOS O CAMPEÃO DAS TRAVES UNIFICADAS!');
+    } else {
+      alert(
+        'FASE ENCERRADA!\n\n' +
+        'Classificados: ' + data.classificados +
+        '\nPróxima fase: ' + data.fase
+      );
+    }
+
+    await window.penAbrirTravesUnificadas(unificacaoId);
+
+  } catch (erro) {
+    alert('ERRO AO ENCERRAR FASE:\n\n' + erro.message);
+  }
+};
+      
 // ===== ENCERRAMENTO E PROGRESSÃO DAS FASES =====
 
 window.penEncerrarFase = async function(vidaId) {
