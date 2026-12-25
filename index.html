@@ -26324,15 +26324,19 @@ document
 
     const { data: participantes, error: erroParticipantes } = await supabaseClient
       .from('pen_participantes')
-      .select('id,nome')
+    .select('id,nome,goleiro,batedor')
       .eq('competicao_id', competicaoId);
 
     if (erroParticipantes) throw erroParticipantes;
 
-    const nomes = {};
-    (participantes || []).forEach(p => {
-      nomes[p.id] = p.nome;
-    });
+   const nomes = {};
+const dadosDuplasPublicas = {};
+
+(participantes || []).forEach(p => {
+  nomes[p.id] = p.nome;
+  dadosDuplasPublicas[p.id] = p;
+});
+    
 // BUSCAR CLASSIFICADOS E AVANÇOS POR SORTEIO
 const { data: vidaPublica, error: erroVidaPublica } =
   await supabaseClient
@@ -26568,22 +26572,72 @@ if (!jogosLista.length) {
     bloco += '<p style="text-align:center;color:#e8c34d;font-weight:bold;margin:12px 0;">VAGA DISPONÍVEL — INSCRIÇÕES NA HORA</p>';
   }
 
-  bloco += '<div style="display:grid;grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);align-items:start;gap:5px;text-align:center;margin-top:15px;">';
+  bloco += `
+  <div style="
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+    margin-top:10px;
+  ">
+`;
 
-  bloco += '<div><strong>' + escapar(nomeA) + '</strong>';
+[
+  {id:j.participante_a,nome:nomeA,gols:j.gols_a},
+  {id:j.participante_b,nome:nomeB,gols:j.gols_b}
+].forEach(d => {
 
-    bloco += renderBolas(j, j.participante_a);
-  bloco += '<p style="font-weight:bold;margin:6px 0;">' + (j.gols_a ?? 0) + ' GOLS</p>';
-  bloco += '</div>';
+  const dupla = dadosDuplasPublicas[d.id] || {};
+  const venceu = d.id && j.vencedor_id === d.id;
+  const perdeu = d.id && j.vencedor_id && !venceu;
 
-  bloco += '<strong style="color:#e8c34d;">X</strong>';
+  bloco += `
+    <div style="
+      background:${venceu ? '#12452b' : perdeu ? '#501b25' : '#10213d'};
+      border:2px solid ${venceu ? '#00c853' : perdeu ? '#e53935' : '#52698b'};
+      border-radius:8px;
+      padding:7px;
+    ">
 
-  bloco += '<div><strong>' + escapar(nomeB) + '</strong>';
+      <strong style="color:white;font-size:13px;">
+        ${escapar(d.nome)}
+      </strong>
 
-    bloco += renderBolas(j, j.participante_b);
-  bloco += '<p style="font-weight:bold;margin:6px 0;">' + (j.gols_b ?? 0) + ' GOLS</p>';
+      ${!j.vencedor_id && (dupla.goleiro || dupla.batedor) ? `
+        <div style="
+          display:flex;
+          flex-wrap:wrap;
+          gap:3px 12px;
+          color:#aebbd0;
+          font-size:11px;
+          margin-top:4px;
+        ">
+          ${dupla.goleiro ? '<span>G: '+escapar(dupla.goleiro)+'</span>' : ''}
+          ${dupla.batedor ? '<span>B: '+escapar(dupla.batedor)+'</span>' : ''}
+        </div>
+      ` : ''}
 
-  bloco += '</div></div>';
+      <div style="
+        display:flex;
+        align-items:center;
+        gap:8px;
+        margin-top:5px;
+      ">
+        <strong style="color:white;font-size:20px;">
+          ${d.gols ?? 0}
+        </strong>
+
+        ${!j.vencedor_id && d.id ? `
+          <div style="transform:scale(.65);transform-origin:left center;">
+            ${renderBolas(j,d.id)}
+          </div>
+        ` : ''}
+      </div>
+
+    </div>
+  `;
+});
+
+bloco += '</div>';
 
   if (aguardando) {
     bloco += '<p style="text-align:center;color:#e8c34d;font-weight:bold;">AGUARDANDO ADVERSÁRIO</p>';
@@ -26594,12 +26648,7 @@ if (!jogosLista.length) {
       escapar(j.status || 'Aguardando') + '</p>';
   }
 
-  if (j.vencedor_id) {
-    bloco += '<p style="color:#00c853;font-weight:bold;">CLASSIFICADO: ' +
-      escapar(nomes[j.vencedor_id] || 'Não identificado') + '</p>';
-  }
-
-  bloco += '</div>';
+    bloco += '</div>';
   htmlDisputas.push(bloco);
 });
 
