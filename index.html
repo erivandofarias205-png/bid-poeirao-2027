@@ -20759,7 +20759,7 @@ const listaClassificadosFase1 = [...classificadosFase1.values()]
                   </div>
                 </div>
 
-                <strong style="color:#e8c34d;">X</strong>
+                <strong style="color:#e8c34d;"></strong>
 
                 <div>
                   <strong>
@@ -20901,7 +20901,7 @@ for (const faseHistorica of fasesAnteriores) {
             <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center;margin-top:12px;">
               <strong>${escapar(nomes[j.participante_a]?.nome || 'Aguardando dupla')}
 ${idsDuplasCS.has(j.participante_a) ? ' (CS)' : ''}</strong>
-              <strong style="color:#e8c34d;">X</strong>
+              <strong style="color:#e8c34d;"></strong>
               <strong>${escapar(nomes[j.participante_b]?.nome || 'Aguardando dupla')}
 ${idsDuplasCS.has(j.participante_b) ? ' (CS)' : ''}</strong>
             </div>
@@ -21288,10 +21288,21 @@ ${j.participante_a && !j.participante_b && !j.vencedor_id ? `
               </div>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr auto 1fr;
-              gap:5px;align-items:start;margin-top:12px;">
+                        <div class="penDuplasEmpilhadas" style="
+              display:grid;
+              grid-template-columns:minmax(0,1fr);
+              gap:8px;
+              align-items:start;
+              margin-top:12px;
+            ">
 
-              <div style="text-align:center;min-width:0;">
+                           <div style="
+                background:#10213d;
+                border-radius:10px;
+                padding:10px;
+                text-align:left;
+                min-width:0;
+              ">
               <strong id="penNome_${j.id}_${j.participante_a}" style="color:${j.vencedor_id === j.participante_a ? '#00c853' : j.perdedor_id === j.participante_a ? '#ff3333' : '#fff'}">
   ${escapar(a?.nome || (j.participante_a ? 'Dupla A' : 'AGUARDANDO ADVERSÁRIO'))}
 ${idsDuplasCS.has(j.participante_a) ? ' (CS)' : ''}
@@ -21310,9 +21321,15 @@ ${idsDuplasCS.has(j.participante_a) ? ' (CS)' : ''}
 </div>
               </div>
 
-              <strong style="color:#e8c34d;">X</strong>
+              <strong style="color:#e8c34d;"></strong>
 
-              <div style="text-align:center;min-width:0;">
+                            <div style="
+                background:#10213d;
+                border-radius:10px;
+                padding:10px;
+                text-align:left;
+                min-width:0;
+              ">
              <strong id="penNome_${j.id}_${j.participante_b}" style="color:${j.vencedor_id === j.participante_b ? '#00c853' : j.perdedor_id === j.participante_b ? '#ff3333' : '#fff'}">
 ${escapar(b?.nome || (j.participante_b ? 'Dupla B' : 'AGUARDANDO ADVERSÁRIO'))}
 ${idsDuplasCS.has(j.participante_b) ? ' (CS)' : ''}
