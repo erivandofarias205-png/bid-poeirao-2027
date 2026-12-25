@@ -23240,14 +23240,29 @@ if (confrontosParaSalvar.length) {
 
 window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
   try {
-    const { data: jogo, error: erroJogo } = await supabaseClient
-      .from('pen_confrontos')
-      .select('*')
-      .eq('id', confrontoId)
-      .single();
+        const [
+      { data: jogo, error: erroJogo },
+      { data: registros, error: erroRegistros }
+    ] = await Promise.all([
+      supabaseClient
+        .from('pen_confrontos')
+        .select('*')
+        .eq('id', confrontoId)
+        .single(),
+
+      supabaseClient
+        .from('pen_cobrancas')
+        .select('*')
+        .eq('confronto_id', confrontoId)
+        .order('criado_em')
+    ]);
 
     if (erroJogo) throw erroJogo;
-    if (jogo.vencedor_id) throw new Error('Este jogo já foi finalizado.');
+    if (erroRegistros) throw erroRegistros;
+
+    if (jogo.vencedor_id) {
+      throw new Error('Este jogo já foi finalizado.');
+    }
 
     const A = jogo.participante_a;
     const B = jogo.participante_b;
@@ -23261,14 +23276,7 @@ window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada
     'Cadastre uma dupla neste lado antes de registrar a cobrança.'
   );
 }
-    
-    const { data: registros, error: erroRegistros } = await supabaseClient
-      .from('pen_cobrancas')
-      .select('*')
-      .eq('confronto_id', confrontoId)
-      .order('criado_em');
-
-    if (erroRegistros) throw erroRegistros;
+  
 
     const lista = registros || [];
     const totalA = lista.filter(c => c.participante_id === A).length;
