@@ -23265,13 +23265,18 @@ if (confrontosParaSalvar.length) {
 window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
 
   window.penCobrancasEmAndamento =
-    window.penCobrancasEmAndamento || new Set();
+    window.penCobrancasEmAndamento || new Map();
 
   if (window.penCobrancasEmAndamento.has(confrontoId)) {
     return;
   }
 
-  window.penCobrancasEmAndamento.add(confrontoId);
+  const controleCobranca = {};
+
+  window.penCobrancasEmAndamento.set(
+    confrontoId,
+    controleCobranca
+  );
 
   try {
         const [
@@ -23530,7 +23535,12 @@ if (erroPerdedor) throw erroPerdedor;
     }
 
      // LIBERA O CONFRONTO ANTES DO RECARREGAMENTO.
-    window.penCobrancasEmAndamento.delete(confrontoId);
+    if (
+      window.penCobrancasEmAndamento.get(confrontoId)
+      === controleCobranca
+    ) {
+      window.penCobrancasEmAndamento.delete(confrontoId);
+    }
 
     await window.penCarregarJogosDaVida(vidaAtualId);
 
@@ -23539,8 +23549,12 @@ if (erroPerdedor) throw erroPerdedor;
 
   } finally {
 
-    window.penCobrancasEmAndamento.delete(confrontoId);
-
+    if (
+      window.penCobrancasEmAndamento.get(confrontoId)
+      === controleCobranca
+    ) {
+      window.penCobrancasEmAndamento.delete(confrontoId);
+    }
   }
 };
 
