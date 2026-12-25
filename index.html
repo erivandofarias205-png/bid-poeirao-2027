@@ -19741,7 +19741,6 @@ const { data: unificacaoAtiva, error: erroUnificacaoAtiva } =
     .from('pen_unificacoes')
     .select('id,status')
     .eq('competicao_id', competenciaId)
-    .eq('status', 'ativa')
     .maybeSingle();
 
 if (erroUnificacaoAtiva) throw erroUnificacaoAtiva;
