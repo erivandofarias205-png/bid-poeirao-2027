@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'tvfp-escalacoes-v2';
+const CACHE_NAME = 'tvfp-escalacoes-v3';
 
 const APP_SHELL = [
   '/tvfp/',
