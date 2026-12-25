@@ -21999,12 +21999,24 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
 
           <strong style="color:#c99b32;">GOLS: ${gols}</strong>
 
-          <div style="display:flex;gap:5px;margin-top:10px;">
+                    <div style="
+            display:grid;
+            grid-template-columns:repeat(4,minmax(0,1fr));
+            gap:4px;
+            margin-top:10px;
+          ">
 
             ${['GOL','PF','DG','DB'].map(r => `
               <button type="button"
                 class="${r === 'GOL' ? 'gold' : 'secondary'}"
-                style="flex:1;padding:8px 4px;"
+                style="
+                  width:100%;
+                  min-width:0;
+                  min-height:38px;
+                  padding:6px 2px;
+                  font-size:11px;
+                "
+                title="${r}"
                 onclick="penCobrarUnificacao(
                   '${unificacaoId}',
                   '${jogo.id}',
@@ -22012,7 +22024,10 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
                   '${r.toLowerCase()}'
                 )">
 
-                ${r}
+                ${r === 'GOL' &&
+                  window.matchMedia('(max-width:600px)').matches
+                    ? 'G'
+                    : r}
 
               </button>
             `).join('')}
