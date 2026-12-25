@@ -23565,14 +23565,8 @@ if (erroPerdedor) throw erroPerdedor;
       vidaAtualId = faseAtual.vida_id;
     }
 
-     // LIBERA O CONFRONTO ANTES DO RECARREGAMENTO.
-    if (
-      window.penCobrancasEmAndamento.get(confrontoId)
-      === controleCobranca
-    ) {
-      window.penCobrancasEmAndamento.delete(confrontoId);
-    }
-
+       // RECARREGA SOMENTE QUANDO NECESSÁRIO.
+    // O CONFRONTO É LIBERADO PELO FINALLY.
     await window.penCarregarJogosDaVida(vidaAtualId);
 
     } catch (erro) {
