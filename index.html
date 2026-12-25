@@ -23578,18 +23578,6 @@ if (confrontosParaSalvar.length) {
         nome: nomes[id] || 'Dupla não encontrada'
       }));
 
-    area.innerHTML =
-      '<div style="padding:15px;border:1px solid #00c853;border-radius:10px;">' +
-      '<h3 style="color:#65d68a;">DUPLAS CLASSIFICADAS</h3>' +
-      classificados.map((dupla, indice) =>
-        '<p style="padding:9px;margin:6px 0;background:#10213b;border-radius:7px;color:white;font-weight:bold;">' +
-        (indice + 1) + '. ' + String(dupla.nome) +
-        (duplaRestante && dupla.id === duplaRestante.id
-          ? ' — AGUARDANDO ADVERSÁRIO'
-          : '') +
-        '</p>'
-      ).join('') +
-      '</div>';
     
     await window.penCarregarJogosDaVida(vidaId);
 
