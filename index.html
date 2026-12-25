@@ -21876,8 +21876,11 @@ alert(
 
 await window.penAbrirTravesUnificadas(unificacaoId);
   } catch (erro) {
-    alert('ERRO AO JUNTAR AS TRAVES:\n\n' + erro.message);  
-      // ===== PAINEL DAS TRAVES UNIFICADAS =====
+        alert('ERRO AO JUNTAR AS TRAVES:\n\n' + erro.message);
+  }
+};
+
+// ===== PAINEL DAS TRAVES UNIFICADAS =====
 
 window.penAbrirTravesUnificadas = async function(unificacaoId) {
   const area = document.getElementById('penDetalhesCompeticao');
