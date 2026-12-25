@@ -20546,14 +20546,25 @@ if (Number(fase.numero) === 1) {
 const representante = p => {
   if (!p) return '';
 
-  if (Number(fase.numero) > 1 || p.representantes_confirmados) {
+  if (
+  Number(fase.numero) > 1 ||
+  (p.representantes_confirmados && p.goleiro && p.batedor)
+) {
     if (!p.goleiro && !p.batedor) return '';
 
     return `
-      <div style="font-size:11px;color:#aebbd0;margin-top:5px;">
-        ${p.goleiro ? '<div>G: '+escapar(p.goleiro)+'</div>' : ''}
-        ${p.batedor ? '<div>B: '+escapar(p.batedor)+'</div>' : ''}
-      </div>
+      <div style="
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:3px 12px;
+  font-size:11px;
+  color:#aebbd0;
+  margin-top:4px;
+">
+  ${p.goleiro ? '<span>G: '+escapar(p.goleiro)+'</span>' : ''}
+  ${p.batedor ? '<span>B: '+escapar(p.batedor)+'</span>' : ''}
+</div>
     `;
   }
 
@@ -20564,16 +20575,16 @@ const representante = p => {
         grid-template-columns:minmax(0,1fr);
 gap:3px;
       ">
-        <input id="penGoleiro_${p.id}"
-          placeholder="Nome do goleiro"
-          value="${escapar(p.goleiro || '')}"
-         style="width:100%;max-width:250px;min-width:0;height:27px;padding:3px 5px;font-size:11px;box-sizing:border-box;"
+       <input id="penGoleiro_${p.id}"
+  placeholder="Nome do goleiro"
+  value="${escapar(p.goleiro || '')}"
+  style="width:100%;max-width:250px;min-width:0;height:27px;padding:3px 5px;font-size:11px;box-sizing:border-box;">
 
-        <input id="penBatedor_${p.id}"
-          placeholder="Nome do batedor"
-          value="${escapar(p.batedor || '')}"
-          style="width:100%;max-width:250px;min-width:0;height:27px;padding:3px 5px;font-size:11px;box-sizing:border-box;"
-      </div>
+<input id="penBatedor_${p.id}"
+  placeholder="Nome do batedor"
+  value="${escapar(p.batedor || '')}"
+  style="width:100%;max-width:250px;min-width:0;height:27px;padding:3px 5px;font-size:11px;box-sizing:border-box;">
+  </div>
 
       <button type="button" class="gold"
         style="padding:5px 9px;font-size:10px;margin-top:5px;"
@@ -21313,7 +21324,7 @@ ${j.participante_a && !j.participante_b && !j.vencedor_id ? `
         ${idsDuplasCS.has(d.id) ? ' (CS)' : ''}
       </strong>
 
-      ${!j.vencedor_id ? representante(d.dupla) : ''}
+${representante(d.dupla)}
 
       <div style="
         display:flex;
@@ -24841,6 +24852,11 @@ window.penConfirmarRepresentantes = async function(id) {
   const goleiro = document.getElementById('penGoleiro_' + id)?.value.trim() || null;
   const batedor = document.getElementById('penBatedor_' + id)?.value.trim() || null;
 
+  if (!goleiro || !batedor) {
+  alert('Informe o nome do goleiro e do batedor.');
+  return;
+}
+  
   if (!confirm('Confirmar os representantes desta dupla?')) return;
 
   try {
