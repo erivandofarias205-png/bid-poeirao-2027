@@ -23263,6 +23263,16 @@ if (confrontosParaSalvar.length) {
 
 
 window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
+
+  window.penCobrancasEmAndamento =
+    window.penCobrancasEmAndamento || new Set();
+
+  if (window.penCobrancasEmAndamento.has(confrontoId)) {
+    return;
+  }
+
+  window.penCobrancasEmAndamento.add(confrontoId);
+
   try {
         const [
       { data: jogo, error: erroJogo },
@@ -23521,12 +23531,18 @@ if (erroPerdedor) throw erroPerdedor;
 
     await window.penCarregarJogosDaVida(vidaAtualId);
 
-  } catch (erro) {
+    } catch (erro) {
     alert('Não foi possível registrar a cobrança: ' + erro.message);
+
+  } finally {
+
+    window.penCobrancasEmAndamento.delete(confrontoId);
+
   }
 };
 
 // Clicar na bolinha registra GOL.
+    
 window.penSelecionarCobranca = async function(confrontoId, participanteId, rodada, numero) {
   await window.penRegistrarCobranca(
     confrontoId, participanteId, rodada, numero, 'gol'
