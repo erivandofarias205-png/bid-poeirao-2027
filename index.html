@@ -21566,6 +21566,31 @@ if (campeaoTraveId) {
 
 })()}
 
+${Number(fase.numero) === 1 && fase.status !== 'encerrada' && !campeaoTraveId ? `
+
+  <div style="
+    margin-top:15px;
+    text-align:center;
+  ">
+
+    <button type="button"
+      class="gold"
+      style="
+        width:100%;
+        padding:10px;
+        font-size:12px;
+        font-weight:bold;
+      "
+      onclick="penAdicionarConfrontoManual('${vidaId}')">
+
+      + CADASTRAR CONFRONTO
+
+    </button>
+
+  </div>
+
+` : ''}
+
 ${faseEncerrada && fase.status !== 'encerrada' ? `
   <div style="margin-top:18px;padding:15px;border:1px solid #c99b32;border-radius:10px;text-align:center;">
     <p style="color:#65d68a;font-weight:bold;">
