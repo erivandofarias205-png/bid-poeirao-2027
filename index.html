@@ -20431,27 +20431,34 @@ window.penCarregarJogosDaVida = async function(vidaId) {
 
    try {
     const competenciaId = window.penCompeticaoAtualId;
-    const { data: fases, error: erroFase } = await supabaseClient
-  .from('pen_fases')
-  .select('*')
-  .eq('competicao_id', competenciaId)
-  .eq('vida_id', vidaId)
-   .order('numero', { ascending: false });
+       const [
+      { data: fases, error: erroFase },
+      { data: dadosVida, error: erroDadosVida }
+    ] = await Promise.all([
 
-if (erroFase) throw erroFase;
+      supabaseClient
+        .from('pen_fases')
+        .select('*')
+        .eq('competicao_id', competenciaId)
+        .eq('vida_id', vidaId)
+        .order('numero', { ascending: false }),
 
-const fase = fases?.[0] || null;
-const fase1 = (fases || []).find(f => Number(f.numero) === 1);
+      supabaseClient
+        .from('pen_vidas')
+        .select('numero')
+        .eq('id', vidaId)
+        .single()
+
+    ]);
 
     if (erroFase) throw erroFase;
-const { data: dadosVida, error: erroDadosVida } = await supabaseClient
-  .from('pen_vidas')
-  .select('numero')
-  .eq('id', vidaId)
-  .single();
+    if (erroDadosVida) throw erroDadosVida;
 
-if (erroDadosVida) throw erroDadosVida;
+    const fase = fases?.[0] || null;
 
+    const fase1 = (fases || []).find(
+      f => Number(f.numero) === 1
+    );
 const numeroVida = Number(dadosVida.numero);
 
        if (!fase) {
