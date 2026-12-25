@@ -20561,18 +20561,18 @@ const representante = p => {
     <div style="margin-top:6px;">
       <div style="
         display:grid;
-        grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-        gap:6px;
+        grid-template-columns:minmax(0,1fr);
+gap:3px;
       ">
         <input id="penGoleiro_${p.id}"
           placeholder="Nome do goleiro"
           value="${escapar(p.goleiro || '')}"
-          style="width:100%;min-width:0;padding:6px;box-sizing:border-box;">
+         style="width:100%;max-width:250px;min-width:0;height:27px;padding:3px 5px;font-size:11px;box-sizing:border-box;"
 
         <input id="penBatedor_${p.id}"
           placeholder="Nome do batedor"
           value="${escapar(p.batedor || '')}"
-          style="width:100%;min-width:0;padding:6px;box-sizing:border-box;">
+          style="width:100%;max-width:250px;min-width:0;height:27px;padding:3px 5px;font-size:11px;box-sizing:border-box;"
       </div>
 
       <button type="button" class="gold"
@@ -21157,14 +21157,16 @@ const bolas = (id, outroId) => {
     <button type="button"
       title="${registro ? escapar(registro.resultado) : 'Cobrança '+numero}"
       style="
-        width:25px;height:25px;min-width:25px;padding:0;
+        width:16px;height:16px;min-width:16px;
+min-height:16px;padding:0;margin:0;
         border-radius:50%;
         border:1px solid ${registro ? (registro.resultado === 'gol' ? '#00c853' : '#e60000') : '#e8c34d'} !important;
         background:${registro ? (registro.resultado === 'gol' ? '#00c853' : '#e60000') : 'transparent'} !important;
         background-image:none !important;
         opacity:1 !important;
         filter:none !important;
-        color:white;font-size:13px;font-weight:bold;"
+        color:white;font-size:10px;font-weight:bold;
+pointer-events:none;"
       ${registro || j.vencedor_id ? 'disabled' : ''}
            data-confronto="${j.id}"
       data-participante="${id}"
@@ -21283,126 +21285,102 @@ ${j.participante_a && !j.participante_b && !j.vencedor_id ? `
 
                         <div class="penDuplasEmpilhadas" style="
   display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);
   gap:6px;
   margin-top:10px;
 ">
 
-  <!-- DUPLA A -->
-  <div style="
-    background:${j.vencedor_id === j.participante_a ? '#12452b' : j.vencedor_id && j.participante_a ? '#501b25' : '#10213d'};
-    border:2px solid ${j.vencedor_id === j.participante_a ? '#00c853' : j.vencedor_id && j.participante_a ? '#e53935' : '#52698b'};
-    border-radius:8px;
-    padding:6px;
-    text-align:center;
-    min-width:0;
-  ">
+  ${[
+    {id:j.participante_a,outro:j.participante_b,dupla:a,gols:j.gols_a},
+    {id:j.participante_b,outro:j.participante_a,dupla:b,gols:j.gols_b}
+  ].map(d => `
 
-    <strong style="display:block;font-size:12px;line-height:1.2;">
-      ${escapar(a?.nome || (j.participante_a ? 'Dupla A' : 'AGUARDANDO ADVERSÁRIO'))}
-      ${idsDuplasCS.has(j.participante_a) ? ' (CS)' : ''}
-    </strong>
+    <div style="
+      background:${j.vencedor_id === d.id && d.id ? '#12452b' : j.vencedor_id && d.id ? '#501b25' : '#10213d'};
+      border:2px solid ${j.vencedor_id === d.id && d.id ? '#00c853' : j.vencedor_id && d.id ? '#e53935' : '#52698b'};
+      border-radius:8px;
+      padding:7px;
+      min-width:0;
+    ">
 
-    ${!j.vencedor_id ? representante(a) : ''}
+      <strong style="
+        display:block;
+        color:white;
+        font-size:13px;
+        overflow-wrap:anywhere;
+      ">
+        ${escapar(d.dupla?.nome || (d.id ? 'Dupla' : 'AGUARDANDO ADVERSÁRIO'))}
+        ${idsDuplasCS.has(d.id) ? ' (CS)' : ''}
+      </strong>
 
-    ${!j.vencedor_id ? `
-      <div id="penBolas_${j.id}_${j.participante_a}"
-        style="margin-top:5px;">
-        ${bolas(j.participante_a,j.participante_b)}
+      ${!j.vencedor_id ? representante(d.dupla) : ''}
+
+      <div style="
+        display:flex;
+        align-items:center;
+        gap:8px;
+        margin:5px 0;
+      ">
+
+        <div id="penGols_${j.id}_${d.id}"
+          style="font-size:20px;font-weight:900;color:white;">
+          ${d.gols ?? 0}
+        </div>
+
+        ${!j.vencedor_id ? `
+          <div id="penBolas_${j.id}_${d.id}">
+            ${bolas(d.id,d.outro)}
+          </div>
+        ` : ''}
+
       </div>
-    ` : ''}
 
-    <div id="penGols_${j.id}_${j.participante_a}"
-      style="font-size:22px;font-weight:900;margin:3px 0;">
-      ${j.gols_a ?? 0}
+      ${!j.vencedor_id ? `
+
+        <div style="
+          display:grid;
+          grid-template-columns:repeat(4,minmax(0,1fr));
+          gap:3px;
+        ">
+
+          <button type="button"
+            style="background:#16823c;color:white;font-size:11px;padding:4px;"
+            ${!d.id ? 'disabled' : ''}
+            onclick="penDefinirResultado('${j.id}','${d.id || ''}','gol')">
+            GOL
+          </button>
+
+          <button type="button"
+            style="font-size:11px;padding:4px;"
+            ${!d.id ? 'disabled' : ''}
+            onclick="penDefinirResultado('${j.id}','${d.id || ''}','para_fora')">
+            PF
+          </button>
+
+          <button type="button"
+            style="font-size:11px;padding:4px;"
+            ${!d.id ? 'disabled' : ''}
+            onclick="penDefinirResultado('${j.id}','${d.id || ''}','defesa_goleiro')">
+            DG
+          </button>
+
+          <button type="button"
+            style="font-size:11px;padding:4px;"
+            ${!d.id ? 'disabled' : ''}
+            onclick="penDefinirResultado('${j.id}','${d.id || ''}','defesa_batedor')">
+            DB
+          </button>
+
+        </div>
+
+      ` : ''}
+
     </div>
 
-    ${!j.vencedor_id ? `
-      <div style="
-        display:grid;
-        grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:2px;
-      ">
-        <button style="font-size:10px;padding:4px 2px;min-width:0;margin:0;"
-          ${!j.participante_a ? 'disabled' : ''}
-          onclick="penDefinirResultado('${j.id}','${j.participante_a || ''}','para_fora')">
-          PF
-        </button>
-
-        <button style="font-size:10px;padding:4px 2px;min-width:0;margin:0;"
-          ${!j.participante_a ? 'disabled' : ''}
-          onclick="penDefinirResultado('${j.id}','${j.participante_a || ''}','defesa_goleiro')">
-          DG
-        </button>
-
-        <button style="font-size:10px;padding:4px 2px;min-width:0;margin:0;"
-          ${!j.participante_a ? 'disabled' : ''}
-          onclick="penDefinirResultado('${j.id}','${j.participante_a || ''}','defesa_batedor')">
-          DB
-        </button>
-      </div>
-    ` : ''}
-
-  </div>
-
-  <!-- DUPLA B -->
-  <div style="
-    background:${j.vencedor_id === j.participante_b ? '#12452b' : j.vencedor_id && j.participante_b ? '#501b25' : '#10213d'};
-    border:2px solid ${j.vencedor_id === j.participante_b ? '#00c853' : j.vencedor_id && j.participante_b ? '#e53935' : '#52698b'};
-    border-radius:8px;
-    padding:6px;
-    text-align:center;
-    min-width:0;
-  ">
-
-    <strong style="display:block;font-size:12px;line-height:1.2;">
-      ${escapar(b?.nome || (j.participante_b ? 'Dupla B' : 'AGUARDANDO ADVERSÁRIO'))}
-      ${idsDuplasCS.has(j.participante_b) ? ' (CS)' : ''}
-    </strong>
-
-    ${!j.vencedor_id ? representante(b) : ''}
-
-    ${!j.vencedor_id ? `
-      <div id="penBolas_${j.id}_${j.participante_b}"
-        style="margin-top:5px;">
-        ${bolas(j.participante_b,j.participante_a)}
-      </div>
-    ` : ''}
-
-    <div id="penGols_${j.id}_${j.participante_b}"
-      style="font-size:22px;font-weight:900;margin:3px 0;">
-      ${j.gols_b ?? 0}
-    </div>
-
-    ${!j.vencedor_id ? `
-      <div style="
-        display:grid;
-        grid-template-columns:repeat(3,minmax(0,1fr));
-        gap:2px;
-      ">
-        <button style="font-size:10px;padding:4px 2px;min-width:0;margin:0;"
-          ${!j.participante_b ? 'disabled' : ''}
-          onclick="penDefinirResultado('${j.id}','${j.participante_b || ''}','para_fora')">
-          PF
-        </button>
-
-        <button style="font-size:10px;padding:4px 2px;min-width:0;margin:0;"
-          ${!j.participante_b ? 'disabled' : ''}
-          onclick="penDefinirResultado('${j.id}','${j.participante_b || ''}','defesa_goleiro')">
-          DG
-        </button>
-
-        <button style="font-size:10px;padding:4px 2px;min-width:0;margin:0;"
-          ${!j.participante_b ? 'disabled' : ''}
-          onclick="penDefinirResultado('${j.id}','${j.participante_b || ''}','defesa_batedor')">
-          DB
-        </button>
-      </div>
-    ` : ''}
-
-  </div>
+  `).join('')}
 
 </div>
+
             <p class="small">Situação: ${escapar(j.status || 'Aguardando')}</p>
 
             ${j.vencedor_id ? `
@@ -23676,12 +23654,12 @@ window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada
     const totalA = lista.filter(c => c.participante_id === A).length;
     const totalB = lista.filter(c => c.participante_id === B).length;
 
-    const esperado = totalA === totalB
-      ? A
-      : totalA > totalB ? B : A;
+        if (totalA !== totalB) {
+      const esperado = totalA > totalB ? B : A;
 
-    if (participanteId !== esperado) {
-      throw new Error('Aguarde a cobrança da outra dupla.');
+      if (participanteId !== esperado) {
+        throw new Error('Aguarde a cobrança da outra dupla.');
+      }
     }
 
     const daDupla = lista.filter(c => c.participante_id === participanteId);
@@ -23960,8 +23938,10 @@ window.penDefinirResultado = async function(confrontoId, participanteId, resulta
   }
 
   const quantidade = (registros || []).length;
-  const rodada = Math.floor(quantidade / 5) + 1;
-  const numero = (quantidade % 5) + 1;
+  const rodada = quantidade < 5 ? 1 : 2;
+const numero = quantidade < 5
+  ? quantidade + 1
+  : quantidade - 4;
 
   await window.penRegistrarCobranca(
     confrontoId, participanteId, rodada, numero, resultado
