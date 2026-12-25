@@ -20546,9 +20546,9 @@ if (Number(fase.numero) === 1) {
 const representante = p => {
   if (!p) return '';
 
-  if (
+if (
   Number(fase.numero) > 1 ||
-  (p.representantes_confirmados && p.goleiro && p.batedor)
+  p.representantes_confirmados
 ) {
     if (!p.goleiro && !p.batedor) return '';
 
@@ -23665,13 +23665,42 @@ window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada
     const totalA = lista.filter(c => c.participante_id === A).length;
     const totalB = lista.filter(c => c.participante_id === B).length;
 
-        if (totalA !== totalB) {
-      const esperado = totalA > totalB ? B : A;
+const primeiraCobranca = lista[0];
+const ultimaCobranca = lista[lista.length - 1];
 
-      if (participanteId !== esperado) {
-        throw new Error('Aguarde a cobrança da outra dupla.');
-      }
-    }
+let esperado = null;
+
+if (lista.length > 0) {
+
+  // QUANDO ESTIVEREM EMPATADAS,
+  // CONTINUA COMEÇANDO QUEM INICIOU O JOGO.
+  if (totalA === totalB) {
+    esperado = primeiraCobranca.participante_id;
+  }
+
+  // QUANDO UMA ESTIVER NA FRENTE,
+  // A OUTRA É OBRIGADA A COBRAR.
+  if (totalA > totalB) {
+    esperado = B;
+  }
+
+  if (totalB > totalA) {
+    esperado = A;
+  }
+
+  // NUNCA PERMITE DUAS COBRANÇAS SEGUIDAS.
+  if (ultimaCobranca?.participante_id === participanteId) {
+    throw new Error(
+      'Aguarde a cobrança da outra dupla.'
+    );
+  }
+
+  if (participanteId !== esperado) {
+    throw new Error(
+      'Agora é a vez da outra dupla.'
+    );
+  }
+}
 
     const daDupla = lista.filter(c => c.participante_id === participanteId);
     const rodadaAtual = daDupla.length < 5 ? 1 : 2;
@@ -24852,10 +24881,6 @@ window.penConfirmarRepresentantes = async function(id) {
   const goleiro = document.getElementById('penGoleiro_' + id)?.value.trim() || null;
   const batedor = document.getElementById('penBatedor_' + id)?.value.trim() || null;
 
-  if (!goleiro || !batedor) {
-  alert('Informe o nome do goleiro e do batedor.');
-  return;
-}
   
   if (!confirm('Confirmar os representantes desta dupla?')) return;
 
