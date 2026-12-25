@@ -21152,6 +21152,10 @@ const bolas = (id, outroId) => {
         filter:none !important;
         color:white;font-size:13px;font-weight:bold;"
       ${registro || j.vencedor_id ? 'disabled' : ''}
+           data-confronto="${j.id}"
+      data-participante="${id}"
+      data-rodada="${rodada}"
+      data-numero="${numero}"
       onclick="penSelecionarCobranca('${j.id}','${id}',${rodada},${numero})">
       ${registro ? (registro.resultado === 'gol' ? '' : '✕') : ''}
     </button>
@@ -23302,9 +23306,38 @@ const numeroAtual = daDupla.length < 5
         registrado_por: usuarioId
       });
 
-    if (erroInsert) throw erroInsert;
+       if (erroInsert) throw erroInsert;
 
-      const cobrancas = [
+    // ATUALIZA A BOLINHA IMEDIATAMENTE,
+    // SEM ESPERAR RECARREGAR TODOS OS JOGOS.
+    const botaoCobranca = document.querySelector(
+      `button[data-confronto="${confrontoId}"]` +
+      `[data-participante="${participanteId}"]` +
+      `[data-rodada="${rodada}"]` +
+      `[data-numero="${numero}"]`
+    );
+
+    if (botaoCobranca) {
+      const cor = resultado === 'gol'
+        ? '#00c853'
+        : '#e60000';
+
+      botaoCobranca.style.setProperty(
+        'background', cor, 'important'
+      );
+
+      botaoCobranca.style.setProperty(
+        'border-color', cor, 'important'
+      );
+
+      botaoCobranca.textContent =
+        resultado === 'gol' ? '' : '✕';
+
+      botaoCobranca.title = resultado;
+      botaoCobranca.disabled = true;
+    }
+
+    const cobrancas = [
       ...lista,
       {
         participante_id: participanteId,
