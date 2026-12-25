@@ -21970,7 +21970,7 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
       const { data: fasesGerais, error: erroFasesGerais } =
         await supabaseClient
           .from('pen_fases')
-          .select('id,numero')
+                    .select('id,numero,vida_id')
           .eq('competicao_id', window.penCompeticaoAtualId);
 
       if (erroFasesGerais) throw erroFasesGerais;
@@ -22000,51 +22000,114 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
           )
         : null;
 
-      const numerosFases = Object.fromEntries(
-        fasesGerais.map(f => [
-          f.id,
-          Number(f.numero)
-        ])
+            const { data: vidasGerais, error: erroVidasGerais } =
+        await supabaseClient
+          .from('pen_vidas')
+          .select('id,numero')
+          .eq('competicao_id', window.penCompeticaoAtualId)
+          .order('numero');
+
+      if (erroVidasGerais) throw erroVidasGerais;
+
+      const { data: avancosGerais, error: erroAvancosGerais } =
+        await supabaseClient
+          .from('pen_avancos')
+          .select('participante_id,fase_id,vida_id')
+          .eq('competicao_id', window.penCompeticaoAtualId);
+
+      if (erroAvancosGerais) throw erroAvancosGerais;
+
+      const fasesMapa = Object.fromEntries(
+        fasesGerais.map(f => [f.id,f])
       );
 
       const ranking = todasDuplas.map(d => {
 
-        let melhorFase = 0;
-        let melhoresGols = 0;
+        const resultados = vidasGerais.map(vida => {
 
-        jogosGerais.forEach(j => {
+          let melhorFase = 0;
+          let melhoresGols = 0;
 
-          let gols = null;
+          jogosGerais.forEach(j => {
 
-          if (j.participante_a === d.id) {
-            gols = Number(j.gols_a || 0);
-          }
+            const fase = fasesMapa[j.fase_id];
 
-          if (j.participante_b === d.id) {
-            gols = Number(j.gols_b || 0);
-          }
+            if (!fase || fase.vida_id !== vida.id) {
+              return;
+            }
 
-          if (gols === null) return;
+            let gols = null;
 
-          const numeroFase =
-            numerosFases[j.fase_id] || 0;
+            if (j.participante_a === d.id) {
+              gols = Number(j.gols_a || 0);
+            }
 
-          if (
-            numeroFase > melhorFase ||
-            (
-              numeroFase === melhorFase &&
-              gols > melhoresGols
+            if (j.participante_b === d.id) {
+              gols = Number(j.gols_b || 0);
+            }
+
+            if (gols === null) return;
+
+            if (
+              Number(fase.numero) > melhorFase ||
+              (
+                Number(fase.numero) === melhorFase &&
+                gols > melhoresGols
+              )
+            ) {
+              melhorFase = Number(fase.numero);
+              melhoresGols = gols;
+            }
+          });
+
+          avancosGerais
+            .filter(av =>
+              av.participante_id === d.id &&
+              av.vida_id === vida.id
             )
-          ) {
-            melhorFase = numeroFase;
-            melhoresGols = gols;
-          }
+            .forEach(av => {
+
+              const fase = fasesMapa[av.fase_id];
+
+              if (
+                fase &&
+                Number(fase.numero) > melhorFase
+              ) {
+                melhorFase = Number(fase.numero);
+                melhoresGols = 0;
+              }
+            });
+
+          return {
+            vida: Number(vida.numero),
+            fase: melhorFase,
+            gols: melhoresGols
+          };
         });
+
+        resultados.sort((a,b) =>
+          b.fase - a.fase ||
+          b.gols - a.gols
+        );
+
+        const melhor = resultados[0] || {
+          fase:0,
+          gols:0
+        };
+
+        const vidasEmpatadas = resultados
+          .filter(r =>
+            r.fase === melhor.fase &&
+            r.gols === melhor.gols
+          )
+          .map(r => 'V' + r.vida)
+          .join('/');
 
         return {
           ...d,
-          melhorFase,
-          melhoresGols
+          melhorFase: melhor.fase,
+          melhoresGols: melhor.gols,
+          vida: vidasEmpatadas || 'SEM RESULTADO'
         };
       });
 
@@ -22069,6 +22132,7 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
         if (d) {
           classificacao.push({
             ...d,
+            vida:'V' + campea.numero_vida_origem,
             posicao:'1º',
             cor:'#ffd700'
           });
@@ -22083,6 +22147,7 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
         if (d) {
           classificacao.push({
             ...d,
+            vida:'V' + vice.numero_vida_origem,
             posicao:'2º',
             cor:'#c0c0c0'
           });
@@ -22111,7 +22176,6 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
           cor:'#ffffff'
         });
       });
-
       htmlClassificacao = `
         <div style="
           margin:20px 0;
@@ -22142,7 +22206,10 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
               </strong>
 
               <strong style="flex:1;">
-                ${escapar(d.nome)}
+                               ${escapar(d.nome)}
+                <span style="color:#e8c34d;">
+                  (${d.vida})
+                </span>
               </strong>
 
               ${d.posicao === '1º' ? '🏆' :
