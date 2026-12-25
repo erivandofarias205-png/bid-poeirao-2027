@@ -21063,10 +21063,11 @@ const campeaoTraveId =
      // VERIFICAR SE A FASE ATUAL FOI ENCERRADA
 const jogosDaFase = jogos || [];
 
-     const ultimoJogoSemAdversario = Number(fase.numero) === 1
+     const ultimoJogoSemAdversario = Number(fase.numero) > 1
   ? jogosDaFase
       .filter(j =>
-        Boolean(j.participante_a) !== Boolean(j.participante_b)
+        Boolean(j.participante_a) !== Boolean(j.participante_b) &&
+        !j.vencedor_id
       )
       .sort((a, b) =>
         Number(b.numero_jogo) - Number(a.numero_jogo)
@@ -23898,9 +23899,11 @@ window.penConfirmarPassagemDireta = async function(confrontoId) {
 
     if (erroFase) throw erroFase;
 
-    if (Number(fase.numero) !== 1) {
-      throw new Error('Passagem direta só é permitida na primeira fase.');
-    }
+    if (Number(fase.numero) === 1) {
+  throw new Error(
+    'Na primeira fase, a dupla deve aguardar um adversário.'
+  );
+}
 
     const participanteId =
       confronto.participante_a || confronto.participante_b;
@@ -23930,7 +23933,7 @@ window.penConfirmarPassagemDireta = async function(confrontoId) {
 
     if (!ultimoJogo || ultimoJogo.id !== confrontoId) {
       throw new Error(
-        'A passagem direta só pode ser confirmada no último jogo sem adversário da primeira fase.'
+        'A passagem direta só pode ser confirmada no último jogo sem adversário da fase atual.'
       );
     }
 
