@@ -20481,36 +20481,44 @@ if (Number(fase.numero) === 1) {
 
     if (erroJogos) throw erroJogos;
 
-     // IDENTIFICAR DUPLAS QUE JÁ PASSARAM POR SORTEIO
-// NESTA VIDA/TRAVE.
-const { data: duplasCS, error: erroDuplasCS } =
-  await supabaseClient
-    .from('pen_avancos')
-    .select('participante_id')
-    .eq('competicao_id', competenciaId)
-    .eq('vida_id', vidaId)
-    .eq('passagem_direta', true);
+        // CARREGAMENTO RÁPIDO DOS DADOS DA VIDA.
 
-if (erroDuplasCS) throw erroDuplasCS;
+    const [
+      { data: duplasCS, error: erroDuplasCS },
+      { data: participantes, error: erroParticipantes },
+      { data: cobrancas, error: erroCobrancas }
+    ] = await Promise.all([
 
-const idsDuplasCS = new Set(
-  (duplasCS || []).map(item => item.participante_id)
-);
-     
-    const { data: participantes, error: erroParticipantes } = await supabaseClient
-      .from('pen_participantes')
-      .select('id,nome,goleiro,batedor,representantes_confirmados')
-      .eq('competicao_id', competenciaId);
+      supabaseClient
+        .from('pen_avancos')
+        .select('participante_id')
+        .eq('competicao_id', competenciaId)
+        .eq('vida_id', vidaId)
+        .eq('passagem_direta', true),
 
+      supabaseClient
+        .from('pen_participantes')
+        .select('id,nome,goleiro,batedor,representantes_confirmados')
+        .eq('competicao_id', competenciaId),
+
+      supabaseClient
+        .from('pen_cobrancas')
+        .select('*')
+        .in(
+          'confronto_id',
+          (jogos || []).map(j => j.id)
+        )
+
+    ]);
+
+    if (erroDuplasCS) throw erroDuplasCS;
     if (erroParticipantes) throw erroParticipantes;
-
-    const { data: cobrancas, error: erroCobrancas } = await supabaseClient
-      .from('pen_cobrancas')
-      .select('*')
-      .in('confronto_id', (jogos || []).map(j => j.id));
-
     if (erroCobrancas) throw erroCobrancas;
 
+    const idsDuplasCS = new Set(
+      (duplasCS || []).map(item => item.participante_id)
+    );
+     
        const nomes = {};
     (participantes || []).forEach(p => nomes[p.id] = p);
 
