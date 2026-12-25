@@ -23867,41 +23867,49 @@ const numeroAtual = daDupla.length < 5
         .single();
 
       if (erroFase) throw erroFase;
-const { error: erroVencedor } = await supabaseClient
-  .from('pen_participacoes')
-  .update({ status: 'classificado' })
-  .eq('vida_id', fase.vida_id)
-  .eq('participante_id', vencedor);
 
-if (erroVencedor) throw erroVencedor;
+      // EXECUTA AS QUATRO OPERAÇÕES AO MESMO TEMPO.
+      const [
+        { error: erroVencedor },
+        { error: erroPerdedor },
+        { data: existentes, error: erroExistentes },
+        { data: jaClassificado, error: erroClassificado }
+      ] = await Promise.all([
 
-const { error: erroPerdedor } = await supabaseClient
-  .from('pen_participacoes')
-  .update({ status: 'eliminado' })
-  .eq('vida_id', fase.vida_id)
-  .eq('participante_id', perdedor);
+        supabaseClient
+          .from('pen_participacoes')
+          .update({ status: 'classificado' })
+          .eq('vida_id', fase.vida_id)
+          .eq('participante_id', vencedor),
 
-if (erroPerdedor) throw erroPerdedor;
-      
-      const { data: existentes, error: erroExistentes } = await supabaseClient
-        .from('pen_avancos')
-        .select('ordem_passagem')
-        .eq('vida_id', fase.vida_id)
-        .eq('fase_id', fase.id)
-        .order('ordem_passagem', { ascending: false })
-        .limit(1);
+        supabaseClient
+          .from('pen_participacoes')
+          .update({ status: 'eliminado' })
+          .eq('vida_id', fase.vida_id)
+          .eq('participante_id', perdedor),
 
+        supabaseClient
+          .from('pen_avancos')
+          .select('ordem_passagem')
+          .eq('vida_id', fase.vida_id)
+          .eq('fase_id', fase.id)
+          .order('ordem_passagem', { ascending: false })
+          .limit(1),
+
+        supabaseClient
+          .from('pen_avancos')
+          .select('id')
+          .eq('participante_id', vencedor)
+          .eq('vida_id', fase.vida_id)
+          .eq('fase_id', fase.id)
+
+      ]);
+
+      if (erroVencedor) throw erroVencedor;
+      if (erroPerdedor) throw erroPerdedor;
       if (erroExistentes) throw erroExistentes;
-
-      const { data: jaClassificado, error: erroClassificado } = await supabaseClient
-        .from('pen_avancos')
-        .select('id')
-        .eq('participante_id', vencedor)
-        .eq('vida_id', fase.vida_id)
-        .eq('fase_id', fase.id);
-
       if (erroClassificado) throw erroClassificado;
-
+      
       if (!jaClassificado?.length) {
         const ordem = existentes?.length
           ? Number(existentes[0].ordem_passagem) + 1
