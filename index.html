@@ -19941,23 +19941,6 @@ if (competencia.configurada_pelo_operador === true) {
     </button>
   `).join('')}
 </div>
-${unificacaoAtiva ? `
-  <button type="button"
-    class="gold"
-    style="
-      width:100%;
-      margin:12px 0;
-      padding:15px;
-      background:#b8860b;
-      font-size:15px;
-      font-weight:bold;
-    "
-    onclick="penAbrirTravesUnificadas('${unificacaoAtiva.id}')">
-
-    TRAVES UNIFICADAS
-
-  </button>
-` : ''}
 ${(vidas || []).map(v => `
   <div id="penPainelVida_${v.id}" class="panel"
     style="display:none;padding:14px;margin-top:12px;border:1px solid #c99b32;">
@@ -20045,11 +20028,23 @@ ${(vidas || []).map(v => `
     VOLTAR ÀS VIDAS
   </button>
 
+  ${Number(v.numero) === 1 && unificacaoAtiva ? `
+
+  <button type="button"
+    class="gold"
+    onclick="penAbrirTravesUnificadas('${unificacaoAtiva.id}')">
+    TRAVES UNIFICADAS
+  </button>
+
+` : !unificacaoAtiva ? `
+
   <button type="button"
     class="gold"
     onclick="penJuntarTraves('${competenciaId}')">
     JUNTAR AS TRAVES
-    </button>
+  </button>
+
+` : ''}
 
   </div>
 
