@@ -21718,8 +21718,24 @@ const fasesAlvo = [fase];
     );
   }
 };
-    window.penJuntarTraves = async function(competenciaId) {
+   window.penJuntarTraves = async function(competenciaId) {
   try {
+
+    const { data: unificacaoExistente, error: erroConsulta } =
+      await supabaseClient
+        .from('pen_unificacoes')
+        .select('id')
+        .eq('competicao_id', competenciaId)
+        .maybeSingle();
+
+    if (erroConsulta) throw erroConsulta;
+
+    if (unificacaoExistente) {
+      await window.penAbrirTravesUnificadas(
+        unificacaoExistente.id
+      );
+      return;
+    }
     const { data: vidas, error: erroVidas } =
       await supabaseClient
         .from('pen_vidas')
@@ -21825,11 +21841,9 @@ alert(
   '\n\nAgora elas disputarão juntas.'
 );
 
-await window.penMostrarPainelOperador();
+await window.penAbrirTravesUnificadas(unificacaoId);
   } catch (erro) {
-    alert('ERRO AO JUNTAR AS TRAVES:\n\n' + erro.message);
-  }
-};  
+    alert('ERRO AO JUNTAR AS TRAVES:\n\n' + erro.message);  
       // ===== PAINEL DAS TRAVES UNIFICADAS =====
 
 window.penAbrirTravesUnificadas = async function(unificacaoId) {
