@@ -20300,6 +20300,46 @@ let lista = (jogos || []).filter(
 );
 
     // RECUPERAR A DUPLA QUE AVANÇOU POR SORTEIO
+  const representante = p => {
+  if (!p) return '';
+
+  if (Number(fase.numero) > 1 || p.representantes_confirmados) {
+    if (!p.goleiro && !p.batedor) return 'Da própria dupla';
+
+    return `
+      <div style="font-size:11px;color:#aebbd0;margin-top:5px;">
+        ${p.goleiro ? '<div>G: '+escapar(p.goleiro)+'</div>' : ''}
+        ${p.batedor ? '<div>B: '+escapar(p.batedor)+'</div>' : ''}
+      </div>
+    `;
+  }
+
+  return `
+    <div style="margin-top:6px;">
+      <div style="
+        display:grid;
+        grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+        gap:6px;
+      ">
+        <input id="penGoleiro_${p.id}"
+          placeholder="Nome do goleiro"
+          value="${escapar(p.goleiro || '')}"
+          style="width:100%;min-width:0;padding:6px;box-sizing:border-box;">
+
+        <input id="penBatedor_${p.id}"
+          placeholder="Nome do batedor"
+          value="${escapar(p.batedor || '')}"
+          style="width:100%;min-width:0;padding:6px;box-sizing:border-box;">
+      </div>
+
+      <button type="button" class="gold"
+        style="padding:5px 9px;font-size:10px;margin-top:5px;"
+        onclick="penConfirmarRepresentantes('${p.id}')">
+        CONFIRMAR
+      </button>
+    </div>
+  `;
+};
     const { data: avancos, error: erroAvancos } = await supabaseClient
       .from('pen_avancos')
       .select('participante_id,numero_jogo')
