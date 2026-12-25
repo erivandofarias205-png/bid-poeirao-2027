@@ -23304,14 +23304,15 @@ const numeroAtual = daDupla.length < 5
 
     if (erroInsert) throw erroInsert;
 
-    const { data: atualizadas, error: erroAtualizadas } = await supabaseClient
-      .from('pen_cobrancas')
-      .select('*')
-      .eq('confronto_id', confrontoId);
-
-    if (erroAtualizadas) throw erroAtualizadas;
-
-    const cobrancas = atualizadas || [];
+      const cobrancas = [
+      ...lista,
+      {
+        participante_id: participanteId,
+        rodada_cobranca: rodada,
+        numero_cobranca: numero,
+        resultado: resultado
+      }
+    ];
 
     const golsA = cobrancas.filter(c =>
       c.participante_id === A && c.resultado === 'gol'
