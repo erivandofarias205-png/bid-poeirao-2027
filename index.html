@@ -23409,10 +23409,31 @@ const numeroAtual = daDupla.length < 5
 
     if (erroPlacar) throw erroPlacar;
 
-    const totalAtualA = cobrancas.filter(c => c.participante_id === A).length;
-    const totalAtualB = cobrancas.filter(c => c.participante_id === B).length;
+      const totalAtualA = cobrancas.filter(
+      c => c.participante_id === A
+    ).length;
 
-    
+    const totalAtualB = cobrancas.filter(
+      c => c.participante_id === B
+    ).length;
+
+    // ATUALIZA SOMENTE O PLACAR DO JOGO.
+    const placarA = document.getElementById(
+      `penGols_${confrontoId}_${A}`
+    );
+
+    const placarB = document.getElementById(
+      `penGols_${confrontoId}_${B}`
+    );
+
+    if (placarA) {
+      placarA.textContent = golsA + ' GOLS';
+    }
+
+    if (placarB) {
+      placarB.textContent = golsB + ' GOLS';
+    }
+
     let vencedor = null;
 
     // PRIMEIRA SÉRIE: cinco cobranças para cada dupla.
