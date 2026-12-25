@@ -21955,6 +21955,206 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
       ])
     );
 
+        let htmlClassificacao = '';
+
+    if (unificacao.status === 'encerrada') {
+
+      const { data: todasDuplas, error: erroDuplasGerais } =
+        await supabaseClient
+          .from('pen_participantes')
+          .select('id,nome')
+          .eq('competicao_id', window.penCompeticaoAtualId);
+
+      if (erroDuplasGerais) throw erroDuplasGerais;
+
+      const { data: fasesGerais, error: erroFasesGerais } =
+        await supabaseClient
+          .from('pen_fases')
+          .select('id,numero')
+          .eq('competicao_id', window.penCompeticaoAtualId);
+
+      if (erroFasesGerais) throw erroFasesGerais;
+
+      const { data: jogosGerais, error: erroJogosGerais } =
+        await supabaseClient
+          .from('pen_confrontos')
+          .select('*')
+          .eq('competicao_id', window.penCompeticaoAtualId)
+          .eq('status', 'finalizado');
+
+      if (erroJogosGerais) throw erroJogosGerais;
+
+      const campea = duplas.find(d =>
+        d.status === 'campea'
+      );
+
+      const finalGeral = jogos.find(j =>
+        j.vencedor_id && j.dupla_a && j.dupla_b
+      );
+
+      const vice = finalGeral
+        ? duplas.find(d =>
+            d.id !== finalGeral.vencedor_id &&
+            (d.id === finalGeral.dupla_a ||
+             d.id === finalGeral.dupla_b)
+          )
+        : null;
+
+      const numerosFases = Object.fromEntries(
+        fasesGerais.map(f => [
+          f.id,
+          Number(f.numero)
+        ])
+      );
+
+      const ranking = todasDuplas.map(d => {
+
+        let melhorFase = 0;
+        let melhoresGols = 0;
+
+        jogosGerais.forEach(j => {
+
+          let gols = null;
+
+          if (j.participante_a === d.id) {
+            gols = Number(j.gols_a || 0);
+          }
+
+          if (j.participante_b === d.id) {
+            gols = Number(j.gols_b || 0);
+          }
+
+          if (gols === null) return;
+
+          const numeroFase =
+            numerosFases[j.fase_id] || 0;
+
+          if (
+            numeroFase > melhorFase ||
+            (
+              numeroFase === melhorFase &&
+              gols > melhoresGols
+            )
+          ) {
+            melhorFase = numeroFase;
+            melhoresGols = gols;
+          }
+        });
+
+        return {
+          ...d,
+          melhorFase,
+          melhoresGols
+        };
+      });
+
+      const restantes = ranking
+        .filter(d =>
+          d.id !== campea?.participante_original_id &&
+          d.id !== vice?.participante_original_id
+        )
+        .sort((a,b) =>
+          b.melhorFase - a.melhorFase ||
+          b.melhoresGols - a.melhoresGols ||
+          a.nome.localeCompare(b.nome)
+        );
+
+      const classificacao = [];
+
+      if (campea) {
+        const d = ranking.find(p =>
+          p.id === campea.participante_original_id
+        );
+
+        if (d) {
+          classificacao.push({
+            ...d,
+            posicao:'1º',
+            cor:'#ffd700'
+          });
+        }
+      }
+
+      if (vice) {
+        const d = ranking.find(p =>
+          p.id === vice.participante_original_id
+        );
+
+        if (d) {
+          classificacao.push({
+            ...d,
+            posicao:'2º',
+            cor:'#c0c0c0'
+          });
+        }
+      }
+
+      let posicao = classificacao.length + 1;
+
+      restantes.forEach((d,i) => {
+
+        if (
+          i > 0 &&
+          (
+            d.melhorFase !==
+              restantes[i-1].melhorFase ||
+            d.melhoresGols !==
+              restantes[i-1].melhoresGols
+          )
+        ) {
+          posicao = classificacao.length + 1;
+        }
+
+        classificacao.push({
+          ...d,
+          posicao:posicao + 'º',
+          cor:'#ffffff'
+        });
+      });
+
+      htmlClassificacao = `
+        <div style="
+          margin:20px 0;
+          padding:12px;
+          border:1px solid #c99b32;
+          border-radius:12px;
+        ">
+
+          <h2 style="
+            color:#e8c34d;
+            text-align:center;
+          ">
+            CLASSIFICAÇÃO GERAL
+          </h2>
+
+          ${classificacao.map(d => `
+            <div style="
+              display:flex;
+              align-items:center;
+              gap:10px;
+              padding:12px 8px;
+              border-bottom:1px solid #333;
+              color:${d.cor};
+            ">
+
+              <strong style="min-width:35px;">
+                ${d.posicao}
+              </strong>
+
+              <strong style="flex:1;">
+                ${escapar(d.nome)}
+              </strong>
+
+              ${d.posicao === '1º' ? '🏆' :
+                d.posicao === '2º' ? '🥈' : ''}
+
+            </div>
+          `).join('')}
+
+        </div>
+      `;
+    }
+    
     const renderCobrancas = (jogo, duplaId) => {
       const registros = cobrancas.filter(c =>
         c.jogo_id === jogo.id &&
@@ -22148,7 +22348,7 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
     <div style="font-size:42px;">🏆</div>
 
     <h2 style="color:#fff3b0;">
-      CAMPEÃO DAS TRAVES UNIFICADAS
+           CAMPEÃO GERAL DO TORNEIO
     </h2>
 
     <strong style="font-size:22px;">
@@ -22170,10 +22370,12 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
 
 `}
 
-        ${duplas.filter(d => d.status === 'ativa')
-          .map((d,i) => `
-            <p>${i + 1}. ${escapar(nomes[d.id])}</p>
-          `).join('')}
+             ${unificacao.status === 'encerrada'
+          ? htmlClassificacao
+          : duplas.filter(d => d.status === 'ativa')
+              .map((d,i) => `
+                <p>${i + 1}. ${escapar(nomes[d.id])}</p>
+              `).join('')}
 
         <button type="button" class="secondary"
           onclick="penMostrarPainelOperador()">
