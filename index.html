@@ -26379,7 +26379,7 @@ fasesPublicas = fasesEncontradas || [];
   if (fasesPublicas.length) {
     const { data, error } = await supabaseClient
       .from('pen_avancos')
-      .select('participante_id,numero_jogo,ordem_passagem,fase_id')
+.select('participante_id,numero_jogo,ordem_passagem,fase_id,passagem_direta')
       .eq('competicao_id', competicaoId)
       .eq('vida_id', vidaPublica.id)
       .in('fase_id', fasesPublicas.map(f => f.id))
@@ -26688,48 +26688,99 @@ bloco += '</div>';
   );
 
 });
-    // CLASSIFICADOS EXCLUSIVAMENTE DA TRAVE E FASE SELECIONADAS.
-const vencedoresJogos = new Set(
-  jogosLista
-    .filter(j => j.vencedor_id)
-    .map(j => j.vencedor_id)
+
+   // CLASSIFICADOS DA FASE COM NÚMERO DO JOGO E TRAVE.
+const classificadosPublicos = [];
+
+(jogosLista || [])
+  .filter(j => j.vencedor_id)
+  .forEach(j => {
+
+    classificadosPublicos.push({
+      id: j.vencedor_id,
+      numeroJogo: Number(j.numero_jogo),
+      trave: Number(numeroTrave),
+      tipo: 'CLASSIFICADA NA DISPUTA'
+    });
+
+  });
+
+(avancosPublicos || [])
+  .filter(av => av.passagem_direta === true)
+  .forEach(av => {
+
+    if (!classificadosPublicos.some(
+      item => item.id === av.participante_id
+    )) {
+
+      classificadosPublicos.push({
+        id: av.participante_id,
+        numeroJogo: Number(av.numero_jogo),
+        trave: Number(numeroTrave),
+        tipo: 'CLASSIFICADA POR SORTEIO'
+      });
+
+    }
+  });
+
+classificadosPublicos.sort((a, b) =>
+  a.numeroJogo - b.numeroJogo
 );
 
-const idsClassificados = [
-  ...new Set([
-    ...avancosPublicos.map(av => av.participante_id),
-    ...vencedoresJogos
-  ])
-];
+if (classificadosPublicos.length) {
 
-if (idsClassificados.length) {
+  let bloco = `
+    <div style="
+      margin-top:20px;
+      padding:12px;
+      border:2px solid #00c853;
+      border-radius:10px;
+    ">
 
-  let bloco =
-    '<div style="margin-top:20px;padding:15px;' +
-    'border:1px solid #00c853;border-radius:10px;">';
+      <h3 style="color:#00c853;">
+        DUPLAS CLASSIFICADAS
+      </h3>
+  `;
 
-  bloco += '<h3 style="color:#00c853;">DUPLAS CLASSIFICADAS</h3>';
+  classificadosPublicos.forEach(item => {
 
-  idsClassificados.forEach(id => {
+    bloco += `
+      <div style="
+        background:#10213d;
+        border:1px solid #52698b;
+        border-radius:7px;
+        padding:8px;
+        margin:6px 0;
+      ">
 
-    const classificacao = vencedoresJogos.has(id)
-      ? 'CLASSIFICADA NA DISPUTA'
-      : 'CLASSIFICADA POR PASSAGEM DIRETA';
+        <strong style="color:#65d68a;font-size:12px;">
+          J${item.numeroJogo} V${item.trave}
+        </strong>
 
-    bloco +=
-      '<div style="margin:12px 0;">' +
-      '<strong>' +
-      escapar(nomes[id] || 'Dupla classificada') +
-      '</strong>' +
-      '<p style="color:#65d68a;font-size:12px;">' +
-      classificacao +
-      '</p></div>';
+        <strong style="
+          color:white;
+          display:block;
+          font-size:13px;
+          margin-top:3px;
+        ">
+          ${escapar(nomes[item.id] || 'Dupla classificada')}
+        </strong>
+
+        <span style="
+          color:#65d68a;
+          font-size:10px;
+        ">
+          ${item.tipo}
+        </span>
+
+      </div>
+    `;
   });
 
   bloco += '</div>';
 
   htmlDisputas.push(bloco);
-}
+} 
 
     if (
   consultaAtual !== window.penConsultaPublicaAtual
