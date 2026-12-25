@@ -26792,7 +26792,15 @@ window.zerarPenCompeticao = async function(id, nomeCompeticao) {
     return;
   }
 
-  try {
+   try {
+    // APAGAR PRIMEIRO TODOS OS DADOS DAS TRAVES UNIFICADAS
+    const { error: erroUnificacao } = await cliente
+      .rpc('pen_zerar_unificacao', {
+        p_competicao_id: id
+      });
+
+    if (erroUnificacao) throw erroUnificacao;
+
     // 1. BUSCAR TODOS OS CONFRONTOS
     const { data: confrontos, error: erroBusca } = await cliente
       .from('pen_confrontos')
