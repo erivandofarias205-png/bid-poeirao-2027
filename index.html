@@ -20456,10 +20456,19 @@ window.penCarregarJogosDaVida = async function(vidaId) {
 
     const fase = fases?.[0] || null;
 
-    const fase1 = (fases || []).find(
+       const fase1 = (fases || []).find(
       f => Number(f.numero) === 1
     );
-const numeroVida = Number(dadosVida.numero);
+
+    const numeroVida = Number(dadosVida.numero);
+
+    // GUARDA A VIDA DA FASE PARA EVITAR
+    // CONSULTAS REPETIDAS A CADA COBRANÇA.
+    window.penVidaPorFase = window.penVidaPorFase || {};
+
+    if (fase) {
+      window.penVidaPorFase[fase.id] = vidaId;
+    }
 
        if (!fase) {
       area.innerHTML = '<p>Nenhuma fase criada.</p>';
@@ -23494,16 +23503,23 @@ if (erroPerdedor) throw erroPerdedor;
     }
 
    
-    const { data: faseAtual, error: erroFaseAtual } = await supabaseClient
-      .from('pen_fases')
-      .select('vida_id')
-      .eq('id', jogo.fase_id)
-      .single();
+        let vidaAtualId =
+      window.penVidaPorFase?.[jogo.fase_id];
 
-    if (erroFaseAtual) throw erroFaseAtual;
+    if (!vidaAtualId) {
+      const { data: faseAtual, error: erroFaseAtual } =
+        await supabaseClient
+          .from('pen_fases')
+          .select('vida_id')
+          .eq('id', jogo.fase_id)
+          .single();
 
-    await window.penCarregarJogosDaVida(faseAtual.vida_id);
+      if (erroFaseAtual) throw erroFaseAtual;
 
+      vidaAtualId = faseAtual.vida_id;
+    }
+
+    await window.penCarregarJogosDaVida(vidaAtualId);
 
   } catch (erro) {
     alert('Não foi possível registrar a cobrança: ' + erro.message);
