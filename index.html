@@ -21082,8 +21082,13 @@ const jogosPendentes = jogosDaFase.filter(j => {
   const finalizado = Boolean(j.vencedor_id) ||
     j.status === 'finalizado';
 
-  // Vaga vazia ou aguardando adversário não bloqueia o encerramento.
-  if (!temDuasDuplas) return false;
+  const temAlgumaDupla = Boolean(
+    j.participante_a || j.participante_b
+  );
+
+  // Uma dupla sem adversário precisa jogar
+  // ou ter a passagem por sorteio confirmada.
+  if (!temAlgumaDupla) return false;
 
   return !finalizado;
 });
