@@ -21064,7 +21064,6 @@ gap:3px;
   `;
 };
 const nomeFaseExtenso = numero => {
-  
   const nomes = {
     1: 'PRIMEIRA FASE',
     2: 'SEGUNDA FASE',
@@ -21078,7 +21077,7 @@ const nomeFaseExtenso = numero => {
     10: 'DÉCIMA FASE'
   };
 
-  return nomes[Number(numero)] || `FASE ${numero}`;
+  return nomes[Number(numero)] || 'FASE EXTRA';
 };
      
 let painelFase1 = '';
