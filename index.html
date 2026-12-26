@@ -23481,8 +23481,8 @@ for (const idCS of idsCSPrimeiraFase) {
     if (existente) throw new Error('A próxima fase já foi criada.');
 
     if (!confirm(
-     'CRIAR ' + nomeFaseExtenso(numeroNovaFase) + '?\n\n'
-      'Duplas classificadas: ' + classificados.length
+     'CRIAR ' + nomeFaseExtenso(numeroNovaFase) + '?\n\n' +
+'Duplas classificadas: ' + classificados.length
     )) return;
 
     const { data: traves, error: erroTraves } = await supabaseClient
@@ -23528,9 +23528,8 @@ for (const idCS of idsCSPrimeiraFase) {
 // OS JOGOS SERÃO DEFINIDOS PELO SORTEIO GERAL.
     
     alert(
-      nomeFaseExtenso(numeroNovaFase) + ' CRIADA!\n\n'
-      'Duplas classificadas: ' + classificados.length +
-     ''
+     nomeFaseExtenso(numeroNovaFase) + ' CRIADA!\n\n' +
+'Duplas classificadas: ' + classificados.length
     );
 
     await window.penCarregarJogosDaVida(vidaId);
