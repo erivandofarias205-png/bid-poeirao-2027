@@ -24401,7 +24401,15 @@ window.penSincronizarCobrancas = async function () {
       return Number(a.criadoEm) - Number(b.criadoEm);
     });
 
+     const jogosComErro = new Set();
+
     for (const item of pendentes) {
+
+      if (
+        jogosComErro.has(item.confrontoId)
+      ) {
+        continue;
+      }
 
       if (!navigator.onLine) break;
 
@@ -24421,12 +24429,19 @@ p_dispositivo_id: window.penDispositivoId()
 
       // Se não conseguir enviar,
       // mantém salvo no aparelho.
-      if (error) {
+           if (error) {
+
         console.error(
           'Pênalti aguardando sincronização:',
           error
         );
-        break;
+
+        jogosComErro.add(
+          item.confrontoId
+        );
+
+        continue;
+
       }
 
       // Só remove depois que o
