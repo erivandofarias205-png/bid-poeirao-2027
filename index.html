@@ -23972,6 +23972,240 @@ setInterval(function () {
   }
 
 }, 15000);
+   // =====================================
+// REGISTRAR PÊNALTI DIRETAMENTE OFFLINE
+// =====================================
+
+window.penRegistrarCobrancaOffline =
+async function (
+  confrontoId,
+  participanteId,
+  rodada,
+  numero,
+  resultado
+) {
+
+  const banco =
+    await window.penAbrirBancoOffline();
+
+  return new Promise((resolve, reject) => {
+
+    const transacao = banco.transaction(
+      ['jogos', 'fila'],
+      'readwrite'
+    );
+
+    const tabelaJogos =
+      transacao.objectStore('jogos');
+
+    const tabelaFila =
+      transacao.objectStore('fila');
+
+    let resposta = null;
+    let falha = null;
+
+    const pedido =
+      tabelaJogos.get(confrontoId);
+
+    pedido.onsuccess = function () {
+
+      try {
+
+        const salvo = pedido.result;
+
+        if (!salvo) {
+          throw new Error(
+            'Abra a competição com internet antes de trabalhar offline.'
+          );
+        }
+
+        const jogo = salvo.jogo;
+        const cobrancas = salvo.cobrancas || [];
+
+        if (jogo.vencedor_id) {
+          throw new Error('Este jogo já foi finalizado.');
+        }
+
+        const A = jogo.participante_a;
+        const B = jogo.participante_b;
+
+        if (!A || !B || ![A, B].includes(participanteId)) {
+          throw new Error('Dupla inválida.');
+        }
+
+        const listaA = cobrancas.filter(
+          c => c.participante_id === A
+        );
+
+        const listaB = cobrancas.filter(
+          c => c.participante_id === B
+        );
+
+        const ultima = cobrancas[cobrancas.length - 1];
+
+        if (
+          ultima &&
+          ultima.participante_id === participanteId
+        ) {
+          throw new Error('Agora é a vez da outra dupla.');
+        }
+
+        const quantidade =
+          participanteId === A
+            ? listaA.length
+            : listaB.length;
+
+        const rodadaEsperada =
+          quantidade < 5 ? 1 : 2;
+
+        const numeroEsperado =
+          quantidade < 5
+            ? quantidade + 1
+            : quantidade - 4;
+
+        if (
+          Number(rodada) !== rodadaEsperada ||
+          Number(numero) !== numeroEsperado
+        ) {
+          throw new Error('Cobrança fora da sequência.');
+        }
+
+        if (![
+          'gol',
+          'para_fora',
+          'defesa_goleiro',
+          'defesa_batedor'
+        ].includes(resultado)) {
+          throw new Error('Resultado inválido.');
+        }
+
+        const id = window.penCriarIdOffline();
+
+        window.penRelogioOffline = Math.max(
+          Date.now(),
+          (window.penRelogioOffline || 0) + 1
+        );
+
+        const pendente = {
+          id,
+          confrontoId,
+          participanteId,
+          rodada: rodadaEsperada,
+          numero: numeroEsperado,
+          resultado,
+          criadoEm: window.penRelogioOffline
+        };
+
+        const cobranca = {
+          id,
+          confronto_id: confrontoId,
+          participante_id: participanteId,
+          rodada_cobranca: rodadaEsperada,
+          numero_cobranca: numeroEsperado,
+          resultado,
+          criado_em: new Date().toISOString()
+        };
+
+        cobrancas.push(cobranca);
+
+        const novasA = cobrancas.filter(
+          c => c.participante_id === A
+        );
+
+        const novasB = cobrancas.filter(
+          c => c.participante_id === B
+        );
+
+        const golsA = novasA.filter(
+          c => c.resultado === 'gol'
+        ).length;
+
+        const golsB = novasB.filter(
+          c => c.resultado === 'gol'
+        ).length;
+
+        let vencedor = null;
+
+        if (
+          novasA.length <= 5 &&
+          novasB.length <= 5
+        ) {
+
+          if (golsA > golsB + (5 - novasB.length)) {
+            vencedor = A;
+          }
+
+          if (golsB > golsA + (5 - novasA.length)) {
+            vencedor = B;
+          }
+
+        }
+
+        if (
+          novasA.length === novasB.length &&
+          novasA.length > 5 &&
+          golsA !== golsB
+        ) {
+          vencedor = golsA > golsB ? A : B;
+        }
+
+        jogo.gols_a = golsA;
+        jogo.gols_b = golsB;
+        jogo.vencedor_id = vencedor;
+
+        if (vencedor) {
+          jogo.perdedor_id =
+            vencedor === A ? B : A;
+
+          jogo.status = 'finalizado';
+        }
+
+        salvo.jogo = jogo;
+        salvo.cobrancas = cobrancas;
+        salvo.salvoEm = Date.now();
+
+        // SALVAR COBRANÇA E PLACAR
+        // NA MESMA TRANSAÇÃO.
+
+        tabelaFila.put(pendente);
+        tabelaJogos.put(salvo);
+
+        resposta = {
+          jogo,
+          cobrancas,
+          vencedor
+        };
+
+      } catch (erro) {
+
+        falha = erro;
+        transacao.abort();
+
+      }
+
+    };
+
+    transacao.oncomplete = function () {
+      banco.close();
+      resolve(resposta);
+    };
+
+    transacao.onabort = function () {
+      banco.close();
+      reject(
+        falha ||
+        transacao.error ||
+        new Error('Não foi possível salvar o pênalti.')
+      );
+    };
+
+    transacao.onerror = function () {
+      falha = falha || transacao.error;
+    };
+
+  });
+
+};
       
 window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
 
