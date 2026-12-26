@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'bid-futebol-amador-shell-v5';
+const CACHE_NAME = 'bid-futebol-amador-shell-v6';
 
 const APP_SHELL = [
   '/',
@@ -11,7 +11,20 @@ const APP_SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(async cache => {
+
+  await cache.addAll(APP_SHELL);
+
+  const bibliotecas = [
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2'
+  ];
+
+  await Promise.allSettled(
+    bibliotecas.map(url => cache.add(url))
+  );
+
+})
       .catch(error => {
         console.error('Erro ao preparar cache:', error);
       })
@@ -48,8 +61,25 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.origin !== self.location.origin) return;
+// RECUPERAR A BIBLIOTECA DO SUPABASE OFFLINE.
+if (
+  url.href ===
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2' ||
+  url.href ===
+    'https://unpkg.com/@supabase/supabase-js@2'
+) {
 
+  event.respondWith(
+    caches.match(request).then(cached => {
+
+      return cached || fetch(request);
+
+    })
+  );
+
+  return;
+}
+  
   // Navegação: tenta a rede primeiro
   if (request.mode === 'navigate') {
     event.respondWith(
