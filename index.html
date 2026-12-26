@@ -21521,14 +21521,16 @@ const idsJaDisputaram = new Set(
 const classificadosOrdenados = new Map();
 
 // PRIMEIRO: CS — CLASSIFICADO SORTEIO
-idsSorteados.forEach(id => {
+if (Number(fase.numero) >= 3) {
+  idsSorteados.forEach(id => {
   if (!idsJaDisputaram.has(id) && nomes[id]) {
     classificadosOrdenados.set(id, {
       participante_id: id,
       tipo: 'CS'
     });
-  }
-});
+   }
+  });
+}
 
 // DEPOIS: CLASSIFICADOS DA FASE ATUAL
 (avancos || []).forEach(a => {
@@ -22088,7 +22090,7 @@ ${Number(fase.numero) > 1 &&
   <div style="margin-top:18px;text-align:center;">
     <button type="button" class="gold"
       onclick="penSortearGeralVida('${vidaId}')">
-      REALIZAR SORTEIO GERAL — FASE ${fase.numero}
+     REALIZAR SORTEIO GERAL — ${nomeFaseExtenso(fase.numero)}
     </button>
   </div>
 ` : ''}`;
@@ -23407,75 +23409,47 @@ const { data: sorteadosFase1, error: erroSorteadosFase1 } =
 
 if (erroSorteadosFase1) throw erroSorteadosFase1;
 
-// IDENTIFICAR A DUPLA QUE AINDA NÃO DISPUTOU CONFRONTO
-let duplaCS = null;
-// BUSCAR SOMENTE AS FASES DESTA VIDA.
-const { data: fasesDaVida, error: erroFasesDaVida } =
-  await supabaseClient
-    .from('pen_fases')
-    .select('id')
-    .eq('competicao_id', competenciaId)
-    .eq('vida_id', vidaId);
+// DUPLAS BENEFICIADAS PELO SORTEIO DA PRIMEIRA FASE.
+const idsCSPrimeiraFase = (sorteadosFase1 || [])
+  .map(registro => registro.participante_id);
 
-if (erroFasesDaVida) throw erroFasesDaVida;
-    
-for (const registro of (sorteadosFase1 || [])) {
-  const id = registro.participante_id;
-
-  const { data: jogosAnteriores, error: erroJogosAnteriores } =
-    await supabaseClient
-      .from('pen_confrontos')
-      .select('participante_a,participante_b,vencedor_id')
-      .eq('competicao_id', competenciaId)
-      .eq('participante_a', id)
-    .in(
-  'fase_id',
-  fasesDaVida.map(f => f.id)
-)
-      .not('vencedor_id', 'is', null);
-
-  if (erroJogosAnteriores) throw erroJogosAnteriores;
-
-  const { data: jogosComoB, error: erroJogosComoB } =
-    await supabaseClient
-      .from('pen_confrontos')
-      .select('id')
-      .eq('competicao_id', competenciaId)
-      .eq('participante_b', id)
-    .in(
-  'fase_id',
-  fasesDaVida.map(f => f.id)
-)
-      .not('vencedor_id', 'is', null);
-
-  if (erroJogosComoB) throw erroJogosComoB;
-
-  if (
-    !(jogosAnteriores || []).length &&
-    !(jogosComoB || []).length
-  ) {
-    duplaCS = id;
-    break;
+// PRIMEIRA FASE:
+// O CS NÃO DISPUTA A SEGUNDA FASE.
+if (Number(faseAtual.numero) === 1) {
+  for (let i = classificados.length - 1; i >= 0; i--) {
+    if (idsCSPrimeiraFase.includes(classificados[i])) {
+      classificados.splice(i, 1);
+    }
   }
 }
 
-// A DUPLA CS ENTRA COMO PRIMEIRA CLASSIFICADA
-// NÃO RECOLOCAR DUPLA QUE NÃO SE CLASSIFICOU.
-if (duplaCS && !classificados.includes(duplaCS)) {
-  duplaCS = null;
+// SEGUNDA FASE:
+// O CS DA PRIMEIRA FASE ENTRA DIRETAMENTE
+// NA TERCEIRA FASE COMO PRIMEIRO CLASSIFICADO.
+if (Number(faseAtual.numero) === 2) {
+  for (const idCS of idsCSPrimeiraFase) {
+    const posicao = classificados.indexOf(idCS);
+
+    if (posicao !== -1) {
+      classificados.splice(posicao, 1);
+    }
+
+    classificados.unshift(idCS);
+  }
 }
-    // MARCAR A PASSAGEM DIRETA COMO JÁ UTILIZADA.
-// A PARTIR DA FASE 2, ESSA DUPLA É OBRIGADA A JOGAR.
-if (duplaCS) {
-  const { error: erroMarcarPassagem } = await supabaseClient
-    .from('pen_participacoes')
-    .update({
-      passagem_direta_usada: true,
-      status: 'classificado'
-    })
-    .eq('competicao_id', competenciaId)
-    .eq('vida_id', vidaId)
-    .eq('participante_id', duplaCS);
+
+// NÃO CONCEDER NOVAMENTE O BENEFÍCIO DO CS.
+// A DUPLA PRECISA DISPUTAR OS PRÓXIMOS JOGOS.
+for (const idCS of idsCSPrimeiraFase) {
+  const { error: erroMarcarPassagem } =
+    await supabaseClient
+      .from('pen_participacoes')
+      .update({
+        passagem_direta_usada: true
+      })
+      .eq('competicao_id', competenciaId)
+      .eq('vida_id', vidaId)
+      .eq('participante_id', idCS);
 
   if (erroMarcarPassagem) throw erroMarcarPassagem;
 }
@@ -23507,7 +23481,7 @@ if (duplaCS) {
     if (existente) throw new Error('A próxima fase já foi criada.');
 
     if (!confirm(
-      'CRIAR FASE ' + numeroNovaFase + '?\n\n' +
+     'CRIAR ' + nomeFaseExtenso(numeroNovaFase) + '?\n\n'
       'Duplas classificadas: ' + classificados.length
     )) return;
 
@@ -23542,7 +23516,7 @@ if (duplaCS) {
         competicao_id: competenciaId,
         vida_id: vidaId,
         numero: numeroNovaFase,
-        nome: 'FASE ' + numeroNovaFase,
+        nome: nomeFaseExtenso(numeroNovaFase),
         status: 'aberta'
       })
       .select('id')
@@ -23554,7 +23528,7 @@ if (duplaCS) {
 // OS JOGOS SERÃO DEFINIDOS PELO SORTEIO GERAL.
     
     alert(
-      'FASE ' + numeroNovaFase + ' CRIADA!\n\n' +
+      nomeFaseExtenso(numeroNovaFase) + ' CRIADA!\n\n'
       'Duplas classificadas: ' + classificados.length +
      ''
     );
