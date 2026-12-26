@@ -21558,7 +21558,7 @@ const campeaoTraveId =
      // VERIFICAR SE A FASE ATUAL FOI ENCERRADA
 const jogosDaFase = jogos || [];
 
-     const ultimoJogoSemAdversario = Number(fase.numero) > 1
+    const ultimoJogoSemAdversario = Number(fase.numero) === 1
   ? jogosDaFase
       .filter(j =>
         Boolean(j.participante_a) !== Boolean(j.participante_b) &&
@@ -21742,8 +21742,8 @@ const extrasVisiveis =
   </button>
 ` : ''}
 
-${j.participante_a && !j.participante_b && !j.vencedor_id ? `
-  <button type="button" class="gold"
+${Number(fase.numero) === 1 && j.participante_a && !j.participante_b && !j.vencedor_id ? `
+<button type="button" class="gold"
     style="font-size:9px;padding:5px 7px;margin:0;"
     onclick="penEditarAdversarioAvanco(
       '${vidaId}',
@@ -23571,7 +23571,19 @@ if (
 
   try {
     const dados = await window.penCarregarDadosSorteio(vidaId);
+if (Number(dados.fase.numero) > 1) {
+  const confrontoIncompleto = (dados.confrontos || []).some(j =>
+    Boolean(j.participante_a) !== Boolean(j.participante_b)
+  );
 
+  if (confrontoIncompleto) {
+    throw new Error(
+      'Esta fase possui um confronto incompleto. ' +
+      'Exclua o confronto antigo antes de realizar um sorteio limpo.'
+    );
+  }
+}
+    
     if (!dados.disponiveis.length) {
          const dados = await window.penCarregarDadosSorteio(vidaId);
 
