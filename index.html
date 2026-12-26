@@ -21570,6 +21570,21 @@ const jogosDaFase = jogos || [];
   : null;
      
 const jogosPendentes = jogosDaFase.filter(j => {
+    const participanteUnico =
+    j.participante_a && !j.participante_b
+      ? j.participante_a
+      : j.participante_b && !j.participante_a
+        ? j.participante_b
+        : null;
+
+  const passagemDiretaConfirmada =
+    participanteUnico &&
+    (avancos || []).some(av =>
+      av.participante_id === participanteUnico &&
+      av.passagem_direta === true
+    );
+
+  if (passagemDiretaConfirmada) return false;
   const temDuasDuplas = Boolean(
     j.participante_a && j.participante_b
   );
@@ -23265,10 +23280,25 @@ window.penEncerrarFase = async function(vidaId) {
 
   // CONSIDERAR TAMBÉM OS JOGOS QUE
 // AINDA AGUARDAM UMA SEGUNDA DUPLA.
-const pendentes = (jogos || []).filter(j =>
-  (j.participante_a || j.participante_b) &&
-  !j.vencedor_id
-);
+const pendentes = (jogos || []).filter(j => {
+  const participanteUnico =
+    j.participante_a && !j.participante_b
+      ? j.participante_a
+      : j.participante_b && !j.participante_a
+        ? j.participante_b
+        : null;
+
+  const passagemDiretaConfirmada =
+    participanteUnico &&
+    (avancos || []).some(av =>
+      av.participante_id === participanteUnico &&
+      av.passagem_direta === true
+    );
+
+  return (j.participante_a || j.participante_b) &&
+    !j.vencedor_id &&
+    !passagemDiretaConfirmada;
+});;
     
     if (pendentes.length) {
       alert(
