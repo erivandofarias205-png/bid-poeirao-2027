@@ -20689,7 +20689,8 @@ await window.penOfflineGuardarJogos(
   vidaId,
   fase,
   jogos,
-  cobrancas
+  cobrancas,
+  participantes
 );
      
     const idsDuplasCS = new Set(
@@ -24017,7 +24018,8 @@ window.penOfflineGuardarJogos = async function (
   vidaId,
   fase,
   jogos,
-  cobrancas
+  cobrancas,
+  participantes
 ) {
 
   const banco = await window.penAbrirBancoOffline();
@@ -24051,7 +24053,7 @@ window.penOfflineGuardarJogos = async function (
 
         if (temPendente) return;
 
-        tabelaJogos.put({
+              tabelaJogos.put({
 
           id: jogo.id,
 
@@ -24062,6 +24064,11 @@ window.penOfflineGuardarJogos = async function (
           fase,
 
           jogo,
+
+          participantes: (participantes || []).map(p => ({
+            id: p.id,
+            nome: p.nome
+          })),
 
           cobrancas: (cobrancas || []).filter(
             c => c.confronto_id === jogo.id
