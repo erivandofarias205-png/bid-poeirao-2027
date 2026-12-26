@@ -20714,12 +20714,12 @@ window.penPintarJogoOffline = function (
         'penClassificadosOffline_' + vidaId
       );
 
-    const placarVencedor =
-      document.getElementById(
-        `penGols_${jogo.id}_${jogo.vencedor_id}`
-      );
+   const placarVencedorClassificacao =
+  document.getElementById(
+    `penGols_${jogo.id}_${jogo.vencedor_id}`
+  );
 
-    if (!classificacao || !placarVencedor) return;
+if (!classificacao || !placarVencedorClassificacao) return;
 
     const jaExiste = Array.from(
       classificacao.querySelectorAll(
@@ -20732,11 +20732,11 @@ window.penPintarJogoOffline = function (
 
     if (jaExiste) return;
 
-    const nome =
-      placarVencedor.parentElement
-        .parentElement.querySelector('strong')
-        ?.textContent.trim() || 'Dupla';
-
+   const nome =
+  placarVencedorClassificacao.parentElement
+    .parentElement.querySelector('strong')
+    ?.textContent.trim() || 'Dupla';
+    
     const linha = document.createElement('div');
 
     linha.dataset.participanteClassificado =
