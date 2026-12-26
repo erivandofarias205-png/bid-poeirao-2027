@@ -24207,395 +24207,231 @@ async function (
 
 };
       
-window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
+// =====================================
+// REGISTRAR COBRANÇAS ONLINE E OFFLINE
+// =====================================
+
+window.penRegistrarCobranca =
+async function (
+  confrontoId,
+  participanteId,
+  rodada,
+  numero,
+  resultado
+) {
 
   window.penCobrancasEmAndamento =
     window.penCobrancasEmAndamento || new Map();
 
-  if (window.penCobrancasEmAndamento.has(confrontoId)) {
+  if (
+    window.penCobrancasEmAndamento.has(confrontoId)
+  ) {
     return;
   }
 
-  const controleCobranca = {};
-
   window.penCobrancasEmAndamento.set(
     confrontoId,
-    controleCobranca
+    true
   );
 
   try {
-        const [
-      { data: jogo, error: erroJogo },
-      { data: registros, error: erroRegistros }
-    ] = await Promise.all([
-      supabaseClient
-        .from('pen_confrontos')
-        .select('*')
-        .eq('id', confrontoId)
-        .single(),
 
-      supabaseClient
-        .from('pen_cobrancas')
-        .select('*')
-        .eq('confronto_id', confrontoId)
-        .order('criado_em')
-    ]);
+    // SALVAR PRIMEIRO NO TABLET.
+    const resposta =
+      await window.penRegistrarCobrancaOffline(
+        confrontoId,
+        participanteId,
+        rodada,
+        numero,
+        resultado
+      );
 
-    if (erroJogo) throw erroJogo;
-    if (erroRegistros) throw erroRegistros;
+    const jogo = resposta.jogo;
 
-    if (jogo.vencedor_id) {
-      throw new Error('Este jogo já foi finalizado.');
-    }
-
-    const A = jogo.participante_a;
-    const B = jogo.participante_b;
-
-    if (
-  !participanteId ||
-  (participanteId !== A && participanteId !== B)
-) {
-  throw new Error(
-    'NÃO É POSSÍVEL MARCAR!\n\n' +
-    'Cadastre uma dupla neste lado antes de registrar a cobrança.'
-  );
-}
-  
-
-    const lista = registros || [];
-    const totalA = lista.filter(c => c.participante_id === A).length;
-    const totalB = lista.filter(c => c.participante_id === B).length;
-
-const primeiraCobranca = lista[0];
-const ultimaCobranca = lista[lista.length - 1];
-
-let esperado = null;
-
-if (lista.length > 0) {
-
-  // QUANDO ESTIVEREM EMPATADAS,
-  // CONTINUA COMEÇANDO QUEM INICIOU O JOGO.
-  if (totalA === totalB) {
-    esperado = primeiraCobranca.participante_id;
-  }
-
-  // QUANDO UMA ESTIVER NA FRENTE,
-  // A OUTRA É OBRIGADA A COBRAR.
-  if (totalA > totalB) {
-    esperado = B;
-  }
-
-  if (totalB > totalA) {
-    esperado = A;
-  }
-
-  // NUNCA PERMITE DUAS COBRANÇAS SEGUIDAS.
-  if (ultimaCobranca?.participante_id === participanteId) {
-    throw new Error(
-      'Aguarde a cobrança da outra dupla.'
-    );
-  }
-
-  if (participanteId !== esperado) {
-    throw new Error(
-      'Agora é a vez da outra dupla.'
-    );
-  }
-}
-
-    const daDupla = lista.filter(c => c.participante_id === participanteId);
-    const rodadaAtual = daDupla.length < 5 ? 1 : 2;
-const numeroAtual = daDupla.length < 5
-  ? daDupla.length + 1
-  : daDupla.length - 4;
-
-    if (rodada !== rodadaAtual || numero !== numeroAtual) {
-      throw new Error('Cobrança fora da sequência.');
-    }
-
-    const { data: sessao } = await supabaseClient.auth.getSession();
-    const usuarioId = sessao?.session?.user?.id || null;
-
-    const { error: erroInsert } = await supabaseClient
-      .from('pen_cobrancas')
-      .insert({
-        confronto_id: confrontoId,
-        participante_id: participanteId,
-        rodada_cobranca: rodada,
-        numero_cobranca: numero,
-        resultado,
-        registrado_por: usuarioId
-      });
-
-       if (erroInsert) throw erroInsert;
-
-    // ATUALIZA A BOLINHA IMEDIATAMENTE,
-    // SEM ESPERAR RECARREGAR TODOS OS JOGOS.
-    const botaoCobranca = document.querySelector(
+    // ATUALIZAR A BOLINHA.
+    const botao = document.querySelector(
       `button[data-confronto="${confrontoId}"]` +
       `[data-participante="${participanteId}"]` +
       `[data-rodada="${rodada}"]` +
       `[data-numero="${numero}"]`
     );
 
-    if (botaoCobranca) {
+    if (botao) {
+
       const cor = resultado === 'gol'
         ? '#00c853'
         : '#e60000';
 
-      botaoCobranca.style.setProperty(
+      botao.style.setProperty(
         'background', cor, 'important'
       );
 
-      botaoCobranca.style.setProperty(
+      botao.style.setProperty(
         'border-color', cor, 'important'
       );
 
-      botaoCobranca.textContent =
+      botao.textContent =
         resultado === 'gol' ? '' : '✕';
 
-      botaoCobranca.title = resultado;
-      botaoCobranca.disabled = true;
+      botao.disabled = true;
+
     }
 
-    const cobrancas = [
-      ...lista,
-      {
-        participante_id: participanteId,
-        rodada_cobranca: rodada,
-        numero_cobranca: numero,
-        resultado: resultado
-      }
-    ];
-
-    const golsA = cobrancas.filter(c =>
-      c.participante_id === A && c.resultado === 'gol'
-    ).length;
-
-    const golsB = cobrancas.filter(c =>
-      c.participante_id === B && c.resultado === 'gol'
-    ).length;
-
-    const { error: erroPlacar } = await supabaseClient
-      .from('pen_confrontos')
-      .update({ gols_a: golsA, gols_b: golsB })
-      .eq('id', confrontoId);
-
-    if (erroPlacar) throw erroPlacar;
-
-      const totalAtualA = cobrancas.filter(
-      c => c.participante_id === A
-    ).length;
-
-    const totalAtualB = cobrancas.filter(
-      c => c.participante_id === B
-    ).length;
-
-    // ATUALIZA SOMENTE O PLACAR DO JOGO.
+    // ATUALIZAR O PLACAR SEM INTERNET.
     const placarA = document.getElementById(
-      `penGols_${confrontoId}_${A}`
+      `penGols_${confrontoId}_${jogo.participante_a}`
     );
 
     const placarB = document.getElementById(
-      `penGols_${confrontoId}_${B}`
+      `penGols_${confrontoId}_${jogo.participante_b}`
     );
 
     if (placarA) {
-      placarA.textContent = golsA;
+      placarA.textContent = jogo.gols_a;
     }
 
     if (placarB) {
-     placarB.textContent = golsB;
+      placarB.textContent = jogo.gols_b;
     }
 
-    let vencedor = null;
+    // MOSTRAR O VENCEDOR IMEDIATAMENTE.
+    if (resposta.vencedor) {
 
-    // PRIMEIRA SÉRIE: cinco cobranças para cada dupla.
-    // Encerra antecipadamente quando não há mais possibilidade de empate ou virada.
-    if (totalAtualA <= 5 && totalAtualB <= 5) {
-      const restantesA = 5 - totalAtualA;
-      const restantesB = 5 - totalAtualB;
+      [jogo.participante_a, jogo.participante_b]
+        .forEach(id => {
 
-      if (golsA > golsB + restantesB) {
-        vencedor = A;
-      } else if (golsB > golsA + restantesA) {
-        vencedor = B;
-      }
+          const placar = document.getElementById(
+            `penGols_${confrontoId}_${id}`
+          );
+
+          if (!placar) return;
+
+          const card =
+            placar.parentElement.parentElement;
+
+          const venceu =
+            id === resposta.vencedor;
+
+          card.style.background =
+            venceu ? '#12452b' : '#501b25';
+
+          card.style.borderColor =
+            venceu ? '#00c853' : '#e53935';
+
+          const bolas = document.getElementById(
+            `penBolas_${confrontoId}_${id}`
+          );
+
+          if (bolas) {
+            const controles =
+              bolas.parentElement.nextElementSibling;
+
+            if (controles) controles.remove();
+
+            bolas.remove();
+          }
+
+        });
+
     }
 
-    // Depois das cinco cobranças de cada lado,
-    // se houver empate, começa a disputa extra.
-    // Nas extras, decide após cada par de cobranças.
-    if (
-      totalAtualA === totalAtualB &&
-      totalAtualA > 5 &&
-      golsA !== golsB
-    ) {
-      vencedor = golsA > golsB ? A : B;
-    }
+    // ENVIAR AO SUPABASE QUANDO HOUVER INTERNET.
+    window.penSincronizarCobrancas();
 
-    if (vencedor) {
-      const perdedor = vencedor === A ? B : A;
+  } catch (erro) {
 
-      const { error: erroFinal } = await supabaseClient
-        .from('pen_confrontos')
-        .update({
-          vencedor_id: vencedor,
-          perdedor_id: perdedor,
-          status: 'finalizado'
-        })
-        .eq('id', confrontoId);
-
-      if (erroFinal) throw erroFinal;
-
-      const { data: fase, error: erroFase } = await supabaseClient
-        .from('pen_fases')
-        .select('id,vida_id')
-        .eq('id', jogo.fase_id)
-        .single();
-
-      if (erroFase) throw erroFase;
-
-      // EXECUTA AS QUATRO OPERAÇÕES AO MESMO TEMPO.
-      const [
-        { error: erroVencedor },
-        { error: erroPerdedor },
-        { data: existentes, error: erroExistentes },
-        { data: jaClassificado, error: erroClassificado }
-      ] = await Promise.all([
-
-        supabaseClient
-          .from('pen_participacoes')
-          .update({ status: 'classificado' })
-          .eq('vida_id', fase.vida_id)
-          .eq('participante_id', vencedor),
-
-        supabaseClient
-          .from('pen_participacoes')
-          .update({ status: 'eliminado' })
-          .eq('vida_id', fase.vida_id)
-          .eq('participante_id', perdedor),
-
-        supabaseClient
-          .from('pen_avancos')
-          .select('ordem_passagem')
-          .eq('vida_id', fase.vida_id)
-          .eq('fase_id', fase.id)
-          .order('ordem_passagem', { ascending: false })
-          .limit(1),
-
-        supabaseClient
-          .from('pen_avancos')
-          .select('id')
-          .eq('participante_id', vencedor)
-          .eq('vida_id', fase.vida_id)
-          .eq('fase_id', fase.id)
-
-      ]);
-
-      if (erroVencedor) throw erroVencedor;
-      if (erroPerdedor) throw erroPerdedor;
-      if (erroExistentes) throw erroExistentes;
-      if (erroClassificado) throw erroClassificado;
-      
-      if (!jaClassificado?.length) {
-        const ordem = existentes?.length
-          ? Number(existentes[0].ordem_passagem) + 1
-          : 1;
-
-        const { error: erroAvanco } = await supabaseClient
-          .from('pen_avancos')
-          .insert({
-            competicao_id: jogo.competicao_id,
-            participante_id: vencedor,
-            vida_id: fase.vida_id,
-            fase_id: fase.id,
-            ordem_passagem: ordem,
-            numero_jogo: jogo.numero_jogo,
-             });
-
-        if (erroAvanco) throw erroAvanco;
-      }
-
-      alert('FIM DE JOGO! A DUPLA VENCEDORA FOI CLASSIFICADA.');
-    }
-
-   
-           // EVITA RECARREGAR TODOS OS JOGOS
-    // A CADA COBRANÇA.
-    const precisaNovaRodada =
-      totalAtualA === totalAtualB &&
-      totalAtualA >= 5;
-
-    if (!vencedor && !precisaNovaRodada) {
-      return;
-    }
-
-    let vidaAtualId =
-      window.penVidaPorFase?.[jogo.fase_id];
-
-    if (!vidaAtualId) {
-      const { data: faseAtual, error: erroFaseAtual } =
-        await supabaseClient
-          .from('pen_fases')
-          .select('vida_id')
-          .eq('id', jogo.fase_id)
-          .single();
-
-      if (erroFaseAtual) throw erroFaseAtual;
-
-      vidaAtualId = faseAtual.vida_id;
-    }
-
-       // RECARREGA SOMENTE QUANDO NECESSÁRIO.
-    // O CONFRONTO É LIBERADO PELO FINALLY.
-    await window.penCarregarJogosDaVida(vidaAtualId);
-
-    } catch (erro) {
-    alert('Não foi possível registrar a cobrança: ' + erro.message);
+    alert(
+      'Não foi possível registrar a cobrança: ' +
+      erro.message
+    );
 
   } finally {
 
-    if (
-      window.penCobrancasEmAndamento.get(confrontoId)
-      === controleCobranca
-    ) {
-      window.penCobrancasEmAndamento.delete(confrontoId);
+    window.penCobrancasEmAndamento.delete(
+      confrontoId
+    );
+
+  }
+
+};
+
+
+// REGISTRAR GOL CLICANDO NA BOLINHA.
+window.penSelecionarCobranca =
+async function (
+  confrontoId,
+  participanteId,
+  rodada,
+  numero
+) {
+
+  await window.penRegistrarCobranca(
+    confrontoId,
+    participanteId,
+    rodada,
+    numero,
+    'gol'
+  );
+
+};
+
+
+// BOTÕES GOL, PF, DG E DB.
+window.penDefinirResultado =
+async function (
+  confrontoId,
+  participanteId,
+  resultado
+) {
+
+  try {
+
+    const salvo =
+      await window.penOfflineBuscar(
+        'jogos',
+        confrontoId
+      );
+
+    if (!salvo) {
+      throw new Error(
+        'Abra a competição com internet antes de usar o modo offline.'
+      );
     }
+
+    const cobrancas =
+      salvo.cobrancas || [];
+
+    const quantidade = cobrancas.filter(
+      c => c.participante_id === participanteId
+    ).length;
+
+    const rodada =
+      quantidade < 5 ? 1 : 2;
+
+    const numero =
+      quantidade < 5
+        ? quantidade + 1
+        : quantidade - 4;
+
+    await window.penRegistrarCobranca(
+      confrontoId,
+      participanteId,
+      rodada,
+      numero,
+      resultado
+    );
+
+  } catch (erro) {
+
+    alert(
+      'Erro ao registrar cobrança: ' +
+      erro.message
+    );
+
   }
+
 };
 
-// Clicar na bolinha registra GOL.
-    
-window.penSelecionarCobranca = async function(confrontoId, participanteId, rodada, numero) {
-  await window.penRegistrarCobranca(
-    confrontoId, participanteId, rodada, numero, 'gol'
-  );
-};
-
-// Registrar PF, DG ou DB na próxima cobrança daquela dupla.
-window.penDefinirResultado = async function(confrontoId, participanteId, resultado) {
-  const { data: registros, error } = await supabaseClient
-    .from('pen_cobrancas')
-    .select('rodada_cobranca,numero_cobranca')
-    .eq('confronto_id', confrontoId)
-    .eq('participante_id', participanteId);
-
-  if (error) {
-    alert('Erro ao consultar cobranças: ' + error.message);
-    return;
-  }
-
-  const quantidade = (registros || []).length;
-  const rodada = quantidade < 5 ? 1 : 2;
-const numero = quantidade < 5
-  ? quantidade + 1
-  : quantidade - 4;
-
-  await window.penRegistrarCobranca(
-    confrontoId, participanteId, rodada, numero, resultado
-  );
-};
 
 // ===== CONTROLE DOS CONFRONTOS =====
 
