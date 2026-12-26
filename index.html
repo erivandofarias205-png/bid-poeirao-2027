@@ -21635,6 +21635,35 @@ ${Number(fase.numero) > 1 &&
   </div>
 ` : ''}`;
 
+     // GUARDAR A TELA DA TRAVE NO TABLET.
+if (navigator.onLine) {
+
+  try {
+
+    await window.penOfflineSalvar(
+      'telas',
+      {
+        id: 'vida_' + vidaId,
+        competenciaId: competenciaId,
+        vidaId: vidaId,
+        faseId: fase.id,
+        numeroFase: fase.numero,
+        html: area.innerHTML,
+        salvoEm: Date.now()
+      }
+    );
+
+  } catch (erroOffline) {
+
+    console.error(
+      'Erro ao guardar tela offline:',
+      erroOffline
+    );
+
+  }
+
+}
+     
 requestAnimationFrame(() => {
 
   requestAnimationFrame(() => {
