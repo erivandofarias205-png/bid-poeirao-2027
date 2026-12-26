@@ -7598,7 +7598,8 @@ display:block;
 
     } catch (erro) {
       console.error('Monitor YouTube:', erro);
-      status.textContent = 'ERRO NA CONEXÃO — TENTANDO NOVAMENTE';
+status.textContent =
+  'ERRO: ' + (erro.message || 'Falha ao conectar');
       status.style.color = '#ff7777';
       temporizador = setTimeout(atualizarMonitor, 15000);
 
