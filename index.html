@@ -24293,7 +24293,143 @@ async function (
     if (placarB) {
       placarB.textContent = jogo.gols_b;
     }
+    // COBRANÇAS ALTERNADAS OFFLINE.
+    if (!resposta.vencedor) {
 
+      const A = jogo.participante_a;
+      const B = jogo.participante_b;
+
+      const cobrancasA = resposta.cobrancas.filter(
+        c => c.participante_id === A
+      );
+
+      const cobrancasB = resposta.cobrancas.filter(
+        c => c.participante_id === B
+      );
+
+      if (
+        cobrancasA.length >= 5 &&
+        cobrancasB.length >= 5
+      ) {
+
+        const extrasA = cobrancasA.length - 5;
+        const extrasB = cobrancasB.length - 5;
+
+        const quantidade =
+          Math.max(extrasA, extrasB) +
+          (
+            extrasA === extrasB &&
+            jogo.gols_a === jogo.gols_b
+              ? 1
+              : 0
+          );
+
+        [A, B].forEach(id => {
+
+          const container =
+            document.getElementById(
+              `penBolas_${confrontoId}_${id}`
+            );
+
+          if (!container) return;
+
+          let linha = container.querySelector(
+            '.penExtrasOffline'
+          );
+
+          if (!linha) {
+
+            linha = document.createElement('div');
+            linha.className = 'penExtrasOffline';
+
+            linha.style.cssText =
+              'display:flex;gap:4px;justify-content:center;margin:5px 0;';
+
+            container.appendChild(linha);
+          }
+
+          const lista = id === A
+            ? cobrancasA
+            : cobrancasB;
+
+          linha.innerHTML = '';
+
+          for (
+            let numero = 1;
+            numero <= quantidade;
+            numero++
+          ) {
+
+            const registro = lista.find(
+              c =>
+                Number(c.rodada_cobranca) === 2 &&
+                Number(c.numero_cobranca) === numero
+            );
+
+            const botao =
+              document.createElement('button');
+
+            botao.type = 'button';
+
+            botao.dataset.confronto = confrontoId;
+            botao.dataset.participante = id;
+            botao.dataset.rodada = '2';
+            botao.dataset.numero = String(numero);
+
+            const cor = registro
+              ? registro.resultado === 'gol'
+                ? '#00c853'
+                : '#e60000'
+              : 'transparent';
+
+            botao.style.cssText = `
+              width:16px;
+              height:16px;
+              min-width:16px;
+              padding:0;
+              border-radius:50%;
+              border:1px solid ${
+                registro ? cor : '#e8c34d'
+              } !important;
+              background:${cor} !important;
+              color:white;
+              font-size:10px;
+              font-weight:900;
+              cursor:pointer;
+            `;
+
+            if (registro) {
+
+              botao.disabled = true;
+
+              botao.textContent =
+                registro.resultado === 'gol'
+                  ? ''
+                  : '✕';
+
+            } else {
+
+              botao.onclick = function () {
+
+                window.penSelecionarCobranca(
+                  confrontoId,
+                  id,
+                  2,
+                  numero
+                );
+
+              };
+
+            }
+
+            linha.appendChild(botao);
+          }
+
+        });
+
+      }
+
+    }
     // MOSTRAR O VENCEDOR IMEDIATAMENTE.
     if (resposta.vencedor) {
 
