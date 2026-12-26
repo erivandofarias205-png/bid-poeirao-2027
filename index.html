@@ -23880,6 +23880,98 @@ window.penOfflineGuardarJogos = async function (
   });
 
 };
+   // =====================================
+// SINCRONIZAÇÃO DOS PÊNALTIS OFFLINE
+// =====================================
+
+window.penSincronizarCobrancas = async function () {
+
+  if (!navigator.onLine) return;
+
+  if (window.penSincronizacaoEmAndamento) {
+    return;
+  }
+
+  window.penSincronizacaoEmAndamento = true;
+
+  try {
+
+    const pendentes =
+      await window.penOfflineListar('fila');
+
+    pendentes.sort(function (a, b) {
+      return Number(a.criadoEm) - Number(b.criadoEm);
+    });
+
+    for (const item of pendentes) {
+
+      if (!navigator.onLine) break;
+
+      const { error } =
+        await supabaseClient.rpc(
+          'pen_registrar_cobranca_sync',
+          {
+            p_id: item.id,
+            p_confronto_id: item.confrontoId,
+            p_participante_id: item.participanteId,
+            p_rodada: item.rodada,
+            p_numero: item.numero,
+            p_resultado: item.resultado
+          }
+        );
+
+      // Se não conseguir enviar,
+      // mantém salvo no aparelho.
+      if (error) {
+        console.error(
+          'Pênalti aguardando sincronização:',
+          error
+        );
+        break;
+      }
+
+      // Só remove depois que o
+      // Supabase confirmar o recebimento.
+      await window.penOfflineRemover(
+        'fila',
+        item.id
+      );
+
+    }
+
+  } catch (erro) {
+
+    console.error(
+      'Sincronização offline:',
+      erro
+    );
+
+  } finally {
+
+    window.penSincronizacaoEmAndamento = false;
+
+  }
+
+};
+
+
+// SINCRONIZAR QUANDO A INTERNET VOLTAR
+window.addEventListener(
+  'online',
+  function () {
+    window.penSincronizarCobrancas();
+  }
+);
+
+
+// VERIFICAR PÊNALTIS PENDENTES PERIODICAMENTE
+setInterval(function () {
+
+  if (navigator.onLine) {
+    window.penSincronizarCobrancas();
+  }
+
+}, 15000);
       
 window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
 
