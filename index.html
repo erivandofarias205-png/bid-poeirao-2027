@@ -24211,7 +24211,85 @@ window.penOfflineRemover = async function (tabela, id) {
 window.penCriarIdOffline = function () {
   return crypto.randomUUID();
 };
+window.penDispositivoId = function () {
 
+  let id = localStorage.getItem(
+    'penDispositivoOperador'
+  );
+
+  if (!id) {
+
+    id = crypto.randomUUID();
+
+    localStorage.setItem(
+      'penDispositivoOperador',
+      id
+    );
+
+  }
+
+  return id;
+
+};
+
+
+window.penAssumirJogo = async function (
+  confrontoId
+) {
+
+  const dispositivoId =
+    window.penDispositivoId();
+
+  const { data: sessao } =
+    await supabaseClient.auth.getSession();
+
+  const usuarioId =
+    sessao?.session?.user?.id;
+
+  if (!usuarioId) {
+    throw new Error(
+      'Faça login novamente.'
+    );
+  }
+
+  const chave =
+    'penTrava_' + confrontoId;
+
+  const travaSalva =
+    localStorage.getItem(chave);
+
+  // ESTE APARELHO JÁ ASSUMIU O JOGO.
+  if (travaSalva === usuarioId) {
+    return dispositivoId;
+  }
+
+  // NÃO ASSUMIR JOGO NOVO SEM INTERNET.
+  if (!navigator.onLine) {
+    throw new Error(
+      'Você precisa de internet para assumir este jogo.'
+    );
+  }
+
+  const { error } =
+    await supabaseClient.rpc(
+      'pen_assumir_confronto',
+      {
+        p_confronto_id: confrontoId,
+        p_dispositivo_id: dispositivoId
+      }
+    );
+
+  if (error) throw error;
+
+  localStorage.setItem(
+    chave,
+    usuarioId
+  );
+
+  return dispositivoId;
+
+};
+      
       // SALVAR JOGOS PARA FUNCIONAR SEM INTERNET
 window.penOfflineGuardarJogos = async function (
   competenciaId,
@@ -24334,9 +24412,10 @@ window.penSincronizarCobrancas = async function () {
             p_id: item.id,
             p_confronto_id: item.confrontoId,
             p_participante_id: item.participanteId,
-            p_rodada: item.rodada,
-            p_numero: item.numero,
-            p_resultado: item.resultado
+           p_rodada: item.rodada,
+p_numero: item.numero,
+p_resultado: item.resultado,
+p_dispositivo_id: window.penDispositivoId()
           }
         );
 
@@ -24655,6 +24734,11 @@ async function (
   );
 
   try {
+
+    // ASSUMIR O JOGO UMA ÚNICA VEZ.
+    await window.penAssumirJogo(
+      confrontoId
+    );
 
     // SALVAR PRIMEIRO NO TABLET.
     const resposta =
