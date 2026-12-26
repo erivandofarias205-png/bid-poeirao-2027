@@ -9060,7 +9060,15 @@ async function buscarJogosEquipeProfissional() {
       <div id="penCompeticoesPublicas">
         <p class="small">Carregando competições...</p>
       </div>
+      
+<button type="button"
+  class="gold"
+  style="width:100%;margin:12px 0;"
+  onclick="penListarPaineisOffline()">
 
+  📱 ABRIR PAINEL OFFLINE SALVO
+
+</button>
      <div id="penDetalhesCompeticao"></div>
       
 <div id="penLoginOperador" class="hidden"
@@ -21969,7 +21977,9 @@ if (navigator.onLine) {
         competenciaId: competenciaId,
         vidaId: vidaId,
         faseId: fase.id,
-        numeroFase: fase.numero,
+              numeroFase: fase.numero,
+
+        numeroVida: numeroVida,
         html: area.innerHTML,
         salvoEm: Date.now()
       }
@@ -29138,7 +29148,164 @@ window.penExcluirTrave = async function(id){
 // ===== NAVEGAÇÃO ENTRE VIDAS =====
 
 window.penElementosOcultosVida = [];
+// LISTAR TRAVES DISPONÍVEIS NO TABLET.
+window.penListarPaineisOffline =
+async function () {
 
+  const areaLista = document.getElementById(
+    'penCompeticoesPublicas'
+  );
+
+  const area = document.getElementById(
+    'penDetalhesCompeticao'
+  );
+
+  if (!area) return;
+
+  try {
+
+    const telas =
+      await window.penOfflineListar('telas');
+
+    const paineis = telas.filter(t =>
+      t.id.startsWith('painel_')
+    );
+
+    if (!paineis.length) {
+      alert(
+        'Nenhuma trave salva neste aparelho.\n\n' +
+        'Abra a competição e as traves com internet primeiro.'
+      );
+      return;
+    }
+
+    areaLista.style.display = 'none';
+
+    area.innerHTML = `
+      <div class="panel" style="padding:15px;">
+
+        <h2 style="color:#c99b32;">
+          PAINÉIS SALVOS NO APARELHO
+        </h2>
+
+        <p>Escolha a trave que deseja operar.</p>
+
+        ${paineis.map(p => `
+          <button type="button"
+            class="gold"
+            style="width:100%;margin:5px 0;"
+            onclick="penAbrirPainelOffline('${p.vidaId}')">
+
+            TRAVE ${p.numeroVida}
+
+          </button>
+        `).join('')}
+
+      </div>
+    `;
+
+  } catch (erro) {
+
+    alert('Erro ao recuperar painéis: ' + erro.message);
+
+  }
+};
+
+
+// ABRIR TRAVE SEM CONSULTAR A INTERNET.
+window.penAbrirPainelOffline =
+async function (vidaId) {
+
+  const painel = await window.penOfflineBuscar(
+    'telas',
+    'painel_' + vidaId
+  );
+
+  if (!painel) {
+    alert('Painel não encontrado neste aparelho.');
+    return;
+  }
+
+  window.penCompeticaoAtualId =
+    painel.competenciaId;
+
+  const area = document.getElementById(
+    'penDetalhesCompeticao'
+  );
+
+  document.getElementById(
+    'penCompeticoesPublicas'
+  ).style.display = 'none';
+
+  area.innerHTML = `
+    <button type="button"
+      class="secondary"
+      style="width:100%;margin:10px 0;"
+      onclick="penListarPaineisOffline()">
+
+      ← TROCAR TRAVE SALVA
+
+    </button>
+
+    ${painel.html}
+  `;
+
+  await window.penCarregarJogosDaVida(vidaId);
+};
+
+
+// GUARDAR ESTRUTURA DO PAINEL DO OPERADOR.
+window.penGuardarPainelOffline =
+async function (vidaId, painel) {
+
+  if (!navigator.onLine) return;
+
+  const tela = await window.penOfflineBuscar(
+    'telas',
+    'vida_' + vidaId
+  );
+
+  if (!tela || !painel) return;
+
+  const copia = painel.cloneNode(true);
+
+  copia.style.display = 'block';
+
+  const lista = copia.querySelector(
+    '[id^="penListaJogosVida_"]'
+  );
+
+  if (lista) lista.innerHTML = '';
+
+  copia.querySelectorAll(
+    'button, select'
+  ).forEach(elemento => elemento.remove());
+
+  const resultado = copia.querySelector(
+    '[id^="penResultadoSorteio_"]'
+  );
+
+  if (resultado) resultado.remove();
+
+  await window.penOfflineSalvar('telas', {
+
+    id: 'painel_' + vidaId,
+
+    vidaId: vidaId,
+
+    numeroVida: tela.numeroVida ||
+      tela.numeroFase || '',
+
+    competenciaId:
+      window.penCompeticaoAtualId,
+
+    html: copia.outerHTML,
+
+    salvoEm: Date.now()
+
+  });
+};
+      
 window.penAbrirVida = async function(id) {
   const painel = document.getElementById('penPainelVida_' + id);
   if (!painel) return;
@@ -29169,6 +29336,26 @@ window.penAbrirVida = async function(id) {
 
 await window.penCarregarJogosDaVida(id);
 
+if (navigator.onLine) {
+
+  try {
+
+    await window.penGuardarPainelOffline(
+      id,
+      painel
+    );
+
+  } catch (erro) {
+
+    console.warn(
+      'Não foi possível salvar o painel offline.',
+      erro
+    );
+
+  }
+
+}
+  
 painel.scrollIntoView({
     behavior: 'smooth',
     block: 'start'
