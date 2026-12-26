@@ -20528,7 +20528,16 @@ if (Number(fase.numero) === 1) {
     if (erroDuplasCS) throw erroDuplasCS;
     if (erroParticipantes) throw erroParticipantes;
     if (erroCobrancas) throw erroCobrancas;
-
+// GUARDA OS JOGOS NO CELULAR
+// PARA USAR QUANDO ESTIVER SEM INTERNET.
+await window.penOfflineGuardarJogos(
+  competenciaId,
+  vidaId,
+  fase,
+  jogos,
+  cobrancas
+);
+     
     const idsDuplasCS = new Set(
       (duplasCS || []).map(item => item.participante_id)
     );
@@ -23787,6 +23796,89 @@ window.penOfflineRemover = async function (tabela, id) {
 // GERAR IDENTIFICADOR ÚNICO
 window.penCriarIdOffline = function () {
   return crypto.randomUUID();
+};
+
+      // SALVAR JOGOS PARA FUNCIONAR SEM INTERNET
+window.penOfflineGuardarJogos = async function (
+  competenciaId,
+  vidaId,
+  fase,
+  jogos,
+  cobrancas
+) {
+
+  const banco = await window.penAbrirBancoOffline();
+
+  return new Promise((resolve, reject) => {
+
+    const transacao = banco.transaction(
+      ['jogos', 'fila'],
+      'readwrite'
+    );
+
+    const tabelaJogos =
+      transacao.objectStore('jogos');
+
+    const tabelaFila =
+      transacao.objectStore('fila');
+
+    const pedido = tabelaFila.getAll();
+
+    pedido.onsuccess = function () {
+
+      const pendentes = pedido.result || [];
+
+      (jogos || []).forEach(jogo => {
+
+        // NÃO SOBRESCREVER JOGOS
+        // COM COBRANÇAS PENDENTES.
+        const temPendente = pendentes.some(
+          item => item.confrontoId === jogo.id
+        );
+
+        if (temPendente) return;
+
+        tabelaJogos.put({
+
+          id: jogo.id,
+
+          competenciaId,
+
+          vidaId,
+
+          fase,
+
+          jogo,
+
+          cobrancas: (cobrancas || []).filter(
+            c => c.confronto_id === jogo.id
+          ),
+
+          salvoEm: Date.now()
+
+        });
+
+      });
+
+    };
+
+    transacao.oncomplete = function () {
+      banco.close();
+      resolve();
+    };
+
+    transacao.onerror = function () {
+      banco.close();
+      reject(transacao.error);
+    };
+
+    transacao.onabort = function () {
+      banco.close();
+      reject(transacao.error);
+    };
+
+  });
+
 };
       
 window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
