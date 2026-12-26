@@ -24240,6 +24240,25 @@ window.penAssumirJogo = async function (
   const dispositivoId =
     window.penDispositivoId();
 
+  const chave =
+    'penTrava_' + confrontoId;
+
+  // SE ESTE APARELHO JÁ ASSUMIU O JOGO,
+  // CONTINUAR MESMO SEM INTERNET.
+  if (!navigator.onLine) {
+
+    const travaOffline =
+      localStorage.getItem(chave);
+
+    if (travaOffline) {
+      return dispositivoId;
+    }
+
+    throw new Error(
+      'Este jogo precisa ser assumido com internet.'
+    );
+  }
+
   const { data: sessao } =
     await supabaseClient.auth.getSession();
 
@@ -24252,10 +24271,7 @@ window.penAssumirJogo = async function (
     );
   }
 
-  const chave =
-    'penTrava_' + confrontoId;
-
-  const travaSalva =
+    const travaSalva =
     localStorage.getItem(chave);
 
   // ESTE APARELHO JÁ ASSUMIU O JOGO.
