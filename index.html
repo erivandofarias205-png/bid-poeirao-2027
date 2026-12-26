@@ -20515,9 +20515,41 @@ window.penCarregarJogosDaVida = async function(vidaId) {
                     ? ''
                     : '✕';
 
-                botao.disabled = true;
+                               botao.disabled = true;
 
               });
+
+            // RECUPERAR RESULTADO FINAL OFFLINE.
+            if (jogo.vencedor_id && placar) {
+
+              const card =
+                placar.parentElement.parentElement;
+
+              const venceu =
+                id === jogo.vencedor_id;
+
+              card.style.background =
+                venceu ? '#12452b' : '#501b25';
+
+              card.style.borderColor =
+                venceu ? '#00c853' : '#e53935';
+
+              const bolas = document.getElementById(
+                `penBolas_${jogo.id}_${id}`
+              );
+
+              if (bolas) {
+
+                const controles =
+                  bolas.parentElement.nextElementSibling;
+
+                if (controles) controles.remove();
+
+                bolas.remove();
+
+              }
+
+            }
 
           });
 
