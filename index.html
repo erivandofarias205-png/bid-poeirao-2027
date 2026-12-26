@@ -20425,9 +20425,131 @@ window.penMesmoPatrocinador = function(a, b) {
 window.penCarregarJogosDaVida = async function(vidaId) {
   const posicaoScroll = window.scrollY;
   const area = document.getElementById('penListaJogosVida_' + vidaId);
+
   if (!area) return;
 
-   try {
+  // RECUPERAR A TRAVE SALVA NO TABLET.
+  const restaurarOffline = async function () {
+
+    const tela = await window.penOfflineBuscar(
+      'telas',
+      'vida_' + vidaId
+    );
+
+    if (!tela) {
+      area.innerHTML = `
+        <p style="color:red;">
+          Abra esta trave com internet
+          pelo menos uma vez antes
+          de trabalhar offline.
+        </p>
+      `;
+
+      return false;
+    }
+
+    area.innerHTML = tela.html;
+
+    const jogos =
+      await window.penOfflineListar('jogos');
+
+    jogos
+      .filter(item =>
+        item.vidaId === vidaId &&
+        item.fase?.id === tela.faseId
+      )
+      .forEach(item => {
+
+        const jogo = item.jogo;
+
+        [jogo.participante_a, jogo.participante_b]
+          .forEach(id => {
+
+            if (!id) return;
+
+            const placar = document.getElementById(
+              `penGols_${jogo.id}_${id}`
+            );
+
+            if (placar) {
+              placar.textContent =
+                id === jogo.participante_a
+                  ? jogo.gols_a || 0
+                  : jogo.gols_b || 0;
+            }
+
+            (item.cobrancas || [])
+              .filter(c =>
+                c.participante_id === id
+              )
+              .forEach(c => {
+
+                const botao = area.querySelector(
+                  `button[data-confronto="${jogo.id}"]` +
+                  `[data-participante="${id}"]` +
+                  `[data-rodada="${c.rodada_cobranca}"]` +
+                  `[data-numero="${c.numero_cobranca}"]`
+                );
+
+                if (!botao) return;
+
+                const cor =
+                  c.resultado === 'gol'
+                    ? '#00c853'
+                    : '#e60000';
+
+                botao.style.setProperty(
+                  'background',
+                  cor,
+                  'important'
+                );
+
+                botao.style.setProperty(
+                  'border-color',
+                  cor,
+                  'important'
+                );
+
+                botao.textContent =
+                  c.resultado === 'gol'
+                    ? ''
+                    : '✕';
+
+                botao.disabled = true;
+
+              });
+
+          });
+
+      });
+
+    area.insertAdjacentHTML(
+      'afterbegin',
+      `
+      <div style="
+        background:#173b62;
+        color:white;
+        padding:10px;
+        border-radius:8px;
+        text-align:center;
+        margin-bottom:10px;
+        font-weight:bold;
+      ">
+        MODO OFFLINE — COBRANÇAS SALVAS NO TABLET
+      </div>
+      `
+    );
+
+    return true;
+
+  };
+
+  if (!navigator.onLine) {
+    await restaurarOffline();
+    return;
+  }
+
+  try {
     const competenciaId = window.penCompeticaoAtualId;
        const [
       { data: fases, error: erroFase },
@@ -21671,10 +21793,40 @@ requestAnimationFrame(() => {
   });
 });
   } catch (erro) {
-    area.innerHTML = '<p>Erro ao carregar confrontos: ' +
-      String(erro.message || erro) + '</p>';
+
+    console.error(
+      'Erro ao carregar confrontos:',
+      erro
+    );
+
+    try {
+
+      const restaurou =
+        await restaurarOffline();
+
+      if (!restaurou) {
+        console.error(
+          'Nenhuma tela offline disponível.'
+        );
+      }
+
+    } catch (erroOffline) {
+
+      area.innerHTML = `
+        <p style="color:red;">
+          Não foi possível recuperar
+          os dados salvos no tablet.
+        </p>
+      `;
+
+      console.error(erroOffline);
+
+    }
+
   }
+
 };
+      
 // ===== ADICIONAR CONFRONTO MANUAL =====
 
 window.penAdicionarConfrontoManual = async function(vidaId) {
