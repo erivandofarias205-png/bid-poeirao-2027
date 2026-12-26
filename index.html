@@ -23776,7 +23776,7 @@ const traveCompartilhada = null;
         !j.vencedor_id
       );
 
-      if (jogoAguardando) {
+     if (Number(dados.fase.numero) === 1 && jogoAguardando) {
         if (!listaDisponivel.length) {
           throw new Error(
             'Não existe adversário disponível para a dupla que aguarda no JOGO 1.'
