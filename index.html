@@ -9061,14 +9061,6 @@ async function buscarJogosEquipeProfissional() {
         <p class="small">Carregando competições...</p>
       </div>
       
-<button type="button"
-  class="gold"
-  style="width:100%;margin:12px 0;"
-  onclick="penListarPaineisOffline()">
-
-  📱 ABRIR PAINEL OFFLINE SALVO
-
-</button>
      <div id="penDetalhesCompeticao"></div>
       
 <div id="penLoginOperador" class="hidden"
@@ -11506,7 +11498,7 @@ if(!comp)return !(db.competitions||[]).length;
   function transfer(p){if(p.transferAllowed===true)return 'Pode transferir';if(p.transferAllowed===false)return 'Não pode transferir';return p.played?'Bloqueado após atuar':'Pode transferir'}
   
 
-function showTab(name) {
+async function showTab(name) {
   document.body.classList.toggle(
     'penaltis-mode',
     name === 'penaltis'
@@ -11535,6 +11527,37 @@ function showTab(name) {
 
 
   if (name === 'penaltis') {
+
+        const disputaAberta = document.querySelector(
+      '#penDetalhesCompeticao [id^="penPainelVida_"]'
+    );
+
+    // Se a disputa já estiver aberta,
+    // mantém tudo exatamente como está.
+    if (disputaAberta) return;
+
+    // Sem internet, recupera automaticamente
+    // a última trave operada neste aparelho.
+    if (!navigator.onLine) {
+
+      const recuperou =
+        await window.penRecuperarDisputaOffline();
+
+      if (!recuperou) {
+
+        const detalhes = document.getElementById(
+          'penDetalhesCompeticao'
+        );
+
+        if (detalhes) {
+          detalhes.innerHTML =
+            '<p>Não existe disputa preparada neste aparelho.</p>';
+        }
+      }
+
+      return;
+    }
+    
     const area = document.getElementById('penCompeticoesPublicas');
 
     if (!area) return;
@@ -29148,112 +29171,57 @@ window.penExcluirTrave = async function(id){
 // ===== NAVEGAÇÃO ENTRE VIDAS =====
 
 window.penElementosOcultosVida = [];
-// LISTAR TRAVES DISPONÍVEIS NO TABLET.
-window.penListarPaineisOffline =
+
+      // RECUPERAR AUTOMATICAMENTE A ÚLTIMA TRAVE OPERADA.
+window.penRecuperarDisputaOffline =
 async function () {
-
-  const areaLista = document.getElementById(
-    'penCompeticoesPublicas'
-  );
-
-  const area = document.getElementById(
-    'penDetalhesCompeticao'
-  );
-
-  if (!area) return;
 
   try {
 
-    const telas =
-      await window.penOfflineListar('telas');
+    const vidaId =
+      localStorage.getItem('penUltimaVidaOperada');
 
-    const paineis = telas.filter(t =>
-      t.id.startsWith('painel_')
+    if (!vidaId) return false;
+
+    const painel = await window.penOfflineBuscar(
+      'telas',
+      'painel_' + vidaId
     );
 
-    if (!paineis.length) {
-      alert(
-        'Nenhuma trave salva neste aparelho.\n\n' +
-        'Abra a competição e as traves com internet primeiro.'
-      );
-      return;
-    }
+    if (!painel) return false;
 
-    areaLista.style.display = 'none';
+    window.penCompeticaoAtualId =
+      painel.competenciaId;
 
-    area.innerHTML = `
-      <div class="panel" style="padding:15px;">
+    const lista = document.getElementById(
+      'penCompeticoesPublicas'
+    );
 
-        <h2 style="color:#c99b32;">
-          PAINÉIS SALVOS NO APARELHO
-        </h2>
+    const detalhes = document.getElementById(
+      'penDetalhesCompeticao'
+    );
 
-        <p>Escolha a trave que deseja operar.</p>
+    if (!detalhes) return false;
 
-        ${paineis.map(p => `
-          <button type="button"
-            class="gold"
-            style="width:100%;margin:5px 0;"
-            onclick="penAbrirPainelOffline('${p.vidaId}')">
+    if (lista) lista.style.display = 'none';
 
-            TRAVE ${p.numeroVida}
+    detalhes.innerHTML = painel.html;
 
-          </button>
-        `).join('')}
+    await window.penCarregarJogosDaVida(vidaId);
 
-      </div>
-    `;
+    return true;
 
   } catch (erro) {
 
-    alert('Erro ao recuperar painéis: ' + erro.message);
+    console.warn(
+      'Não foi possível recuperar a disputa.',
+      erro
+    );
 
+    return false;
   }
 };
-
-
-// ABRIR TRAVE SEM CONSULTAR A INTERNET.
-window.penAbrirPainelOffline =
-async function (vidaId) {
-
-  const painel = await window.penOfflineBuscar(
-    'telas',
-    'painel_' + vidaId
-  );
-
-  if (!painel) {
-    alert('Painel não encontrado neste aparelho.');
-    return;
-  }
-
-  window.penCompeticaoAtualId =
-    painel.competenciaId;
-
-  const area = document.getElementById(
-    'penDetalhesCompeticao'
-  );
-
-  document.getElementById(
-    'penCompeticoesPublicas'
-  ).style.display = 'none';
-
-  area.innerHTML = `
-    <button type="button"
-      class="secondary"
-      style="width:100%;margin:10px 0;"
-      onclick="penListarPaineisOffline()">
-
-      ← TROCAR TRAVE SALVA
-
-    </button>
-
-    ${painel.html}
-  `;
-
-  await window.penCarregarJogosDaVida(vidaId);
-};
-
-
+      
 // GUARDAR ESTRUTURA DO PAINEL DO OPERADOR.
 window.penGuardarPainelOffline =
 async function (vidaId, painel) {
@@ -29301,9 +29269,14 @@ async function (vidaId, painel) {
 
     html: copia.outerHTML,
 
-    salvoEm: Date.now()
+       salvoEm: Date.now()
 
   });
+
+  localStorage.setItem(
+    'penUltimaVidaOperada',
+    vidaId
+  );
 };
       
 window.penAbrirVida = async function(id) {
