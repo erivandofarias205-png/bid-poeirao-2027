@@ -20648,9 +20648,67 @@ window.penPintarJogoOffline = function (
 
   });
 
-  // ADICIONAR VENCEDOR NA CLASSIFICAÇÃO.
+  // FINALIZAR AUTOMATICAMENTE O CONFRONTO.
   if (jogo.vencedor_id && A && B) {
 
+    const confronto = document.getElementById(
+      'penJogo_' + jogo.id
+    );
+
+    const placarVencedor = document.getElementById(
+      `penGols_${jogo.id}_${jogo.vencedor_id}`
+    );
+
+    if (confronto && placarVencedor) {
+
+      const nomeVencedor =
+        placarVencedor.parentElement
+          .parentElement.querySelector('strong')
+          ?.textContent.trim() || 'Dupla';
+
+      // ATUALIZAR A SITUAÇÃO DO JOGO.
+      const situacao =
+        confronto.querySelector('p.small');
+
+      if (situacao) {
+        situacao.textContent =
+          'SITUAÇÃO: FINALIZADO';
+      }
+
+      // REMOVER BOTÃO DE FINALIZAÇÃO MANUAL.
+      const botaoFinalizar =
+        confronto.querySelector(
+          'button[onclick*="penFinalizarConfronto"]'
+        );
+
+      if (botaoFinalizar) {
+        botaoFinalizar.remove();
+      }
+
+      // MOSTRAR AUTOMATICAMENTE O CLASSIFICADO.
+      let classificado =
+        confronto.querySelector(
+          '[data-classificado-jogo]'
+        );
+
+      if (!classificado) {
+
+        classificado =
+          document.createElement('p');
+
+        classificado.dataset.classificadoJogo =
+          'true';
+
+        classificado.style.cssText =
+          'color:#65d68a;font-weight:bold;';
+
+        confronto.appendChild(classificado);
+      }
+
+      classificado.textContent =
+        'CLASSIFICADO: ' + nomeVencedor;
+    }
+    
     const classificacao =
       document.getElementById(
         'penClassificadosOffline_' + vidaId
@@ -21761,10 +21819,9 @@ ${representante(d.dupla)}
     CLASSIFICADO: ${escapar(nomes[j.vencedor_id]?.nome || '')}${idsDuplasCS.has(j.vencedor_id) ? ' (CS)' : ''}
   </p>
 ` : (j.participante_a || j.participante_b) ? `
-  <button type="button" class="gold"
-    onclick="penFinalizarConfronto('${j.id}')">
-    FINALIZAR JOGO
-  </button>
+  <p style="color:#e8c34d;font-weight:bold;">
+    SITUAÇÃO: AGUARDANDO RESULTADO
+  </p>
 ` : `
   <p style="color:#e8c34d;font-weight:bold;text-align:center;">
     VAGA DISPONÍVEL — AGUARDANDO DUPLAS
