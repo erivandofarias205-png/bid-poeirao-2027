@@ -20807,7 +20807,23 @@ if (!classificacao || !placarVencedorClassificacao) return;
     classificacao.style.display = 'block';
   }
 };
-      
+ const nomeFaseExtenso = numero => {
+  const nomes = {
+    1: 'PRIMEIRA FASE',
+    2: 'SEGUNDA FASE',
+    3: 'TERCEIRA FASE',
+    4: 'QUARTA FASE',
+    5: 'QUINTA FASE',
+    6: 'SEXTA FASE',
+    7: 'SÉTIMA FASE',
+    8: 'OITAVA FASE',
+    9: 'NONA FASE',
+    10: 'DÉCIMA FASE'
+  };
+
+  return nomes[Number(numero)] || 'FASE EXTRA';
+};
+
 window.penCarregarJogosDaVida = async function(vidaId) {
   const posicaoScroll = window.scrollY;
   const area = document.getElementById('penListaJogosVida_' + vidaId);
@@ -21063,23 +21079,7 @@ gap:3px;
     </div>
   `;
 };
-const nomeFaseExtenso = numero => {
-  const nomes = {
-    1: 'PRIMEIRA FASE',
-    2: 'SEGUNDA FASE',
-    3: 'TERCEIRA FASE',
-    4: 'QUARTA FASE',
-    5: 'QUINTA FASE',
-    6: 'SEXTA FASE',
-    7: 'SÉTIMA FASE',
-    8: 'OITAVA FASE',
-    9: 'NONA FASE',
-    10: 'DÉCIMA FASE'
-  };
-
-  return nomes[Number(numero)] || 'FASE EXTRA';
-};
-     
+    
 let painelFase1 = '';
 
 if (fase1 && Number(fase.numero) > 1) {
