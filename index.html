@@ -21698,10 +21698,9 @@ if (campeaoTraveId) {
     </div>
   `;
 }
-  if (!lista.length) return '';
-
-  return `
-    <div style="margin-top:20px;padding:15px;
+   return `
+    <div id="penClassificadosOffline_${vidaId}"
+      style="display:${lista.length ? 'block' : 'none'};margin-top:20px;padding:15px;
       border:1px solid #00c853;border-radius:10px;">
 
       <h3 style="color:#00c853;">
@@ -21709,7 +21708,8 @@ if (campeaoTraveId) {
       </h3>
 
       ${lista.map((item, indice) => `
-        <div style="
+                <div data-participante-classificado="${item.id}"
+          style="
           background:#10213b;
           padding:12px;
           margin:7px 0;
