@@ -20421,7 +20421,255 @@ window.penMesmoPatrocinador = function(a, b) {
 };
 // ===== LISTAR CONFRONTOS E CLASSIFICADOS DA VIDA =====
 
+// RECONSTRUIR JOGO, BOLINHAS E CLASSIFICAÇÃO OFFLINE.
+window.penPintarJogoOffline = function (
+  vidaId,
+  jogo,
+  cobrancas
+) {
 
+  const area = document.getElementById(
+    'penListaJogosVida_' + vidaId
+  );
+
+  if (!area || !jogo) return;
+
+  const A = jogo.participante_a;
+  const B = jogo.participante_b;
+
+  [A, B].forEach(id => {
+
+    if (!id) return;
+
+    const placar = document.getElementById(
+      `penGols_${jogo.id}_${id}`
+    );
+
+    if (placar) {
+      placar.textContent =
+        id === A
+          ? jogo.gols_a || 0
+          : jogo.gols_b || 0;
+    }
+
+    const bolas = document.getElementById(
+      `penBolas_${jogo.id}_${id}`
+    );
+
+    // RECUPERAR AS CINCO COBRANÇAS INICIAIS.
+    (cobrancas || [])
+      .filter(c => c.participante_id === id)
+      .forEach(c => {
+
+        const botao = area.querySelector(
+          `button[data-confronto="${jogo.id}"]` +
+          `[data-participante="${id}"]` +
+          `[data-rodada="${c.rodada_cobranca}"]` +
+          `[data-numero="${c.numero_cobranca}"]`
+        );
+
+        if (!botao) return;
+
+        const cor =
+          c.resultado === 'gol'
+            ? '#00c853'
+            : '#e60000';
+
+        botao.style.setProperty(
+          'background', cor, 'important'
+        );
+
+        botao.style.setProperty(
+          'border-color', cor, 'important'
+        );
+
+        botao.textContent =
+          c.resultado === 'gol' ? '' : '✕';
+
+        botao.disabled = true;
+
+      });
+
+    // RECUPERAR AS COBRANÇAS ALTERNADAS.
+    if (bolas && !jogo.vencedor_id) {
+
+      const listaA = (cobrancas || []).filter(
+        c => c.participante_id === A
+      );
+
+      const listaB = (cobrancas || []).filter(
+        c => c.participante_id === B
+      );
+
+      const extrasA = Math.max(0, listaA.length - 5);
+      const extrasB = Math.max(0, listaB.length - 5);
+
+      const linhaAntiga = bolas.querySelector(
+        'button[data-rodada="2"]'
+      )?.parentElement;
+
+      if (linhaAntiga) linhaAntiga.remove();
+
+      if (
+        listaA.length >= 5 &&
+        listaB.length >= 5
+      ) {
+
+        const quantidade =
+          Math.max(extrasA, extrasB) +
+          (extrasA === extrasB ? 1 : 0);
+
+        const linha = document.createElement('div');
+
+        linha.style.cssText =
+          'display:flex;gap:4px;justify-content:center;margin:5px 0;';
+
+        const lista = id === A ? listaA : listaB;
+
+        for (let numero = 1;
+          numero <= quantidade;
+          numero++) {
+
+          const registro = lista.find(c =>
+            Number(c.rodada_cobranca) === 2 &&
+            Number(c.numero_cobranca) === numero
+          );
+
+          const botao = document.createElement('button');
+
+          const cor = registro
+            ? registro.resultado === 'gol'
+              ? '#00c853'
+              : '#e60000'
+            : 'transparent';
+
+          botao.type = 'button';
+
+          botao.dataset.confronto = jogo.id;
+          botao.dataset.participante = id;
+          botao.dataset.rodada = '2';
+          botao.dataset.numero = String(numero);
+
+          botao.style.cssText = `
+            width:16px;
+            height:16px;
+            min-width:16px;
+            padding:0;
+            border-radius:50%;
+            border:1px solid ${registro ? cor : '#e8c34d'} !important;
+            background:${cor} !important;
+            color:white;
+            font-size:10px;
+            font-weight:900;
+          `;
+
+          if (registro) {
+
+            botao.disabled = true;
+
+            botao.textContent =
+              registro.resultado === 'gol'
+                ? ''
+                : '✕';
+
+          } else {
+
+            botao.onclick = function () {
+              window.penSelecionarCobranca(
+                jogo.id, id, 2, numero
+              );
+            };
+
+          }
+
+          linha.appendChild(botao);
+        }
+
+        bolas.appendChild(linha);
+      }
+    }
+
+    // RECUPERAR A COR DO VENCEDOR.
+    if (jogo.vencedor_id && placar) {
+
+      const card =
+        placar.parentElement.parentElement;
+
+      const venceu =
+        id === jogo.vencedor_id;
+
+      card.style.background =
+        venceu ? '#12452b' : '#501b25';
+
+      card.style.borderColor =
+        venceu ? '#00c853' : '#e53935';
+
+      if (bolas) {
+
+        const controles =
+          bolas.parentElement.nextElementSibling;
+
+        if (controles) controles.remove();
+
+        bolas.remove();
+      }
+    }
+
+  });
+
+  // ADICIONAR VENCEDOR NA CLASSIFICAÇÃO.
+  if (jogo.vencedor_id && A && B) {
+
+    const classificacao =
+      document.getElementById(
+        'penClassificadosOffline_' + vidaId
+      );
+
+    const placarVencedor =
+      document.getElementById(
+        `penGols_${jogo.id}_${jogo.vencedor_id}`
+      );
+
+    if (!classificacao || !placarVencedor) return;
+
+    const jaExiste = Array.from(
+      classificacao.querySelectorAll(
+        '[data-participante-classificado]'
+      )
+    ).some(el =>
+      el.dataset.participanteClassificado ===
+      jogo.vencedor_id
+    );
+
+    if (jaExiste) return;
+
+    const nome =
+      placarVencedor.parentElement
+        .parentElement.querySelector('strong')
+        ?.textContent.trim() || 'Dupla';
+
+    const linha = document.createElement('div');
+
+    linha.dataset.participanteClassificado =
+      jogo.vencedor_id;
+
+    linha.style.cssText =
+      'background:#10213b;padding:12px;margin:7px 0;border-radius:7px;color:white;font-weight:bold;';
+
+    const quantidade =
+      classificacao.querySelectorAll(
+        '[data-participante-classificado]'
+      ).length;
+
+    linha.textContent =
+      (quantidade + 1) + '. ' + nome;
+
+    classificacao.appendChild(linha);
+
+    classificacao.style.display = 'block';
+  }
+};
+      
 window.penCarregarJogosDaVida = async function(vidaId) {
   const posicaoScroll = window.scrollY;
   const area = document.getElementById('penListaJogosVida_' + vidaId);
@@ -20448,7 +20696,13 @@ window.penCarregarJogosDaVida = async function(vidaId) {
       return false;
     }
 
-    area.innerHTML = tela.html;
+     area.innerHTML = tela.html;
+
+    window.penVidaPorFase =
+      window.penVidaPorFase || {};
+
+    window.penVidaPorFase[tela.faseId] =
+      vidaId;
 
     const jogos =
       await window.penOfflineListar('jogos');
@@ -20460,101 +20714,14 @@ window.penCarregarJogosDaVida = async function(vidaId) {
       )
       .forEach(item => {
 
-        const jogo = item.jogo;
-
-        [jogo.participante_a, jogo.participante_b]
-          .forEach(id => {
-
-            if (!id) return;
-
-            const placar = document.getElementById(
-              `penGols_${jogo.id}_${id}`
-            );
-
-            if (placar) {
-              placar.textContent =
-                id === jogo.participante_a
-                  ? jogo.gols_a || 0
-                  : jogo.gols_b || 0;
-            }
-
-            (item.cobrancas || [])
-              .filter(c =>
-                c.participante_id === id
-              )
-              .forEach(c => {
-
-                const botao = area.querySelector(
-                  `button[data-confronto="${jogo.id}"]` +
-                  `[data-participante="${id}"]` +
-                  `[data-rodada="${c.rodada_cobranca}"]` +
-                  `[data-numero="${c.numero_cobranca}"]`
-                );
-
-                if (!botao) return;
-
-                const cor =
-                  c.resultado === 'gol'
-                    ? '#00c853'
-                    : '#e60000';
-
-                botao.style.setProperty(
-                  'background',
-                  cor,
-                  'important'
-                );
-
-                botao.style.setProperty(
-                  'border-color',
-                  cor,
-                  'important'
-                );
-
-                botao.textContent =
-                  c.resultado === 'gol'
-                    ? ''
-                    : '✕';
-
-                               botao.disabled = true;
-
-              });
-
-            // RECUPERAR RESULTADO FINAL OFFLINE.
-            if (jogo.vencedor_id && placar) {
-
-              const card =
-                placar.parentElement.parentElement;
-
-              const venceu =
-                id === jogo.vencedor_id;
-
-              card.style.background =
-                venceu ? '#12452b' : '#501b25';
-
-              card.style.borderColor =
-                venceu ? '#00c853' : '#e53935';
-
-              const bolas = document.getElementById(
-                `penBolas_${jogo.id}_${id}`
-              );
-
-              if (bolas) {
-
-                const controles =
-                  bolas.parentElement.nextElementSibling;
-
-                if (controles) controles.remove();
-
-                bolas.remove();
-
-              }
-
-            }
-
-          });
+        window.penPintarJogoOffline(
+          vidaId,
+          item.jogo,
+          item.cobrancas || []
+        );
 
       });
-
+    
     area.insertAdjacentHTML(
       'afterbegin',
       `
@@ -24497,200 +24664,20 @@ async function (
 
     }
 
-    // ATUALIZAR O PLACAR SEM INTERNET.
-    const placarA = document.getElementById(
-      `penGols_${confrontoId}_${jogo.participante_a}`
-    );
+       // ATUALIZAR JOGO E CLASSIFICAÇÃO NO TABLET.
+    const vidaId =
+      window.penVidaPorFase?.[jogo.fase_id];
 
-    const placarB = document.getElementById(
-      `penGols_${confrontoId}_${jogo.participante_b}`
-    );
+    if (vidaId) {
 
-    if (placarA) {
-      placarA.textContent = jogo.gols_a;
-    }
-
-    if (placarB) {
-      placarB.textContent = jogo.gols_b;
-    }
-    // COBRANÇAS ALTERNADAS OFFLINE.
-    if (!resposta.vencedor) {
-
-      const A = jogo.participante_a;
-      const B = jogo.participante_b;
-
-      const cobrancasA = resposta.cobrancas.filter(
-        c => c.participante_id === A
+      window.penPintarJogoOffline(
+        vidaId,
+        jogo,
+        resposta.cobrancas
       );
 
-      const cobrancasB = resposta.cobrancas.filter(
-        c => c.participante_id === B
-      );
-
-      if (
-        cobrancasA.length >= 5 &&
-        cobrancasB.length >= 5
-      ) {
-
-        const extrasA = cobrancasA.length - 5;
-        const extrasB = cobrancasB.length - 5;
-
-        const quantidade =
-          Math.max(extrasA, extrasB) +
-          (
-            extrasA === extrasB &&
-            jogo.gols_a === jogo.gols_b
-              ? 1
-              : 0
-          );
-
-        [A, B].forEach(id => {
-
-          const container =
-            document.getElementById(
-              `penBolas_${confrontoId}_${id}`
-            );
-
-          if (!container) return;
-
-          let linha = container.querySelector(
-            '.penExtrasOffline'
-          );
-
-          if (!linha) {
-
-            linha = document.createElement('div');
-            linha.className = 'penExtrasOffline';
-
-            linha.style.cssText =
-              'display:flex;gap:4px;justify-content:center;margin:5px 0;';
-
-            container.appendChild(linha);
-          }
-
-          const lista = id === A
-            ? cobrancasA
-            : cobrancasB;
-
-          linha.innerHTML = '';
-
-          for (
-            let numero = 1;
-            numero <= quantidade;
-            numero++
-          ) {
-
-            const registro = lista.find(
-              c =>
-                Number(c.rodada_cobranca) === 2 &&
-                Number(c.numero_cobranca) === numero
-            );
-
-            const botao =
-              document.createElement('button');
-
-            botao.type = 'button';
-
-            botao.dataset.confronto = confrontoId;
-            botao.dataset.participante = id;
-            botao.dataset.rodada = '2';
-            botao.dataset.numero = String(numero);
-
-            const cor = registro
-              ? registro.resultado === 'gol'
-                ? '#00c853'
-                : '#e60000'
-              : 'transparent';
-
-            botao.style.cssText = `
-              width:16px;
-              height:16px;
-              min-width:16px;
-              padding:0;
-              border-radius:50%;
-              border:1px solid ${
-                registro ? cor : '#e8c34d'
-              } !important;
-              background:${cor} !important;
-              color:white;
-              font-size:10px;
-              font-weight:900;
-              cursor:pointer;
-            `;
-
-            if (registro) {
-
-              botao.disabled = true;
-
-              botao.textContent =
-                registro.resultado === 'gol'
-                  ? ''
-                  : '✕';
-
-            } else {
-
-              botao.onclick = function () {
-
-                window.penSelecionarCobranca(
-                  confrontoId,
-                  id,
-                  2,
-                  numero
-                );
-
-              };
-
-            }
-
-            linha.appendChild(botao);
-          }
-
-        });
-
-      }
-
     }
-    // MOSTRAR O VENCEDOR IMEDIATAMENTE.
-    if (resposta.vencedor) {
-
-      [jogo.participante_a, jogo.participante_b]
-        .forEach(id => {
-
-          const placar = document.getElementById(
-            `penGols_${confrontoId}_${id}`
-          );
-
-          if (!placar) return;
-
-          const card =
-            placar.parentElement.parentElement;
-
-          const venceu =
-            id === resposta.vencedor;
-
-          card.style.background =
-            venceu ? '#12452b' : '#501b25';
-
-          card.style.borderColor =
-            venceu ? '#00c853' : '#e53935';
-
-          const bolas = document.getElementById(
-            `penBolas_${confrontoId}_${id}`
-          );
-
-          if (bolas) {
-            const controles =
-              bolas.parentElement.nextElementSibling;
-
-            if (controles) controles.remove();
-
-            bolas.remove();
-          }
-
-        });
-
-    }
-
+    
     // ENVIAR AO SUPABASE QUANDO HOUVER INTERNET.
     window.penSincronizarCobrancas();
 
