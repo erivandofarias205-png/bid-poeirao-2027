@@ -23618,7 +23618,177 @@ if (confrontosParaSalvar.length) {
       
       // ===== REGISTRO DAS COBRANÇAS =====
 
+// =====================================
+// BANCO OFFLINE DO MÓDULO DE PÊNALTIS
+// =====================================
 
+window.penAbrirBancoOffline = function () {
+  return new Promise((resolve, reject) => {
+
+    const pedido = indexedDB.open(
+      'BID_PENALTIS_OFFLINE',
+      1
+    );
+
+    pedido.onupgradeneeded = function () {
+      const banco = pedido.result;
+
+      if (!banco.objectStoreNames.contains('fila')) {
+        banco.createObjectStore('fila', {
+          keyPath: 'id'
+        });
+      }
+
+      if (!banco.objectStoreNames.contains('telas')) {
+        banco.createObjectStore('telas', {
+          keyPath: 'id'
+        });
+      }
+
+      if (!banco.objectStoreNames.contains('jogos')) {
+        banco.createObjectStore('jogos', {
+          keyPath: 'id'
+        });
+      }
+    };
+
+    pedido.onsuccess = function () {
+      resolve(pedido.result);
+    };
+
+    pedido.onerror = function () {
+      reject(pedido.error);
+    };
+
+  });
+};
+
+
+// SALVAR REGISTRO NO CELULAR
+window.penOfflineSalvar = async function (tabela, dados) {
+
+  const banco = await window.penAbrirBancoOffline();
+
+  return new Promise((resolve, reject) => {
+
+    const transacao = banco.transaction(
+      tabela,
+      'readwrite'
+    );
+
+    transacao.objectStore(tabela).put(dados);
+
+    transacao.oncomplete = function () {
+      banco.close();
+      resolve(dados);
+    };
+
+    transacao.onerror = function () {
+      banco.close();
+      reject(transacao.error);
+    };
+
+  });
+};
+
+
+// BUSCAR REGISTRO SALVO
+window.penOfflineBuscar = async function (tabela, id) {
+
+  const banco = await window.penAbrirBancoOffline();
+
+  return new Promise((resolve, reject) => {
+
+    const transacao = banco.transaction(
+      tabela,
+      'readonly'
+    );
+
+    const pedido = transacao
+      .objectStore(tabela)
+      .get(id);
+
+    pedido.onsuccess = function () {
+      resolve(pedido.result || null);
+    };
+
+    pedido.onerror = function () {
+      reject(pedido.error);
+    };
+
+    transacao.oncomplete = function () {
+      banco.close();
+    };
+
+  });
+};
+
+
+// LISTAR REGISTROS SALVOS
+window.penOfflineListar = async function (tabela) {
+
+  const banco = await window.penAbrirBancoOffline();
+
+  return new Promise((resolve, reject) => {
+
+    const transacao = banco.transaction(
+      tabela,
+      'readonly'
+    );
+
+    const pedido = transacao
+      .objectStore(tabela)
+      .getAll();
+
+    pedido.onsuccess = function () {
+      resolve(pedido.result || []);
+    };
+
+    pedido.onerror = function () {
+      reject(pedido.error);
+    };
+
+    transacao.oncomplete = function () {
+      banco.close();
+    };
+
+  });
+};
+
+
+// REMOVER APÓS SINCRONIZAÇÃO
+window.penOfflineRemover = async function (tabela, id) {
+
+  const banco = await window.penAbrirBancoOffline();
+
+  return new Promise((resolve, reject) => {
+
+    const transacao = banco.transaction(
+      tabela,
+      'readwrite'
+    );
+
+    transacao.objectStore(tabela).delete(id);
+
+    transacao.oncomplete = function () {
+      banco.close();
+      resolve();
+    };
+
+    transacao.onerror = function () {
+      banco.close();
+      reject(transacao.error);
+    };
+
+  });
+};
+
+
+// GERAR IDENTIFICADOR ÚNICO
+window.penCriarIdOffline = function () {
+  return crypto.randomUUID();
+};
+      
 window.penRegistrarCobranca = async function(confrontoId, participanteId, rodada, numero, resultado) {
 
   window.penCobrancasEmAndamento =
