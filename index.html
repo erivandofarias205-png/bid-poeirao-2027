@@ -21868,7 +21868,7 @@ ${representante(d.dupla)}
   <p style="color:#65d68a;font-weight:bold;">
     CLASSIFICADO: ${escapar(nomes[j.vencedor_id]?.nome || '')}${idsDuplasCS.has(j.vencedor_id) ? ' (CS)' : ''}
   </p>
-` : (j.participante_a || j.participante_b) ? `
+` : !j.vencedor_id && (j.participante_a || j.participante_b) ? `
   <p style="color:#e8c34d;font-weight:bold;">
     SITUAÇÃO: AGUARDANDO RESULTADO
   </p>
@@ -22004,6 +22004,33 @@ if (campeaoTraveId) {
     </div>
   `;
 }
+  if (faseEncerrada && fase.status !== 'encerrada') {
+  return `
+    <div style="margin-top:18px;padding:15px;border:1px solid #c99b32;border-radius:10px;text-align:center;">
+      <p style="color:#65d68a;font-weight:bold;">
+        ${nomeFaseExtenso(fase.numero)} CONCLUÍDA
+      </p>
+      <button type="button" class="gold"
+        onclick="penEncerrarFase('${vidaId}')">
+        ENCERRAR ${nomeFaseExtenso(fase.numero)}
+      </button>
+    </div>
+  ` + `
+    <div style="margin-top:20px;padding:15px;border:1px solid #00c853;border-radius:10px;">
+      <h3 style="color:#00c853;">
+        DUPLAS CLASSIFICADAS
+      </h3>
+
+      ${lista.map((item, indice) => `
+        <div style="background:#10213b;padding:12px;margin:7px 0;border-radius:7px;color:white;font-weight:bold;">
+          ${indice + 1}.
+          ${escapar(nomes[item.id]?.nome || 'Dupla')}
+          ${idsDuplasCS.has(item.id) ? ' (CS)' : ''}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
    return `
     <div id="penClassificadosOffline_${vidaId}"
       style="display:${lista.length ? 'block' : 'none'};margin-top:20px;padding:15px;
@@ -22060,18 +22087,6 @@ ${Number(fase.numero) === 1 && fase.status !== 'encerrada' && !campeaoTraveId ? 
 
 ` : ''}
 
-${faseEncerrada && fase.status !== 'encerrada' ? `
-  <div style="margin-top:18px;padding:15px;border:1px solid #c99b32;border-radius:10px;text-align:center;">
-    <p style="color:#65d68a;font-weight:bold;">
-      FASE ${fase.numero} CONCLUÍDA
-    </p>
-    <button type="button" class="gold"
-      onclick="penEncerrarFase('${vidaId}')">
-      ENCERRAR FASE ${fase.numero}
-    </button>
-  </div>
-` : ''}
-
 ${fase.status === 'encerrada' && !campeaoTraveId ? `
 <div style="margin-top:18px;padding:15px;border:1px solid #c99b32;border-radius:10px;text-align:center;">
     <p style="color:#65d68a;font-weight:bold;">
@@ -22086,7 +22101,11 @@ ${fase.status === 'encerrada' && !campeaoTraveId ? `
 
 ${Number(fase.numero) > 1 &&
   fase.status !== 'encerrada' &&
-  !(jogos || []).some(j => j.participante_a && j.participante_b) ? `
+  !faseEncerrada &&
+  jogosPendentes.length === 0 &&
+  !(jogos || []).some(j =>
+    j.participante_a || j.participante_b
+  ) ? `
   <div style="margin-top:18px;text-align:center;">
     <button type="button" class="gold"
       onclick="penSortearGeralVida('${vidaId}')">
