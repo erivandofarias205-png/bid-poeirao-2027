@@ -182,11 +182,21 @@ async function monitorarYoutube(req, res) {
       urlChat.searchParams.set('pageToken', req.query.pageToken);
     }
 
-    const dadosChat = await youtubeGet(
-      urlChat.toString(),
-      conexao.accessToken
-    );
+    let dadosChat = null;
 
+try {
+  dadosChat = await youtubeGet(
+    urlChat.toString(),
+    conexao.accessToken
+  );
+} catch (erroChat) {
+  console.error('Erro no chat:', erroChat.message);
+  dadosChat = {
+    items: [],
+    erro: erroChat.message
+  };
+}
+    
     mensagens = (dadosChat.items || []).map(item => ({
       id: item.id,
       autor: item.authorDetails?.displayName || 'Usuário',
