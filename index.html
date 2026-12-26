@@ -20184,13 +20184,62 @@ window.penCarregarDadosSorteio = async function(vidaId) {
 
     if (erroClassificados) throw erroClassificados;
 
-    const idsClassificados = [
-      ...new Set((classificados || []).map(a => a.participante_id))
-    ];
+   const idsClassificados = [
+  ...new Set((classificados || []).map(a => a.participante_id))
+];
 
-    participantes = participantes.filter(p =>
-      idsClassificados.includes(p.id)
-    );
+// BUSCAR A DUPLA QUE PASSOU POR SORTEIO NA FASE 1.
+const { data: fase1CS, error: erroFase1CS } =
+  await supabaseClient
+    .from('pen_fases')
+    .select('id')
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('numero', 1)
+    .single();
+
+if (erroFase1CS) throw erroFase1CS;
+
+const { data: csFase1, error: erroCSFase1 } =
+  await supabaseClient
+    .from('pen_avancos')
+    .select('participante_id')
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('fase_id', fase1CS.id)
+    .eq('passagem_direta', true);
+
+if (erroCSFase1) throw erroCSFase1;
+
+const idsCS = (csFase1 || []).map(
+  a => a.participante_id
+);
+
+// NA SEGUNDA FASE, O CS NÃO PARTICIPA.
+if (Number(fase.numero) === 2) {
+  participantes = participantes.filter(p =>
+    idsClassificados.includes(p.id) &&
+    !idsCS.includes(p.id)
+  );
+}
+
+// NA TERCEIRA FASE, O CS ENTRA NOVAMENTE.
+else if (Number(fase.numero) === 3) {
+  const idsTerceira = new Set([
+    ...idsClassificados,
+    ...idsCS
+  ]);
+
+  participantes = participantes.filter(p =>
+    idsTerceira.has(p.id)
+  );
+}
+
+else {
+  participantes = participantes.filter(p =>
+    idsClassificados.includes(p.id)
+  );
+}
 
     if (!participantes.length) {
       throw new Error(
@@ -23502,49 +23551,13 @@ if (duplaCS) {
 
     if (erroCriar) throw erroCriar;
 
-   // O CS SEMPRE ABRE O JOGO 1 DA PRÓXIMA FASE.
- // O ADVERSÁRIO SERÁ DEFINIDO NO SORTEIO GERAL.
-const duplaPrimeiroJogo = duplaCS ||
-  (classificados.length % 2 !== 0
-    ? classificados[classificados.length - 1]
-    : null);
-
-if (duplaPrimeiroJogo) {
-
-  const { error: erroJogo } = await supabaseClient
-    .from('pen_confrontos')
-    .insert({
-      competicao_id: competenciaId,
-      fase_id: novaFase.id,
-      trave_id: trave.id,
-      participante_a: duplaPrimeiroJogo,
-      participante_b: null,
-      numero_jogo: 1,
-      status: 'aguardando'
-    });
-
-  if (erroJogo) throw erroJogo;
-
-  const { error: erroParticipacao } = await supabaseClient
-    .from('pen_participacoes')
-    .upsert({
-      competicao_id: competenciaId,
-      vida_id: vidaId,
-      participante_id: duplaPrimeiroJogo,
-      status: 'inscrito'
-    }, {
-      onConflict: 'vida_id,participante_id',
-      ignoreDuplicates: true
-    });
-
-  if (erroParticipacao) throw erroParticipacao;
-}
+  // NENHUM CONFRONTO É CRIADO ANTES DO SORTEIO.
+// OS JOGOS SERÃO DEFINIDOS PELO SORTEIO GERAL.
+    
     alert(
       'FASE ' + numeroNovaFase + ' CRIADA!\n\n' +
       'Duplas classificadas: ' + classificados.length +
-      (classificados.length % 2 !== 0
-        ? '\n\nA dupla restante está no JOGO 1, aguardando adversário.'
-        : '')
+     ''
     );
 
     await window.penCarregarJogosDaVida(vidaId);
