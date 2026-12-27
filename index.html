@@ -23625,8 +23625,8 @@ if (
     'Todos os confrontos restantes desta vida serão sorteados de uma só vez.'
   )) return;
 
-  area.innerHTML = '<p>Montando o sorteio geral...</p>';
-
+  area.innerHTML = '';
+        
   try {
     const dados = await window.penCarregarDadosSorteio(vidaId);
 if (Number(dados.fase.numero) > 1) {
@@ -24141,6 +24141,8 @@ if (confrontosParaSalvar.length) {
     
     await window.penCarregarJogosDaVida(vidaId);
 
+    area.innerHTML = '';
+    
   } catch (erro) {
     console.error('Erro no sorteio geral:', erro);
 
