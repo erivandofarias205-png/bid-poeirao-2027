@@ -4160,6 +4160,111 @@ min-height: 0 !important;
   overflow-wrap: anywhere !important;
   white-space: pre-wrap !important;
 }
+  /* CORREÇÃO DOS QUADROS DE REPORTAGENS */
+
+#tvfpReportagensLista {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+#tvfpReportagensLista .tvfp-reportagem-card {
+  display: grid !important;
+  grid-template-columns: 170px minmax(0, 1fr) !important;
+  gap: 15px !important;
+  height: auto !important;
+  min-height: unset !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 14px !important;
+  align-items: start !important;
+}
+
+#tvfpReportagensLista .tvfp-reportagem-card > div:first-child {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+
+#tvfpReportagensLista .tvfp-reportagem-card img {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+}
+
+#tvfpReportagensLista .tvfp-reportagem-card-corpo {
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+
+#tvfpReportagensLista .tvfp-reportagem-card h3 {
+  font-size: 18px !important;
+  line-height: 1.35 !important;
+  margin: 0 0 9px !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  display: block !important;
+}
+
+#tvfpReportagensLista .tvfp-reportagem-card .subtitulo {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  display: block !important;
+}
+
+#tvfpReportagensLista .tvfp-btn-ler {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 40px !important;
+  margin: 8px 0 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* CELULAR */
+@media (max-width: 600px) {
+
+  #tvfpReportagensLista .tvfp-reportagem-card {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 12px !important;
+  }
+
+  #tvfpReportagensLista .tvfp-reportagem-card img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 240px !important;
+    aspect-ratio: 16 / 9;
+    object-fit: contain !important;
+  }
+
+  #tvfpReportagensLista .tvfp-reportagem-card h3 {
+    font-size: 17px !important;
+    line-height: 1.35 !important;
+  }
+
+  #tvfpReportagensLista .tvfp-reportagem-card .subtitulo {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+  }
+
+  #tvfpReportagensLista .tvfp-btn-ler {
+    font-size: 14px !important;
+    min-height: 42px !important;
+  }
+}
 </style>
 
 
