@@ -3,7 +3,34 @@
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(window.location.search);
   const tipo = params.get('tvfp-arte-obs');
+// ATIVA O MODO OBS IMEDIATAMENTE
+if (tipo === 'geral') {
+  document.documentElement.classList.add('tvfp-modo-obs');
 
+  if (document.body) {
+    document.body.classList.add('tvfp-modo-obs');
+  }
+
+  const estiloInicialOBS = document.createElement('style');
+
+  estiloInicialOBS.textContent = `
+    html.tvfp-modo-obs,
+    html.tvfp-modo-obs body {
+      background: transparent !important;
+      background-color: transparent !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    html.tvfp-modo-obs body > *:not(.tvfp-obs-alvo) {
+      display: none !important;
+    }
+  `;
+
+  document.head.appendChild(estiloInicialOBS);
+}
+  
   const artes = {
     placar: $('tvfpArtePlacarOBS'),
     entrevista: $('tvfpEntPreview'),
