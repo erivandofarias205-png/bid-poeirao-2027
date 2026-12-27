@@ -24361,6 +24361,125 @@ window.penOfflineListar = async function (tabela) {
 
 
 // REMOVER APÓS SINCRONIZAÇÃO
+      // APAGAR DEFINITIVAMENTE OS DADOS OFFLINE
+// DE UMA COMPETIÇÃO ZERADA.
+
+window.penLimparCompeticaoOffline = async function (
+  competenciaId,
+  idsConfrontos = []
+) {
+
+  const banco = await window.penAbrirBancoOffline();
+
+  const ids = new Set(
+    idsConfrontos.map(id => String(id))
+  );
+
+  const tabelas = ['telas', 'jogos', 'fila'];
+
+  await new Promise((resolve, reject) => {
+
+    const transacao = banco.transaction(
+      tabelas,
+      'readwrite'
+    );
+
+    const pertence = item =>
+      String(
+        item.competenciaId ??
+        item.competencia_id ??
+        ''
+      ) === String(competenciaId);
+
+    tabelas.forEach(tabela => {
+
+      const store = transacao.objectStore(tabela);
+
+      const pedido = store.getAll();
+
+      pedido.onsuccess = function () {
+
+        const registros = pedido.result || [];
+
+        registros.forEach(item => {
+
+          if (
+            tabela === 'telas' &&
+            item.id === 'catalogo_competicoes'
+          ) {
+
+            const competicoes =
+              (item.competicoes || []).filter(c =>
+                String(c.id) !== String(competenciaId)
+              );
+
+            store.put({
+              ...item,
+              competicoes
+            });
+
+            return;
+          }
+
+          const jogoDaCompeticao =
+            ids.has(String(
+              item.confrontoId ??
+              item.confronto_id ??
+              ''
+            ));
+
+          if (
+            pertence(item) ||
+            jogoDaCompeticao
+          ) {
+
+            if (tabela === 'jogos') {
+              ids.add(String(item.id));
+            }
+
+            store.delete(item.id);
+          }
+
+        });
+
+      };
+
+    });
+
+    transacao.oncomplete = resolve;
+
+    transacao.onerror = () =>
+      reject(transacao.error);
+
+    transacao.onabort = () =>
+      reject(transacao.error);
+
+  });
+
+  banco.close();
+
+  // LIMPAR AS TRAVAS E PENDÊNCIAS LOCAIS
+  ids.forEach(confrontoId => {
+
+    localStorage.removeItem(
+      'penTrava_' + confrontoId
+    );
+
+    localStorage.removeItem(
+      'penAssumirPendente_' + confrontoId
+    );
+
+  });
+
+  localStorage.removeItem(
+    'penUltimaVidaOperada'
+  );
+
+  localStorage.removeItem(
+    'penAutorizacaoOffline'
+  );
+
+};
 window.penOfflineRemover = async function (tabela, id) {
 
   const banco = await window.penAbrirBancoOffline();
@@ -29190,20 +29309,8 @@ remoteTeams.push({
     console.warn('Sem conexão. Mantendo os dados locais.');
     return;
   }
-const mensagemErro = String(
-  error?.message || error
-);
 
-if (
-  !navigator.onLine ||
-  /failed to fetch|networkerror|load failed/i
-    .test(mensagemErro)
-) {
-  console.warn('Sem conexão com o BID.');
-  return;
-}
-    
-  alert(
+    alert(
     'ERRO AO CARREGAR EQUIPES:\n' +
     (error?.message || error)
   );
@@ -29639,8 +29746,7 @@ async function (vidaId, painel) {
 
     vidaId: vidaId,
 
-    numeroVida: tela.numeroVida ||
-      tela.numeroFase || '',
+    numeroVida: tela.numeroVida,
 
     competenciaId:
       window.penCompeticaoAtualId,
