@@ -93,7 +93,6 @@ async function buscarTokenAtualizado() {
     canalNome: registros[0].channel_name
   };
 }
-
 async function youtubeGet(url, accessToken) {
   const resposta = await fetch(url, {
     headers: {
@@ -104,8 +103,12 @@ async function youtubeGet(url, accessToken) {
   const dados = await resposta.json();
 
   if (!resposta.ok) {
+    const endpoint = new URL(url).pathname;
+    const detalhe = dados.error?.errors?.[0];
+
     throw new Error(
-      dados.error?.message || 'Erro ao consultar a API do YouTube.'
+      `${endpoint} | ${detalhe?.reason || 'sem código'} | ` +
+      `${detalhe?.message || dados.error?.message || 'Erro desconhecido'}`
     );
   }
 
