@@ -24343,20 +24343,31 @@ window.penAssumirJogo = async function (
   const chave =
     'penTrava_' + confrontoId;
 
-  // SE ESTE APARELHO JÁ ASSUMIU O JOGO,
-  // CONTINUAR MESMO SEM INTERNET.
+  const chavePendente =
+    'penAssumirPendente_' + confrontoId;
+
+  const travaSalva =
+    localStorage.getItem(chave);
+
+  // APARELHO JÁ ASSUMIU ESTE JOGO.
+  if (travaSalva) {
+    return dispositivoId;
+  }
+
+  // SEM INTERNET: PERMITIR TRABALHAR LOCALMENTE.
   if (!navigator.onLine) {
 
-    const travaOffline =
-      localStorage.getItem(chave);
-
-    if (travaOffline) {
-      return dispositivoId;
-    }
-
-    throw new Error(
-      'Este jogo precisa ser assumido com internet.'
+    localStorage.setItem(
+      chave,
+      'offline'
     );
+
+    localStorage.setItem(
+      chavePendente,
+      confrontoId
+    );
+
+    return dispositivoId;
   }
 
   const { data: sessao } =
@@ -24368,21 +24379,6 @@ window.penAssumirJogo = async function (
   if (!usuarioId) {
     throw new Error(
       'Faça login novamente.'
-    );
-  }
-
-    const travaSalva =
-    localStorage.getItem(chave);
-
-  // ESTE APARELHO JÁ ASSUMIU O JOGO.
-  if (travaSalva === usuarioId) {
-    return dispositivoId;
-  }
-
-  // NÃO ASSUMIR JOGO NOVO SEM INTERNET.
-  if (!navigator.onLine) {
-    throw new Error(
-      'Você precisa de internet para assumir este jogo.'
     );
   }
 
@@ -24400,6 +24396,10 @@ window.penAssumirJogo = async function (
   localStorage.setItem(
     chave,
     usuarioId
+  );
+
+  localStorage.removeItem(
+    chavePendente
   );
 
   return dispositivoId;
@@ -24529,6 +24529,35 @@ window.penSincronizarCobrancas = async function () {
 
       if (!navigator.onLine) break;
 
+            const chavePendente =
+        'penAssumirPendente_' + item.confrontoId;
+
+      if (localStorage.getItem(chavePendente)) {
+
+        const { error: erroAssumir } =
+          await supabaseClient.rpc(
+            'pen_assumir_confronto',
+            {
+              p_confronto_id: item.confrontoId,
+              p_dispositivo_id: window.penDispositivoId()
+            }
+          );
+
+        if (erroAssumir) {
+
+          console.error(
+            'Jogo aguardando liberação:',
+            erroAssumir
+          );
+
+          jogosComErro.add(item.confrontoId);
+
+          continue;
+        }
+
+        localStorage.removeItem(chavePendente);
+      }
+      
       const { error } =
         await supabaseClient.rpc(
           'pen_registrar_cobranca_sync',
