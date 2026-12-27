@@ -20128,16 +20128,20 @@ ${(vidas || []).map(v => `
 
 </select>
 
-    <button type="button" class="gold"
-      onclick="penSortearJogoIndividual('${v.id}')">
-      SORTEAR UM JOGO POR VEZ
-    </button>
+   <div id="penBotoesSorteio_${v.id}">
 
-    <button type="button" class="gold"
-      style="margin-top:7px;"
-      onclick="penSortearGeralVida('${v.id}')">
-      SORTEIO GERAL
-    </button>
+  <button type="button" class="gold"
+    onclick="penSortearJogoIndividual('${v.id}')">
+    SORTEAR UM JOGO POR VEZ
+  </button>
+
+  <button type="button" class="gold"
+    style="margin-top:7px;"
+    onclick="penSortearGeralVida('${v.id}')">
+    SORTEIO GERAL
+  </button>
+
+</div>
     
 <div id="penListaJogosVida_${v.id}" style="margin-top:16px;">
   <p class="small">Os confrontos desta vida aparecerão aqui.</p>
@@ -22259,6 +22263,25 @@ ${Number(fase.numero) > 1 &&
   </div>
 ` : ''}`;
 
+    const botoesSorteio = document.getElementById(
+  'penBotoesSorteio_' + vidaId
+);
+
+if (botoesSorteio) {
+  const sorteioCompleto =
+    fase.status === 'encerrada' ||
+    (
+      jogos.length > 0 &&
+      jogos.every(j =>
+        j.participante_a && j.participante_b
+      ) &&
+      avancosAguardando.length === 0
+    );
+
+  botoesSorteio.style.display =
+    sorteioCompleto ? 'none' : '';
+}
+    
      // GUARDAR A TELA DA TRAVE NO TABLET.
 if (navigator.onLine) {
 
