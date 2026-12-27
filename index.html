@@ -11536,28 +11536,90 @@ async function showTab(name) {
     // mantém tudo exatamente como está.
     if (disputaAberta) return;
 
-    // Sem internet, recupera automaticamente
-    // a última trave operada neste aparelho.
-    if (!navigator.onLine) {
+   // SEM INTERNET: MOSTRAR SOMENTE
+// COMPETIÇÕES E TRAVES SALVAS.
 
-      const recuperou =
-        await window.penRecuperarDisputaOffline();
+if (!navigator.onLine) {
 
-      if (!recuperou) {
+  const area = document.getElementById(
+    'penCompeticoesPublicas'
+  );
 
-        const detalhes = document.getElementById(
-          'penDetalhesCompeticao'
+  const detalhes = document.getElementById(
+    'penDetalhesCompeticao'
+  );
+
+  const catalogo = await window.penOfflineBuscar(
+    'telas',
+    'catalogo_competicoes'
+  );
+
+  const telas = await window.penOfflineListar('telas');
+
+  const competicoes = catalogo?.competicoes || [];
+
+  const paineis = telas.filter(t =>
+    t.id &&
+    t.id.startsWith('painel_') &&
+    competicoes.some(c =>
+      String(c.id) === String(t.competenciaId)
+    )
+  );
+
+  if (detalhes) detalhes.innerHTML = '';
+
+  if (!area) return;
+
+  area.style.display = 'block';
+  area.innerHTML = '<h3>COMPETIÇÕES SALVAS</h3>';
+
+  if (!paineis.length) {
+    area.innerHTML +=
+      '<p>Nenhuma trave atual está salva neste aparelho.</p>';
+    return;
+  }
+
+  competicoes.forEach(c => {
+
+    const traves = paineis.filter(p =>
+      String(p.competenciaId) === String(c.id)
+    );
+
+    if (!traves.length) return;
+
+    const titulo = document.createElement('h3');
+    titulo.textContent = c.nome;
+    area.appendChild(titulo);
+
+    traves.sort((a,b) =>
+      Number(a.numeroVida) - Number(b.numeroVida)
+    );
+
+    traves.forEach(p => {
+
+      const botao = document.createElement('button');
+
+      botao.className = 'gold';
+      botao.style.width = '100%';
+      botao.style.marginBottom = '10px';
+
+      botao.textContent =
+        'TRAVE ' + p.numeroVida;
+
+      botao.onclick = async () => {
+        await window.penRecuperarDisputaOffline(
+          p.vidaId
         );
+      };
 
-        if (detalhes) {
-          detalhes.innerHTML =
-            '<p>Não existe disputa preparada neste aparelho.</p>';
-        }
-      }
+      area.appendChild(botao);
 
-      return;
-    }
-    
+    });
+
+  });
+
+  return;
+} 
     const area = document.getElementById('penCompeticoesPublicas');
 
     if (!area) return;
@@ -11601,6 +11663,11 @@ async function showTab(name) {
           });
 
         if (error) throw error;
+        await window.penOfflineSalvar('telas', {
+  id: 'catalogo_competicoes',
+  competicoes: data || [],
+  salvoEm: Date.now()
+});
 
         if (!data || data.length === 0) {
           area.innerHTML =
@@ -29123,7 +29190,19 @@ remoteTeams.push({
     console.warn('Sem conexão. Mantendo os dados locais.');
     return;
   }
+const mensagemErro = String(
+  error?.message || error
+);
 
+if (
+  !navigator.onLine ||
+  /failed to fetch|networkerror|load failed/i
+    .test(mensagemErro)
+) {
+  console.warn('Sem conexão com o BID.');
+  return;
+}
+    
   alert(
     'ERRO AO CARREGAR EQUIPES:\n' +
     (error?.message || error)
@@ -29454,12 +29533,13 @@ window.penElementosOcultosVida = [];
 
       // RECUPERAR AUTOMATICAMENTE A ÚLTIMA TRAVE OPERADA.
 window.penRecuperarDisputaOffline =
-async function () {
+async function (vidaSelecionada = null) {
 
   try {
 
     const vidaId =
-      localStorage.getItem('penUltimaVidaOperada');
+  vidaSelecionada ||
+  localStorage.getItem('penUltimaVidaOperada');
 
     if (!vidaId) return false;
 
