@@ -11619,33 +11619,7 @@ for (const trave of travesSalvas) {
   bloco.appendChild(botao);
 }
 
-      const painel = await window.penOfflineBuscar(
-  'telas',
-  'painel_' + vida.vidaId
-);
-
-if (!painel) continue;
-
-const botao = document.createElement(
-  'button'
-);
-
-botao.type = 'button';
-botao.className = 'gold';
-botao.style.width = '100%';
-botao.style.marginBottom = '8px';
-
-botao.textContent =
-  'TRAVE ' + vida.numeroVida;
-
-botao.onclick = async function () {
-
-  await window.penRecuperarDisputaOffline(
-    vida.vidaId
-  );
-
-};
-
+      
 bloco.appendChild(botao);
 
 }
