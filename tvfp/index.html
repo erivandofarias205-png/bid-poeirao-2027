@@ -13673,17 +13673,6 @@ const ler=document.createElement('button');
 ler.type='button';
 ler.textContent='📖 LER MATÉRIA';
     ler.className='tvfp-btn-ler';
-    const parametros =
-  new URLSearchParams(location.search);
-
-if (
-  parametros.get('materia') ===
-  String(item.id)
-) {
-  setTimeout(() => {
-    ler.click();
-  }, 500);
-}
 ler.style.cssText='margin:5px 0;padding:8px 12px;background:#087b38;color:#fff;border:1px solid #20d66a;border-radius:7px;font-weight:bold;cursor:pointer';
 
 ler.addEventListener('click',()=>{
@@ -13996,6 +13985,16 @@ const linkMateria =
   encodeURIComponent(item.id);
     body.append(h,sub,txt,comments);
 card.append(colunaFoto,body);
+    const materiaSolicitada =
+  new URLSearchParams(
+    window.location.search
+  ).get('materia');
+
+if (materiaSolicitada === String(item.id)) {
+  requestAnimationFrame(() => {
+    ler.click();
+  });
+}
 lista.append(card);
    carregarComentarios(item.id,commentList);
   });
