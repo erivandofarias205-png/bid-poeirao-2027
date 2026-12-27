@@ -11528,15 +11528,7 @@ async function showTab(name) {
 
   if (name === 'penaltis') {
 
-        const disputaAberta = document.querySelector(
-      '#penDetalhesCompeticao [id^="penPainelVida_"]'
-    );
-
-    // Se a disputa já estiver aberta,
-    // mantém tudo exatamente como está.
-    if (disputaAberta) return;
-
-  // ENTRADA OFFLINE SEM RECUPERAR
+       // ENTRADA OFFLINE SEM RECUPERAR
 // COMPETIÇÕES OU TRAVES AUTOMATICAMENTE.
 
 if (!navigator.onLine) {
@@ -11563,7 +11555,10 @@ if (!navigator.onLine) {
   const competicoes =
     catalogo?.competicoes || [];
 
-  if (detalhes) detalhes.innerHTML = '';
+  if (detalhes) {
+  detalhes.innerHTML = '';
+  detalhes.style.display = 'none';
+}
 
   area.style.display = 'block';
 
@@ -29761,7 +29756,8 @@ if (
     if (!detalhes) return false;
 
     if (lista) lista.style.display = 'none';
-
+detalhes.style.display = 'block';
+    
     detalhes.innerHTML = painel.html;
 
     await window.penCarregarJogosDaVida(vidaId);
