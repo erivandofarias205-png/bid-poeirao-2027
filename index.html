@@ -20223,8 +20223,7 @@ if (navigator.onLine) {
   }
 
 }
-    area.scrollIntoView({behavior:'smooth',block:'start'});
-
+  
   } catch (erro) {
     area.innerHTML =
       '<p>Erro ao abrir painel: ' +
@@ -27623,7 +27622,6 @@ window.abrirPenCompeticao = async function(competicaoId) {
   competenciaId: competicaoId,
   html: html
 });
-    areaDetalhes.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   } catch (erro) {
     console.error('Erro ao abrir competição:', erro);
@@ -29877,10 +29875,6 @@ if (navigator.onLine) {
 
 }
   
-painel.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start'
-  });
 };
 
 window.penFecharVida = function(id) {
@@ -29895,12 +29889,7 @@ window.penFecharVida = function(id) {
 
   window.penElementosOcultosVida = [];
 
-  document.querySelector('#penPainelVida_' + id)
-    ?.parentElement?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
-};
+  };
     </script>
     
 
