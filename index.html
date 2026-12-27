@@ -11586,18 +11586,38 @@ if (!navigator.onLine) {
 
     bloco.appendChild(titulo);
 
-    const vidas = telas
-      .filter(t =>
-       String(t.competicaoId) ===
-          String(competicao.id) &&
-        t.id === 'vida_' + t.vidaId
-      )
-      .sort((a,b) =>
-        Number(a.numeroVida) -
-        Number(b.numeroVida)
-      );
+   const travesSalvas = telas
+  .filter(t =>
+    String(t.competicaoId) ===
+    String(competicao.id) &&
+    t.traveId
+  )
+  .sort((a, b) =>
+    Number(a.numeroTrave) -
+    Number(b.numeroTrave)
+  );
 
-    for (const vida of vidas) {
+for (const trave of travesSalvas) {
+
+  const botao = document.createElement('button');
+
+  botao.type = 'button';
+  botao.className = 'gold';
+  botao.style.width = '100%';
+  botao.style.marginBottom = '8px';
+
+  botao.textContent =
+    'TRAVE ' + trave.numeroTrave;
+
+  botao.onclick = async function () {
+    await window.penRecuperarDisputaOffline(
+      trave.vidaId,
+      trave.traveId
+    );
+  };
+
+  bloco.appendChild(botao);
+}
 
       const painel = await window.penOfflineBuscar(
         'telas',
@@ -22350,7 +22370,7 @@ requestAnimationFrame(() => {
   area.style.minHeight = '';
 });
     
-  } catch (erro) {
+   } catch (erro) {
 
     console.error(
       'Erro ao carregar confrontos:',
@@ -22359,45 +22379,33 @@ requestAnimationFrame(() => {
 
     try {
 
-     if (!navigator.onLine) {
-
-  const restaurou =
-    await restaurarOffline();
-
-  if (!restaurou) {
-    console.error(
-      'Nenhuma tela offline disponível.'
-    );
-  }
-
-} else {
-
-  area.innerHTML = `
-    <p style="color:red;">
-      Não foi possível consultar
-      os jogos atuais no Supabase.
-      Tente novamente.
-    </p>
-  `;
-
-}
+      const restaurou = await restaurarOffline();
 
       if (!restaurou) {
-        console.error(
-          'Nenhuma tela offline disponível.'
-        );
+
+        area.innerHTML = `
+          <p style="color:red;">
+            Não foi possível carregar os jogos.
+            Conecte à internet e abra esta trave
+            para preparar o painel offline.
+          </p>
+        `;
+
       }
 
     } catch (erroOffline) {
 
+      console.error(
+        'Erro ao recuperar dados offline:',
+        erroOffline
+      );
+
       area.innerHTML = `
         <p style="color:red;">
-          Não foi possível recuperar
-          os dados salvos no tablet.
+          Não foi possível recuperar os dados
+          salvos neste aparelho.
         </p>
       `;
-
-      console.error(erroOffline);
 
     }
 
@@ -24745,8 +24753,7 @@ window.penAssumirJogo = async function (
 
 };
       
-      // SALVAR JOGOS PARA FUNCIONAR SEM INTERNET
-window.penOfflineGuardarJogos = async function (
+     window.penOfflineGuardarJogos = async function (
   competenciaId,
   vidaId,
   fase,
@@ -24764,43 +24771,60 @@ window.penOfflineGuardarJogos = async function (
       'readwrite'
     );
 
-    const tabelaJogos =
-      transacao.objectStore('jogos');
+    const tabelaJogos = transacao.objectStore('jogos');
+    const tabelaFila = transacao.objectStore('fila');
 
-    const tabelaFila =
-      transacao.objectStore('fila');
+    const pedidoJogos = tabelaJogos.getAll();
+    const pedidoFila = tabelaFila.getAll();
 
-    const pedido = tabelaFila.getAll();
+    let jogosSalvos = null;
+    let pendentes = null;
 
-    pedido.onsuccess = function () {
+    function atualizar() {
 
-      const pendentes = pedido.result || [];
+      if (jogosSalvos === null || pendentes === null) return;
 
+      const idsAtuais = new Set(
+        (jogos || []).map(j => String(j.id))
+      );
+
+      const idsPendentes = new Set(
+        pendentes.map(p => String(p.confrontoId))
+      );
+
+      // APAGAR JOGOS ANTIGOS QUE NÃO EXISTEM
+      // MAIS NA VIDA CONSULTADA NO SUPABASE.
+      jogosSalvos.forEach(item => {
+
+        if (
+          String(item.competenciaId) === String(competenciaId) &&
+          String(item.vidaId) === String(vidaId) &&
+          !idsAtuais.has(String(item.id)) &&
+          !idsPendentes.has(String(item.id))
+        ) {
+          tabelaJogos.delete(item.id);
+        }
+
+      });
+
+      // ATUALIZAR TODOS OS JOGOS ATUAIS.
       (jogos || []).forEach(jogo => {
 
-        // NÃO SOBRESCREVER JOGOS
-        // COM COBRANÇAS PENDENTES.
-        const temPendente = pendentes.some(
-          item => item.confrontoId === jogo.id
-        );
+        if (idsPendentes.has(String(jogo.id))) return;
 
-        if (temPendente) return;
-
-              tabelaJogos.put({
-
+        tabelaJogos.put({
           id: jogo.id,
-
           competenciaId,
-
           vidaId,
-
           fase,
-
           jogo,
 
           participantes: (participantes || []).map(p => ({
             id: p.id,
-            nome: p.nome
+            nome: p.nome,
+            goleiro: p.goleiro,
+            batedor: p.batedor,
+            representantes_confirmados: p.representantes_confirmados
           })),
 
           cobrancas: (cobrancas || []).filter(
@@ -24808,11 +24832,20 @@ window.penOfflineGuardarJogos = async function (
           ),
 
           salvoEm: Date.now()
-
         });
 
       });
 
+    }
+
+    pedidoJogos.onsuccess = function () {
+      jogosSalvos = pedidoJogos.result || [];
+      atualizar();
+    };
+
+    pedidoFila.onsuccess = function () {
+      pendentes = pedidoFila.result || [];
+      atualizar();
     };
 
     transacao.oncomplete = function () {
@@ -29872,69 +29905,59 @@ detalhes.style.display = 'block';
   }
 };
       
-window.penGuardarPainelOffline =
-async function (vidaId, painel) {
+window.penGuardarPainelOffline = async function (
+  vidaId,
+  painel
+) {
 
   if (!navigator.onLine || !painel) return false;
 
-  const competenciaId =
-    window.penCompeticaoAtualId;
+  const competenciaId = window.penCompeticaoAtualId;
 
   if (!competenciaId) return false;
 
-  const { data: vida, error } =
-    await supabaseClient
-      .from('pen_vidas')
-      .select('id, numero, competicao_id')
-      .eq('id', vidaId)
-      .eq('competicao_id', competenciaId)
-      .single();
+  const { data: vida, error } = await supabaseClient
+    .from('pen_vidas')
+    .select('id, numero, competicao_id')
+    .eq('id', vidaId)
+    .eq('competicao_id', competenciaId)
+    .single();
 
   if (error || !vida) {
-    console.error(
-      'Não foi possível identificar a trave:',
-      error
-    );
+    console.error('Erro ao identificar vida:', error);
     return false;
   }
 
-  const tela = await window.penOfflineBuscar(
-    'telas',
-    'vida_' + vidaId
+  const seletor = painel.querySelector(
+    '[id^="penTraveEscolhida_"]'
+  );
+
+  if (!seletor || !seletor.value) {
+    console.error('Trave não identificada.');
+    return false;
+  }
+
+  const traveId = seletor.value;
+
+  const numeroTrave = Number(
+    seletor.options[seletor.selectedIndex]
+      .dataset.numero
   );
 
   const copia = painel.cloneNode(true);
 
   copia.style.display = 'block';
 
-  const lista = copia.querySelector(
-    '[id^="penListaJogosVida_"]'
-  );
-
-  if (lista) lista.innerHTML = '';
-
   await window.penOfflineSalvar('telas', {
     id: 'painel_' + vidaId,
     vidaId: vidaId,
     numeroVida: Number(vida.numero),
-    competenciaId: vida.competicao_id,
+    traveId: traveId,
+    numeroTrave: numeroTrave,
+    competenciaId: competenciaId,
     html: copia.outerHTML,
     salvoEm: Date.now()
   });
-
-  if (!tela) {
-
-    await window.penOfflineSalvar('telas', {
-      id: 'vida_' + vidaId,
-      vidaId: vidaId,
-      numeroVida: Number(vida.numero),
-      competenciaId: vida.competicao_id,
-      faseId: null,
-      html: '<p>Nenhuma fase criada.</p>',
-      salvoEm: Date.now()
-    });
-
-  }
 
   return true;
 };
