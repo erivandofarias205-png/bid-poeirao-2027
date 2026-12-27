@@ -27308,6 +27308,17 @@ window.abrirPenCompeticao = async function(competicaoId) {
   areaDetalhes.innerHTML = '<p>Carregando competição...</p>';
 
   try {
+    if (!navigator.onLine) {
+  const salva = await window.penOfflineBuscar(
+    'telas',
+    'competicao_' + competicaoId
+  );
+
+  if (salva) {
+    areaDetalhes.innerHTML = salva.html;
+    return;
+  }
+}
     if (!cliente) throw new Error('Supabase não inicializado.');
 
     const resultado = await cliente
@@ -27369,6 +27380,11 @@ window.abrirPenCompeticao = async function(competicaoId) {
     html += '</div></div>';
 
     areaDetalhes.innerHTML = html;
+    await window.penOfflineSalvar('telas', {
+  id: 'competicao_' + competicaoId,
+  competenciaId: competicaoId,
+  html: html
+});
     areaDetalhes.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   } catch (erro) {
@@ -29097,6 +29113,7 @@ remoteTeams.push({
     saveDb();
   } catch (error) {
     console.error('ERRO COMPLETO AO CARREGAR EQUIPES:', error);
+    if (!navigator.onLine) return;
     alert(
       'ERRO AO CARREGAR EQUIPES:\n' +
       (error?.stack || error?.message || error)
