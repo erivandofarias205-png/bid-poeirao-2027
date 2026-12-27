@@ -22527,10 +22527,10 @@ await window.penAbrirTravesUnificadas(unificacaoId);
 
 window.penAbrirTravesUnificadas = async function(unificacaoId) {
   const area = document.getElementById('penDetalhesCompeticao');
-
+const posicaoScroll = window.scrollY;
+  
   try {
-    area.innerHTML = '<p>Carregando traves unificadas...</p>';
-
+    
     const { data: unificacao, error: erroUnificacao } =
       await supabaseClient
         .from('pen_unificacoes')
@@ -22959,13 +22959,8 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
 
         ${faseAtual.status === 'aberta' ? `
           <div style="display:grid;
-            grid-template-columns:repeat(2,minmax(0,1fr));
-            gap:8px;margin:15px 0;">
-
-            <button type="button" class="gold"
-              onclick="penSortearUnificacaoIndividual('${unificacaoId}')">
-              SORTEAR UM JOGO POR VEZ
-            </button>
+grid-template-columns:1fr;
+gap:8px;margin:15px 0;">
 
             <button type="button" class="gold"
               onclick="penSortearUnificacaoGeral('${unificacaoId}')">
@@ -23092,7 +23087,12 @@ window.penAbrirTravesUnificadas = async function(unificacaoId) {
 
       </div>
     `;
-
+    
+window.scrollTo({
+  top: posicaoScroll,
+  behavior: 'instant'
+});
+    
   } catch (erro) {
     area.innerHTML =
       '<p>ERRO AO ABRIR TRAVES UNIFICADAS: ' +
