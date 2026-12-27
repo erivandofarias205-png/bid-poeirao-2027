@@ -21707,7 +21707,8 @@ const jogosDaFase = jogos || [];
   : null;
      
 const jogosPendentes = jogosDaFase.filter(j => {
-    const participanteUnico =
+
+  const participanteUnico =
     j.participante_a && !j.participante_b
       ? j.participante_a
       : j.participante_b && !j.participante_a
@@ -21721,29 +21722,25 @@ const jogosPendentes = jogosDaFase.filter(j => {
       av.passagem_direta === true
     );
 
-  if (passagemDiretaConfirmada) return false;
-  const temDuasDuplas = Boolean(
-    j.participante_a && j.participante_b
-  );
+  // Passagem direta confirmada não fica pendente.
+  if (passagemDiretaConfirmada) {
+    return false;
+  }
 
-  const finalizado = Boolean(j.vencedor_id) ||
-    j.status === 'finalizado';
+  // Vaga vazia não é confronto pendente.
+  if (!j.participante_a && !j.participante_b) {
+    return false;
+  }
 
-  const temAlgumaDupla = Boolean(
-    j.participante_a || j.participante_b
-  );
-
-  // Uma dupla sem adversário precisa jogar
-  // ou ter a passagem por sorteio confirmada.
-  if (!temAlgumaDupla) return false;
-
-  return !finalizado;
+  // Todo confronto com participantes precisa
+  // possuir um vencedor para encerrar a fase.
+  return !j.vencedor_id;
 });
 
 const faseEncerrada =
   jogosDaFase.length > 0 &&
   jogosPendentes.length === 0;
-     
+    
      const numerosJogosExistentes = new Set(
   (jogos || []).map(j => Number(j.numero_jogo))
 );
@@ -23431,9 +23428,23 @@ window.penEncerrarFase = async function(vidaId) {
 
     if (erroJogos) throw erroJogos;
 
-  // CONSIDERAR TAMBÉM OS JOGOS QUE
-// AINDA AGUARDAM UMA SEGUNDA DUPLA.
+ // BUSCAR OS CLASSIFICADOS ANTES DE VERIFICAR
+// OS CONFRONTOS PENDENTES.
+
+const { data: avancos, error: erroAvancos } =
+  await supabaseClient
+    .from('pen_avancos')
+    .select('participante_id, passagem_direta')
+    .eq('competicao_id', competenciaId)
+    .eq('vida_id', vidaId)
+    .eq('fase_id', fase.id);
+
+if (erroAvancos) throw erroAvancos;
+
+// VERIFICAR SE AINDA EXISTE CONFRONTO PENDENTE.
+
 const pendentes = (jogos || []).filter(j => {
+
   const participanteUnico =
     j.participante_a && !j.participante_b
       ? j.participante_a
@@ -23448,29 +23459,27 @@ const pendentes = (jogos || []).filter(j => {
       av.passagem_direta === true
     );
 
-  return (j.participante_a || j.participante_b) &&
-    !j.vencedor_id &&
-    !passagemDiretaConfirmada;
-});;
+  if (passagemDiretaConfirmada) {
+    return false;
+  }
+
+  if (!j.participante_a && !j.participante_b) {
+    return false;
+  }
+
+  return !j.vencedor_id;
+});
+
+if (pendentes.length > 0) {
+  alert(
+    'AINDA EXISTEM ' + pendentes.length +
+    ' CONFRONTOS NÃO FINALIZADOS.\n\n' +
+    'Finalize todos os jogos antes de encerrar a fase.'
+  );
+
+  return;
+}
     
-    if (pendentes.length) {
-      alert(
-        'AINDA EXISTEM ' + pendentes.length +
-        ' CONFRONTOS NÃO FINALIZADOS.\n\n' +
-        'Finalize os jogos antes de encerrar a fase.'
-      );
-      return;
-    }
-
-    const { data: avancos, error: erroAvancos } = await supabaseClient
-      .from('pen_avancos')
-      .select('participante_id')
-      .eq('competicao_id', competenciaId)
-      .eq('vida_id', vidaId)
-      .eq('fase_id', fase.id);
-
-    if (erroAvancos) throw erroAvancos;
-
     // VERIFICAR SOMENTE AS DUPLAS DISPONÍVEIS
 // NA VIDA QUE ESTÁ SENDO ENCERRADA.
 const dadosSorteio =
