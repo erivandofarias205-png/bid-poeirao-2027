@@ -19452,7 +19452,15 @@ const { data, error } = await window.supabaseClient.auth.signInWithPassword({
     }
 
    window.penOperadorAutorizado = true;
-
+localStorage.setItem(
+  'penAutorizacaoOffline',
+  JSON.stringify({
+    competenciaId: competenciaId,
+    usuarioId: data.user.id,
+    validade: autorizacao.fim_acesso || null
+  })
+);
+    
 // Fecha a janela de acesso após autenticação bem-sucedida
 penFecharLoginOperador();
 
@@ -19470,7 +19478,11 @@ window.penMostrarPainelOperador = async function() {
   const area = document.getElementById('penDetalhesCompeticao');
   const competenciaId = window.penCompeticaoAtualId;
 
+ area.style.minHeight = area.offsetHeight + 'px';
+
+if (!area.querySelector('#penOperadorQtdVidas')) {
   area.innerHTML = '<p>Carregando painel do operador...</p>';
+}
 
   try {
     const { data: competencia, error } = await supabaseClient
@@ -19585,8 +19597,10 @@ window.penMostrarPainelOperador = async function() {
       </div>
     `;
 
-    area.scrollIntoView({behavior:'smooth',block:'start'});
-
+requestAnimationFrame(() => {
+  area.style.minHeight = '';
+});
+    
   } catch (erro) {
     area.innerHTML =
       '<p>Erro ao abrir painel: ' +
@@ -20829,7 +20843,8 @@ window.penCarregarJogosDaVida = async function(vidaId) {
   const area = document.getElementById('penListaJogosVida_' + vidaId);
 
   if (!area) return;
-
+area.style.minHeight = area.offsetHeight + 'px';
+  
   // RECUPERAR A TRAVE SALVA NO TABLET.
   const restaurarOffline = async function () {
 
@@ -22158,11 +22173,9 @@ if (navigator.onLine) {
 }
      
 requestAnimationFrame(() => {
-
-  requestAnimationFrame(() => {
-    window.scrollTo(0, posicaoScroll);
-  });
+  area.style.minHeight = '';
 });
+    
   } catch (erro) {
 
     console.error(
@@ -22527,7 +22540,7 @@ await window.penAbrirTravesUnificadas(unificacaoId);
 
 window.penAbrirTravesUnificadas = async function(unificacaoId) {
   const area = document.getElementById('penDetalhesCompeticao');
-const posicaoScroll = window.scrollY;
+area.style.minHeight = area.offsetHeight + 'px';
   
   try {
     
@@ -23088,9 +23101,8 @@ ${faseAtual.status === 'aberta' &&
       </div>
     `;
     
-window.scrollTo({
-  top: posicaoScroll,
-  behavior: 'instant'
+requestAnimationFrame(() => {
+  area.style.minHeight = '';
 });
     
   } catch (erro) {
@@ -26775,12 +26787,7 @@ delete window.penJogoPendente[vidaId];
 
 await window.penCarregarJogosDaVida(vidaId);
     
-    window.scrollTo({
-      top: posicao,
-      behavior: 'instant'
-    });
-
-    alert(
+      alert(
       'SORTEIO SALVO COM SUCESSO!\n\n' +
       'Todos os confrontos foram registrados.'
     );
@@ -29428,14 +29435,32 @@ async function () {
     if (!vidaId) return false;
 
     const painel = await window.penOfflineBuscar(
-      'telas',
-      'painel_' + vidaId
-    );
+  'telas',
+  'painel_' + vidaId
+);
 
-    if (!painel) return false;
+if (!painel) return false;
 
-    window.penCompeticaoAtualId =
-      painel.competenciaId;
+window.penCompeticaoAtualId =
+  painel.competenciaId;
+
+// RECUPERAR AUTORIZAÇÃO DO OPERADOR
+const autorizacao = JSON.parse(
+  localStorage.getItem('penAutorizacaoOffline') || 'null'
+);
+
+if (
+  autorizacao &&
+  autorizacao.competenciaId === painel.competenciaId &&
+  (
+    !autorizacao.validade ||
+    new Date(autorizacao.validade) > new Date()
+  )
+) {
+  window.penOperadorAutorizado = true;
+} else {
+  window.penOperadorAutorizado = false;
+}
 
     const lista = document.getElementById(
       'penCompeticoesPublicas'
