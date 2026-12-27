@@ -13700,8 +13700,38 @@ voltar.style.cssText='display:block;padding:11px 18px;margin:0 0 18px;background
 
  comments.style.display='block';
 
- pagina.append(voltar,titulo,subtitulo,foto,txt,comments);
- document.body.appendChild(pagina);
+const verFotoInterna = document.createElement('button');
+
+verFotoInterna.type = 'button';
+verFotoInterna.textContent = '🔍 VER FOTO';
+
+verFotoInterna.style.cssText = `
+  display:block;
+  margin:-10px auto 18px;
+  padding:4px 10px;
+  background:#075db8;
+  color:#fff;
+  border:1px solid #4a9de8;
+  border-radius:5px;
+  font-size:10px;
+  cursor:pointer;
+`;
+
+verFotoInterna.addEventListener('click',()=>{
+  window.open(item.imagem_url,'_blank');
+});
+
+pagina.append(
+  voltar,
+  titulo,
+  subtitulo,
+  foto,
+  verFotoInterna,
+  txt,
+  comments
+);
+  
+  document.body.appendChild(pagina);
 
  voltar.addEventListener('click',()=>{
    body.append(txt,comments);
@@ -14009,7 +14039,6 @@ verFotos.addEventListener('click',()=>{
 colunaFoto.append(
   img,
   ler,
-  verFotos,
   compartilhar
 );
 
