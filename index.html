@@ -28486,8 +28486,8 @@ window.zerarPenCompeticao = async function(id, nomeCompeticao) {
       .from('pen_competicoes')
 .update({
   status: 'rascunho',
-  quantidade_vidas: 0,
-  quantidade_traves: 0,
+  quantidade_vidas: 1,
+  quantidade_traves: 1,
   configurada_pelo_operador: false
 })
       .eq('id', id);
