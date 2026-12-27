@@ -20190,10 +20190,12 @@ ${(vidas || []).map(v => `
         </div>
       </div>
     `;
-// PREPARAR AUTOMATICAMENTE TODAS
-// AS TRAVES DA COMPETIÇÃO.
+// PREPARAR E CONFERIR TODAS AS TRAVES
+// PARA FUNCIONAMENTO OFFLINE.
 
 if (navigator.onLine) {
+
+  let travesSalvas = 0;
 
   for (const vida of vidas) {
 
@@ -20203,21 +20205,50 @@ if (navigator.onLine) {
         'penPainelVida_' + vida.id
       );
 
-      if (!painel) continue;
+      if (!painel) {
+        console.error(
+          'Painel não encontrado:',
+          vida.numero
+        );
+        continue;
+      }
 
       await window.penCarregarJogosDaVida(
         vida.id
       );
+
+      const tela = await window.penOfflineBuscar(
+        'telas',
+        'vida_' + vida.id
+      );
+
+      if (!tela) {
+        console.error(
+          'Jogos não foram salvos na trave:',
+          vida.numero
+        );
+        continue;
+      }
 
       await window.penGuardarPainelOffline(
         vida.id,
         painel
       );
 
+      const painelSalvo =
+        await window.penOfflineBuscar(
+          'telas',
+          'painel_' + vida.id
+        );
+
+      if (painelSalvo) {
+        travesSalvas++;
+      }
+
     } catch (erro) {
 
-      console.warn(
-        'Não foi possível preparar a trave ' +
+      console.error(
+        'ERRO AO SALVAR TRAVE ' +
         vida.numero,
         erro
       );
@@ -20226,8 +20257,13 @@ if (navigator.onLine) {
 
   }
 
+  console.log(
+    'TRAVES PREPARADAS PARA OFFLINE: ' +
+    travesSalvas + '/' + vidas.length
+  );
+
 }
-  
+    
   } catch (erro) {
     area.innerHTML =
       '<p>Erro ao abrir painel: ' +
@@ -29390,10 +29426,21 @@ remoteTeams.push({
 } catch (error) {
   console.error('ERRO COMPLETO AO CARREGAR EQUIPES:', error);
 
-  const erroConexao =
-    !navigator.onLine ||
-    /failed to fetch|networkerror|load failed|network request failed/i
-      .test(String(error?.message || error));
+const mensagemErro = String(
+  error?.message ||
+  error?.details ||
+  error?.cause?.message ||
+  error
+).toLowerCase();
+
+const erroConexao =
+  !navigator.onLine ||
+  error instanceof TypeError ||
+  mensagemErro.includes('fetch') ||
+  mensagemErro.includes('network') ||
+  mensagemErro.includes('load failed') ||
+  mensagemErro.includes('connection') ||
+  mensagemErro.includes('internet');
 
   if (erroConexao) {
     console.warn('Sem conexão. Mantendo os dados locais.');
