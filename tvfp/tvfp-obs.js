@@ -143,8 +143,8 @@
       el.style.borderLeftColor = dados.borda;
     }
 
-    if (tipo === nome) {
-      const display = nome === 'entrevista'
+if (tipo === nome || tipo === 'geral') {
+  const display = nome === 'entrevista'
         ? 'flex'
         : 'block';
 
@@ -156,61 +156,76 @@
     }
   }
 
-  // ISOLAMENTO DA ARTE NO OBS
-  if (tipo && artes[tipo]) {
-    const alvo = artes[tipo];
+  // CENTRAL DE ARTES — LINK ÚNICO OBS
+if (tipo && (artes[tipo] || tipo === 'geral')) {
+  const modoGeral = tipo === 'geral';
 
-    document.body.classList.add('tvfp-modo-obs');
+  document.body.classList.add('tvfp-modo-obs');
+
+  const selecionadas = modoGeral
+    ? Object.keys(artes)
+    : [tipo];
+
+  selecionadas.forEach(nome => {
+    const alvo = artes[nome];
+
+    if (!alvo) return;
+
     document.body.appendChild(alvo);
     alvo.classList.add('tvfp-obs-alvo');
 
-    const estilo = document.createElement('style');
-
-    estilo.textContent = `
-      html,
-      body.tvfp-modo-obs {
-        background: transparent !important;
-        background-color: transparent !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: hidden !important;
-      }
-
-      body.tvfp-modo-obs > *:not(.tvfp-obs-alvo) {
-        display: none !important;
-      }
-
-      body.tvfp-modo-obs > .tvfp-obs-alvo {
-        position: fixed !important;
-        left: 0 !important;
-        right: 0 !important;
-        bottom: 30px !important;
-        margin: 0 auto !important;
-        box-sizing: border-box !important;
-      }
-
-      body.tvfp-modo-obs > #tvfpArtePlacarOBS {
-        width: min(1100px, 96vw) !important;
-      }
-
-      body.tvfp-modo-obs > #tvfpEntPreview {
-        width: min(900px, 96vw) !important;
-      }
-
-      body.tvfp-modo-obs > #tvfpSubPreview {
-        width: 96vw !important;
-      }
-    `;
-
-    document.head.appendChild(estilo);
-
     alvo.style.setProperty(
       'display',
-      tipo === 'placar' ? 'grid' : 'none',
+      nome === 'placar' ? 'grid' : 'none',
       'important'
     );
-  }
+  });
 
+  const estilo = document.createElement('style');
+
+  estilo.textContent = `
+    html,
+    body.tvfp-modo-obs {
+      background: transparent !important;
+      background-color: transparent !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    body.tvfp-modo-obs > *:not(.tvfp-obs-alvo) {
+      display: none !important;
+    }
+
+    body.tvfp-modo-obs > .tvfp-obs-alvo {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+    }
+
+    body.tvfp-modo-obs > #tvfpArtePlacarOBS {
+      bottom: 30px !important;
+      width: min(1100px, 96vw) !important;
+      z-index: 10;
+    }
+
+    body.tvfp-modo-obs > #tvfpEntPreview {
+      bottom: 190px !important;
+      width: min(900px, 96vw) !important;
+      z-index: 20;
+    }
+
+    body.tvfp-modo-obs > #tvfpSubPreview {
+      bottom: 190px !important;
+      width: min(900px, 96vw) !important;
+      z-index: 20;
+    }
+  `;
+
+  document.head.appendChild(estilo);
+}
   // SINCRONIZAÇÃO COM SUPABASE
   if (typeof tvfpSupabase === 'undefined') {
     console.error('Supabase TVFP não encontrado.');
@@ -283,15 +298,15 @@
       resposta.data &&
       !window.tvfpOverlayControlador
     ) {
-      if (!tipo || tipo === 'entrevista') {
+     if (!tipo || tipo === 'geral' || tipo === 'entrevista') {
         aplicarArte(
           'entrevista',
           resposta.data.entrevista
         );
       }
 
-      if (!tipo || tipo === 'substituicao') {
-        aplicarArte(
+if (!tipo || tipo === 'geral' || tipo === 'substituicao') {
+  aplicarArte(
           'substituicao',
           resposta.data.substituicao
         );
