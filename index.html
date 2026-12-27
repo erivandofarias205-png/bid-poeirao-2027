@@ -11620,36 +11620,35 @@ for (const trave of travesSalvas) {
 }
 
       const painel = await window.penOfflineBuscar(
-        'telas',
-        'painel_' + vida.vidaId
-      );
+  'telas',
+  'painel_' + vida.vidaId
+);
 
-      if (!painel) continue;
+if (!painel) continue;
 
-      const botao = document.createElement(
-        'button'
-      );
+const botao = document.createElement(
+  'button'
+);
 
-      botao.type = 'button';
-      botao.className = 'gold';
-      botao.style.width = '100%';
-      botao.style.marginBottom = '8px';
+botao.type = 'button';
+botao.className = 'gold';
+botao.style.width = '100%';
+botao.style.marginBottom = '8px';
 
-      botao.textContent =
-        'TRAVE ' + vida.numeroVida;
+botao.textContent =
+  'TRAVE ' + vida.numeroVida;
 
-      botao.onclick = async function () {
+botao.onclick = async function () {
 
-        await window.penRecuperarDisputaOffline(
-          vida.vidaId
-        );
+  await window.penRecuperarDisputaOffline(
+    vida.vidaId
+  );
 
-      };
+};
 
-      bloco.appendChild(botao);
+bloco.appendChild(botao);
 
-    }
-
+}
     area.appendChild(bloco);
 
   }
@@ -29649,10 +29648,17 @@ if(resultsPanel) resultsPanel.style.display = 'none';
   });
   // A consulta pública depende da política SELECT já configurada no banco.
    // Carregar competições públicas de pênaltis.
-  await carregarPenCompeticoes();
+ // CARREGAR COMPETIÇÕES DO BID
+await loadSupabaseCompetitions();
 
-  // Demais consultas públicas.
-  await loadSupabaseCompetitions();
+// CARREGAR PÊNALTIS SEPARADAMENTE
+try {
+  await carregarPenCompeticoes();
+} catch (erro) {
+  console.error('Erro ao carregar pênaltis:', erro);
+}
+
+// DEMAIS CONSULTAS PÚBLICAS
 await loadSupabaseTeams();
 await loadSupabaseMatches();
 await loadSupabaseEvents();
