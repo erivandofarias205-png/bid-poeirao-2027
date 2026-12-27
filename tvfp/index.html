@@ -12805,75 +12805,8 @@ if (!arquivo) {
     relogio: $('tvfpObsRelogio'),
     periodo: $('tvfpObsPeriodo')
   };
-  // ATIVAR MODO OBS PELO LINK
-const parametrosOBS = new URLSearchParams(window.location.search);
-const arteOBS = parametrosOBS.get('tvfp-arte-obs');
 
-if (arteOBS) {
-  document.body.classList.add('tvfp-modo-obs');
-  document.body.dataset.tvfpArteObs = arteOBS;
-}
-
-// VISUALIZAÇÃO OBS — SELEÇÃO DA ARTE
-if (document.body.classList.contains('tvfp-modo-obs')) {
-  const tipo = document.body.dataset.tvfpArteObs;
-
-  const alvos = {
-  placar: document.getElementById('tvfpArtePlacarOBS'),
-  entrevista: document.getElementById('tvfpEntPreview'),
-  substituicao: document.getElementById('tvfpSubPreview')
-};
-
-  document.body.style.setProperty('background', 'transparent', 'important');
-  document.body.style.setProperty('margin', '0', 'important');
-  document.body.style.setProperty('padding', '0', 'important');
-  document.body.style.setProperty('overflow', 'hidden', 'important');
-
-  Object.entries(alvos).forEach(([nome, elemento]) => {
-    if (!elemento) return;
-
-    elemento.style.setProperty(
-      'display',
-      nome === tipo ? 'block' : 'none',
-      'important'
-    );
-
-    if (nome === tipo) {
-  const modulo = elemento.closest('details');
-  if (modulo) modulo.open = true;
-}
-  });
-
-  if (tipo === 'placar') {
-  alvos.placar.style.setProperty('display', 'grid', 'important');
-  alvos.placar.style.setProperty('background', 'transparent', 'important');
-}
-
-  if (tipo === 'entrevista') {
-    document.getElementById('tvfpEntPreview')
-      ?.style.setProperty('display', 'flex', 'important');
-  }
-}
-// ISOLAR SOMENTE A ARTE SELECIONADA
-const alvoSelecionado = alvos[tipo];
-
-if (alvoSelecionado) {
-  let atual = alvoSelecionado;
-
-  while (atual && atual !== document.body) {
-    const pai = atual.parentElement;
-    if (!pai) break;
-
-    Array.from(pai.children).forEach(filho => {
-      if (filho !== atual) {
-        filho.style.setProperty('display', 'none', 'important');
-      }
-    });
-
-    atual = pai;
-  }
-}
- if (Object.values(elementos).some(item => !item) ||
+  if (Object.values(elementos).some(item => !item) ||
     Object.values(arte).some(item => !item)) return;
 
   function atualizar() {
@@ -13830,5 +13763,6 @@ lista.append(card);
   }
 }
 </style>
+  <script src="/tvfp/tvfp-obs.js"></script>
 </body>
 </html>
