@@ -22359,8 +22359,28 @@ requestAnimationFrame(() => {
 
     try {
 
-      const restaurou =
-        await restaurarOffline();
+     if (!navigator.onLine) {
+
+  const restaurou =
+    await restaurarOffline();
+
+  if (!restaurou) {
+    console.error(
+      'Nenhuma tela offline disponível.'
+    );
+  }
+
+} else {
+
+  area.innerHTML = `
+    <p style="color:red;">
+      Não foi possível consultar
+      os jogos atuais no Supabase.
+      Tente novamente.
+    </p>
+  `;
+
+}
 
       if (!restaurou) {
         console.error(
@@ -29852,18 +29872,36 @@ detalhes.style.display = 'block';
   }
 };
       
-// GUARDAR ESTRUTURA DO PAINEL DO OPERADOR.
 window.penGuardarPainelOffline =
 async function (vidaId, painel) {
 
-  if (!navigator.onLine) return;
+  if (!navigator.onLine || !painel) return false;
+
+  const competenciaId =
+    window.penCompeticaoAtualId;
+
+  if (!competenciaId) return false;
+
+  const { data: vida, error } =
+    await supabaseClient
+      .from('pen_vidas')
+      .select('id, numero, competicao_id')
+      .eq('id', vidaId)
+      .eq('competicao_id', competenciaId)
+      .single();
+
+  if (error || !vida) {
+    console.error(
+      'Não foi possível identificar a trave:',
+      error
+    );
+    return false;
+  }
 
   const tela = await window.penOfflineBuscar(
     'telas',
     'vida_' + vidaId
   );
-
-  if (!tela || !painel) return;
 
   const copia = painel.cloneNode(true);
 
@@ -29875,33 +29913,30 @@ async function (vidaId, painel) {
 
   if (lista) lista.innerHTML = '';
 
-    const resultado = copia.querySelector(
-    '[id^="penResultadoSorteio_"]'
-  );
-
-  if (resultado) resultado.remove();
-
   await window.penOfflineSalvar('telas', {
-
     id: 'painel_' + vidaId,
-
     vidaId: vidaId,
-
-    numeroVida: tela.numeroVida,
-
-    competenciaId:
-      window.penCompeticaoAtualId,
-
+    numeroVida: Number(vida.numero),
+    competenciaId: vida.competicao_id,
     html: copia.outerHTML,
-
-       salvoEm: Date.now()
-
+    salvoEm: Date.now()
   });
 
-  localStorage.setItem(
-    'penUltimaVidaOperada',
-    vidaId
-  );
+  if (!tela) {
+
+    await window.penOfflineSalvar('telas', {
+      id: 'vida_' + vidaId,
+      vidaId: vidaId,
+      numeroVida: Number(vida.numero),
+      competenciaId: vida.competicao_id,
+      faseId: null,
+      html: '<p>Nenhuma fase criada.</p>',
+      salvoEm: Date.now()
+    });
+
+  }
+
+  return true;
 };
       
 window.penAbrirVida = async function(id) {
