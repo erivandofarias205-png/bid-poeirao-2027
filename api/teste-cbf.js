@@ -83,7 +83,19 @@ async function buscarTokenAtualizado() {
 
   if (!respostaGoogle.ok) {
     throw new Error(
-      dadosToken.error_description || 'Não foi possível renovar o acesso ao YouTube.'
+      'RENOVAÇÃO DO TOKEN | HTTP ' +
+      respostaGoogle.status +
+      ' | ' +
+      (dadosToken.error || 'sem código') +
+      ' | ' +
+      (dadosToken.error_description ||
+       'Não foi possível renovar o acesso.')
+    );
+  }
+
+  if (!dadosToken.access_token) {
+    throw new Error(
+      'RENOVAÇÃO DO TOKEN | Token de acesso não retornado.'
     );
   }
 
