@@ -13941,16 +13941,17 @@ criarArteStory()
 compartilhar.addEventListener('click', async () => {
   if (!arquivoStory) return;
 
-  const dados = {
-    files: [arquivoStory],
-    title: item.titulo
-  };
+const dados = {
+  files: [arquivoStory],
+  title: item.titulo,
+  text: item.titulo + '\n\nLeia a matéria completa:\n' + linkMateria
+};
 
   try {
     if (
       navigator.share &&
       navigator.canShare &&
-      navigator.canShare(dados)
+navigator.canShare(dados)
     ) {
       await navigator.share(dados);
       return;
@@ -13984,6 +13985,35 @@ const linkMateria =
   '?materia=' +
   encodeURIComponent(item.id);
     body.append(h,sub,txt,comments);
+const verFotos = document.createElement('button');
+
+verFotos.type = 'button';
+verFotos.textContent = '📷 VER AS FOTOS';
+
+verFotos.style.cssText = `
+  width:100%;
+  padding:8px 2px;
+  background:#087bce;
+  color:#fff;
+  border:1px solid #4a9de8;
+  border-radius:7px;
+  font-size:10px;
+  font-weight:bold;
+  cursor:pointer;
+`;
+
+verFotos.addEventListener('click',()=>{
+  window.open(item.imagem_url,'_blank');
+});
+
+colunaFoto.append(
+  img,
+  ler,
+  verFotos,
+  compartilhar,
+  copiarLink
+);
+
 card.append(colunaFoto,body);
     const materiaSolicitada =
   new URLSearchParams(
