@@ -11536,8 +11536,8 @@ async function showTab(name) {
     // mantém tudo exatamente como está.
     if (disputaAberta) return;
 
-   // SEM INTERNET: MOSTRAR SOMENTE
-// COMPETIÇÕES E TRAVES SALVAS.
+  // ENTRADA OFFLINE SEM RECUPERAR
+// COMPETIÇÕES OU TRAVES AUTOMATICAMENTE.
 
 if (!navigator.onLine) {
 
@@ -11549,77 +11549,98 @@ if (!navigator.onLine) {
     'penDetalhesCompeticao'
   );
 
+  if (!area) return;
+
   const catalogo = await window.penOfflineBuscar(
     'telas',
     'catalogo_competicoes'
   );
 
-  const telas = await window.penOfflineListar('telas');
-
-  const competicoes = catalogo?.competicoes || [];
-
-  const paineis = telas.filter(t =>
-    t.id &&
-    t.id.startsWith('painel_') &&
-    competicoes.some(c =>
-      String(c.id) === String(t.competenciaId)
-    )
+  const telas = await window.penOfflineListar(
+    'telas'
   );
+
+  const competicoes =
+    catalogo?.competicoes || [];
 
   if (detalhes) detalhes.innerHTML = '';
 
-  if (!area) return;
-
   area.style.display = 'block';
-  area.innerHTML = '<h3>COMPETIÇÕES SALVAS</h3>';
 
-  if (!paineis.length) {
-    area.innerHTML +=
-      '<p>Nenhuma trave atual está salva neste aparelho.</p>';
-    return;
-  }
+  area.innerHTML =
+    '<h3>COMPETIÇÕES SALVAS</h3>';
 
-  competicoes.forEach(c => {
+  for (const competicao of competicoes) {
 
-    const traves = paineis.filter(p =>
-      String(p.competenciaId) === String(c.id)
-    );
+    const painelCompeticao =
+      await window.penOfflineBuscar(
+        'telas',
+        'competicao_' + competicao.id
+      );
 
-    if (!traves.length) return;
+    if (!painelCompeticao) continue;
+
+    const bloco = document.createElement('div');
+
+    bloco.className = 'panel';
+    bloco.style.marginBottom = '15px';
 
     const titulo = document.createElement('h3');
-    titulo.textContent = c.nome;
-    area.appendChild(titulo);
 
-    traves.sort((a,b) =>
-      Number(a.numeroVida) - Number(b.numeroVida)
-    );
+    titulo.textContent = competicao.nome;
 
-    traves.forEach(p => {
+    bloco.appendChild(titulo);
 
-      const botao = document.createElement('button');
+    const vidas = telas
+      .filter(t =>
+        String(t.competenciaId) ===
+          String(competicao.id) &&
+        t.id === 'vida_' + t.vidaId
+      )
+      .sort((a,b) =>
+        Number(a.numeroVida) -
+        Number(b.numeroVida)
+      );
 
+    for (const vida of vidas) {
+
+      const painel = await window.penOfflineBuscar(
+        'telas',
+        'painel_' + vida.vidaId
+      );
+
+      if (!painel) continue;
+
+      const botao = document.createElement(
+        'button'
+      );
+
+      botao.type = 'button';
       botao.className = 'gold';
       botao.style.width = '100%';
-      botao.style.marginBottom = '10px';
+      botao.style.marginBottom = '8px';
 
       botao.textContent =
-        'TRAVE ' + p.numeroVida;
+        'TRAVE ' + vida.numeroVida;
 
-      botao.onclick = async () => {
+      botao.onclick = async function () {
+
         await window.penRecuperarDisputaOffline(
-          p.vidaId
+          vida.vidaId
         );
+
       };
 
-      area.appendChild(botao);
+      bloco.appendChild(botao);
 
-    });
+    }
 
-  });
+    area.appendChild(bloco);
+
+  }
 
   return;
-} 
+}
     const area = document.getElementById('penCompeticoesPublicas');
 
     if (!area) return;
@@ -20170,7 +20191,43 @@ ${(vidas || []).map(v => `
         </div>
       </div>
     `;
+// PREPARAR AUTOMATICAMENTE TODAS
+// AS TRAVES DA COMPETIÇÃO.
 
+if (navigator.onLine) {
+
+  for (const vida of vidas) {
+
+    try {
+
+      const painel = document.getElementById(
+        'penPainelVida_' + vida.id
+      );
+
+      if (!painel) continue;
+
+      await window.penCarregarJogosDaVida(
+        vida.id
+      );
+
+      await window.penGuardarPainelOffline(
+        vida.id,
+        painel
+      );
+
+    } catch (erro) {
+
+      console.warn(
+        'Não foi possível preparar a trave ' +
+        vida.numero,
+        erro
+      );
+
+    }
+
+  }
+
+}
     area.scrollIntoView({behavior:'smooth',block:'start'});
 
   } catch (erro) {
@@ -29652,9 +29709,16 @@ async function (vidaSelecionada = null) {
 
   try {
 
-    const vidaId =
-  vidaSelecionada ||
-  localStorage.getItem('penUltimaVidaOperada');
+   // NÃO RECUPERAR MAIS A ÚLTIMA TRAVE AUTOMATICAMENTE.
+
+const vidaId = vidaSelecionada;
+
+if (!vidaId) {
+  console.warn(
+    'Nenhuma trave foi selecionada.'
+  );
+  return false;
+}
 
     if (!vidaId) return false;
 
