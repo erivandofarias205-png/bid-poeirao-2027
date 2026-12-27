@@ -13724,8 +13724,232 @@ colunaFoto.style.cssText='display:flex;flex-direction:column;align-items:center;
 
 ler.style.cssText='width:100%;box-sizing:border-box;margin:0;padding:8px 3px;background:#087b38;color:#fff;border:1px solid #20d66a;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer';
 
-colunaFoto.append(img,ler);
-body.append(h,sub,txt,comments);
+ const compartilhar = document.createElement('button');
+compartilhar.type = 'button';
+compartilhar.textContent = '📲 COMPARTILHAR';
+compartilhar.disabled = true;
+compartilhar.style.cssText = `
+  width:100%;
+  padding:8px 2px;
+  background:#075db8;
+  color:#fff;
+  border:1px solid #48a8ff;
+  border-radius:7px;
+  font-size:10px;
+  font-weight:bold;
+  cursor:pointer;
+`;
+
+async function criarArteStory() {
+  const resposta = await fetch(item.imagem_url);
+
+  if (!resposta.ok) {
+    throw new Error('Não foi possível carregar a foto.');
+  }
+
+  const imagem = await createImageBitmap(
+    await resposta.blob()
+  );
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+
+  const ctx = canvas.getContext('2d');
+
+  const fundo = ctx.createLinearGradient(
+    0, 0, 0, 1920
+  );
+
+  fundo.addColorStop(0, '#063c87');
+  fundo.addColorStop(1, '#020c20');
+
+  ctx.fillStyle = fundo;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  // Cabeçalho
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 55px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('TVFP SPORTS', 540, 180);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '30px Arial';
+  ctx.fillText('FUTEBOL DE POEIRA', 540, 235);
+
+  // Foto centralizada sem cortar
+  const escala = Math.min(
+    940 / imagem.width,
+    850 / imagem.height
+  );
+
+  const largura = imagem.width * escala;
+  const altura = imagem.height * escala;
+
+  const x = (1080 - largura) / 2;
+  const y = 330 + (850 - altura) / 2;
+
+  ctx.drawImage(
+    imagem, x, y, largura, altura
+  );
+
+  imagem.close();
+
+  function escreverTexto(
+    texto, inicioY, tamanho, cor, alturaMax
+  ) {
+    let linhas = [];
+    let fonte = tamanho;
+
+    do {
+      ctx.font = `bold ${fonte}px Arial`;
+      linhas = [];
+      let linha = '';
+
+      for (const palavra of String(texto || '').split(/\s+/)) {
+        const teste = linha
+          ? linha + ' ' + palavra
+          : palavra;
+
+        if (
+          ctx.measureText(teste).width > 900 &&
+          linha
+        ) {
+          linhas.push(linha);
+          linha = palavra;
+        } else {
+          linha = teste;
+        }
+      }
+
+      if (linha) linhas.push(linha);
+
+      if (linhas.length * fonte * 1.25 <= alturaMax) {
+        break;
+      }
+
+      fonte -= 2;
+    } while (fonte > 18);
+
+    ctx.fillStyle = cor;
+    ctx.textAlign = 'center';
+    ctx.font = `bold ${fonte}px Arial`;
+
+    linhas.forEach((linha, i) => {
+      ctx.fillText(
+        linha,
+        540,
+        inicioY + i * fonte * 1.25,
+        900
+      );
+    });
+  }
+
+  // Título
+  escreverTexto(
+    item.titulo,
+    1250,
+    55,
+    '#ffd700',
+    250
+  );
+
+  // Subtítulo
+  escreverTexto(
+    item.subtitulo,
+    1530,
+    34,
+    '#ffffff',
+    210
+  );
+
+  // Rodapé
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 35px Arial';
+  ctx.fillText(
+    'ACOMPANHE NO SITE DA TVFP SPORTS',
+    540,
+    1800
+  );
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '26px Arial';
+  ctx.fillText(
+    'bidgeralfutebolamador.vercel.app/tvfp',
+    540,
+    1850
+  );
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (!blob) {
+        reject(new Error('Falha ao gerar a arte.'));
+        return;
+      }
+
+      resolve(new File(
+        [blob],
+        'tvfp-story-' + item.id + '.png',
+        {type:'image/png'}
+      ));
+    }, 'image/png');
+  });
+}
+
+let arquivoStory = null;
+
+criarArteStory()
+  .then(arquivo => {
+    arquivoStory = arquivo;
+    compartilhar.disabled = false;
+  })
+  .catch(erro => {
+    console.error(erro);
+    compartilhar.textContent = 'ARTE INDISPONÍVEL';
+  });
+
+compartilhar.addEventListener('click', async () => {
+  if (!arquivoStory) return;
+
+  const dados = {
+    files: [arquivoStory],
+    title: item.titulo
+  };
+
+  try {
+    if (
+      navigator.share &&
+      navigator.canShare &&
+      navigator.canShare(dados)
+    ) {
+      await navigator.share(dados);
+      return;
+    }
+
+    // Caso o celular não permita compartilhar,
+    // salva a arte para publicar manualmente.
+    const url = URL.createObjectURL(arquivoStory);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = arquivoStory.name;
+    a.click();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 3000);
+
+  } catch (erro) {
+    if (erro.name !== 'AbortError') {
+      alert(
+        'Não foi possível compartilhar. Tente novamente.'
+      );
+    }
+  }
+});
+    
+colunaFoto.append(img,ler,compartilhar);
+    body.append(h,sub,txt,comments);
 card.append(colunaFoto,body);
 lista.append(card);
    carregarComentarios(item.id,commentList);
