@@ -4160,111 +4160,121 @@ min-height: 0 !important;
   overflow-wrap: anywhere !important;
   white-space: pre-wrap !important;
 }
-  /* CORREÇÃO DOS QUADROS DE REPORTAGENS */
+
+  /* QUADROS DAS REPORTAGENS TVFP */
 
 #tvfpReportagensLista {
   display: flex !important;
   flex-direction: column !important;
-  gap: 14px !important;
-  max-height: none !important;
+  gap: 12px !important;
   overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
 }
 
 #tvfpReportagensLista .tvfp-reportagem-card {
-  display: grid !important;
-  grid-template-columns: 170px minmax(0, 1fr) !important;
-  gap: 15px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
   height: auto !important;
-  min-height: unset !important;
+  min-height: 145px !important;
   max-height: none !important;
   overflow: visible !important;
-  padding: 14px !important;
-  align-items: start !important;
+  padding: 10px !important;
+  gap: 10px !important;
 }
 
 #tvfpReportagensLista .tvfp-reportagem-card > div:first-child {
-  width: 100% !important;
-  min-width: 0 !important;
-  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 110px !important;
+  width: 110px !important;
+  min-width: 110px !important;
+  max-width: 110px !important;
+  gap: 7px !important;
 }
 
 #tvfpReportagensLista .tvfp-reportagem-card img {
-  width: 100% !important;
+  display: block !important;
+  width: 110px !important;
   min-width: 0 !important;
-  height: auto !important;
-  aspect-ratio: 16 / 9;
+  height: 90px !important;
+  max-height: 90px !important;
   object-fit: contain !important;
-  border-radius: 8px !important;
+  border-radius: 6px !important;
 }
 
 #tvfpReportagensLista .tvfp-reportagem-card-corpo {
-  width: auto !important;
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
   height: auto !important;
-  min-height: 0 !important;
   max-height: none !important;
-  overflow: visible !important;
   padding: 0 !important;
+  overflow: visible !important;
 }
 
 #tvfpReportagensLista .tvfp-reportagem-card h3 {
-  font-size: 18px !important;
-  line-height: 1.35 !important;
-  margin: 0 0 9px !important;
+  display: block !important;
+  font-size: 15px !important;
+  line-height: 1.3 !important;
+  margin: 0 0 6px !important;
+  padding: 0 !important;
   white-space: normal !important;
   overflow: visible !important;
-  display: block !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  -webkit-line-clamp: unset !important;
 }
 
 #tvfpReportagensLista .tvfp-reportagem-card .subtitulo {
-  font-size: 14px !important;
-  line-height: 1.5 !important;
+  display: block !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
   margin: 0 !important;
+  padding: 0 !important;
   white-space: normal !important;
   overflow: visible !important;
-  display: block !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+  -webkit-line-clamp: unset !important;
 }
 
 #tvfpReportagensLista .tvfp-btn-ler {
+  display: block !important;
   width: 100% !important;
-  height: auto !important;
-  min-height: 40px !important;
-  margin: 8px 0 0 !important;
   box-sizing: border-box !important;
+  min-height: 34px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 5px 2px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  white-space: normal !important;
 }
 
-/* CELULAR */
-@media (max-width: 600px) {
-
-  #tvfpReportagensLista .tvfp-reportagem-card {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-    padding: 12px !important;
+@media (max-width: 380px) {
+  #tvfpReportagensLista .tvfp-reportagem-card > div:first-child {
+    flex-basis: 95px !important;
+    width: 95px !important;
+    min-width: 95px !important;
+    max-width: 95px !important;
   }
 
   #tvfpReportagensLista .tvfp-reportagem-card img {
-    width: 100% !important;
-    height: auto !important;
-    max-height: 240px !important;
-    aspect-ratio: 16 / 9;
-    object-fit: contain !important;
+    width: 95px !important;
+    height: 80px !important;
+    max-height: 80px !important;
   }
 
   #tvfpReportagensLista .tvfp-reportagem-card h3 {
-    font-size: 17px !important;
-    line-height: 1.35 !important;
-  }
-
-  #tvfpReportagensLista .tvfp-reportagem-card .subtitulo {
     font-size: 14px !important;
-    line-height: 1.5 !important;
-  }
-
-  #tvfpReportagensLista .tvfp-btn-ler {
-    font-size: 14px !important;
-    min-height: 42px !important;
   }
 }
+  
 </style>
 
 
