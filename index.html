@@ -22932,10 +22932,7 @@ const posicaoScroll = window.scrollY;
                   '${r.toLowerCase()}'
                 )">
 
-                ${r === 'GOL' &&
-                  window.matchMedia('(max-width:600px)').matches
-                    ? 'G'
-                    : r}
+${r}
 
               </button>
             `).join('')}
@@ -22957,8 +22954,9 @@ const posicaoScroll = window.scrollY;
           FASE ${faseAtual.numero}
         </h3>
 
-        ${faseAtual.status === 'aberta' ? `
-          <div style="display:grid;
+${faseAtual.status === 'aberta' &&
+  jogos.length === 0 ? `
+  <div style="display:grid;
 grid-template-columns:1fr;
 gap:8px;margin:15px 0;">
 
@@ -22970,8 +22968,10 @@ gap:8px;margin:15px 0;">
           </div>
         ` : ''}
 
-        ${faseAtual.status === 'aberta' ? `
-
+${faseAtual.status === 'aberta' &&
+  jogos.length > 0 &&
+  jogos.every(j => j.vencedor_id) ? `
+  
   <button type="button"
     class="gold"
     style="width:100%;margin-bottom:15px;"
