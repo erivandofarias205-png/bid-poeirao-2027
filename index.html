@@ -28351,9 +28351,17 @@ window.zerarPenCompeticao = async function(id, nomeCompeticao) {
 })
       .eq('id', id);
 
-    if (erroCompeticao) throw erroCompeticao;
+  if (erroCompeticao) throw erroCompeticao;
 
-    window.penCompeticaoAtualId = null;
+// APAGAR TAMBÉM TODA A MEMÓRIA OFFLINE
+// DESTA COMPETIÇÃO NESTE APARELHO.
+
+await window.penLimparCompeticaoOffline(
+  id,
+  idsConfrontos
+);
+
+window.penCompeticaoAtualId = null;
 
     alert(
       'COMPETIÇÃO ZERADA COM SUCESSO!\n\n' +
