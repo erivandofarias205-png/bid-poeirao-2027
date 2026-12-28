@@ -15078,26 +15078,124 @@ function prepararImagemVideoTVFP(v) {
 
   const promessa = (async () => {
 
-    if (!v.capa_url) return null;
+    const canvas = document.createElement('canvas');
 
-    try {
+    canvas.width = 1080;
+    canvas.height = 1920;
 
-      const resposta = await fetch(v.capa_url);
+    const ctx = canvas.getContext('2d');
 
-      if (!resposta.ok) return null;
+    // Fundo azul TVFP
+    const fundo = ctx.createLinearGradient(
+      0, 0, 1080, 1920
+    );
 
-      const blob = await resposta.blob();
+    fundo.addColorStop(0, '#061426');
+    fundo.addColorStop(1, '#174b83');
 
-      return new File(
-        [blob],
-        'tvfp-video-' + v.id + '.png',
-        { type: blob.type || 'image/png' }
-      );
+    ctx.fillStyle = fundo;
+    ctx.fillRect(0, 0, 1080, 1920);
 
-    } catch (erro) {
-      console.error('Erro na imagem:', erro);
-      return null;
+    // Cabeçalho
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 75px Arial';
+
+    ctx.fillText('TVFP SPORTS', 540, 170);
+
+    ctx.font = '35px Arial';
+
+    ctx.fillText('FUTEBOL DE POEIRA', 540, 230);
+
+    // Tenta utilizar a capa, se existir
+    if (v.capa_url) {
+
+      try {
+
+        const img = new Image();
+
+        img.crossOrigin = 'anonymous';
+        img.src = v.capa_url;
+
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+        });
+
+        ctx.drawImage(
+          img,
+          80,
+          350,
+          920,
+          650
+        );
+
+      } catch (erro) {
+
+        console.log(
+          'Usando arte sem capa.'
+        );
+      }
     }
+
+    // Título do vídeo
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 55px Arial';
+
+    const palavras = v.titulo.split(' ');
+
+    let linha = '';
+    let y = 1150;
+
+    for (const palavra of palavras) {
+
+      const teste = linha + palavra + ' ';
+
+      if (
+        ctx.measureText(teste).width > 850 &&
+        linha
+      ) {
+
+        ctx.fillText(linha, 540, y);
+
+        linha = palavra + ' ';
+
+        y += 75;
+
+      } else {
+
+        linha = teste;
+      }
+    }
+
+    ctx.fillText(linha, 540, y);
+
+    // Botão verde
+    ctx.fillStyle = '#087b38';
+
+    ctx.fillRect(
+      90, 1450, 900, 190
+    );
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 80px Arial';
+
+    ctx.fillText(
+      '▶ VEJA O POST ›',
+      540,
+      1570,
+      850
+    );
+
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, 'image/png')
+    );
+
+    return new File(
+      [blob],
+      'tvfp-video-' + v.id + '.png',
+      { type: 'image/png' }
+    );
 
   })();
 
@@ -15105,8 +15203,7 @@ function prepararImagemVideoTVFP(v) {
 
   return promessa;
 }
-  
-function compartilhar(id) {
+  function compartilhar(id) {
 
   const v = videos.find(v =>
     String(v.id) === String(id)
