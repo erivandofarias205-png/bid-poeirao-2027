@@ -5377,6 +5377,11 @@ background: linear-gradient(135deg, #087bce, #062653) !important;
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloConfiguracoes">⚙️ CONFIGURAÇÕES</button>
 
 <button type="button" class="tvfp-comando" data-alvo="tvfpModuloGolArte">🎨 ARTE DO GOL</button>
+ <button type="button"
+ class="tvfp-comando"
+ id="tvfpBtnMetricas">
+ 📊 MÉTRICAS DO SITE
+</button>
   </div>
 </div>
      
@@ -14205,5 +14210,138 @@ lista.append(card);
 }
 </style>
   <script src="/tvfp/tvfp-obs.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+
+  const banco = tvfpSupabase;
+
+  const registrar = async tipo => {
+    const { error } = await banco
+      .from('tvfp_metricas')
+      .insert({ tipo });
+
+    if (error) console.error('Métricas:', error);
+  };
+
+  const ehApp =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true;
+
+  await registrar(ehApp ? 'abertura_app' : 'visita_site');
+
+  window.addEventListener('appinstalled', () => {
+    registrar('instalacao_app');
+  });
+
+  const botao = document.getElementById('tvfpBtnMetricas');
+
+  if (!botao) return;
+
+  const painel = document.createElement('div');
+
+  painel.style.cssText = `
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:9999999;
+    background:#071a35;
+    color:white;
+    padding:20px;
+    overflow:auto;
+  `;
+
+  painel.innerHTML = `
+    <button id="fecharMetricasTVFP"
+      style="padding:10px 20px">
+      ← VOLTAR
+    </button>
+
+    <h2>📊 MÉTRICAS TVFP SPORTS</h2>
+
+    <div id="numerosMetricasTVFP"
+      style="display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+      gap:12px">
+    </div>
+
+    <button id="atualizarMetricasTVFP"
+      style="margin-top:20px;padding:10px">
+      🔄 ATUALIZAR
+    </button>
+  `;
+
+  document.body.appendChild(painel);
+
+  document.getElementById('fecharMetricasTVFP')
+    .onclick = () => painel.style.display = 'none';
+
+  async function atualizar() {
+
+    const alvo = document.getElementById('numerosMetricasTVFP');
+
+    alvo.textContent = 'Carregando...';
+
+    const { data, error } = await banco
+      .from('tvfp_metricas')
+      .select('tipo,criado_em');
+
+    if (error) {
+      alvo.textContent = 'Erro ao consultar métricas.';
+      console.error(error);
+      return;
+    }
+
+    const hoje = new Date().toLocaleDateString('pt-BR');
+
+    const contar = tipo =>
+      data.filter(x => x.tipo === tipo).length;
+
+    const visitasHoje = data.filter(x =>
+      x.tipo === 'visita_site' &&
+      new Date(x.criado_em).toLocaleDateString('pt-BR') === hoje
+    ).length;
+
+    const itens = [
+      ['👁️ VISITAS AO SITE', contar('visita_site')],
+      ['📲 ABERTURAS DO APP', contar('abertura_app')],
+      ['⬇️ APPS INSTALADOS', contar('instalacao_app')],
+      ['📅 VISITAS HOJE', visitasHoje]
+    ];
+
+    alvo.innerHTML = '';
+
+    itens.forEach(([titulo, valor]) => {
+      const card = document.createElement('div');
+
+      card.style.cssText = `
+        background:#102d50;
+        border:1px solid #2d5785;
+        border-radius:12px;
+        padding:20px;
+        text-align:center;
+      `;
+
+      card.innerHTML = `
+        <div>${titulo}</div>
+        <strong style="font-size:32px;color:#2ee88b">
+          ${valor.toLocaleString('pt-BR')}
+        </strong>
+      `;
+
+      alvo.appendChild(card);
+    });
+  }
+
+  botao.addEventListener('click', () => {
+    painel.style.display = 'block';
+    atualizar();
+  });
+
+  document.getElementById('atualizarMetricasTVFP')
+    .onclick = atualizar;
+
+});
+</script>
 </body>
 </html>
