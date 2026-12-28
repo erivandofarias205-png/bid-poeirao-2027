@@ -15011,7 +15011,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   function renderizarPublico() {
-
+if (!categoriaAtual) return;
     const lista = videos.filter(v =>
       v.publicado &&
       (!categoriaAtual || v.categoria === categoriaAtual)
@@ -15028,6 +15028,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .appendChild(painel);
     }
 
+    painel.style.display = 'block';
     painel.innerHTML = lista.length
 
       ? lista.map(v => `
@@ -15070,7 +15071,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         categoriaAtual = botao.dataset.categoria;
 
-        renderizarPublico();
+renderizarPublico();
+
+const painel = $('tvfpListaPublica');
+
+if (painel) {
+  painel.style.display = 'block';
+}
 
         $('tvfpListaPublica').scrollIntoView({
           behavior:'smooth'
@@ -15105,7 +15112,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('playerVideoTVFP').src = url;
 
-    $('tvfpVideoPublico').style.display = 'block';
+   categoriaAtual = v.categoria;
+
+renderizarPublico();
+
+const painel = $('tvfpListaPublica');
+const player = $('tvfpVideoPublico');
+
+painel.prepend(player);
+
+player.style.display = 'block';
+player.style.position = 'static';
+player.style.inset = 'auto';
+player.style.background = '#102d50';
+player.style.borderRadius = '16px';
+player.style.marginTop = '15px';
+player.style.padding = '10px';
+
+player.scrollIntoView({
+  behavior:'smooth',
+  block:'start'
+});
   }
 
   window.abrirConteudoTVFP = abrirVideo;
