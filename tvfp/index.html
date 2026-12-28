@@ -14210,7 +14210,7 @@ const compartilharLink =
 compartilharLink.type = 'button';
 
 compartilharLink.textContent =
-  '🔗 COMPARTILHAR LINK';
+  '🔗 ENVIAR LINK';
 
 compartilharLink.style.cssText =
   compartilhar.style.cssText;
@@ -14220,7 +14220,7 @@ compartilharLink.style.background =
 
 compartilharLink.onclick = async () => {
 
-  const link =
+  const endereco =
     location.origin +
     location.pathname +
     '?materia=' +
@@ -14228,36 +14228,43 @@ compartilharLink.onclick = async () => {
 
   const mensagem =
     '📰 ' + item.titulo +
-    '\n\nVEJA A MATÉRIA COMPLETA:\n' +
-    link;
+    '\n\n' +
+    'LEIA A MATÉRIA COMPLETA NA TVFP SPORTS:\n\n' +
+    endereco;
 
   try {
 
     if (navigator.share) {
 
       await navigator.share({
-        title: item.titulo,
         text: mensagem
       });
 
     } else {
 
-      await navigator.clipboard.writeText(
-        mensagem
-      );
+      const campo =
+        document.createElement('textarea');
 
-      alert(
-        'Link copiado! Agora cole na mensagem.'
-      );
+      campo.value = mensagem;
+
+      document.body.appendChild(campo);
+
+      campo.select();
+
+      document.execCommand('copy');
+
+      campo.remove();
+
+      alert('Link copiado!');
+
     }
 
   } catch (erro) {
 
     if (erro.name !== 'AbortError') {
 
-      alert(
-        'Não foi possível compartilhar o link.'
-      );
+      alert('Não foi possível enviar o link.');
+
     }
   }
 };
