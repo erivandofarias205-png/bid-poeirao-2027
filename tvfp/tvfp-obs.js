@@ -527,10 +527,22 @@ if (!tipo) {
     </div>
   `;
 
-  const destino =
-    $('painelRecolhivelPlacar')?.parentElement;
+function colocarControleNoEstudio() {
+  const destino = $('tvfpAreaModulosEstudio');
 
-  destino?.appendChild(painelExtras);
+  if (!destino) return;
+
+  destino.appendChild(painelExtras);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener(
+    'DOMContentLoaded',
+    colocarControleNoEstudio
+  );
+} else {
+  colocarControleNoEstudio();
+}
 
   Object.entries(extrasOBS).forEach(([nome, config]) => {
     const area = document.createElement('div');
