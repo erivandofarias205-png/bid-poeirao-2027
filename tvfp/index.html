@@ -5472,7 +5472,18 @@ data-alvo="tvfpEditarSobre">
 
 <p>Link da imagem de capa (opcional)</p>
 <input id="cvCapa">
+<p>Vídeo para divulgação (MP4)</p>
 
+<input
+  type="file"
+  id="cvVideoDivulgacao"
+  accept="video/mp4">
+
+<p style="font-size:12px;opacity:.7">
+  Envie um trecho ou o vídeo completo para
+  compartilhar no Instagram, TikTok e Facebook.
+</p>
+      
 <p>Descrição</p>
 <textarea id="cvDescricao"></textarea>
 
@@ -14899,7 +14910,45 @@ atualizarBotoesCategoriasTVFP();
     }
   }
 
+let videoDivulgacaoAtual = '';
+let videoDivulgacaoPathAtual = '';
 
+async function enviarVideoDivulgacaoTVFP(arquivo) {
+
+  if (!arquivo) return null;
+
+  if (
+    arquivo.type !== 'video/mp4' &&
+    !arquivo.name.toLowerCase().endsWith('.mp4')
+  ) {
+    throw new Error('Envie um vídeo no formato MP4.');
+  }
+
+  const nome =
+    Date.now() + '-' +
+    Math.random().toString(36).slice(2) +
+    '.mp4';
+
+  const caminho = 'videos-divulgacao/' + nome;
+
+  const { error } = await banco.storage
+    .from('tvfp-midias')
+    .upload(caminho, arquivo, {
+      contentType: 'video/mp4',
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  const { data } = banco.storage
+    .from('tvfp-midias')
+    .getPublicUrl(caminho);
+
+  return {
+    url: data.publicUrl,
+    path: caminho
+  };
+}
   $('cvSalvar').onclick = async () => {
 
     const titulo = $('cvTitulo').value.trim();
@@ -14910,6 +14959,30 @@ atualizarBotoesCategoriasTVFP();
       return;
     }
 
+    let divulgacao = null;
+
+const arquivoDivulgacao =
+  $('cvVideoDivulgacao').files[0];
+
+if (arquivoDivulgacao) {
+
+  try {
+
+    divulgacao =
+      await enviarVideoDivulgacaoTVFP(
+        arquivoDivulgacao
+      );
+
+  } catch (erro) {
+
+    alert(
+      'Erro ao enviar vídeo: ' +
+      erro.message
+    );
+
+    return;
+  }
+}
     const dados = {
 
       titulo,
@@ -14926,7 +14999,17 @@ atualizarBotoesCategoriasTVFP();
 
       capa_url:urlSegura($('cvCapa').value),
 
-      publicado:$('cvPublicado').checked
+     publicado:$('cvPublicado').checked,
+
+video_divulgacao_url:
+  divulgacao?.url ||
+  videoDivulgacaoAtual ||
+  null,
+
+video_divulgacao_path:
+  divulgacao?.path ||
+  videoDivulgacaoPathAtual ||
+  null
     };
 
     const id = $('cvId').value;
@@ -14957,6 +15040,10 @@ atualizarBotoesCategoriasTVFP();
     $('cvEquipes').value = '';
     $('cvLink').value = '';
     $('cvCapa').value = '';
+    videoDivulgacaoAtual = '';
+videoDivulgacaoPathAtual = '';
+
+$('cvVideoDivulgacao').value = '';
     $('cvDescricao').value = '';
     $('cvPublicado').checked = true;
   }
@@ -14977,6 +15064,13 @@ atualizarBotoesCategoriasTVFP();
     $('cvEquipes').value = v.equipes || '';
     $('cvLink').value = v.url_video;
     $('cvCapa').value = v.capa_url || '';
+    videoDivulgacaoAtual =
+  v.video_divulgacao_url || '';
+
+videoDivulgacaoPathAtual =
+  v.video_divulgacao_path || '';
+
+$('cvVideoDivulgacao').value = '';
     $('cvDescricao').value = v.descricao || '';
     $('cvPublicado').checked = v.publicado;
 
@@ -15069,6 +15163,51 @@ atualizarBotoesCategoriasTVFP();
 }
 
 const arquivosVideoTVFP = new Map();
+  const videosProntosCompartilharTVFP = new Map();
+
+async function prepararVideoCompartilharTVFP(v) {
+
+  if (!v.video_divulgacao_url) {
+    return null;
+  }
+
+  if (videosProntosCompartilharTVFP.has(v.id)) {
+    return videosProntosCompartilharTVFP.get(v.id);
+  }
+
+  try {
+
+    const resposta = await fetch(
+      v.video_divulgacao_url
+    );
+
+    if (!resposta.ok) return null;
+
+    const blob = await resposta.blob();
+
+    const arquivo = new File(
+      [blob],
+      'tvfp-video-' + v.id + '.mp4',
+      { type: 'video/mp4' }
+    );
+
+    videosProntosCompartilharTVFP.set(
+      v.id,
+      arquivo
+    );
+
+    return arquivo;
+
+  } catch (erro) {
+
+    console.error(
+      'Erro ao preparar vídeo:',
+      erro
+    );
+
+    return null;
+  }
+}
 
 function prepararImagemVideoTVFP(v) {
 
@@ -15321,19 +15460,25 @@ const botoes = menu.querySelectorAll(
 
 botoes.forEach(botao => botao.disabled = true);
 
-status.innerText = 'Preparando imagem do vídeo...';
+status.innerText = v.video_divulgacao_url
+  ? 'Preparando vídeo para compartilhar...'
+  : 'Preparando imagem de divulgação...';
 
-prepararImagemVideoTVFP(v).then(arquivo => {
+const preparar = v.video_divulgacao_url
+  ? prepararVideoCompartilharTVFP(v)
+  : prepararImagemVideoTVFP(v);
+
+preparar.then(arquivo => {
 
   botoes.forEach(botao => botao.disabled = false);
 
   status.innerText = arquivo
-    ? 'Imagem pronta para compartilhar.'
-    : 'Capa indisponível. Será enviado somente o link.';
+    ? v.video_divulgacao_url
+      ? '🎥 Vídeo pronto para compartilhar!'
+      : 'Imagem pronta para compartilhar.'
+    : 'Não foi possível preparar o arquivo.';
 
 });
-
-}
 
 
 function textoCompartilharTVFP(id) {
@@ -15452,6 +15597,56 @@ async function compartilharDiretoTVFP(id, plataforma) {
     return;
   }
 
+  // Compartilhamento de vídeo real
+
+if (v.video_divulgacao_url) {
+
+  const arquivo =
+    videosProntosCompartilharTVFP.get(v.id);
+
+  if (!arquivo) {
+
+    if (status) {
+      status.innerText =
+        'Aguarde o vídeo ficar pronto.';
+    }
+
+    return;
+  }
+
+  if (
+    navigator.share &&
+    navigator.canShare &&
+    navigator.canShare({
+      files: [arquivo]
+    })
+  ) {
+
+    try {
+
+      await navigator.share({
+        files: [arquivo]
+      });
+
+    } catch (erro) {
+
+      if (erro.name !== 'AbortError') {
+        alert(
+          'Não foi possível compartilhar o vídeo.'
+        );
+      }
+    }
+
+  } else {
+
+    alert(
+      'Este navegador não permite compartilhar vídeos diretamente.'
+    );
+  }
+
+  return;
+}
+  
   // Instagram, TikTok e Status
 
   try {
