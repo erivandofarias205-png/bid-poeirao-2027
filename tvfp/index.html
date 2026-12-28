@@ -14115,27 +14115,65 @@ criarArteStory()
     compartilhar.textContent = 'ARTE INDISPONÍVEL';
   });
 
-compartilhar.addEventListener('click', async () => {
-  if (!arquivoStory) return;
-
-const dados = {
-  files: [arquivoStory],
-  title: item.titulo,
-  text: item.titulo + '\n\nLeia a matéria completa:\n' + linkMateria
-};
+async function copiarLinkMateriaTVFP() {
 
   try {
+    await navigator.clipboard.writeText(linkMateria);
+    return true;
+  } catch (erro) {
+
+    const campo = document.createElement('textarea');
+
+    campo.value = linkMateria;
+    campo.style.position = 'fixed';
+    campo.style.opacity = '0';
+
+    document.body.appendChild(campo);
+
+    campo.focus();
+    campo.select();
+    campo.setSelectionRange(0, 99999);
+
+    const copiado = document.execCommand('copy');
+
+    campo.remove();
+
+    return copiado;
+  }
+}
+
+compartilhar.addEventListener('click', async () => {
+
+  if (!arquivoStory) return;
+
+  const dados = {
+    files: [arquivoStory],
+    title: item.titulo,
+    text:
+      'TVFP SPORTS | FUTEBOL DE POEIRA\n\n' +
+      item.titulo +
+      '\n\nLEIA A MATÉRIA COMPLETA:\n' +
+      linkMateria
+  };
+
+  try {
+
+    const copia = copiarLinkMateriaTVFP();
+
     if (
       navigator.share &&
       navigator.canShare &&
-navigator.canShare(dados)
+      navigator.canShare(dados)
     ) {
+
       await navigator.share(dados);
+      await copia;
+
       return;
     }
 
-    // Caso o celular não permita compartilhar,
-    // salva a arte para publicar manualmente.
+    await copia;
+
     const url = URL.createObjectURL(arquivoStory);
     const a = document.createElement('a');
 
@@ -14148,10 +14186,9 @@ navigator.canShare(dados)
     }, 3000);
 
   } catch (erro) {
+
     if (erro.name !== 'AbortError') {
-      alert(
-        'Não foi possível compartilhar. Tente novamente.'
-      );
+      alert('Não foi possível compartilhar.');
     }
   }
 });
@@ -14183,10 +14220,46 @@ verFotos.addEventListener('click',()=>{
   window.open(item.imagem_url,'_blank');
 });
 
+const copiarLink = document.createElement('button');
+
+copiarLink.type = 'button';
+copiarLink.textContent = '🔗 COPIAR LINK';
+
+copiarLink.style.cssText = `
+  width:100%;
+  padding:8px 2px;
+  background:#087b38;
+  color:#fff;
+  border:1px solid #20d66a;
+  border-radius:7px;
+  font-size:10px;
+  font-weight:bold;
+  cursor:pointer;
+`;
+
+copiarLink.addEventListener('click', async () => {
+
+  const copiado = await copiarLinkMateriaTVFP();
+
+  if (copiado) {
+
+    copiarLink.textContent = '✓ LINK COPIADO';
+
+    setTimeout(() => {
+      copiarLink.textContent = '🔗 COPIAR LINK';
+    }, 3000);
+
+  } else {
+
+    alert(linkMateria);
+  }
+});
+
 colunaFoto.append(
   img,
   ler,
-  compartilhar
+  compartilhar,
+  copiarLink
 );
 
 card.append(colunaFoto,body);
@@ -15092,45 +15165,62 @@ async function compartilharDiretoTVFP(id) {
 
   if (!v) return;
 
+  const link = linkVideo(id);
+
+  const status = document.getElementById(
+    'tvfpStatusCompartilhar'
+  );
+
+  const texto =
+    '⚽ TVFP SPORTS | FUTEBOL DE POEIRA\n\n' +
+    v.titulo +
+    '\n\n' +
+    (v.campeonato ? '🏆 ' + v.campeonato + '\n\n' : '') +
+    '🎥 ASSISTA AO VÍDEO COMPLETO:\n' +
+    link;
+
   try {
 
-    if (!navigator.share) {
+    // Copia o link exclusivo do vídeo
+    const copia = tvfpCopiarLinkStory(id);
 
-      await navigator.clipboard.writeText(
-        linkVideo(id)
-      );
+    if (navigator.share) {
 
-      const status = document.getElementById(
-        'tvfpStatusCompartilhar'
-      );
+      await navigator.share({
+        title: 'TVFP SPORTS | ' + v.titulo,
+        text: texto
+      });
+
+      await copia;
 
       if (status) {
         status.innerText =
-          'Link copiado.';
+          '✅ Link do vídeo copiado! Cole no adesivo LINK do Story.';
       }
 
-      return;
+    } else {
+
+      const copiado = await copia;
+
+      if (status) {
+        status.innerText = copiado
+          ? '✅ Link copiado!'
+          : link;
+      }
     }
-
-    await navigator.share({
-
-      title: 'TVFP SPORTS | ' + v.titulo,
-
-      text: '⚽ TVFP SPORTS\n' +
-        v.titulo,
-
-      url: linkVideo(id)
-
-    });
 
   } catch (erro) {
 
     if (erro.name !== 'AbortError') {
 
-      console.error(
-        'Erro ao compartilhar:',
-        erro
-      );
+      const copiado =
+        await tvfpCopiarLinkStory(id);
+
+      if (status) {
+        status.innerText = copiado
+          ? '🔗 Link copiado! Agora cole no Story.'
+          : link;
+      }
     }
   }
 }
