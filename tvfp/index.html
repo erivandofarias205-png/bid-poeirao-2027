@@ -4020,8 +4020,8 @@ body.tvfp-modo-obs #tvfpPlacarEletronico #tvfpArtePlacarOBS {
 
 /* TITULOS NO MESMO PADRAO DOS COMANDOS */
 #tvfpModuloGolArte > summary,
-#tvfpMonitorYoutube > summary,
-#tvfpModuloSubstituicoes > summary {
+#tvfpMonitorYoutube > summary.tvfp-externo,
+  #tvfpModuloSubstituicoes > summary {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
@@ -7676,7 +7676,7 @@ display:block;
   <!-- MONITOR DE TRANSMISSÃO AO VIVO DO YOUTUBE -->
 <details id="tvfpMonitorYoutube" class="tvfp-admin-painel">
 
-  <summary>
+  <summary class="tvfp-externo">
     📡 MONITOR DE TRANSMISSÃO AO VIVO — YOUTUBE
   </summary>
 
@@ -16891,23 +16891,36 @@ details.tvfp-painel-externo {
       botao.type = 'button';
       botao.textContent = titulo;
 
-      botao.onclick = function () {
+botao.onclick = function (evento) {
+  evento.preventDefault();
+  evento.stopPropagation();
 
-        esconderTodos();
+  esconderTodos();
 
-        menu.style.display = 'none';
-        conteudo.style.display = 'block';
+  menu.style.setProperty('display', 'none', 'important');
+  conteudo.style.setProperty('display', 'block', 'important');
+  area.style.setProperty('display', 'block', 'important');
 
-        painel.style.setProperty(
-          'display','block','important'
-        );
+  painel.hidden = false;
+  painel.style.setProperty('display', 'block', 'important');
 
-        if (painel.tagName === 'DETAILS') {
-          painel.open = true;
-        }
+  if (painel.tagName === 'DETAILS') {
+    painel.open = true;
+    painel.setAttribute('open', '');
+  }
 
-        estudio.scrollTop = 0;
-      };
+  painel.querySelectorAll(
+    ':scope > .tvfp-admin-conteudo'
+  ).forEach(function (item) {
+    item.hidden = false;
+    item.style.setProperty('display', 'block', 'important');
+  });
+
+  estudio.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+};
 
       menu.appendChild(botao);
     }
