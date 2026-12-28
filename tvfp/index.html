@@ -14049,13 +14049,25 @@ async function criarArteStory() {
     1800
   );
 
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '26px Arial';
-  ctx.fillText(
-    'bidgeralfutebolamador.vercel.app/tvfp',
-    540,
-    1850
-  );
+ const enderecoMateria = new URL(location.href);
+
+enderecoMateria.search = '';
+enderecoMateria.hash = '';
+
+enderecoMateria.searchParams.set(
+  'materia',
+  item.id
+);
+
+ctx.fillStyle = '#ffffff';
+ctx.font = '24px Arial';
+
+ctx.fillText(
+  enderecoMateria.href,
+  540,
+  1850,
+  900
+);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
@@ -15278,13 +15290,15 @@ window.tvfpPrepararTikTok = id =>
    ctx.font = 'bold 36px Arial';
 ctx.fillText('VEJA O LANCE NO SITE DA TVFP SPORTS',540,1575);
 
-    ctx.font = '34px Arial';
+    ctx.fillStyle = '#ffffff';
+ctx.font = '24px Arial';
 
-    ctx.fillText(
-      location.hostname,
-      540,
-      1780
-    );
+ctx.fillText(
+  linkVideo(v.id),
+  540,
+  1640,
+  900
+);
 
     const a = document.createElement('a');
 
