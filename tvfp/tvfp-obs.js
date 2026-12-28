@@ -112,7 +112,7 @@ if (tipo === 'geral') {
     if (!el) return null;
 
     const dados = {
-      visivel: getComputedStyle(el).display !== 'none',
+     visivel: el.style.display !== 'none',
       textos: {},
       imagens: {},
       modelo: el.dataset.modelo || '',
