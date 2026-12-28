@@ -15010,82 +15010,142 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
 
-  function renderizarPublico() {
-if (!categoriaAtual) return;
-    const lista = videos.filter(v =>
-      v.publicado &&
-      (!categoriaAtual || v.categoria === categoriaAtual)
-    );
+function renderizarPublico() {
 
-    let painel = $('tvfpListaPublica');
+  if (!categoriaAtual) return;
 
-    if (!painel) {
+  document.body.classList.add('tvfp-pagina-categoria');
 
-      painel = document.createElement('div');
-      painel.id = 'tvfpListaPublica';
+  const titulos = {
+    campeonatos: '🏆 CAMPEONATOS',
+    jogos: '⚽ JOGOS COMPLETOS',
+    gols: '🎯 PÊNALTIS E GOLS',
+    melhores: '🎥 MELHORES MOMENTOS'
+  };
 
-      document.querySelector('#categorias')
-        .appendChild(painel);
-    }
+  const lista = videos.filter(v =>
+    v.publicado &&
+    v.categoria === categoriaAtual
+  );
 
-    painel.style.display = 'block';
-    painel.innerHTML = lista.length
+  let painel = $('tvfpListaPublica');
 
-      ? lista.map(v => `
+  if (!painel) {
 
-        <div class="tvfp-card-video">
+    painel = document.createElement('div');
 
-          ${urlSegura(v.capa_url)
+    painel.id = 'tvfpListaPublica';
 
-            ? `<img src="${urlSegura(v.capa_url)}"
-                style="width:100%;max-width:350px;border-radius:8px">`
-
-            : ''}
-
-          <h3>${escapeHTML(v.titulo)}</h3>
-
-          <p>${escapeHTML(v.campeonato)}</p>
-
-          <p>${escapeHTML(v.equipes)}</p>
-
-          <button onclick="abrirConteudoTVFP('${v.id}')">
-            ▶ ASSISTIR
-          </button>
-
-          <button onclick="compartilharConteudoTVFP('${v.id}')">
-            📲 COMPARTILHAR
-          </button>
-
-        </div>
-
-      `).join('')
-
-      : '<p>Nenhum vídeo cadastrado nesta categoria.</p>';
+    document.querySelector('#categorias')
+      .appendChild(painel);
   }
 
-
-  document.querySelectorAll('[data-categoria]')
-    .forEach(botao => {
-
-      botao.addEventListener('click', () => {
-
-        categoriaAtual = botao.dataset.categoria;
-
-renderizarPublico();
-
-const painel = $('tvfpListaPublica');
-
-if (painel) {
   painel.style.display = 'block';
+
+  painel.innerHTML = `
+
+    <button type="button"
+      class="tvfp-voltar-site"
+      onclick="voltarSiteTVFP()">
+      ← VOLTAR PARA O SITE
+    </button>
+
+    <h2 style="text-align:center;margin:25px 0">
+      ${titulos[categoriaAtual] || 'TVFP SPORTS'}
+    </h2>
+
+    <div class="tvfp-lista-categoria">
+
+      ${lista.length
+
+        ? lista.map(v => `
+
+          <div class="tvfp-card-video">
+
+            ${urlSegura(v.capa_url)
+
+              ? `<img src="${urlSegura(v.capa_url)}"
+                  style="width:100%;border-radius:10px">`
+
+              : ''}
+
+            <h3>${escapeHTML(v.titulo)}</h3>
+
+            <p>${escapeHTML(v.campeonato)}</p>
+
+            <p>${escapeHTML(v.equipes)}</p>
+
+            <button type="button"
+              onclick="abrirConteudoTVFP('${v.id}')">
+              ▶ ASSISTIR
+            </button>
+
+            <button type="button"
+              onclick="compartilharConteudoTVFP('${v.id}')">
+              📲 COMPARTILHAR
+            </button>
+
+          </div>
+
+        `).join('')
+
+        : '<p style="text-align:center">Nenhum vídeo cadastrado nesta categoria.</p>'
+      }
+
+    </div>
+
+    <button type="button"
+      class="tvfp-voltar-site"
+      onclick="voltarSiteTVFP()">
+      ← VOLTAR PARA O SITE
+    </button>
+  `;
+
+  window.scrollTo(0,0);
 }
 
-        $('tvfpListaPublica').scrollIntoView({
-          behavior:'smooth'
-        });
-      });
+
+window.voltarSiteTVFP = function() {
+
+  categoriaAtual = '';
+
+  document.body.classList.remove('tvfp-pagina-categoria');
+
+  const painel = $('tvfpListaPublica');
+
+  if (painel) {
+
+    painel.style.display = 'none';
+
+    painel.innerHTML = '';
+  }
+
+  const url = new URL(location.href);
+
+  url.searchParams.delete('video');
+
+  history.replaceState({},'',url);
+
+  document.querySelector('#categorias')
+    .scrollIntoView({
+      behavior:'smooth',
+      block:'start'
+    });
+};
+
+
+ document.querySelectorAll('[data-categoria]')
+  .forEach(botao => {
+
+    botao.addEventListener('click', () => {
+
+      categoriaAtual = botao.dataset.categoria;
+
+      renderizarPublico();
+
     });
 
-
+  });
 function abrirVideo(id) {
 
   const v = videos.find(v =>
@@ -15265,5 +15325,76 @@ function abrirVideo(id) {
 
 });
 </script>
+<style>
+
+body.tvfp-pagina-categoria main > *:not(#categorias) {
+  display:none !important;
+}
+
+body.tvfp-pagina-categoria #categorias > *:not(#tvfpListaPublica) {
+  display:none !important;
+}
+
+body.tvfp-pagina-categoria footer {
+  display:none !important;
+}
+
+body.tvfp-pagina-categoria #categorias {
+  display:block !important;
+  padding-top:20px;
+  min-height:100vh;
+}
+
+#tvfpListaPublica {
+  width:100%;
+  max-width:900px;
+  margin:0 auto;
+}
+
+.tvfp-voltar-site {
+  display:block;
+  width:100%;
+  padding:14px;
+  margin:15px 0;
+  border:1px solid #4779a8;
+  border-radius:10px;
+  background:#102d50;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.tvfp-lista-categoria {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+.tvfp-lista-categoria .tvfp-card-video {
+  margin:0;
+}
+
+.tvfp-card-video button {
+  padding:10px 15px;
+  border:0;
+  border-radius:8px;
+  background:#1b5792;
+  color:#fff;
+  cursor:pointer;
+}
+
+.tvfp-player-inline {
+  grid-column:1/-1;
+}
+
+@media(max-width:650px) {
+
+  .tvfp-lista-categoria {
+    grid-template-columns:1fr;
+  }
+
+}
+
+</style>
 </body>
 </html>
