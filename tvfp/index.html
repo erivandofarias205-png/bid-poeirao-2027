@@ -16955,5 +16955,219 @@ body.tvfp-pagina-categoria #categorias {
 </script>
 
 <!-- FIM CENTRAL ÚNICA OBS ESTÚDIO TVFP -->  
+<style>
+#tvfpPaginaCentralArtes {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow-y: auto;
+  background: #091630;
+  padding: 20px;
+}
+
+#tvfpPaginaCentralArtes.ativa {
+  display: block;
+}
+
+#tvfpConteudoCentralArtes {
+  max-width: 900px;
+  margin: auto;
+}
+
+#tvfpConteudoCentralArtes details {
+  margin-bottom: 10px;
+}
+
+.tvfp-botao-central-novo {
+  width: 100%;
+  padding: 20px;
+  margin: 15px 0;
+  background: #126b35;
+  color: white;
+  border: 2px solid #ffd700;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.tvfp-botao-voltar-central {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 20px;
+  background: #a51d23;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#tvfpPaginaCentralArtes h2 {
+  text-align: center;
+  color: #ffd700;
+  margin-bottom: 25px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  const normalizar = texto =>
+    texto.toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+
+  const modulos = [
+    'PLACAR',
+    'GOL',
+    'GOLS',
+    'ARTE DO GOL',
+    'CRIAÇÃO DA ARTE DO GOL',
+    'CARTÕES',
+    'SUBSTITUIÇÕES',
+    'CENTRAL DE SUBSTITUIÇÕES',
+    'ENTREVISTAS',
+    'ESCALAÇÕES',
+    'CENTRAL DE ESCALAÇÕES',
+    'CENTRAL DE ESCALAÇÕES TVFP',
+    'ESCUDOS',
+    'ESCUDOS E MASCOTES',
+    'MODELOS E CORES',
+    'MÓDULO DE CORES',
+    'ENTRADA 3D',
+    'ARTE 3D',
+    'ARTES PNG',
+    'PAINEL OBS',
+    'CONFIGURAÇÕES'
+  ].map(normalizar);
+
+  const pagina = document.createElement('div');
+  pagina.id = 'tvfpPaginaCentralArtes';
+
+  pagina.innerHTML = `
+    <div id="tvfpConteudoCentralArtes">
+      <button class="tvfp-botao-voltar-central"
+              id="tvfpVoltarPainelPrincipal">
+        ⬅ VOLTAR AO PAINEL
+      </button>
+
+      <h2>🎬 CENTRAL DAS ARTES OBS</h2>
+
+      <div id="tvfpModulosDentroCentral"></div>
+    </div>
+  `;
+
+  document.body.appendChild(pagina);
+
+  const destino = document.getElementById(
+    'tvfpModulosDentroCentral'
+  );
+
+  const paineis = [...document.querySelectorAll('details')];
+
+  const encontrados = [];
+
+  paineis.forEach(painel => {
+    const titulo = painel.querySelector('summary');
+
+    if (!titulo) return;
+
+    const texto = normalizar(titulo.textContent);
+
+    if (modulos.some(nome => texto.includes(nome))) {
+      encontrados.push(painel);
+    }
+  });
+
+  const botao = document.createElement('button');
+
+  botao.className = 'tvfp-botao-central-novo';
+  botao.innerHTML = '🎬 CENTRAL DAS ARTES OBS';
+
+  if (encontrados.length) {
+    encontrados[0].before(botao);
+  }
+
+  const titulosUsados = new Set();
+
+  encontrados.forEach(painel => {
+
+    const titulo = normalizar(
+      painel.querySelector('summary').textContent
+    );
+
+    let categoria = titulo;
+
+    if (titulo.includes('GOL')) categoria = 'GOL';
+    if (titulo.includes('ESCALAC')) categoria = 'ESCALACOES';
+    if (titulo.includes('SUBSTITUI')) categoria = 'SUBSTITUICOES';
+    if (titulo.includes('CART')) categoria = 'CARTOES';
+    if (titulo.includes('PLACAR')) categoria = 'PLACAR';
+    if (titulo.includes('ENTREVISTA')) categoria = 'ENTREVISTAS';
+    if (titulo.includes('ESCUDO')) categoria = 'ESCUDOS';
+    if (titulo.includes('MODELO') || titulo.includes('CORES')) categoria = 'MODELOS';
+    if (titulo.includes('3D')) categoria = '3D';
+    if (titulo.includes('PNG')) categoria = 'PNG';
+    if (titulo.includes('PAINEL OBS')) categoria = 'PAINEL OBS';
+    if (titulo.includes('CONFIGURAC')) categoria = 'CONFIGURACOES';
+
+    if (titulosUsados.has(categoria)) {
+      painel.style.setProperty(
+        'display', 'none', 'important'
+      );
+      return;
+    }
+
+    titulosUsados.add(categoria);
+
+    painel.style.removeProperty('display');
+
+    destino.appendChild(painel);
+  });
+
+  // Procura o painel de controle das artes OBS.
+  [...document.querySelectorAll('h1,h2,h3,h4')].forEach(titulo => {
+
+    const texto = normalizar(titulo.textContent);
+
+    if (texto.includes('CONTROLE DAS ARTES OBS')) {
+
+      let painel = titulo.parentElement;
+
+      if (painel && !pagina.contains(painel)) {
+        destino.appendChild(painel);
+      }
+    }
+  });
+
+  // Move o botão da central de posicionamento.
+  [...document.querySelectorAll('button')].forEach(item => {
+
+    const texto = normalizar(item.textContent);
+
+    if (
+      texto.includes('CENTRAL DE POSICIONAMENTO DAS ARTES') &&
+      !pagina.contains(item)
+    ) {
+      destino.appendChild(item);
+    }
+  });
+
+  botao.addEventListener('click', function () {
+    pagina.classList.add('ativa');
+    pagina.scrollTop = 0;
+  });
+
+  document.getElementById(
+    'tvfpVoltarPainelPrincipal'
+  ).addEventListener('click', function () {
+    pagina.classList.remove('ativa');
+  });
+
+});
+</script>
 </body>
 </html>
