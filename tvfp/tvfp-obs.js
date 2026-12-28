@@ -112,7 +112,9 @@ if (tipo === 'geral') {
     if (!el) return null;
 
     const dados = {
-     visivel: el.style.display !== 'none',
+    visivel: nome === 'substituicao'
+  ? el.dataset.obsVisivel === 'true'
+  : el.style.display !== 'none',
       textos: {},
       imagens: {},
       modelo: el.dataset.modelo || '',
