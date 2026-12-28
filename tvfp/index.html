@@ -14278,34 +14278,41 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function atualizar() {
 
-    const alvo = document.getElementById('numerosMetricasTVFP');
+  const alvo = document.getElementById('numerosMetricasTVFP');
+  alvo.textContent = 'Carregando...';
 
-    alvo.textContent = 'Carregando...';
-
-    const { data, error } = await banco
+  async function contar(tipo, inicio = null) {
+    let consulta = banco
       .from('tvfp_metricas')
-      .select('tipo,criado_em');
+      .select('*', { count: 'exact', head: true })
+      .eq('tipo', tipo);
 
-    if (error) {
-      alvo.textContent = 'Erro ao consultar métricas.';
-      console.error(error);
-      return;
+    if (inicio) {
+      consulta = consulta.gte('criado_em', inicio);
     }
 
-    const hoje = new Date().toLocaleDateString('pt-BR');
+    const { count, error } = await consulta;
 
-    const contar = tipo =>
-      data.filter(x => x.tipo === tipo).length;
+    if (error) throw error;
+    return count || 0;
+  }
 
-    const visitasHoje = data.filter(x =>
-      x.tipo === 'visita_site' &&
-      new Date(x.criado_em).toLocaleDateString('pt-BR') === hoje
-    ).length;
+  try {
+    const inicioHoje = new Date();
+    inicioHoje.setHours(0, 0, 0, 0);
+
+    const [visitas, aberturas, instalacoes, visitasHoje] =
+      await Promise.all([
+        contar('visita_site'),
+        contar('abertura_app'),
+        contar('instalacao_app'),
+        contar('visita_site', inicioHoje.toISOString())
+      ]);
 
     const itens = [
-      ['👁️ VISITAS AO SITE', contar('visita_site')],
-      ['📲 ABERTURAS DO APP', contar('abertura_app')],
-      ['⬇️ APPS INSTALADOS', contar('instalacao_app')],
+      ['👁️ VISITAS AO SITE', visitas],
+      ['📲 ABERTURAS DO APP', aberturas],
+      ['⬇️ APPS INSTALADOS', instalacoes],
       ['📅 VISITAS HOJE', visitasHoje]
     ];
 
@@ -14331,8 +14338,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       alvo.appendChild(card);
     });
-  }
 
+  } catch (error) {
+    alvo.textContent = 'Erro ao consultar métricas.';
+    console.error('Erro nas métricas TVFP:', error);
+  }
+}
   botao.addEventListener('click', () => {
     painel.style.display = 'block';
     atualizar();
