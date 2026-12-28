@@ -15009,7 +15009,19 @@ document.addEventListener('DOMContentLoaded', () => {
     a.click();
   };
 
+function nomeBotaoVoltarTVFP() {
 
+  const aplicativo =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true ||
+    document.referrer.startsWith('android-app://');
+
+  return aplicativo
+    ? '← VOLTAR PARA O APLICATIVO'
+    : '← VOLTAR PARA O SITE';
+}
+  
 function renderizarPublico() {
 
   if (!categoriaAtual) return;
@@ -15047,7 +15059,7 @@ function renderizarPublico() {
     <button type="button"
       class="tvfp-voltar-site"
       onclick="voltarSiteTVFP()">
-      ← VOLTAR PARA O SITE
+     ${nomeBotaoVoltarTVFP()}
     </button>
 
     <h2 style="text-align:center;margin:25px 0">
