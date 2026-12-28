@@ -304,7 +304,7 @@ if (tipo && (artes[tipo] || tipo === 'geral')) {
         'Erro ao transmitir overlay:',
         resposta.error
       );
-      return;
+      throw resposta.error;
     }
 
     ultimaAssinatura = assinatura;
