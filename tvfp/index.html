@@ -14933,7 +14933,44 @@ document.addEventListener('DOMContentLoaded', () => {
   return url.href;
 }
 
+const arquivosVideoTVFP = new Map();
 
+function prepararImagemVideoTVFP(v) {
+
+  if (arquivosVideoTVFP.has(v.id)) {
+    return arquivosVideoTVFP.get(v.id);
+  }
+
+  const promessa = (async () => {
+
+    if (!v.capa_url) return null;
+
+    try {
+
+      const resposta = await fetch(v.capa_url);
+
+      if (!resposta.ok) return null;
+
+      const blob = await resposta.blob();
+
+      return new File(
+        [blob],
+        'tvfp-video-' + v.id + '.png',
+        { type: blob.type || 'image/png' }
+      );
+
+    } catch (erro) {
+      console.error('Erro na imagem:', erro);
+      return null;
+    }
+
+  })();
+
+  arquivosVideoTVFP.set(v.id, promessa);
+
+  return promessa;
+}
+  
 function compartilhar(id) {
 
   const v = videos.find(v =>
@@ -15033,7 +15070,29 @@ function compartilhar(id) {
   });
 
   document.body.appendChild(menu);
-}
+
+const status = document.getElementById(
+  'tvfpStatusCompartilhar'
+);
+
+const botoes = menu.querySelectorAll(
+  'button[onclick*="tvfpPreparar"], button[onclick*="tvfpCompartilhar"]'
+);
+
+botoes.forEach(botao => botao.disabled = true);
+
+status.innerText = 'Preparando imagem do vídeo...';
+
+prepararImagemVideoTVFP(v).then(arquivo => {
+
+  botoes.forEach(botao => botao.disabled = false);
+
+  status.innerText = arquivo
+    ? 'Imagem pronta para compartilhar.'
+    : 'Capa indisponível. Será enviado somente o link.';
+
+});
+
 
 function textoCompartilharTVFP(id) {
 
@@ -15134,11 +15193,33 @@ async function compartilharDiretoTVFP(
 
     if (navigator.share) {
 
-      await navigator.share({
-        title: 'TVFP SPORTS | ' + v.titulo,
-        text: texto,
-        url: link
-      });
+  const arquivo = await prepararImagemVideoTVFP(v);
+
+  const dados = {
+    title: 'TVFP SPORTS | ' + v.titulo,
+    text: texto,
+    url: link
+  };
+
+  if (arquivo) {
+
+    const comImagem = {
+      ...dados,
+      files: [arquivo]
+    };
+
+    if (
+      navigator.canShare &&
+      navigator.canShare(comImagem)
+    ) {
+      await navigator.share(comImagem);
+      return;
+    }
+  }
+
+  await navigator.share(dados);
+  return;
+}
 
       if (status) {
         status.innerText =
@@ -15290,17 +15371,7 @@ window.tvfpPrepararTikTok = id =>
    ctx.font = 'bold 36px Arial';
 ctx.fillText('VEJA O LANCE NO SITE DA TVFP SPORTS',540,1575);
 
-    ctx.fillStyle = '#ffffff';
-ctx.font = '24px Arial';
-
-ctx.fillText(
-  linkVideo(v.id),
-  540,
-  1640,
-  900
-);
-
-    const a = document.createElement('a');
+        const a = document.createElement('a');
 
     a.download = `tvfp-story-${v.id}.png`;
     a.href = canvas.toDataURL('image/png');
