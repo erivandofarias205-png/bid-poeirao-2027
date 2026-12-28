@@ -15084,39 +15084,64 @@ window.tvfpCopiarLinkStory = async id => {
 };
 
 
-window.tvfpPrepararStory = async id => {
+async function compartilharDiretoTVFP(id) {
 
-  const copiado =
-    await window.tvfpCopiarLinkStory(id);
-
-  if (!copiado) return;
-
-  window.arteStoryTVFP(id);
-
-  alert(
-    'Imagem do Story gerada!\n\n' +
-    '1. Abra o Instagram.\n' +
-    '2. Escolha a imagem da TVFP.\n' +
-    '3. Adicione o adesivo LINK.\n' +
-    '4. Cole o link que já foi copiado.'
+  const v = videos.find(v =>
+    String(v.id) === String(id)
   );
-};
+
+  if (!v) return;
+
+  try {
+
+    if (!navigator.share) {
+
+      await navigator.clipboard.writeText(
+        linkVideo(id)
+      );
+
+      const status = document.getElementById(
+        'tvfpStatusCompartilhar'
+      );
+
+      if (status) {
+        status.innerText =
+          'Link copiado.';
+      }
+
+      return;
+    }
+
+    await navigator.share({
+
+      title: 'TVFP SPORTS | ' + v.titulo,
+
+      text: '⚽ TVFP SPORTS\n' +
+        v.titulo,
+
+      url: linkVideo(id)
+
+    });
+
+  } catch (erro) {
+
+    if (erro.name !== 'AbortError') {
+
+      console.error(
+        'Erro ao compartilhar:',
+        erro
+      );
+    }
+  }
+}
 
 
-window.tvfpPrepararTikTok = async id => {
+window.tvfpPrepararStory = id =>
+  compartilharDiretoTVFP(id);
 
-  const copiado =
-    await window.tvfpCopiarLinkStory(id);
 
-  if (!copiado) return;
-
-  window.arteStoryTVFP(id);
-
-  alert(
-    'Imagem gerada e link copiado!\n\n' +
-    'Publique no TikTok e indique o link da TVFP na sua bio.'
-  );
-};
+window.tvfpPrepararTikTok = id =>
+  compartilharDiretoTVFP(id);
   
   function renderizarCompartilhamento() {
 
