@@ -16619,40 +16619,33 @@ body.tvfp-pagina-categoria #categorias {
   );
 
 })();
-</script>
-<!-- CENTRAL OBS ESTÚDIO TVFP -->
-<style>
-.tvfp-abrir-estudio {
-  width: 100%;
-  padding: 18px;
-  margin: 10px 0;
-  background: linear-gradient(90deg,#0077c8,#101a32);
-  border: 2px solid #d4af37;
-  border-radius: 12px;
-  color: #ffd65a;
-  font-weight: bold;
-  font-size: 18px;
-  cursor: pointer;
-}
+</s%cript>
+<!-- CENTRAL ÚNICA OBS ESTÚDIO TVFP -->
 
-#tvfpEstudioOBS {
+<style>
+#tvfpEstudioUnico {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: 999999;
-  background: #07142b;
   overflow-y: auto;
+  background: #07142b;
   padding: 20px;
-  display: none;
+  color: white;
 }
 
-#tvfpEstudioOBS.aberto {
+#tvfpEstudioUnico.aberto {
   display: block;
 }
 
 .tvfp-estudio-topo {
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.tvfp-estudio-topo h2 {
   color: #ffd65a;
 }
 
@@ -16660,8 +16653,8 @@ body.tvfp-pagina-categoria #categorias {
   background: #a52222;
   color: white;
   border: 0;
+  padding: 12px 20px;
   border-radius: 8px;
-  padding: 12px 18px;
   cursor: pointer;
 }
 
@@ -16669,11 +16662,10 @@ body.tvfp-pagina-categoria #categorias {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  margin-top: 25px;
 }
 
 .tvfp-estudio-grid button {
-  min-height: 70px;
+  min-height: 65px;
   background: #18263e;
   color: #ffd65a;
   border: 1px solid #d4af37;
@@ -16682,364 +16674,286 @@ body.tvfp-pagina-categoria #categorias {
   cursor: pointer;
 }
 
-.tvfp-estudio-acao {
+.tvfp-estudio-grid button:hover {
+  background: #24466e;
+}
+
+.tvfp-estudio-abrir {
   width: 100%;
-  padding: 16px;
-  margin-top: 12px;
-  border: 0;
-  border-radius: 10px;
-  color: white;
+  padding: 18px;
+  margin: 15px 0;
+  background: linear-gradient(90deg,#0077c8,#101a32);
+  color: #ffd65a;
+  border: 2px solid #d4af37;
+  border-radius: 12px;
+  font-size: 20px;
   font-weight: bold;
   cursor: pointer;
 }
+
+#tvfpEstudioConteudoUnico {
+  display: none;
+}
+
+#tvfpVoltarEstudio {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 20px;
+  background: #145a96;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#tvfpEstudioConteudoUnico details {
+  width: 100%;
+  margin-bottom: 15px;
+}
 </style>
 
-<section id="tvfpEstudioOBS">
+<section id="tvfpEstudioUnico">
+
   <div class="tvfp-estudio-topo">
-    <h2>📺 OBS ESTÚDIO</h2>
+    <h2>📺 OBS ESTÚDIO — TVFP SPORTS</h2>
+
     <button class="tvfp-estudio-fechar"
-      onclick="document.getElementById('tvfpEstudioOBS').classList.remove('aberto')">
-      FECHAR
+      id="tvfpFecharEstudio">
+      VOLTAR AO PAINEL
     </button>
   </div>
 
-  <p>TVFP SPORTS — CENTRAL DE TRANSMISSÃO</p>
+  <div id="tvfpMenuEstudio" class="tvfp-estudio-grid"></div>
 
-  <div class="tvfp-estudio-grid">
-    <button data-obs-acao="placar">⚽ PLACAR</button>
-    <button data-obs-acao="gol">🥅 GOL</button>
-    <button data-obs-acao="cartao">🟨 CARTÕES</button>
-    <button data-obs-acao="substituicao">🔄 SUBSTITUIÇÕES</button>
-    <button data-obs-acao="entrevista">🎙️ ENTREVISTAS</button>
-    <button data-obs-acao="escalacao">👥 ESCALAÇÕES</button>
-    <button data-obs-acao="escudos">🛡️ ESCUDOS</button>
-    <button data-obs-acao="artes">🎨 ARTES PNG</button>
+  <div id="tvfpEstudioConteudoUnico">
+
+    <button id="tvfpVoltarEstudio">
+      ⬅ VOLTAR AO OBS ESTÚDIO
+    </button>
+
+    <div id="tvfpAreaModulosEstudio"></div>
+
   </div>
 
-  <button class="tvfp-estudio-acao"
-    style="background:#16763b"
-    data-obs-acao="posicionamento">
-    🎯 POSICIONAMENTO DAS ARTES
-  </button>
-
-  <button class="tvfp-estudio-acao"
-    style="background:#a52222"
-    data-obs-acao="ocultar">
-    OCULTAR TODAS AS ARTES
-  </button>
 </section>
 
 <script>
 (function(){
-  function instalarBotaoEstudio(){
-    const painel = document.getElementById('painelRecolhivelPlacar');
 
-    if(!painel || document.getElementById('tvfpAbrirEstudio')) return;
+  const estudio =
+    document.getElementById('tvfpEstudioUnico');
 
-    const botao = document.createElement('button');
-    botao.id = 'tvfpAbrirEstudio';
-    botao.className = 'tvfp-abrir-estudio';
-    botao.innerHTML = '📺 OBS ESTÚDIO — CENTRAL DE TRANSMISSÃO';
+  const menu =
+    document.getElementById('tvfpMenuEstudio');
 
-    botao.onclick = function(){
-      document.getElementById('tvfpEstudioOBS').classList.add('aberto');
-    };
+  const area =
+    document.getElementById('tvfpAreaModulosEstudio');
 
-    painel.before(botao);
-  }
+  const conteudo =
+    document.getElementById('tvfpEstudioConteudoUnico');
 
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', instalarBotaoEstudio);
-  }else{
-    instalarBotaoEstudio();
-  }
-})();
-</script>
-  <script>
-(function(){
+  const comandos =
+    document.getElementById('tvfpCentralComandos');
 
-  const estudio = document.getElementById('tvfpEstudioOBS');
-  const menu = estudio.querySelector('.tvfp-estudio-grid');
+  if (!estudio || !comandos) return;
 
-  // Botões que ainda faltavam no menu
-  [
-    ['modelos', '🎨 MODELOS E CORES'],
-    ['entrada3d', '✨ ENTRADA 3D'],
-    ['conexao', '📡 CONEXÃO OBS'],
-    ['monitor', '📺 MONITOR AO VIVO']
-  ].forEach(([acao, nome]) => {
-    if(!menu.querySelector('[data-obs-acao="' + acao + '"]')){
-      const botao = document.createElement('button');
-      botao.dataset.obsAcao = acao;
-      botao.textContent = nome;
-      menu.appendChild(botao);
-    }
-  });
-
-  const area = document.createElement('div');
-  area.id = 'tvfpEstudioConteudo';
-  area.style.display = 'none';
-  area.style.marginTop = '20px';
-
-  const voltar = document.createElement('button');
-  voltar.textContent = '⬅ VOLTAR AO OBS ESTÚDIO';
-  voltar.className = 'tvfp-estudio-acao';
-  voltar.style.background = '#145a96';
-  area.appendChild(voltar);
-
-  const conteudo = document.createElement('div');
-  area.appendChild(conteudo);
-  estudio.appendChild(area);
-
-  const titulos = {
-    placar: ['PLACAR'],
-    gol: ['ARTE DO GOL', 'GOLS'],
-    cartao: ['CARTÕES'],
-    substituicao: ['CENTRAL DE SUBSTITUIÇÕES', 'SUBSTITUIÇÕES'],
-    entrevista: ['CENTRAL DE ENTREVISTAS', 'ENTREVISTAS'],
-    escalacao: ['CENTRAL DE ESCALAÇÕES', 'ESCALAÇÕES'],
-    escudos: ['ESCUDOS E MASCOTES'],
-    modelos: ['MODELOS E CORES'],
-    entrada3d: ['ENTRADA 3D'],
-    artes: ['ARTES PNG'],
-    conexao: ['PAINEL OBS — CONEXÃO TVFP'],
-    monitor: ['MONITOR DE TRANSMISSÃO AO VIVO'],
-    posicionamento: ['POSICIONAMENTO DAS ARTES']
+  const modulos = {
+    placar: ['⚽ PLACAR', 'painelRecolhivelPlacar'],
+    gols: ['🥅 GOLS', 'tvfpModuloGols'],
+    arteGol: ['🎨 CRIAÇÃO DA ARTE DO GOL', 'tvfpModuloGolArte'],
+    cartoes: ['🟨 CARTÕES', 'tvfpPainelCartoes'],
+    substituicoes: ['🔄 SUBSTITUIÇÕES', 'tvfpModuloSubstituicoes'],
+    entrevistas: ['🎤 ENTREVISTAS', 'tvfpModuloEntrevistas'],
+    escalacoes: ['👥 ESCALAÇÕES', 'tvfpModuloEscalacoes'],
+    escudos: ['🛡️ ESCUDOS E MASCOTES', 'tvfpModuloGIF'],
+    modelos: ['🎨 MODELOS E CORES', 'tvfpModuloModelos'],
+    entrada3d: ['✨ ENTRADA 3D', 'tvfpModulo3D'],
+    artes: ['🖼️ ARTES PNG', 'tvfpModuloArtes'],
+    conexao: ['📡 CONEXÃO OBS', 'painelRecolhivelOBS'],
+    configuracoes: ['⚙️ CONFIGURAÇÕES', 'tvfpModuloConfiguracoes'],
+    monitor: ['📺 MONITOR AO VIVO', 'tvfpMonitorYoutube']
   };
-
-  function normalizar(texto){
-    return texto
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toUpperCase();
-  }
-
-  const detalhes = Array.from(document.querySelectorAll('details'))
-    .filter(el => !el.contains(estudio));
 
   const paineis = {};
 
-  Object.entries(titulos).forEach(([acao, nomes]) => {
-
-    const encontrado = detalhes.find(el => {
-      const resumo = el.querySelector(':scope > summary');
-      if(!resumo) return false;
-
-      return nomes.some(nome =>
-        normalizar(resumo.textContent).includes(normalizar(nome))
-      );
-    });
-
-    if(encontrado){
-      paineis[acao] = encontrado;
-
-      // Transfere o painel verdadeiro, sem duplicar
-      conteudo.appendChild(encontrado);
-      encontrado.style.display = 'none';
-    }
-
-  });
-
-  const acoesPrincipais = Array.from(
-    estudio.querySelectorAll(':scope > .tvfp-estudio-acao')
-  );
-
-  function mostrarMenu(){
-    menu.style.display = 'grid';
-    area.style.display = 'none';
-
-    acoesPrincipais.forEach(botao => {
-      botao.style.display = 'block';
-    });
-
-    Object.values(paineis).forEach(painel => {
-      painel.style.display = 'none';
-    });
+  function esconder(elemento) {
+    if (!elemento) return;
+    elemento.style.setProperty(
+      'display', 'none', 'important'
+    );
   }
 
-  voltar.onclick = mostrarMenu;
+  function mostrar(elemento) {
+    if (!elemento) return;
+    elemento.style.setProperty(
+      'display', 'block', 'important'
+    );
+  }
 
-  estudio.querySelectorAll('[data-obs-acao]').forEach(botao => {
+  function abrirModulo(chave) {
 
-    const acao = botao.dataset.obsAcao;
+    Object.values(paineis).forEach(esconder);
 
-    if(acao === 'ocultar') return;
+    const painel = paineis[chave];
 
-    botao.onclick = function(){
+    if (!painel) return;
 
-      const painel = paineis[acao];
+    menu.style.display = 'none';
+    conteudo.style.display = 'block';
 
-      if(!painel){
-        alert('Painel não localizado: ' + botao.textContent);
-        return;
-      }
+    mostrar(painel);
 
-      menu.style.display = 'none';
-
-      acoesPrincipais.forEach(item => {
-        item.style.display = 'none';
-      });
-
-      Object.values(paineis).forEach(item => {
-        item.style.display = 'none';
-      });
-
-      area.style.display = 'block';
-      painel.style.display = 'block';
+    if (painel.tagName === 'DETAILS') {
       painel.open = true;
+    }
 
-      area.scrollIntoView({behavior:'smooth'});
+    estudio.scrollTop = 0;
+  }
 
-    };
+  Object.entries(modulos).forEach(([chave, dados]) => {
+
+    const [titulo, id] = dados;
+
+    const painel = document.getElementById(id);
+
+    if (!painel) return;
+
+    paineis[chave] = painel;
+
+    area.appendChild(painel);
+
+    esconder(painel);
+
+    const botao = document.createElement('button');
+
+    botao.type = 'button';
+    botao.textContent = titulo;
+
+    botao.onclick = () => abrirModulo(chave);
+
+    menu.appendChild(botao);
+
+    // Remove o botão duplicado da página externa
+    document.querySelectorAll(
+      '[data-alvo="' + id + '"]'
+    ).forEach(esconder);
 
   });
+
+  // Controle das artes OBS
+  const botoesExtras =
+    document.getElementById('obsBotoesExtras');
+
+  if (botoesExtras) {
+
+    const painelControle =
+      botoesExtras.parentElement;
+
+    paineis.controle = painelControle;
+
+    area.appendChild(painelControle);
+
+    esconder(painelControle);
+
+    const botaoControle =
+      document.createElement('button');
+
+    botaoControle.textContent =
+      '🎬 CONTROLE DAS ARTES OBS';
+
+    botaoControle.onclick =
+      () => abrirModulo('controle');
+
+    menu.appendChild(botaoControle);
+  }
+
+  // Central de posicionamento das artes
+  const telaPosicao =
+    document.getElementById('tvfpTelaPosicao');
+
+  if (telaPosicao) {
+
+    const painelPosicao =
+      telaPosicao.parentElement;
+
+    paineis.posicionamento = painelPosicao;
+
+    area.appendChild(painelPosicao);
+
+    esconder(painelPosicao);
+
+    // Remove o antigo botão externo
+    document.querySelectorAll('button')
+      .forEach(botao => {
+        if (
+          botao.textContent.trim() ===
+          '🎯 CENTRAL DE POSICIONAMENTO DAS ARTES'
+        ) {
+          esconder(botao);
+        }
+      });
+
+    const botaoPosicao =
+      document.createElement('button');
+
+    botaoPosicao.textContent =
+      '🎯 POSICIONAMENTO DAS ARTES';
+
+    botaoPosicao.onclick =
+      () => abrirModulo('posicionamento');
+
+    menu.appendChild(botaoPosicao);
+  }
+
+  // Botão único de acesso ao estúdio
+  const abrir = document.createElement('button');
+
+  abrir.type = 'button';
+  abrir.className = 'tvfp-estudio-abrir';
+  abrir.textContent =
+    '📺 OBS ESTÚDIO — CENTRAL DE TRANSMISSÃO';
+
+  comandos.before(abrir);
+
+  abrir.onclick = function(){
+
+    estudio.classList.add('aberto');
+
+    menu.style.display = 'grid';
+    conteudo.style.display = 'none';
+
+    Object.values(paineis).forEach(esconder);
+
+    estudio.scrollTop = 0;
+  };
+
+  // Voltar ao menu do estúdio
+  document.getElementById(
+    'tvfpVoltarEstudio'
+  ).onclick = function(){
+
+    Object.values(paineis).forEach(esconder);
+
+    conteudo.style.display = 'none';
+    menu.style.display = 'grid';
+
+    estudio.scrollTop = 0;
+  };
+
+  // Voltar ao painel administrativo
+  document.getElementById(
+    'tvfpFecharEstudio'
+  ).onclick = function(){
+
+    Object.values(paineis).forEach(esconder);
+
+    estudio.classList.remove('aberto');
+  };
 
 })();
 </script>
-<!-- FIM CENTRAL OBS ESTÚDIO TVFP -->
-<style>
-#tvfpCentralOBS {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 999999;
-  overflow-y: auto;
-  background: #07142e;
-  padding: 20px;
-  color: white;
-}
 
-#tvfpCentralOBS.ativa {
-  display: block;
-}
-
-.tvfp-obs-container {
-  max-width: 900px;
-  margin: auto;
-}
-
-.tvfp-obs-topo {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.tvfp-obs-voltar {
-  background: #b51c26;
-  color: white;
-  border: none;
-  padding: 12px 25px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.tvfp-obs-abrir {
-  width: 100%;
-  padding: 18px;
-  background: #0879b9;
-  color: white;
-  border: 1px solid gold;
-  border-radius: 10px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-bottom: 15px;
-}
-
-#tvfpCentralOBS details {
-  margin-bottom: 5px;
-}
-</style>
-
-<div id="tvfpCentralOBS">
-  <div class="tvfp-obs-container">
-
-    <div class="tvfp-obs-topo">
-      <h2>📺 OBS ESTÚDIO</h2>
-
-      <button class="tvfp-obs-voltar"
-        onclick="document.getElementById('tvfpCentralOBS').classList.remove('ativa')">
-        VOLTAR
-      </button>
-    </div>
-
-    <div id="tvfpControlesOBS"></div>
-
-    <h3>🎨 CRIAÇÃO E CONFIGURAÇÃO DAS ARTES</h3>
-
-    <div id="tvfpModulosOBS"></div>
-
-  </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-  const central = document.getElementById('tvfpCentralOBS');
-  const modulos = document.getElementById('tvfpModulosOBS');
-  const controles = document.getElementById('tvfpControlesOBS');
-
-  const nomes = [
-    'PLACAR',
-    'GOLS',
-    'CARTÕES',
-    'SUBSTITUIÇÕES',
-    'ENTREVISTAS',
-    'ESCALAÇÕES',
-    'ESCUDOS E MASCOTES',
-    'MODELOS E CORES',
-    'ENTRADA 3D',
-    'ARTES PNG'
-  ];
-
-  const normalizar = texto =>
-    texto.normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^A-Za-z0-9 ]/g, '')
-      .trim()
-      .toUpperCase();
-
-  const detalhes = [...document.querySelectorAll('details')]
-    .filter(d => {
-      const resumo = d.querySelector('summary');
-
-      return resumo &&
-        nomes.includes(normalizar(resumo.textContent));
-    });
-
-  if (detalhes.length) {
-
-    const abrir = document.createElement('button');
-
-    abrir.className = 'tvfp-obs-abrir';
-    abrir.textContent = '📺 ABRIR OBS ESTÚDIO';
-
-    abrir.onclick = function () {
-      central.classList.add('ativa');
-      central.scrollTop = 0;
-    };
-
-    detalhes[0].before(abrir);
-  }
-
-  detalhes.forEach(detalhe => {
-    modulos.appendChild(detalhe);
-  });
-
-  const titulo = [...document.querySelectorAll('h1,h2,h3,h4')]
-    .find(el =>
-      el.textContent.includes('CONTROLE DAS ARTES OBS')
-    );
-
-  if (titulo) {
-    const painel = titulo.parentElement;
-
-    if (!painel.querySelector('details')) {
-      controles.appendChild(painel);
-    }
-  }
-
-});
-</script>
+<!-- FIM CENTRAL ÚNICA OBS ESTÚDIO TVFP -->  
 </body>
 </html>
