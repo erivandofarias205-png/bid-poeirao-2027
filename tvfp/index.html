@@ -16755,6 +16755,147 @@ body.tvfp-pagina-categoria #categorias {
   }
 })();
 </script>
+  <script>
+(function(){
+
+  const estudio = document.getElementById('tvfpEstudioOBS');
+  const menu = estudio.querySelector('.tvfp-estudio-grid');
+
+  // Botões que ainda faltavam no menu
+  [
+    ['modelos', '🎨 MODELOS E CORES'],
+    ['entrada3d', '✨ ENTRADA 3D'],
+    ['conexao', '📡 CONEXÃO OBS'],
+    ['monitor', '📺 MONITOR AO VIVO']
+  ].forEach(([acao, nome]) => {
+    if(!menu.querySelector('[data-obs-acao="' + acao + '"]')){
+      const botao = document.createElement('button');
+      botao.dataset.obsAcao = acao;
+      botao.textContent = nome;
+      menu.appendChild(botao);
+    }
+  });
+
+  const area = document.createElement('div');
+  area.id = 'tvfpEstudioConteudo';
+  area.style.display = 'none';
+  area.style.marginTop = '20px';
+
+  const voltar = document.createElement('button');
+  voltar.textContent = '⬅ VOLTAR AO OBS ESTÚDIO';
+  voltar.className = 'tvfp-estudio-acao';
+  voltar.style.background = '#145a96';
+  area.appendChild(voltar);
+
+  const conteudo = document.createElement('div');
+  area.appendChild(conteudo);
+  estudio.appendChild(area);
+
+  const titulos = {
+    placar: ['PLACAR'],
+    gol: ['ARTE DO GOL', 'GOLS'],
+    cartao: ['CARTÕES'],
+    substituicao: ['CENTRAL DE SUBSTITUIÇÕES', 'SUBSTITUIÇÕES'],
+    entrevista: ['CENTRAL DE ENTREVISTAS', 'ENTREVISTAS'],
+    escalacao: ['CENTRAL DE ESCALAÇÕES', 'ESCALAÇÕES'],
+    escudos: ['ESCUDOS E MASCOTES'],
+    modelos: ['MODELOS E CORES'],
+    entrada3d: ['ENTRADA 3D'],
+    artes: ['ARTES PNG'],
+    conexao: ['PAINEL OBS — CONEXÃO TVFP'],
+    monitor: ['MONITOR DE TRANSMISSÃO AO VIVO'],
+    posicionamento: ['POSICIONAMENTO DAS ARTES']
+  };
+
+  function normalizar(texto){
+    return texto
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase();
+  }
+
+  const detalhes = Array.from(document.querySelectorAll('details'))
+    .filter(el => !el.contains(estudio));
+
+  const paineis = {};
+
+  Object.entries(titulos).forEach(([acao, nomes]) => {
+
+    const encontrado = detalhes.find(el => {
+      const resumo = el.querySelector(':scope > summary');
+      if(!resumo) return false;
+
+      return nomes.some(nome =>
+        normalizar(resumo.textContent).includes(normalizar(nome))
+      );
+    });
+
+    if(encontrado){
+      paineis[acao] = encontrado;
+
+      // Transfere o painel verdadeiro, sem duplicar
+      conteudo.appendChild(encontrado);
+      encontrado.style.display = 'none';
+    }
+
+  });
+
+  const acoesPrincipais = Array.from(
+    estudio.querySelectorAll(':scope > .tvfp-estudio-acao')
+  );
+
+  function mostrarMenu(){
+    menu.style.display = 'grid';
+    area.style.display = 'none';
+
+    acoesPrincipais.forEach(botao => {
+      botao.style.display = 'block';
+    });
+
+    Object.values(paineis).forEach(painel => {
+      painel.style.display = 'none';
+    });
+  }
+
+  voltar.onclick = mostrarMenu;
+
+  estudio.querySelectorAll('[data-obs-acao]').forEach(botao => {
+
+    const acao = botao.dataset.obsAcao;
+
+    if(acao === 'ocultar') return;
+
+    botao.onclick = function(){
+
+      const painel = paineis[acao];
+
+      if(!painel){
+        alert('Painel não localizado: ' + botao.textContent);
+        return;
+      }
+
+      menu.style.display = 'none';
+
+      acoesPrincipais.forEach(item => {
+        item.style.display = 'none';
+      });
+
+      Object.values(paineis).forEach(item => {
+        item.style.display = 'none';
+      });
+
+      area.style.display = 'block';
+      painel.style.display = 'block';
+      painel.open = true;
+
+      area.scrollIntoView({behavior:'smooth'});
+
+    };
+
+  });
+
+})();
+</script>
 <!-- FIM CENTRAL OBS ESTÚDIO TVFP -->
 </body>
 </html>
