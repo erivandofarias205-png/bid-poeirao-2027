@@ -16231,30 +16231,6 @@ ${
   `
 }
 
-${
-  /(^|\.)tiktok\.com$/i.test(
-    new URL(v.url_video).hostname
-  )
-  ? `
-    <button type="button" class="assistir-tiktok"
-      style="
-        width:100%;
-        margin:15px 0;
-        padding:14px;
-        background:#fe2c55;
-        color:white;
-        border:none;
-        border-radius:10px;
-        font-weight:bold;
-        font-size:15px;
-        cursor:pointer;
-      ">
-      ▶ ASSISTIR NO TIKTOK
-    </button>
-  `
-  : ''
-}
-
     <p>${escapeHTML(v.descricao)}</p>
 
     <button type="button" class="fechar-inline">
@@ -16267,23 +16243,7 @@ ${
   `;
 
   painel.prepend(player);
-  const botaoTikTok =
-  player.querySelector('.assistir-tiktok');
-
-if (botaoTikTok) {
-
-  botaoTikTok.onclick = () => {
-
-    window.open(
-      v.url_video,
-      '_blank',
-      'noopener,noreferrer'
-    );
-
-  };
-}
-
-  player.querySelector('.fechar-inline').onclick = () => {
+    player.querySelector('.fechar-inline').onclick = () => {
 
     player.remove();
 
