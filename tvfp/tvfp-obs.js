@@ -417,5 +417,281 @@ if (!tipo || tipo === 'geral' || tipo === 'substituicao') {
 
 });
   }
+// CENTRAL DE POSICIONAMENTO DAS ARTES
+if (!tipo) {
 
+  const chavePosicao = 'tvfp_posicao_artes';
+
+  const posicoesPadrao = {
+    placar: { x: 15, y: 8, tamanho: 45 },
+    entrevista: { x: 10, y: 72, tamanho: 80 },
+    substituicao: { x: 10, y: 35, tamanho: 80 }
+  };
+
+  let posicoes = JSON.parse(
+    localStorage.getItem(chavePosicao)
+  ) || posicoesPadrao;
+
+  const botaoPosicao = document.createElement('button');
+
+  botaoPosicao.textContent =
+    '🎯 CENTRAL DE POSICIONAMENTO DAS ARTES';
+
+  botaoPosicao.style.cssText = `
+    display:block;
+    width:100%;
+    padding:15px;
+    margin:15px 0;
+    background:#111;
+    color:#ffd700;
+    border:2px solid #ffd700;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+  `;
+
+  const painelPosicao = document.createElement('div');
+
+  painelPosicao.style.cssText = `
+    display:none;
+    background:#101020;
+    color:white;
+    padding:15px;
+    border:2px solid #ffd700;
+    border-radius:12px;
+    margin:15px 0;
+  `;
+
+  painelPosicao.innerHTML = `
+    <h2 style="color:#ffd700">
+      🎯 POSICIONAMENTO DAS ARTES
+    </h2>
+
+    <p>Arraste as artes com o dedo para posicionar.</p>
+
+    <div id="tvfpTelaPosicao" style="
+      position:relative;
+      width:100%;
+      aspect-ratio:16/9;
+      background:#000;
+      border:1px solid #ffd700;
+      overflow:hidden;
+      touch-action:none;
+    ">
+
+      <div data-arte="placar" style="
+        position:absolute;
+        background:#1247aa;
+        color:white;
+        padding:6px;
+        border-radius:5px;
+        text-align:center;
+        touch-action:none;
+        cursor:move;
+        font-size:10px;
+      ">⚽ PLACAR</div>
+
+      <div data-arte="entrevista" style="
+        position:absolute;
+        background:#222;
+        border-left:4px solid gold;
+        color:white;
+        padding:8px;
+        touch-action:none;
+        cursor:move;
+        font-size:10px;
+      ">🎤 ENTREVISTA</div>
+
+      <div data-arte="substituicao" style="
+        position:absolute;
+        background:#164d25;
+        color:white;
+        padding:8px;
+        touch-action:none;
+        cursor:move;
+        font-size:10px;
+      ">🔄 SUBSTITUIÇÃO</div>
+
+    </div>
+
+    <p>Selecione a arte:</p>
+
+    <select id="tvfpSelecionarArtePosicao" style="
+      width:100%;
+      padding:10px;
+      margin-bottom:10px;
+    ">
+      <option value="placar">Placar</option>
+      <option value="entrevista">Entrevista</option>
+      <option value="substituicao">Substituição</option>
+    </select>
+
+    <p>Tamanho da arte</p>
+
+    <input type="range"
+      id="tvfpTamanhoArtePosicao"
+      min="15"
+      max="100"
+      style="width:100%">
+
+    <button id="tvfpSalvarPosicao" style="
+      width:100%;
+      padding:14px;
+      margin-top:15px;
+      background:#16803c;
+      color:white;
+      border:0;
+      border-radius:8px;
+      font-weight:bold;
+    ">💾 SALVAR POSICIONAMENTO</button>
+
+    <button id="tvfpFecharPosicao" style="
+      width:100%;
+      padding:12px;
+      margin-top:10px;
+    ">FECHAR</button>
+
+    <p id="tvfpMensagemPosicao"></p>
+  `;
+
+  const painelReferencia =
+    $('painelRecolhivelPlacar');
+
+  if (painelReferencia) {
+    painelReferencia.after(botaoPosicao);
+    botaoPosicao.after(painelPosicao);
+  }
+
+  const tela = $('tvfpTelaPosicao');
+  const seletor = $('tvfpSelecionarArtePosicao');
+  const tamanho = $('tvfpTamanhoArtePosicao');
+
+  function desenharPosicoes() {
+
+    Object.keys(posicoes).forEach(nome => {
+
+      const elemento = tela.querySelector(
+        `[data-arte="${nome}"]`
+      );
+
+      if (!elemento) return;
+
+      const p = posicoes[nome];
+
+      elemento.style.left = p.x + '%';
+      elemento.style.top = p.y + '%';
+      elemento.style.width = p.tamanho + '%';
+
+    });
+
+    tamanho.value =
+      posicoes[seletor.value].tamanho;
+  }
+
+  tela.querySelectorAll('[data-arte]')
+    .forEach(elemento => {
+
+      elemento.addEventListener(
+        'pointerdown',
+        function (evento) {
+
+          evento.preventDefault();
+
+          const nome = elemento.dataset.arte;
+          seletor.value = nome;
+
+          const inicioX = evento.clientX;
+          const inicioY = evento.clientY;
+
+          const posicaoX = posicoes[nome].x;
+          const posicaoY = posicoes[nome].y;
+
+          elemento.setPointerCapture(
+            evento.pointerId
+          );
+
+          elemento.onpointermove = function (e) {
+
+            const dx =
+              (e.clientX - inicioX) /
+              tela.clientWidth * 100;
+
+            const dy =
+              (e.clientY - inicioY) /
+              tela.clientHeight * 100;
+
+            posicoes[nome].x = Math.max(
+              0,
+              Math.min(
+                100 - posicoes[nome].tamanho,
+                posicaoX + dx
+              )
+            );
+
+            posicoes[nome].y = Math.max(
+              0,
+              Math.min(90, posicaoY + dy)
+            );
+
+            desenharPosicoes();
+          };
+
+          elemento.onpointerup = function () {
+            elemento.onpointermove = null;
+          };
+
+          desenharPosicoes();
+        }
+      );
+    });
+
+  seletor.addEventListener(
+    'change',
+    desenharPosicoes
+  );
+
+  tamanho.addEventListener(
+    'input',
+    function () {
+
+      const nome = seletor.value;
+
+      posicoes[nome].tamanho =
+        Number(tamanho.value);
+
+      posicoes[nome].x = Math.min(
+        posicoes[nome].x,
+        100 - posicoes[nome].tamanho
+      );
+
+      desenharPosicoes();
+    }
+  );
+
+  botaoPosicao.onclick = function () {
+
+    painelPosicao.style.display =
+      painelPosicao.style.display === 'none'
+        ? 'block'
+        : 'none';
+
+    desenharPosicoes();
+  };
+
+  $('tvfpSalvarPosicao').onclick = function () {
+
+    localStorage.setItem(
+      chavePosicao,
+      JSON.stringify(posicoes)
+    );
+
+    $('tvfpMensagemPosicao').textContent =
+      'Posicionamento salvo com sucesso!';
+  };
+
+  $('tvfpFecharPosicao').onclick = function () {
+    painelPosicao.style.display = 'none';
+  };
+
+}
 })();
