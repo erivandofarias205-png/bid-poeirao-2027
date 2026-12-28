@@ -14864,43 +14864,260 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function linkVideo(id) {
 
-    const url = new URL(location.href);
+  const url = new URL(
+    'https://bidgeralfutebolamador.vercel.app/tvfp/'
+  );
 
-    url.hash = '';
-    url.searchParams.set('video',id);
+  url.searchParams.set('video',id);
 
-    return url.href;
+  return url.href;
+}
+
+
+function compartilhar(id) {
+
+  const v = videos.find(v =>
+    String(v.id) === String(id)
+  );
+
+  if (!v) return;
+
+  const antigo = document.getElementById(
+    'tvfpMenuCompartilhar'
+  );
+
+  if (antigo) antigo.remove();
+
+  const menu = document.createElement('div');
+
+  menu.id = 'tvfpMenuCompartilhar';
+
+  menu.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:999999;
+    background:rgba(0,0,0,.85);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+  `;
+
+  menu.innerHTML = `
+
+    <div style="
+      width:100%;
+      max-width:420px;
+      background:#102d50;
+      padding:20px;
+      border-radius:18px;
+      text-align:center;
+      color:white;
+    ">
+
+      <h2>📲 COMPARTILHAR</h2>
+
+      <p>${escapeHTML(v.titulo)}</p>
+
+      <div style="
+        display:grid;
+        gap:10px;
+        margin-top:20px;
+      ">
+
+        <button onclick="tvfpCompartilharWhats('${v.id}')">
+          🟢 WHATSAPP E STATUS
+        </button>
+
+        <button onclick="tvfpPrepararStory('${v.id}')">
+          📸 INSTAGRAM E STORIES
+        </button>
+
+        <button onclick="tvfpPrepararTikTok('${v.id}')">
+          🎵 TIKTOK
+        </button>
+
+        <button onclick="tvfpCopiarLinkStory('${v.id}')">
+          🔗 COPIAR LINK DO VÍDEO
+        </button>
+
+        <button onclick="arteStoryTVFP('${v.id}')">
+          🖼️ BAIXAR IMAGEM DO STORY
+        </button>
+
+        <button onclick="
+          document.getElementById(
+            'tvfpMenuCompartilhar'
+          ).remove()
+        ">
+          ✖ FECHAR
+        </button>
+
+      </div>
+
+      <p id="tvfpStatusCompartilhar"
+        style="font-size:14px;margin-top:15px">
+      </p>
+
+    </div>
+  `;
+
+  menu.querySelectorAll('button').forEach(b => {
+
+    b.style.cssText = `
+      width:100%;
+      padding:15px;
+      border:0;
+      border-radius:10px;
+      background:#1b5792;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    `;
+  });
+
+  document.body.appendChild(menu);
+}
+
+function textoCompartilharTVFP(id) {
+
+  const v = videos.find(v =>
+    String(v.id) === String(id)
+  );
+
+  if (!v) return '';
+
+  return `⚽ TVFP SPORTS | FUTEBOL DE POEIRA
+
+🎥 ${v.titulo}
+
+🏆 ${v.campeonato || ''}
+
+Assista ao vídeo completo:
+
+${linkVideo(id)}`;
+}
+
+
+window.tvfpCompartilharWhats = async id => {
+
+  const v = videos.find(v =>
+    String(v.id) === String(id)
+  );
+
+  if (!v) return;
+
+  const texto = textoCompartilharTVFP(id);
+
+  try {
+
+    if (navigator.share) {
+
+      await navigator.share({
+        title:v.titulo,
+        text:'TVFP SPORTS | ' + v.titulo,
+        url:linkVideo(id)
+      });
+
+    } else {
+
+      window.open(
+        'https://wa.me/?text=' +
+        encodeURIComponent(texto),
+        '_blank'
+      );
+    }
+
+  } catch (erro) {
+
+    if (erro.name !== 'AbortError') {
+
+      alert('Não foi possível compartilhar.');
+    }
   }
+};
 
 
-  async function compartilhar(id) {
+window.tvfpCopiarLinkStory = async id => {
 
-    const v = videos.find(v => String(v.id) === String(id));
+  const status = document.getElementById(
+    'tvfpStatusCompartilhar'
+  );
 
-    if (!v) return;
+  try {
 
-    const dados = {
+    await navigator.clipboard.writeText(
+      linkVideo(id)
+    );
 
-      title:v.titulo,
+    if (status) {
 
-      text:`TVFP SPORTS | Futebol de Poeira\n${v.titulo}\n${v.campeonato || ''}`,
+      status.innerText =
+        '✅ Link copiado! Cole no adesivo de link do Story.';
+    }
 
-      url:linkVideo(id)
-    };
+    return true;
 
-    try {
+  } catch (erro) {
 
-      if (navigator.share) {
-        await navigator.share(dados);
-      } else {
-        await navigator.clipboard.writeText(dados.url);
-        alert('Link copiado!');
-      }
+    const campo = document.createElement('textarea');
 
-    } catch (erro) {}
+    campo.value = linkVideo(id);
+
+    document.body.appendChild(campo);
+
+    campo.select();
+
+    const copiado = document.execCommand('copy');
+
+    campo.remove();
+
+    if (status) {
+
+      status.innerText = copiado
+        ? '✅ Link copiado!'
+        : 'Não foi possível copiar o link.';
+    }
+
+    return copiado;
   }
+};
 
 
+window.tvfpPrepararStory = async id => {
+
+  const copiado =
+    await window.tvfpCopiarLinkStory(id);
+
+  if (!copiado) return;
+
+  window.arteStoryTVFP(id);
+
+  alert(
+    'Imagem do Story gerada!\n\n' +
+    '1. Abra o Instagram.\n' +
+    '2. Escolha a imagem da TVFP.\n' +
+    '3. Adicione o adesivo LINK.\n' +
+    '4. Cole o link que já foi copiado.'
+  );
+};
+
+
+window.tvfpPrepararTikTok = async id => {
+
+  const copiado =
+    await window.tvfpCopiarLinkStory(id);
+
+  if (!copiado) return;
+
+  window.arteStoryTVFP(id);
+
+  alert(
+    'Imagem gerada e link copiado!\n\n' +
+    'Publique no TikTok e indique o link da TVFP na sua bio.'
+  );
+};
+  
   function renderizarCompartilhamento() {
 
     $('listaCompartilharVideos').innerHTML =
