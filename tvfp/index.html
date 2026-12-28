@@ -13799,7 +13799,17 @@ if (window.tvfpListaDispositivosTimer) {
  const $=id=>document.getElementById(id);
  let cache=[],imagemUrl='',imagemPath='';
  const dataBR=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('pt-BR')};
+// INICIAR REPORTAGENS PÚBLICAS INDEPENDENTEMENTE DO ADMIN
+carregarPublicas().catch(function(erro){
+  console.error('ERRO AO CARREGAR REPORTAGENS:', erro);
 
+  const lista = document.getElementById('tvfpReportagensLista');
+
+  if(lista){
+    lista.textContent =
+      'Não foi possível carregar as reportagens. Atualize a página.';
+  }
+});
  async function carregarPublicas(){
   const lista=$('tvfpReportagensLista');if(!lista)return;
   const {data,error}=await tvfpSupabase.from('tvfp_reportagens')
@@ -14524,11 +14534,6 @@ lista.append(card);
   if(ehProprietario)carregarAdmin();
   carregarPublicas();
  };
- carregarPublicas().catch(function(erro){
-  console.error('ERRO AO CARREGAR REPORTAGENS:', erro);
-  const lista = document.getElementById('tvfpReportagensLista');
-  if(lista) lista.textContent = 'ERRO AO CARREGAR: ' + (erro.message || erro);
-});
 })();
 </script>
   <div style="text-align:center;font-size:10px;color:#9da3a9;padding:8px 5px;opacity:.75">
