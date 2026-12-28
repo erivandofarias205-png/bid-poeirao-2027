@@ -14147,18 +14147,13 @@ compartilhar.addEventListener('click', async () => {
   if (!arquivoStory) return;
 
   const dados = {
-    files: [arquivoStory],
-    title: item.titulo,
-    text:
-      'TVFP SPORTS | FUTEBOL DE POEIRA\n\n' +
-      item.titulo +
-      '\n\nLEIA A MATÉRIA COMPLETA:\n' +
-      linkMateria
+    files: [arquivoStory]
   };
 
   try {
 
-    const copia = copiarLinkMateriaTVFP();
+    // Compartilha somente a imagem da matéria,
+    // para abrir as opções de publicação.
 
     if (
       navigator.share &&
@@ -14167,31 +14162,68 @@ compartilhar.addEventListener('click', async () => {
     ) {
 
       await navigator.share(dados);
-      await copia;
 
-      return;
+    } else {
+
+      const url = URL.createObjectURL(
+        arquivoStory
+      );
+
+      const a = document.createElement('a');
+
+      a.href = url;
+      a.download = arquivoStory.name;
+      a.click();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 3000);
     }
-
-    await copia;
-
-    const url = URL.createObjectURL(arquivoStory);
-    const a = document.createElement('a');
-
-    a.href = url;
-    a.download = arquivoStory.name;
-    a.click();
-
-    setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, 3000);
 
   } catch (erro) {
 
     if (erro.name !== 'AbortError') {
-      alert('Não foi possível compartilhar.');
+
+      alert(
+        'Não foi possível compartilhar a imagem.'
+      );
     }
   }
 });
+
+
+// Botão separado para copiar o link da matéria
+
+const copiarStory = document.createElement('button');
+
+copiarStory.type = 'button';
+
+copiarStory.textContent =
+  '🔗 COPIAR LINK DO STORY';
+
+copiarStory.style.cssText = compartilhar.style.cssText;
+
+copiarStory.style.background = '#087b38';
+
+copiarStory.onclick = async () => {
+
+  const copiado =
+    await copiarLinkMateriaTVFP();
+
+  copiarStory.textContent = copiado
+    ? '✅ LINK COPIADO'
+    : '❌ NÃO FOI POSSÍVEL COPIAR';
+
+  setTimeout(() => {
+    copiarStory.textContent =
+      '🔗 COPIAR LINK DO STORY';
+  }, 3000);
+};
+
+compartilhar.insertAdjacentElement(
+  'afterend',
+  copiarStory
+);
     
 const linkMateria =
   location.origin +
