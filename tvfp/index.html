@@ -23,7 +23,7 @@
 #painelPatrocinadoresTVFP {
   display: block !important;
   width: 96% !important;
-  max-width: 1200px !important;
+  max-width: 1200px !important;</script>
   margin: 24px auto !important;
   padding: 0 !important;
   box-sizing: border-box !important;
@@ -17326,5 +17326,81 @@ body.tvfp-pagina-categoria #categorias {
   display: none !important;
 }
   </style>
+  <!-- PADRONIZAÇÃO DOS BOTÕES ADMIN TVFP -->
+<style>
+.tvfp-botao-padrao-admin {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 18px !important;
+  margin: 15px 0 !important;
+  background: linear-gradient(90deg,#0077c8,#101a32) !important;
+  color: #ffd65a !important;
+  border: 2px solid #d4af37 !important;
+  border-radius: 12px !important;
+  font-size: 20px !important;
+  font-weight: bold !important;
+  text-align: center !important;
+  cursor: pointer !important;
+  list-style: none !important;
+}
+
+details:has(> summary.tvfp-botao-padrao-admin) {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+summary.tvfp-botao-padrao-admin::marker {
+  content: "";
+}
+
+summary.tvfp-botao-padrao-admin::-webkit-details-marker {
+  display: none;
+}
+</style>
+
+<script>
+(function () {
+
+  function padronizarBotoes() {
+
+    const nomes = [
+      'GERENCIAR PRÓXIMAS TRANSMISSÕES',
+      'GERENCIAR PATROCINADORES',
+      'REPORTAGENS',
+      'GERENCIAR OPERADORES',
+      'EDITAR SOBRE A TVFP',
+      'COMPARTILHAR E STORIES',
+      'GERENCIAR VÍDEOS',
+      'CADASTRAR VÍDEOS',
+      'MÉTRICAS DO SITE',
+      'MONITOR DE TRANSMISSÃO',
+      'OBS STUDIO'
+    ];
+
+    document.querySelectorAll('summary, button')
+      .forEach(botao => {
+
+        const texto = botao.textContent
+          .trim()
+          .toUpperCase();
+
+        if (nomes.some(nome => texto.includes(nome))) {
+          botao.classList.add('tvfp-botao-padrao-admin');
+        }
+
+      });
+
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', padronizarBotoes);
+  } else {
+    padronizarBotoes();
+  }
+
+})();
+</script>
+<!-- FIM PADRONIZAÇÃO DOS BOTÕES -->
 </body>
 </html>
