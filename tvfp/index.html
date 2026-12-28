@@ -5470,21 +5470,21 @@ data-alvo="tvfpEditarSobre">
 <p>Link do TikTok ou YouTube</p>
 <input id="cvLink" placeholder="Cole o link aqui">
 
-<p>Link da imagem de capa (opcional)</p>
-<input id="cvCapa">
-<p>Vídeo para divulgação (MP4)</p>
+<p>Foto de divulgação (opcional)</p>
+
+<input type="hidden" id="cvCapa">
 
 <input
   type="file"
-  id="cvVideoDivulgacao"
-  accept="video/mp4">
+  id="cvFoto"
+  accept="image/*">
 
 <p style="font-size:12px;opacity:.7">
-  Envie um trecho ou o vídeo completo para
-  compartilhar no Instagram, TikTok e Facebook.
+  Escolha uma foto do jogo, atleta ou equipe.
+  Se não escolher, será utilizada a logo da TVFP.
 </p>
       
-<p>Descrição</p>
+      <p>Descrição</p>
 <textarea id="cvDescricao"></textarea>
 
 <p>
@@ -14910,31 +14910,31 @@ atualizarBotoesCategoriasTVFP();
     }
   }
 
-let videoDivulgacaoAtual = '';
-let videoDivulgacaoPathAtual = '';
+async function enviarFotoVideoTVFP(arquivo) {
 
-async function enviarVideoDivulgacaoTVFP(arquivo) {
+  if (!arquivo) return '';
 
-  if (!arquivo) return null;
-
-  if (
-    arquivo.type !== 'video/mp4' &&
-    !arquivo.name.toLowerCase().endsWith('.mp4')
-  ) {
-    throw new Error('Envie um vídeo no formato MP4.');
+  if (!arquivo.type.startsWith('image/')) {
+    throw new Error('Escolha uma imagem válida.');
   }
 
-  const nome =
+  if (arquivo.size > 5 * 1024 * 1024) {
+    throw new Error('A foto deve ter até 5 MB.');
+  }
+
+  const extensao =
+    arquivo.name.split('.').pop().toLowerCase();
+
+  const caminho =
+    'reportagens/capas-videos/' +
     Date.now() + '-' +
     Math.random().toString(36).slice(2) +
-    '.mp4';
-
-  const caminho = 'videos-divulgacao/' + nome;
+    '.' + extensao;
 
   const { error } = await banco.storage
     .from('tvfp-midias')
     .upload(caminho, arquivo, {
-      contentType: 'video/mp4',
+      contentType: arquivo.type,
       upsert: false
     });
 
@@ -14944,11 +14944,9 @@ async function enviarVideoDivulgacaoTVFP(arquivo) {
     .from('tvfp-midias')
     .getPublicUrl(caminho);
 
-  return {
-    url: data.publicUrl,
-    path: caminho
-  };
+  return data.publicUrl;
 }
+  
   $('cvSalvar').onclick = async () => {
 
     const titulo = $('cvTitulo').value.trim();
@@ -14959,30 +14957,28 @@ async function enviarVideoDivulgacaoTVFP(arquivo) {
       return;
     }
 
-    let divulgacao = null;
+    let fotoCapa = $('cvCapa').value || '';
 
-const arquivoDivulgacao =
-  $('cvVideoDivulgacao').files[0];
+const arquivoFoto = $('cvFoto').files[0];
 
-if (arquivoDivulgacao) {
+if (arquivoFoto) {
 
   try {
 
-    divulgacao =
-      await enviarVideoDivulgacaoTVFP(
-        arquivoDivulgacao
-      );
+    fotoCapa =
+      await enviarFotoVideoTVFP(arquivoFoto);
 
   } catch (erro) {
 
     alert(
-      'Erro ao enviar vídeo: ' +
+      'Erro ao enviar foto: ' +
       erro.message
     );
 
     return;
   }
 }
+    
     const dados = {
 
       titulo,
@@ -14997,19 +14993,10 @@ if (arquivoDivulgacao) {
 
       url_video:url,
 
-      capa_url:urlSegura($('cvCapa').value),
+     capa_url:fotoCapa,
 
      publicado:$('cvPublicado').checked,
 
-video_divulgacao_url:
-  divulgacao?.url ||
-  videoDivulgacaoAtual ||
-  null,
-
-video_divulgacao_path:
-  divulgacao?.path ||
-  videoDivulgacaoPathAtual ||
-  null
     };
 
     const id = $('cvId').value;
@@ -15040,10 +15027,7 @@ video_divulgacao_path:
     $('cvEquipes').value = '';
     $('cvLink').value = '';
     $('cvCapa').value = '';
-    videoDivulgacaoAtual = '';
-videoDivulgacaoPathAtual = '';
-
-$('cvVideoDivulgacao').value = '';
+    $('cvFoto').value = '';
     $('cvDescricao').value = '';
     $('cvPublicado').checked = true;
   }
@@ -15064,13 +15048,7 @@ $('cvVideoDivulgacao').value = '';
     $('cvEquipes').value = v.equipes || '';
     $('cvLink').value = v.url_video;
     $('cvCapa').value = v.capa_url || '';
-    videoDivulgacaoAtual =
-  v.video_divulgacao_url || '';
-
-videoDivulgacaoPathAtual =
-  v.video_divulgacao_path || '';
-
-$('cvVideoDivulgacao').value = '';
+    $('cvFoto').value = '';
     $('cvDescricao').value = v.descricao || '';
     $('cvPublicado').checked = v.publicado;
 
