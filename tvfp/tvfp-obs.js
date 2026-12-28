@@ -63,7 +63,19 @@ if (tipo === 'geral') {
       ]
     }
   };
+  // ARTE DO GOL NO OBS
+  artes.gol = $('golPreviewTVFP');
 
+  campos.gol = {
+    textos: [
+      'golNomePreview',
+      'golEquipePreview',
+      'golNumeroPreview'
+    ],
+    imagens: [
+      'golEscudoPreview'
+    ]
+  };
   function lerTexto(id) {
     return $(id)?.textContent?.trim() || '';
   }
@@ -255,6 +267,371 @@ if (tipo && (artes[tipo] || tipo === 'geral')) {
 
   document.head.appendChild(estilo);
 }
+  // ==========================================
+// CENTRAL COMPLETA DE ARTES OBS
+// ==========================================
+
+const extrasOBS = {
+  gol: {
+    id: 'golPreviewTVFP',
+    titulo: '⚽ GOL',
+    x: 15, y: 65, tamanho: 65
+  },
+  cartao: {
+    id: 'tvfpCartaoPreview',
+    titulo: '🟨 CARTÕES',
+    x: 15, y: 65, tamanho: 65
+  },
+  escalacao: {
+    id: 'visualizacaoEscalacaoTVFP',
+    titulo: '👥 ESCALAÇÕES',
+    x: 10, y: 20, tamanho: 80
+  },
+  escudos: {
+    id: 'tvfpGIFCanvas',
+    titulo: '🛡️ ESCUDOS E MASCOTES',
+    x: 15, y: 15, tamanho: 70
+  },
+  png: {
+    id: 'tvfpArteCanvas',
+    titulo: '🖼️ ARTES PNG',
+    x: 15, y: 15, tamanho: 70
+  },
+  entrada3d: {
+    id: 'tvfp3DPalco',
+    titulo: '✨ ENTRADA 3D',
+    x: 15, y: 15, tamanho: 70
+  }
+};
+
+const visibilidadeOBS = {};
+const assinaturaExtras = {};
+let bloqueioExtras = false;
+
+function lerPosicoesOBS() {
+  try {
+    return JSON.parse(
+      localStorage.getItem('tvfp_posicao_artes')
+    ) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function copiarArteOBS(el) {
+  if (!el) return '';
+
+  const copia = el.cloneNode(true);
+
+  // Copia imagens dos canvas.
+  if (el.tagName === 'CANVAS') {
+    try {
+      const img = document.createElement('img');
+      img.src = el.toDataURL('image/png');
+      img.style.width = '100%';
+      return img.outerHTML;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // Copia a aparência visual da arte.
+  const originais = [el, ...el.querySelectorAll('*')];
+  const copias = [copia, ...copia.querySelectorAll('*')];
+
+  originais.forEach((original, i) => {
+    const destino = copias[i];
+    if (!destino) return;
+
+    const css = getComputedStyle(original);
+
+    [
+      'display',
+      'flex',
+      'flexDirection',
+      'alignItems',
+      'justifyContent',
+      'gap',
+      'color',
+      'fontSize',
+      'fontWeight',
+      'fontStyle',
+      'textAlign',
+      'textTransform',
+      'lineHeight',
+      'padding',
+      'margin',
+      'border',
+      'borderRadius',
+      'background',
+      'boxShadow',
+      'objectFit'
+    ].forEach(prop => {
+      destino.style[prop] = css[prop];
+    });
+
+    if (original.tagName === 'IMG' && original.src) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = original.naturalWidth;
+        canvas.height = original.naturalHeight;
+
+        canvas.getContext('2d').drawImage(
+          original, 0, 0
+        );
+
+        destino.src = canvas.toDataURL('image/png');
+      } catch (e) {}
+    }
+  });
+
+  copia.style.display = 'block';
+  copia.style.width = '100%';
+  copia.style.margin = '0';
+  copia.style.position = 'relative';
+
+  return copia.outerHTML;
+}
+
+function lerExtrasOBS() {
+  const dados = {};
+
+  Object.entries(extrasOBS).forEach(([nome, config]) => {
+    const el = $(config.id);
+
+    dados[nome] = {
+      visivel: visibilidadeOBS[nome] === true,
+      html: copiarArteOBS(el)
+    };
+  });
+
+  dados.posicoes = lerPosicoesOBS();
+
+  return dados;
+}
+
+function aplicarExtrasOBS(dados) {
+  if (!dados || !tipo) return;
+
+  Object.entries(extrasOBS).forEach(([nome, config]) => {
+    let camada = $('obsExtra_' + nome);
+
+    if (!camada) {
+      camada = document.createElement('div');
+      camada.id = 'obsExtra_' + nome;
+      camada.className = 'tvfp-obs-alvo';
+      document.body.appendChild(camada);
+    }
+
+    const arte = dados[nome];
+
+    if (!arte) {
+      camada.style.display = 'none';
+      return;
+    }
+
+    if (
+      tipo !== 'geral' &&
+      tipo !== nome
+    ) {
+      camada.style.display = 'none';
+      return;
+    }
+
+    if (assinaturaExtras[nome] !== arte.html) {
+      camada.innerHTML = arte.html || '';
+      assinaturaExtras[nome] = arte.html;
+    }
+
+    const pos = dados.posicoes?.[nome] || config;
+
+    camada.style.cssText = `
+      display:${arte.visivel ? 'block' : 'none'} !important;
+      position:fixed !important;
+      left:${pos.x}% !important;
+      top:${pos.y}% !important;
+      width:${pos.tamanho}% !important;
+      z-index:50 !important;
+      background:transparent !important;
+      margin:0 !important;
+      padding:0 !important;
+      pointer-events:none !important;
+    `;
+  });
+
+  // Posicionamento sincronizado das artes antigas.
+  const antigas = {
+    placar: 'tvfpArtePlacarOBS',
+    entrevista: 'tvfpEntPreview',
+    substituicao: 'tvfpSubPreview'
+  };
+
+  Object.entries(antigas).forEach(([nome, id]) => {
+    const pos = dados.posicoes?.[nome];
+    const el = $(id);
+
+    if (!pos || !el) return;
+
+    el.style.setProperty(
+      'position', 'fixed', 'important'
+    );
+
+    el.style.setProperty(
+      'left', pos.x + '%', 'important'
+    );
+
+    el.style.setProperty(
+      'top', pos.y + '%', 'important'
+    );
+
+    el.style.setProperty(
+      'width', pos.tamanho + '%', 'important'
+    );
+
+    el.style.setProperty(
+      'right', 'auto', 'important'
+    );
+
+    el.style.setProperty(
+      'bottom', 'auto', 'important'
+    );
+
+    el.style.setProperty(
+      'margin', '0', 'important'
+    );
+  });
+}
+
+// Botões independentes de exibir e ocultar.
+if (!tipo) {
+  const painelExtras = document.createElement('div');
+
+  painelExtras.style.cssText = `
+    padding:15px;
+    margin:15px 0;
+    background:#0b1730;
+    border:2px solid #d7b96c;
+    border-radius:12px;
+  `;
+
+  painelExtras.innerHTML = `
+    <h2 style="color:#ffd700;text-align:center">
+      🎬 CONTROLE DAS ARTES OBS
+    </h2>
+    <div id="obsBotoesExtras"
+      style="
+        display:grid;
+        grid-template-columns:repeat(2,1fr);
+        gap:8px
+      ">
+    </div>
+  `;
+
+  const destino =
+    $('painelRecolhivelPlacar')?.parentElement;
+
+  destino?.appendChild(painelExtras);
+
+  Object.entries(extrasOBS).forEach(([nome, config]) => {
+    const area = document.createElement('div');
+
+    area.innerHTML = `
+      <button type="button"
+        data-exibir="${nome}"
+        style="
+          width:100%;
+          padding:12px;
+          background:#166534;
+          color:white;
+          border:0;
+          border-radius:7px;
+          margin-bottom:5px;
+        ">
+        ▶ ${config.titulo}
+      </button>
+
+      <button type="button"
+        data-ocultar="${nome}"
+        style="
+          width:100%;
+          padding:10px;
+          background:#991b1b;
+          color:white;
+          border:0;
+          border-radius:7px;
+        ">
+        ✕ OCULTAR
+      </button>
+    `;
+
+    $('obsBotoesExtras')?.appendChild(area);
+
+    area.querySelector('[data-exibir]').onclick = () => {
+      visibilidadeOBS[nome] = true;
+      ultimaAssinatura = '';
+      agendar();
+    };
+
+    area.querySelector('[data-ocultar]').onclick = () => {
+      visibilidadeOBS[nome] = false;
+      ultimaAssinatura = '';
+      agendar();
+    };
+  });
+
+  const ocultarTudo = document.createElement('button');
+
+  ocultarTudo.textContent = '✕ OCULTAR TODAS AS ARTES';
+
+  ocultarTudo.style.cssText = `
+    width:100%;
+    padding:14px;
+    margin-top:12px;
+    background:#b91c1c;
+    color:white;
+    border:0;
+    border-radius:8px;
+    font-weight:bold;
+  `;
+
+  painelExtras.appendChild(ocultarTudo);
+
+  ocultarTudo.onclick = () => {
+    Object.keys(extrasOBS).forEach(nome => {
+      visibilidadeOBS[nome] = false;
+    });
+
+    ['tvfpEntOcultar', 'tvfpSubOcultar']
+      .forEach(id => $(id)?.click());
+
+    ultimaAssinatura = '';
+    agendar();
+  };
+
+  // Atualiza fotos, textos e escudos alterados.
+  Object.values(extrasOBS).forEach(config => {
+    const el = $(config.id);
+
+    if (!el) return;
+
+    const observer = new MutationObserver(() => {
+      if (visibilidadeOBS[
+        Object.keys(extrasOBS).find(
+          nome => extrasOBS[nome] === config
+        )
+      ]) {
+        agendar();
+      }
+    });
+
+    observer.observe(el, {
+      childList:true,
+      subtree:true,
+      characterData:true,
+      attributes:true
+    });
+  });
+}
   // SINCRONIZAÇÃO COM SUPABASE
   if (typeof tvfpSupabase === 'undefined') {
     console.error('Supabase TVFP não encontrado.');
@@ -284,8 +661,9 @@ if (tipo && (artes[tipo] || tipo === 'geral')) {
           ?.dataset.modelo || 'brasileirao',
       escudoCasa: reduzirImagem('tvfpEscudoCasaPreview'),
       escudoVisitante: reduzirImagem('tvfpEscudoVisitantePreview'),
-      entrevista: lerArte('entrevista'),
-      substituicao: lerArte('substituicao')
+     entrevista: lerArte('entrevista'),
+substituicao: lerArte('substituicao'),
+extras: lerExtrasOBS()
     };
 
     const assinatura = JSON.stringify(estado);
@@ -337,11 +715,16 @@ if (tipo && (artes[tipo] || tipo === 'geral')) {
 if (!tipo || tipo === 'geral' || tipo === 'substituicao') {
   aplicarArte(
           'substituicao',
-          resposta.data.substituicao
+         resposta.data.substituicao
         );
       }
-    }
 
+      aplicarExtrasOBS(resposta.data.extras);
+
+      setTimeout(() => {
+        aplicarExtrasOBS(resposta.data.extras);
+      }, 150);
+    }
     if (
       nome === 'tvfp_gerar_pareamento_overlay' &&
       !resposta.error
@@ -425,10 +808,16 @@ if (!tipo) {
   const chavePosicao = 'tvfp_posicao_artes';
 
   const posicoesPadrao = {
-    placar: { x: 15, y: 8, tamanho: 45 },
-    entrevista: { x: 10, y: 72, tamanho: 80 },
-    substituicao: { x: 10, y: 35, tamanho: 80 }
-  };
+  placar: { x: 15, y: 8, tamanho: 45 },
+  entrevista: { x: 10, y: 72, tamanho: 80 },
+  substituicao: { x: 10, y: 35, tamanho: 80 },
+  gol: { x: 15, y: 65, tamanho: 65 },
+  cartao: { x: 15, y: 65, tamanho: 65 },
+  escalacao: { x: 10, y: 20, tamanho: 80 },
+  escudos: { x: 15, y: 15, tamanho: 70 },
+  png: { x: 15, y: 15, tamanho: 70 },
+  entrada3d: { x: 15, y: 15, tamanho: 70 }
+};
 
   let posicoes = JSON.parse(
     localStorage.getItem(chavePosicao)
@@ -526,6 +915,12 @@ if (!tipo) {
       <option value="placar">Placar</option>
       <option value="entrevista">Entrevista</option>
       <option value="substituicao">Substituição</option>
+    <option value="gol">⚽ Gol</option>
+<option value="cartao">🟨 Cartões</option>
+<option value="escalacao">👥 Escalações</option>
+<option value="escudos">🛡️ Escudos e mascotes</option>
+<option value="png">🖼️ Artes PNG</option>
+<option value="entrada3d">✨ Entrada 3D</option>
     </select>
 
     <p>Tamanho da arte</p>
@@ -687,6 +1082,9 @@ if (!tipo) {
       JSON.stringify(posicoes)
     );
 
+    ultimaAssinatura = '';
+agendar();
+    
     $('tvfpMensagemPosicao').textContent =
       'Posicionamento salvo com sucesso!';
   };
