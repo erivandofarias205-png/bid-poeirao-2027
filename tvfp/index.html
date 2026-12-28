@@ -8283,10 +8283,21 @@ status.textContent =
   </select>
 
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">
-    <button type="button" id="tvfpSubGerar">GERAR ARTE</button>
-    <button type="button" id="tvfpSubBaixar">SALVAR PNG TRANSPARENTE</button>
-  </div>
 
+  <button type="button" id="tvfpSubGerar">
+    GERAR ARTE
+  </button>
+
+  <button type="button" id="tvfpSubApresentar">
+    📺 APRESENTAR NO OBS
+  </button>
+
+  <button type="button" id="tvfpSubBaixar"
+    style="grid-column:1/-1">
+    SALVAR PNG TRANSPARENTE
+  </button>
+
+</div>
   <button type="button" id="tvfpSubOcultar"
     style="width:100%;margin-top:8px">
     OCULTAR PRÉVIA
@@ -11985,7 +11996,8 @@ escudoPrevia.style.display = 'none';
     clearTimeout(ocultarTimer);
 
     preview.style.display = 'block';
-
+preview.dataset.obsVisivel = 'false';
+    
     // Reinicia a animação para cada nova substituição
     preview.style.animation = 'none';
     void preview.offsetWidth;
@@ -11994,16 +12006,45 @@ escudoPrevia.style.display = 'none';
     $('tvfpSubMensagem').textContent =
       'Substituição pronta para exibição.';
 
-    ocultarTimer = setTimeout(() => {
-      preview.style.display = 'none';
-      $('tvfpSubMensagem').textContent =
-        'Tempo de exibição encerrado.';
-    }, duracao * 1000);
-  });
+    });
 
+  $('tvfpSubApresentar').addEventListener('click', () => {
+
+  if (!preview.querySelector('#tvfpSubSaiPreview').textContent.trim()) {
+    $('tvfpSubMensagem').textContent =
+      'Gere a arte primeiro.';
+    return;
+  }
+
+  clearTimeout(ocultarTimer);
+
+  preview.style.display = 'block';
+  preview.dataset.obsVisivel = 'true';
+
+  const duracao = Math.min(
+    30,
+    Math.max(3, Number($('tvfpSubDuracao').value) || 8)
+  );
+
+  $('tvfpSubMensagem').textContent =
+    'Substituição enviada ao OBS.';
+
+  ocultarTimer = setTimeout(() => {
+
+    preview.dataset.obsVisivel = 'false';
+    preview.style.display = 'none';
+
+    $('tvfpSubMensagem').textContent =
+      'Tempo de exibição encerrado.';
+
+  }, duracao * 1000);
+
+});
+  
   $('tvfpSubOcultar').addEventListener('click', () => {
     clearTimeout(ocultarTimer);
     preview.style.display = 'none';
+    preview.dataset.obsVisivel = 'false';
     $('tvfpSubMensagem').textContent =
       'Exibição ocultada.';
   });
