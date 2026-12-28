@@ -14135,9 +14135,9 @@ async function copiarLinkMateriaTVFP() {
   }
 }
 
-compartilhar.addEventListener('click', async () => {
 
-  if (!arquivoStory) return;
+
+compartilhar.addEventListener('click', async () => {
 
   const linkMateria =
     location.origin +
@@ -14147,50 +14147,24 @@ compartilhar.addEventListener('click', async () => {
 
   const mensagem =
     '📰 ' + item.titulo +
-    '\n\nVEJA A MATÉRIA COMPLETA NO SITE DA TVFP SPORTS:\n' +
+    '\n\nVEJA A MATÉRIA COMPLETA NA TVFP SPORTS:\n' +
     linkMateria;
-
-  const dados = {
-
-    title: item.titulo,
-
-    text: mensagem,
-
-    files: [arquivoStory]
-
-  };
 
   try {
 
-    if (
-      navigator.share &&
-      navigator.canShare &&
-      navigator.canShare(dados)
-    ) {
+    if (navigator.share) {
 
-      await navigator.share(dados);
+      await navigator.share({
+        text: mensagem
+      });
 
     } else {
 
-      await copiarLinkMateriaTVFP();
-
-      const url =
-        URL.createObjectURL(arquivoStory);
-
-      const a =
-        document.createElement('a');
-
-      a.href = url;
-      a.download = arquivoStory.name;
-      a.click();
-
-      setTimeout(() => {
-        URL.revokeObjectURL(url);
-      }, 3000);
-
-      alert(
-        'Arte baixada e link copiado!'
+      await navigator.clipboard.writeText(
+        mensagem
       );
+
+      alert('Link copiado!');
     }
 
   } catch (erro) {
@@ -14198,7 +14172,7 @@ compartilhar.addEventListener('click', async () => {
     if (erro.name !== 'AbortError') {
 
       alert(
-        'Não foi possível compartilhar.'
+        'Não foi possível compartilhar o link.'
       );
     }
   }
