@@ -15022,21 +15022,29 @@ function compartilhar(id) {
         margin-top:20px;
       ">
 
-        <button onclick="tvfpCompartilharWhats('${v.id}')">
-          🟢 WHATSAPP E STATUS
-        </button>
+      <button onclick="tvfpCompartilharWhats('${v.id}')">
+  🟢 WHATSAPP – LINK DIRETO
+</button>
 
-        <button onclick="tvfpPrepararStory('${v.id}')">
-          📸 INSTAGRAM E STORIES
-        </button>
+<button onclick="tvfpPrepararStatus('${v.id}')">
+  🟢 STATUS DO WHATSAPP
+</button>
 
-        <button onclick="tvfpPrepararTikTok('${v.id}')">
-          🎵 TIKTOK
-        </button>
+<button onclick="tvfpPrepararStory('${v.id}')">
+  📸 INSTAGRAM E STORIES
+</button>
 
-        <button onclick="arteStoryTVFP('${v.id}')">
-          🖼️ BAIXAR IMAGEM DO STORY
-        </button>
+<button onclick="tvfpCompartilharFacebook('${v.id}')">
+  🔵 FACEBOOK – LINK DIRETO
+</button>
+
+<button onclick="tvfpPrepararFacebook('${v.id}')">
+  🔵 STORIES DO FACEBOOK
+</button>
+
+<button onclick="tvfpPrepararTikTok('${v.id}')">
+  🎵 TIKTOK
+</button>
 
         <button onclick="
           document.getElementById(
@@ -15163,13 +15171,10 @@ window.tvfpCopiarLinkStory = async id => {
 };
 
 
-async function compartilharDiretoTVFP(
-  id,
-  plataforma = 'geral'
-) {
+async function compartilharDiretoTVFP(id, plataforma) {
 
-  const v = videos.find(v =>
-    String(v.id) === String(id)
+  const v = videos.find(
+    v => String(v.id) === String(id)
   );
 
   if (!v) return;
@@ -15187,97 +15192,132 @@ async function compartilharDiretoTVFP(
     (v.campeonato
       ? '🏆 ' + v.campeonato + '\n\n'
       : '') +
-    '🎬 VEJA O LANCE NO SITE DA TVFP SPORTS:';
+    '▶ VEJA O POST:\n' + link;
+
+  // WhatsApp com link clicável
+
+  if (plataforma === 'whatsapp') {
+
+    window.location.href =
+      'https://wa.me/?text=' +
+      encodeURIComponent(texto);
+
+    return;
+  }
+
+  // Facebook com link clicável
+
+  if (plataforma === 'facebook') {
+
+    window.open(
+      'https://www.facebook.com/sharer/sharer.php?u=' +
+      encodeURIComponent(link),
+      '_blank'
+    );
+
+    return;
+  }
+
+  // Instagram, TikTok e Status
 
   try {
 
-    if (navigator.share) {
+    const arquivo =
+      await prepararImagemVideoTVFP(v);
 
-  const arquivo = await prepararImagemVideoTVFP(v);
+    // Copia o endereço para facilitar
+    // a utilização do adesivo de link.
 
-  const dados = {
-    title: 'TVFP SPORTS | ' + v.titulo,
-    text: texto,
-    url: link
-  };
+    let copiado = false;
 
-  if (arquivo) {
-
-    const comImagem = {
-      ...dados,
-      files: [arquivo]
-    };
+    try {
+      await navigator.clipboard.writeText(link);
+      copiado = true;
+    } catch (erro) {
+      console.log('Cópia automática indisponível');
+    }
 
     if (
+      arquivo &&
+      navigator.share &&
       navigator.canShare &&
-      navigator.canShare(comImagem)
+      navigator.canShare({ files:[arquivo] })
     ) {
-      await navigator.share(comImagem);
-      return;
-    }
-  }
 
-  await navigator.share(dados);
-  return;
-}
+      await navigator.share({
+        files:[arquivo]
+      });
 
       if (status) {
-        status.innerText =
-          'Compartilhamento concluído.';
+
+        status.innerText = copiado
+          ? 'Imagem enviada e link copiado!'
+          : 'Imagem enviada. Link: ' + link;
       }
 
       return;
     }
 
-    // Alternativa para navegadores
-    // sem compartilhamento nativo
+    if (navigator.share) {
 
-    if (plataforma === 'whatsapp') {
-
-      window.location.href =
-        'https://wa.me/?text=' +
-        encodeURIComponent(texto + '\n' + link);
+      await navigator.share({
+        title:'TVFP SPORTS | ' + v.titulo,
+        text:texto
+      });
 
       return;
     }
 
-    const copiado =
-      await tvfpCopiarLinkStory(id);
-
     if (status) {
+
       status.innerText = copiado
-        ? '🔗 Link copiado! Abra a rede social desejada.'
+        ? 'Link copiado! Abra a rede social desejada.'
         : link;
     }
 
   } catch (erro) {
 
-    if (erro.name === 'AbortError') {
-      return;
-    }
+    if (erro.name === 'AbortError') return;
 
     console.error(
       'Erro no compartilhamento:',
       erro
     );
 
-    const copiado =
-      await tvfpCopiarLinkStory(id);
-
     if (status) {
-      status.innerText = copiado
-        ? '🔗 Link copiado! Abra a rede social desejada.'
-        : link;
+      status.innerText =
+        'Não foi possível compartilhar. ' + link;
     }
   }
 }
 
 
+// WHATSAPP
+
+window.tvfpPrepararStatus = id =>
+  compartilharDiretoTVFP(id, 'status');
+
+
+// INSTAGRAM
+
 window.tvfpPrepararStory = id =>
   compartilharDiretoTVFP(id, 'instagram');
 
+
+// FACEBOOK
+
+window.tvfpCompartilharFacebook = id =>
+  compartilharDiretoTVFP(id, 'facebook');
+
+window.tvfpPrepararFacebook = id =>
+  compartilharDiretoTVFP(id, 'facebook-story');
+
+
+// TIKTOK
+
 window.tvfpPrepararTikTok = id =>
-  compartilharDiretoTVFP(id, 'tiktok');  
+  compartilharDiretoTVFP(id, 'tiktok');
+  
   function renderizarCompartilhamento() {
 
     $('listaCompartilharVideos').innerHTML =
@@ -15362,16 +15402,20 @@ window.tvfpPrepararTikTok = id =>
 
     ctx.fillText(v.equipes || '',540,1330);
 
-    ctx.fillStyle = '#24c879';
-    ctx.fillRect(140,1500,800,120);
+   ctx.fillStyle = '#087b38';
+ctx.fillRect(90,1450,900,190);
 
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 48px Arial';
+ctx.fillStyle = '#ffffff';
+ctx.font = 'bold 90px Arial';
+ctx.textAlign = 'center';
 
-   ctx.font = 'bold 36px Arial';
-ctx.fillText('VEJA O LANCE NO SITE DA TVFP SPORTS',540,1575);
-
-        const a = document.createElement('a');
+ctx.fillText(
+  '▶ VEJA O POST ›',
+  540,
+  1570,
+  850
+);
+    const a = document.createElement('a');
 
     a.download = `tvfp-story-${v.id}.png`;
     a.href = canvas.toDataURL('image/png');
