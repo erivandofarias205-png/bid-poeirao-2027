@@ -16897,5 +16897,149 @@ body.tvfp-pagina-categoria #categorias {
 })();
 </script>
 <!-- FIM CENTRAL OBS ESTÚDIO TVFP -->
+<style>
+#tvfpCentralOBS {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  overflow-y: auto;
+  background: #07142e;
+  padding: 20px;
+  color: white;
+}
+
+#tvfpCentralOBS.ativa {
+  display: block;
+}
+
+.tvfp-obs-container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.tvfp-obs-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.tvfp-obs-voltar {
+  background: #b51c26;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tvfp-obs-abrir {
+  width: 100%;
+  padding: 18px;
+  background: #0879b9;
+  color: white;
+  border: 1px solid gold;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+#tvfpCentralOBS details {
+  margin-bottom: 5px;
+}
+</style>
+
+<div id="tvfpCentralOBS">
+  <div class="tvfp-obs-container">
+
+    <div class="tvfp-obs-topo">
+      <h2>📺 OBS ESTÚDIO</h2>
+
+      <button class="tvfp-obs-voltar"
+        onclick="document.getElementById('tvfpCentralOBS').classList.remove('ativa')">
+        VOLTAR
+      </button>
+    </div>
+
+    <div id="tvfpControlesOBS"></div>
+
+    <h3>🎨 CRIAÇÃO E CONFIGURAÇÃO DAS ARTES</h3>
+
+    <div id="tvfpModulosOBS"></div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  const central = document.getElementById('tvfpCentralOBS');
+  const modulos = document.getElementById('tvfpModulosOBS');
+  const controles = document.getElementById('tvfpControlesOBS');
+
+  const nomes = [
+    'PLACAR',
+    'GOLS',
+    'CARTÕES',
+    'SUBSTITUIÇÕES',
+    'ENTREVISTAS',
+    'ESCALAÇÕES',
+    'ESCUDOS E MASCOTES',
+    'MODELOS E CORES',
+    'ENTRADA 3D',
+    'ARTES PNG'
+  ];
+
+  const normalizar = texto =>
+    texto.normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^A-Za-z0-9 ]/g, '')
+      .trim()
+      .toUpperCase();
+
+  const detalhes = [...document.querySelectorAll('details')]
+    .filter(d => {
+      const resumo = d.querySelector('summary');
+
+      return resumo &&
+        nomes.includes(normalizar(resumo.textContent));
+    });
+
+  if (detalhes.length) {
+
+    const abrir = document.createElement('button');
+
+    abrir.className = 'tvfp-obs-abrir';
+    abrir.textContent = '📺 ABRIR OBS ESTÚDIO';
+
+    abrir.onclick = function () {
+      central.classList.add('ativa');
+      central.scrollTop = 0;
+    };
+
+    detalhes[0].before(abrir);
+  }
+
+  detalhes.forEach(detalhe => {
+    modulos.appendChild(detalhe);
+  });
+
+  const titulo = [...document.querySelectorAll('h1,h2,h3,h4')]
+    .find(el =>
+      el.textContent.includes('CONTROLE DAS ARTES OBS')
+    );
+
+  if (titulo) {
+    const painel = titulo.parentElement;
+
+    if (!painel.querySelector('details')) {
+      controles.appendChild(painel);
+    }
+  }
+
+});
+</script>
 </body>
 </html>
