@@ -13879,6 +13879,77 @@ verFotoInterna.addEventListener('click',()=>{
   window.open(item.imagem_url,'_blank');
 });
 
+  // BOTÃO ENVIAR LINK DENTRO DA MATÉRIA
+
+const enviarLinkInterno = document.createElement('button');
+
+enviarLinkInterno.type = 'button';
+enviarLinkInterno.textContent = '🔗 ENVIAR LINK';
+
+enviarLinkInterno.style.cssText = `
+  display:block;
+  width:100%;
+  padding:13px;
+  margin:15px 0 25px;
+  background:linear-gradient(135deg,#075f30,#10a84f);
+  color:#fff;
+  border:1px solid #36d878;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+`;
+
+enviarLinkInterno.addEventListener('click', async () => {
+
+  const endereco = new URL(location.href);
+
+  endereco.search = '';
+  endereco.hash = '';
+  endereco.searchParams.set('materia', item.id);
+
+  const mensagem =
+    '📰 ' + item.titulo +
+    '\n\n' +
+    'LEIA A MATÉRIA COMPLETA NA TVFP SPORTS:\n\n' +
+    endereco.href;
+
+  try {
+
+    if (navigator.share) {
+
+      await navigator.share({
+        text: mensagem
+      });
+
+    } else {
+
+      const campo = document.createElement('textarea');
+
+      campo.value = mensagem;
+
+      document.body.appendChild(campo);
+
+      campo.select();
+
+      document.execCommand('copy');
+
+      campo.remove();
+
+      alert('Link da matéria copiado!');
+
+    }
+
+  } catch (erro) {
+
+    if (erro.name !== 'AbortError') {
+
+      alert('Não foi possível enviar o link.');
+
+    }
+  }
+});
+  
 pagina.append(
   voltar,
   titulo,
@@ -13886,6 +13957,7 @@ pagina.append(
   foto,
   verFotoInterna,
   txt,
+  enviarLinkInterno,
   comments
 );
   
