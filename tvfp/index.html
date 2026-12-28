@@ -14139,23 +14139,28 @@ compartilhar.addEventListener('click', async () => {
 
   if (!arquivoStory) return;
 
- const linkMateria =
-  location.origin +
-  location.pathname +
-  '?materia=' +
-  encodeURIComponent(item.id);
+  const linkMateria =
+    location.origin +
+    location.pathname +
+    '?materia=' +
+    encodeURIComponent(item.id);
 
-const dados = {
-  title: item.titulo,
-  text: '📰 VEJA A MATÉRIA NO SITE DA TVFP SPORTS',
-  url: linkMateria,
-  files: [arquivoStory]
-};
+  const mensagem =
+    '📰 ' + item.titulo +
+    '\n\nVEJA A MATÉRIA COMPLETA NO SITE DA TVFP SPORTS:\n' +
+    linkMateria;
+
+  const dados = {
+
+    title: item.titulo,
+
+    text: mensagem,
+
+    files: [arquivoStory]
+
+  };
 
   try {
-
-    // Compartilha somente a imagem da matéria,
-    // para abrir as opções de publicação.
 
     if (
       navigator.share &&
@@ -14167,11 +14172,13 @@ const dados = {
 
     } else {
 
-      const url = URL.createObjectURL(
-        arquivoStory
-      );
+      await copiarLinkMateriaTVFP();
 
-      const a = document.createElement('a');
+      const url =
+        URL.createObjectURL(arquivoStory);
+
+      const a =
+        document.createElement('a');
 
       a.href = url;
       a.download = arquivoStory.name;
@@ -14180,6 +14187,10 @@ const dados = {
       setTimeout(() => {
         URL.revokeObjectURL(url);
       }, 3000);
+
+      alert(
+        'Arte baixada e link copiado!'
+      );
     }
 
   } catch (erro) {
@@ -14187,7 +14198,7 @@ const dados = {
     if (erro.name !== 'AbortError') {
 
       alert(
-        'Não foi possível compartilhar a imagem.'
+        'Não foi possível compartilhar.'
       );
     }
   }
@@ -15708,79 +15719,72 @@ if (v.video_divulgacao_url) {
   return;
 }
   
-  // Instagram, TikTok e Status
+ // INSTAGRAM, TIKTOK E STATUS
 
-  try {
+try {
 
-    const arquivo =
-      await prepararImagemVideoTVFP(v);
+  const arquivo =
+    await prepararImagemVideoTVFP(v);
 
-    // Copia o endereço para facilitar
-    // a utilização do adesivo de link.
+  const dados = {
 
-    let copiado = false;
+    title:'TVFP SPORTS | ' + v.titulo,
 
-    try {
-      await navigator.clipboard.writeText(link);
-      copiado = true;
-    } catch (erro) {
-      console.log('Cópia automática indisponível');
-    }
+    text:texto,
 
-    if (
-      arquivo &&
-      navigator.share &&
-      navigator.canShare &&
-      navigator.canShare({ files:[arquivo] })
-    ) {
+    files:[arquivo]
 
-      await navigator.share({
-        files:[arquivo]
-      });
+  };
 
-      if (status) {
+  if (
+    arquivo &&
+    navigator.share &&
+    navigator.canShare &&
+    navigator.canShare(dados)
+  ) {
 
-        status.innerText = copiado
-          ? 'Imagem enviada e link copiado!'
-          : 'Imagem enviada. Link: ' + link;
-      }
+    await navigator.share(dados);
 
-      return;
-    }
+    return;
+  }
 
-    if (navigator.share) {
+  if (navigator.share) {
 
-      await navigator.share({
-        title:'TVFP SPORTS | ' + v.titulo,
-        text:texto
-      });
+    await navigator.share({
 
-      return;
-    }
+      title:'TVFP SPORTS | ' + v.titulo,
 
-    if (status) {
+      text:texto
 
-      status.innerText = copiado
-        ? 'Link copiado! Abra a rede social desejada.'
-        : link;
-    }
+    });
 
-  } catch (erro) {
+    return;
+  }
 
-    if (erro.name === 'AbortError') return;
+  await navigator.clipboard.writeText(texto);
 
-    console.error(
-      'Erro no compartilhamento:',
-      erro
-    );
+  if (status) {
 
-    if (status) {
-      status.innerText =
-        'Não foi possível compartilhar. ' + link;
-    }
+    status.innerText =
+      'Link copiado! Agora cole na mensagem.';
+
+  }
+
+} catch (erro) {
+
+  if (erro.name === 'AbortError') return;
+
+  console.error(erro);
+
+  if (status) {
+
+    status.innerText =
+      'Não foi possível compartilhar. ' + link;
+
   }
 }
 
+}
 
 // WHATSAPP
 
