@@ -14072,36 +14072,6 @@ async function criarArteStory() {
     }, 'image/png');
   });
 }
-const copiarLink = document.createElement('button');
-
-copiarLink.type = 'button';
-copiarLink.textContent = '🔗 COPIAR LINK';
-
-copiarLink.style.cssText = `
-  width:100%;
-  padding:8px 2px;
-  background:#b8860b;
-  color:#fff;
-  border:1px solid #ffd700;
-  border-radius:7px;
-  font-size:10px;
-  font-weight:bold;
-  cursor:pointer;
-`;
-
-copiarLink.addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(linkMateria);
-    copiarLink.textContent = '✓ LINK COPIADO';
-
-    setTimeout(() => {
-      copiarLink.textContent = '🔗 COPIAR LINK';
-    }, 2000);
-
-  } catch (erro) {
-    prompt('Copie o link da matéria:', linkMateria);
-  }
-});
     
 let arquivoStory = null;
 
@@ -14252,7 +14222,7 @@ verFotos.addEventListener('click',()=>{
   window.open(item.imagem_url,'_blank');
 });
 
-copiarLink = document.createElement('button');
+const copiarLink = document.createElement('button');
 
 copiarLink.type = 'button';
 copiarLink.textContent = '🔗 COPIAR LINK';
