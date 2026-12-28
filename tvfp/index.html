@@ -14044,7 +14044,7 @@ async function criarArteStory() {
   ctx.fillStyle = '#ffd700';
   ctx.font = 'bold 35px Arial';
   ctx.fillText(
-    'ACOMPANHE NO SITE DA TVFP SPORTS',
+   '📰 VEJA A MATÉRIA NO SITE DA TVFP SPORTS',
     540,
     1800
   );
@@ -14116,9 +14116,18 @@ compartilhar.addEventListener('click', async () => {
 
   if (!arquivoStory) return;
 
-  const dados = {
-    files: [arquivoStory]
-  };
+ const linkMateria =
+  location.origin +
+  location.pathname +
+  '?materia=' +
+  encodeURIComponent(item.id);
+
+const dados = {
+  title: item.titulo,
+  text: '📰 VEJA A MATÉRIA NO SITE DA TVFP SPORTS',
+  url: linkMateria,
+  files: [arquivoStory]
+};
 
   try {
 
@@ -14222,46 +14231,10 @@ verFotos.addEventListener('click',()=>{
   window.open(item.imagem_url,'_blank');
 });
 
-const copiarLink = document.createElement('button');
-
-copiarLink.type = 'button';
-copiarLink.textContent = '🔗 COPIAR LINK';
-
-copiarLink.style.cssText = `
-  width:100%;
-  padding:8px 2px;
-  background:#087b38;
-  color:#fff;
-  border:1px solid #20d66a;
-  border-radius:7px;
-  font-size:10px;
-  font-weight:bold;
-  cursor:pointer;
-`;
-
-copiarLink.addEventListener('click', async () => {
-
-  const copiado = await copiarLinkMateriaTVFP();
-
-  if (copiado) {
-
-    copiarLink.textContent = '✓ LINK COPIADO';
-
-    setTimeout(() => {
-      copiarLink.textContent = '🔗 COPIAR LINK';
-    }, 3000);
-
-  } else {
-
-    alert(linkMateria);
-  }
-});
-
 colunaFoto.append(
   img,
   ler,
-  compartilhar,
-  copiarLink
+  compartilhar
 );
 
 card.append(colunaFoto,body);
@@ -15012,10 +14985,6 @@ function compartilhar(id) {
           🎵 TIKTOK
         </button>
 
-        <button onclick="tvfpCopiarLinkStory('${v.id}')">
-          🔗 COPIAR LINK DO VÍDEO
-        </button>
-
         <button onclick="arteStoryTVFP('${v.id}')">
           🖼️ BAIXAR IMAGEM DO STORY
         </button>
@@ -15068,7 +15037,7 @@ function textoCompartilharTVFP(id) {
 
 🏆 ${v.campeonato || ''}
 
-Assista ao vídeo completo:
+🎬 VEJA O LANCE NO SITE DA TVFP SPORTS:
 
 ${linkVideo(id)}`;
 }
@@ -15147,7 +15116,7 @@ async function compartilharDiretoTVFP(
     (v.campeonato
       ? '🏆 ' + v.campeonato + '\n\n'
       : '') +
-    '🎥 ASSISTA AO VÍDEO COMPLETO:';
+    '🎬 VEJA O LANCE NO SITE DA TVFP SPORTS:';
 
   try {
 
@@ -15306,7 +15275,8 @@ window.tvfpPrepararTikTok = id =>
     ctx.fillStyle = 'white';
     ctx.font = 'bold 48px Arial';
 
-    ctx.fillText('ASSISTA AO VÍDEO',540,1575);
+   ctx.font = 'bold 36px Arial';
+ctx.fillText('VEJA O LANCE NO SITE DA TVFP SPORTS',540,1575);
 
     ctx.font = '34px Arial';
 
