@@ -14970,37 +14970,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function playerUrl(link) {
 
-    try {
+  try {
 
-      const url = new URL(link);
+    const url = new URL(link);
 
-      if (url.hostname.includes('tiktok.com')) {
+    if (url.protocol !== 'https:') {
+      return '';
+    }
 
-        const id = url.pathname.match(/video\/(\d+)/);
+    const host = url.hostname.toLowerCase();
 
-        if (id) {
-          return `https://www.tiktok.com/embed/v2/${id[1]}`;
-        }
+    // Links encurtados do TikTok
+    if (
+      host === 'vt.tiktok.com' ||
+      host === 'vm.tiktok.com'
+    ) {
+      return url.href;
+    }
+
+    // Links completos do TikTok
+    if (
+      host === 'tiktok.com' ||
+      host.endsWith('.tiktok.com')
+    ) {
+
+      const id = url.pathname.match(/\/video\/(\d+)/);
+
+      if (id) {
+        return `https://www.tiktok.com/embed/v2/${id[1]}`;
       }
+    }
 
-      if (url.hostname.includes('youtube.com') ||
-          url.hostname.includes('youtu.be')) {
+    // YouTube
+    if (
+      host === 'youtube.com' ||
+      host.endsWith('.youtube.com') ||
+      host === 'youtu.be'
+    ) {
 
-        const id = url.hostname.includes('youtu.be')
-          ? url.pathname.split('/')[1]
-          : url.searchParams.get('v') ||
-            url.pathname.split('/').pop();
+      const id = host === 'youtu.be'
+        ? url.pathname.split('/')[1]
+        : url.searchParams.get('v') ||
+          url.pathname.split('/').pop();
 
-        if (id) {
-          return `https://www.youtube.com/embed/${id}`;
-        }
+      if (id) {
+        return `https://www.youtube.com/embed/${id}`;
       }
+    }
 
-    } catch (erro) {}
+  } catch (erro) {}
 
-    return '';
+  return '';
   }
-
 
   async function carregarVideos() {
 
@@ -16186,12 +16207,53 @@ function abrirVideo(id) {
 
     <p>${escapeHTML(v.equipes)}</p>
 
+${
+  /\/\/(vt|vm)\.tiktok\.com\//i.test(v.url_video)
+  ? `
+    <div style="
+      padding:35px 15px;
+      background:#000;
+      border-radius:12px;
+      color:#fff;
+      font-weight:bold;
+    ">
+      🎵 VÍDEO DO TIKTOK
+      <p>Toque no botão abaixo para assistir.</p>
+    </div>
+  `
+  : `
     <iframe
       src="${url}"
       style="width:100%;height:65vh;max-height:650px;border:0;border-radius:12px;background:#000"
       allow="autoplay; encrypted-media; fullscreen"
       allowfullscreen>
     </iframe>
+  `
+}
+
+${
+  /(^|\.)tiktok\.com$/i.test(
+    new URL(v.url_video).hostname
+  )
+  ? `
+    <button type="button" class="assistir-tiktok"
+      style="
+        width:100%;
+        margin:15px 0;
+        padding:14px;
+        background:#fe2c55;
+        color:white;
+        border:none;
+        border-radius:10px;
+        font-weight:bold;
+        font-size:15px;
+        cursor:pointer;
+      ">
+      ▶ ASSISTIR NO TIKTOK
+    </button>
+  `
+  : ''
+}
 
     <p>${escapeHTML(v.descricao)}</p>
 
@@ -16205,6 +16267,21 @@ function abrirVideo(id) {
   `;
 
   painel.prepend(player);
+  const botaoTikTok =
+  player.querySelector('.assistir-tiktok');
+
+if (botaoTikTok) {
+
+  botaoTikTok.onclick = () => {
+
+    window.open(
+      v.url_video,
+      '_blank',
+      'noopener,noreferrer'
+    );
+
+  };
+}
 
   player.querySelector('.fechar-inline').onclick = () => {
 
