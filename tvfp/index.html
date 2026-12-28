@@ -15071,44 +15071,8 @@ Assista ao vídeo completo:
 ${linkVideo(id)}`;
 }
 
-
-window.tvfpCompartilharWhats = async id => {
-
-  const v = videos.find(v =>
-    String(v.id) === String(id)
-  );
-
-  if (!v) return;
-
-  const texto = textoCompartilharTVFP(id);
-
-  try {
-
-    if (navigator.share) {
-
-      await navigator.share({
-        title:v.titulo,
-        text:'TVFP SPORTS | ' + v.titulo,
-        url:linkVideo(id)
-      });
-
-    } else {
-
-      window.open(
-        'https://wa.me/?text=' +
-        encodeURIComponent(texto),
-        '_blank'
-      );
-    }
-
-  } catch (erro) {
-
-    if (erro.name !== 'AbortError') {
-
-      alert('Não foi possível compartilhar.');
-    }
-  }
-};
+window.tvfpCompartilharWhats = id =>
+  compartilharDiretoTVFP(id, 'whatsapp');
 
 
 window.tvfpCopiarLinkStory = async id => {
@@ -15157,7 +15121,10 @@ window.tvfpCopiarLinkStory = async id => {
 };
 
 
-async function compartilharDiretoTVFP(id) {
+async function compartilharDiretoTVFP(
+  id,
+  plataforma = 'geral'
+) {
 
   const v = videos.find(v =>
     String(v.id) === String(id)
@@ -15175,64 +15142,78 @@ async function compartilharDiretoTVFP(id) {
     '⚽ TVFP SPORTS | FUTEBOL DE POEIRA\n\n' +
     v.titulo +
     '\n\n' +
-    (v.campeonato ? '🏆 ' + v.campeonato + '\n\n' : '') +
-    '🎥 ASSISTA AO VÍDEO COMPLETO:\n' +
-    link;
+    (v.campeonato
+      ? '🏆 ' + v.campeonato + '\n\n'
+      : '') +
+    '🎥 ASSISTA AO VÍDEO COMPLETO:';
 
   try {
-
-    // Copia o link exclusivo do vídeo
-    const copia = tvfpCopiarLinkStory(id);
 
     if (navigator.share) {
 
       await navigator.share({
         title: 'TVFP SPORTS | ' + v.titulo,
-        text: texto
+        text: texto,
+        url: link
       });
-
-      await copia;
 
       if (status) {
         status.innerText =
-          '✅ Link do vídeo copiado! Cole no adesivo LINK do Story.';
+          'Compartilhamento concluído.';
       }
 
-    } else {
+      return;
+    }
 
-      const copiado = await copia;
+    // Alternativa para navegadores
+    // sem compartilhamento nativo
 
-      if (status) {
-        status.innerText = copiado
-          ? '✅ Link copiado!'
-          : link;
-      }
+    if (plataforma === 'whatsapp') {
+
+      window.location.href =
+        'https://wa.me/?text=' +
+        encodeURIComponent(texto + '\n' + link);
+
+      return;
+    }
+
+    const copiado =
+      await tvfpCopiarLinkStory(id);
+
+    if (status) {
+      status.innerText = copiado
+        ? '🔗 Link copiado! Abra a rede social desejada.'
+        : link;
     }
 
   } catch (erro) {
 
-    if (erro.name !== 'AbortError') {
+    if (erro.name === 'AbortError') {
+      return;
+    }
 
-      const copiado =
-        await tvfpCopiarLinkStory(id);
+    console.error(
+      'Erro no compartilhamento:',
+      erro
+    );
 
-      if (status) {
-        status.innerText = copiado
-          ? '🔗 Link copiado! Agora cole no Story.'
-          : link;
-      }
+    const copiado =
+      await tvfpCopiarLinkStory(id);
+
+    if (status) {
+      status.innerText = copiado
+        ? '🔗 Link copiado! Abra a rede social desejada.'
+        : link;
     }
   }
 }
 
 
 window.tvfpPrepararStory = id =>
-  compartilharDiretoTVFP(id);
-
+  compartilharDiretoTVFP(id, 'instagram');
 
 window.tvfpPrepararTikTok = id =>
-  compartilharDiretoTVFP(id);
-  
+  compartilharDiretoTVFP(id, 'tiktok');  
   function renderizarCompartilhamento() {
 
     $('listaCompartilharVideos').innerHTML =
