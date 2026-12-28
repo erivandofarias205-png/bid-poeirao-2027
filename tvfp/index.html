@@ -16929,12 +16929,13 @@ details.tvfp-painel-externo {
         .toUpperCase()
         .trim();
 
-    const tituloControle = [
-      ...document.querySelectorAll('h1,h2,h3,h4')
-    ].find(el =>
-      normalizar(el.textContent) ===
-      'CONTROLE DAS ARTES OBS'
-    );
+const tituloControle = [
+  ...document.querySelectorAll('h1,h2,h3,h4')
+].find(el =>
+  normalizar(el.textContent).endsWith(
+    'CONTROLE DAS ARTES OBS'
+  )
+);
 
     if (tituloControle) {
       criarModulo(
