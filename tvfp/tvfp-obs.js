@@ -389,6 +389,33 @@ if (!tipo || tipo === 'geral' || tipo === 'substituicao') {
 
     $('tvfpGaleriaModelos')
       ?.addEventListener('click', agendar);
+    $('tvfpEntExibir')?.addEventListener('click', function () {
+
+  setTimeout(function () {
+
+    if (!window.tvfpOverlayControlador) {
+      $('tvfpEntMensagem').textContent =
+        'Conecte o controlador ao OBS primeiro.';
+      return;
+    }
+
+    ultimaAssinatura = '';
+
+    enviar()
+      .then(function () {
+        $('tvfpEntMensagem').textContent =
+          'Entrevista enviada ao OBS.';
+      })
+      .catch(function (erro) {
+        console.error('Erro ao enviar entrevista:', erro);
+
+        $('tvfpEntMensagem').textContent =
+          'Erro ao enviar entrevista ao OBS.';
+      });
+
+  }, 100);
+
+});
   }
 
 })();
