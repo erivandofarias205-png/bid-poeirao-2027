@@ -4607,9 +4607,52 @@ min-height: 0 !important;
 </section>
     <section class="wrap" id="categorias">
       <div class="section-head"><div><h2>NOSSA COBERTURA</h2><div class="goldline"></div></div></div>
-      <div class="categories"><div class="cat"><span>🏆</span>CAMPEONATOS</div><div class="cat"><span>⚽</span>JOGOS COMPLETOS</div><div class="cat"><span>🎯</span>PÊNALTIS E GOLS</div><div class="cat"><span>🎥</span>MELHORES MOMENTOS</div></div>
-    </section>
-    <section class="wrap" id="sobre"><div class="section-head"><div><h2>SOBRE A TVFP</h2><div class="goldline"></div></div></div><div class="about"><strong>TVFP SPORTS — Equipe Esportiva Futebol de Poeira.</strong><br>Valorizando o futebol amador, os atletas, as equipes e as competições da nossa região. Acompanhe as transmissões e fique por dentro de cada emoção dentro de campo.<br><br><a href="https://www.youtube.com/@tvfpsports_futpoeira" target="_blank" rel="noopener">Acesse o canal oficial no YouTube →</a></div></section>
+     <div class="categories">
+
+  <div class="cat" data-categoria="campeonatos">
+    <span>🏆</span>CAMPEONATOS
+  </div>
+
+  <div class="cat" data-categoria="jogos">
+    <span>⚽</span>JOGOS COMPLETOS
+  </div>
+
+  <div class="cat" data-categoria="gols">
+    <span>🎯</span>PÊNALTIS E GOLS
+  </div>
+
+  <div class="cat" data-categoria="melhores">
+    <span>🎥</span>MELHORES MOMENTOS
+  </div>
+
+</div>
+       </section>
+    <section class="wrap" id="sobre">
+
+  <div class="section-head">
+    <div>
+      <h2>SOBRE A TVFP</h2>
+      <div class="goldline"></div>
+    </div>
+  </div>
+
+  <div class="about" id="conteudoSobreTVFP">
+
+    <strong>TVFP SPORTS — Futebol de Poeira</strong>
+
+    <p id="sobrePublicoTexto">
+      Valorizando o futebol amador.
+    </p>
+
+    <a id="sobrePublicoCanal"
+       target="_blank"
+       rel="noopener">
+       Acesse o canal oficial no YouTube
+    </a>
+
+  </div>
+
+</section>
     
 <!-- FAIXA PÚBLICA — COLABORADORES -->
 <section class="wrap" id="painelPatrocinadoresTVFP">
@@ -5382,6 +5425,105 @@ background: linear-gradient(135deg, #087bce, #062653) !important;
  id="tvfpBtnMetricas">
  📊 MÉTRICAS DO SITE
 </button>
+    <button type="button" class="tvfp-comando"
+data-alvo="tvfpCadastroVideos">
+🎬 CADASTRAR VÍDEOS
+</button>
+
+<button type="button" class="tvfp-comando"
+data-alvo="tvfpGerenciarVideos">
+📋 GERENCIAR VÍDEOS
+</button>
+
+<button type="button" class="tvfp-comando"
+data-alvo="tvfpCompartilharVideos">
+📲 COMPARTILHAR E STORIES
+</button>
+
+<button type="button" class="tvfp-comando"
+data-alvo="tvfpEditarSobre">
+📝 EDITAR SOBRE A TVFP
+</button>
+    <div id="tvfpCadastroVideos" style="display:none;padding:15px;background:#102d50;border-radius:12px">
+
+<h2>🎬 CADASTRAR VÍDEO</h2>
+
+<input id="cvId" type="hidden">
+
+<p>Título do vídeo</p>
+<input id="cvTitulo" placeholder="Ex: Golaço da final">
+
+<p>Categoria</p>
+<select id="cvCategoria">
+  <option value="campeonatos">Campeonatos</option>
+  <option value="jogos">Jogos completos</option>
+  <option value="gols">Pênaltis e gols</option>
+  <option value="melhores">Melhores momentos</option>
+</select>
+
+<p>Campeonato</p>
+<input id="cvCampeonato">
+
+<p>Equipes</p>
+<input id="cvEquipes">
+
+<p>Link do TikTok ou YouTube</p>
+<input id="cvLink" placeholder="Cole o link aqui">
+
+<p>Link da imagem de capa (opcional)</p>
+<input id="cvCapa">
+
+<p>Descrição</p>
+<textarea id="cvDescricao"></textarea>
+
+<p>
+<label>
+<input type="checkbox" id="cvPublicado" checked>
+Publicar no site
+</label>
+</p>
+
+<button type="button" id="cvSalvar">SALVAR VÍDEO</button>
+<button type="button" id="cvLimpar">NOVO VÍDEO</button>
+
+</div>
+
+
+<div id="tvfpGerenciarVideos" style="display:none;padding:15px;background:#102d50;border-radius:12px">
+
+<h2>📋 GERENCIAR VÍDEOS</h2>
+
+<div id="listaGerenciarVideos"></div>
+
+</div>
+
+
+<div id="tvfpCompartilharVideos" style="display:none;padding:15px;background:#102d50;border-radius:12px">
+
+<h2>📲 COMPARTILHAR E STORIES</h2>
+
+<div id="listaCompartilharVideos"></div>
+
+</div>
+
+
+<div id="tvfpEditarSobre" style="display:none;padding:15px;background:#102d50;border-radius:12px">
+
+<h2>📝 EDITAR SOBRE A TVFP</h2>
+
+<p>Texto de apresentação</p>
+
+<textarea id="textoSobreTVFP" rows="8"></textarea>
+
+<p>Link do canal no YouTube</p>
+
+<input id="canalSobreTVFP">
+
+<button type="button" id="salvarSobreTVFP">
+SALVAR ALTERAÇÕES
+</button>
+
+</div>
   </div>
 </div>
      
@@ -14351,6 +14493,707 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('atualizarMetricasTVFP')
     .onclick = atualizar;
+
+});
+</script>
+
+<style>
+#tvfpCentralComandos input,
+#tvfpCentralComandos textarea,
+#tvfpCentralComandos select {
+  width:100%;
+  padding:12px;
+  margin:5px 0 10px;
+  border:1px solid #45658a;
+  border-radius:8px;
+  box-sizing:border-box;
+  background:#071b35;
+  color:white;
+}
+
+#tvfpCentralComandos button {
+  cursor:pointer;
+}
+
+#tvfpCentralComandos [id^="tvfpCadastro"],
+#tvfpCentralComandos [id^="tvfpGerenciar"],
+#tvfpCentralComandos [id^="tvfpCompartilhar"],
+#tvfpCentralComandos [id^="tvfpEditar"] {
+  margin:15px 0;
+  color:white;
+}
+
+.cat {
+  cursor:pointer;
+}
+
+.tvfp-card-video {
+  background:#102d50;
+  border:1px solid #345c86;
+  border-radius:12px;
+  padding:15px;
+  margin:10px 0;
+  color:white;
+}
+
+.tvfp-card-video button,
+.tvfp-card-video a {
+  margin:5px;
+}
+
+#tvfpVideoPublico {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:rgba(0,0,0,.94);
+  overflow:auto;
+  padding:15px;
+  box-sizing:border-box;
+  color:white;
+}
+
+#tvfpVideoPublico .tvfp-player {
+  max-width:500px;
+  margin:20px auto;
+  background:#102d50;
+  padding:15px;
+  border-radius:16px;
+  text-align:center;
+}
+
+#tvfpVideoPublico iframe {
+  width:100%;
+  height:65vh;
+  max-height:650px;
+  border:0;
+  border-radius:12px;
+  background:black;
+}
+
+#tvfpVideoPublico button {
+  padding:12px;
+  margin:5px;
+  border:0;
+  border-radius:8px;
+  cursor:pointer;
+}
+</style>
+
+
+<div id="tvfpVideoPublico">
+
+  <div class="tvfp-player">
+
+    <button type="button" id="fecharVideoTVFP">
+      ✖ FECHAR
+    </button>
+
+    <h2>TVFP SPORTS</h2>
+
+    <small>FUTEBOL DE POEIRA</small>
+
+    <h3 id="tituloVideoTVFP"></h3>
+
+    <p id="dadosVideoTVFP"></p>
+
+    <iframe
+      id="playerVideoTVFP"
+      allow="autoplay; encrypted-media; fullscreen"
+      allowfullscreen>
+    </iframe>
+
+    <p id="descricaoVideoTVFP"></p>
+
+    <button type="button" id="compartilharVideoTVFP">
+      📲 COMPARTILHAR
+    </button>
+
+    <button type="button" id="proximoVideoTVFP">
+      ▶ PRÓXIMO VÍDEO
+    </button>
+
+  </div>
+
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  const banco = tvfpSupabase;
+
+  let videos = [];
+  let categoriaAtual = '';
+  let videoAtual = null;
+
+  const $ = id => document.getElementById(id);
+
+  function escapeHTML(valor) {
+    const elemento = document.createElement('div');
+    elemento.textContent = valor || '';
+    return elemento.innerHTML;
+  }
+
+  function urlSegura(valor) {
+    try {
+      const url = new URL(valor);
+      return url.protocol === 'https:' ? url.href : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function playerUrl(link) {
+
+    try {
+
+      const url = new URL(link);
+
+      if (url.hostname.includes('tiktok.com')) {
+
+        const id = url.pathname.match(/video\/(\d+)/);
+
+        if (id) {
+          return `https://www.tiktok.com/embed/v2/${id[1]}`;
+        }
+      }
+
+      if (url.hostname.includes('youtube.com') ||
+          url.hostname.includes('youtu.be')) {
+
+        const id = url.hostname.includes('youtu.be')
+          ? url.pathname.split('/')[1]
+          : url.searchParams.get('v') ||
+            url.pathname.split('/').pop();
+
+        if (id) {
+          return `https://www.youtube.com/embed/${id}`;
+        }
+      }
+
+    } catch (erro) {}
+
+    return '';
+  }
+
+
+  async function carregarVideos() {
+
+    const { data, error } = await banco
+      .from('tvfp_videos')
+      .select('*')
+      .order('criado_em', { ascending:false });
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    videos = data || [];
+
+    renderizarGerenciamento();
+    renderizarCompartilhamento();
+    renderizarPublico();
+
+    const id = new URL(location.href)
+      .searchParams.get('video');
+
+    if (id) {
+      abrirVideo(id);
+    }
+  }
+
+
+  $('cvSalvar').onclick = async () => {
+
+    const titulo = $('cvTitulo').value.trim();
+    const url = urlSegura($('cvLink').value);
+
+    if (!titulo || !playerUrl(url)) {
+      alert('Informe o título e um link válido do TikTok ou YouTube.');
+      return;
+    }
+
+    const dados = {
+
+      titulo,
+
+      categoria:$('cvCategoria').value,
+
+      campeonato:$('cvCampeonato').value,
+
+      equipes:$('cvEquipes').value,
+
+      descricao:$('cvDescricao').value,
+
+      url_video:url,
+
+      capa_url:urlSegura($('cvCapa').value),
+
+      publicado:$('cvPublicado').checked
+    };
+
+    const id = $('cvId').value;
+
+    const resultado = id
+      ? await banco.from('tvfp_videos')
+          .update(dados).eq('id',id)
+      : await banco.from('tvfp_videos')
+          .insert(dados);
+
+    if (resultado.error) {
+      alert('Erro: ' + resultado.error.message);
+      return;
+    }
+
+    alert('Vídeo salvo com sucesso!');
+
+    limparCadastro();
+    carregarVideos();
+  };
+
+
+  function limparCadastro() {
+
+    $('cvId').value = '';
+    $('cvTitulo').value = '';
+    $('cvCampeonato').value = '';
+    $('cvEquipes').value = '';
+    $('cvLink').value = '';
+    $('cvCapa').value = '';
+    $('cvDescricao').value = '';
+    $('cvPublicado').checked = true;
+  }
+
+  $('cvLimpar').onclick = limparCadastro;
+
+
+  function editarVideo(id) {
+
+    const v = videos.find(v => String(v.id) === String(id));
+
+    if (!v) return;
+
+    $('cvId').value = v.id;
+    $('cvTitulo').value = v.titulo;
+    $('cvCategoria').value = v.categoria;
+    $('cvCampeonato').value = v.campeonato || '';
+    $('cvEquipes').value = v.equipes || '';
+    $('cvLink').value = v.url_video;
+    $('cvCapa').value = v.capa_url || '';
+    $('cvDescricao').value = v.descricao || '';
+    $('cvPublicado').checked = v.publicado;
+
+    $('tvfpCadastroVideos').style.display = 'block';
+
+    $('tvfpCadastroVideos').scrollIntoView({
+      behavior:'smooth'
+    });
+  }
+
+
+  async function excluirVideo(id) {
+
+    if (!confirm('Deseja excluir este vídeo?')) return;
+
+    const { error } = await banco
+      .from('tvfp_videos')
+      .delete()
+      .eq('id',id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    carregarVideos();
+  }
+
+
+  async function alterarPublicacao(id, publicado) {
+
+    const { error } = await banco
+      .from('tvfp_videos')
+      .update({ publicado:!publicado })
+      .eq('id',id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    carregarVideos();
+  }
+
+
+  function renderizarGerenciamento() {
+
+    $('listaGerenciarVideos').innerHTML =
+      videos.map(v => `
+
+        <div class="tvfp-card-video">
+
+          <strong>${escapeHTML(v.titulo)}</strong>
+
+          <p>
+            ${v.publicado ? '🟢 PUBLICADO' : '🔴 OCULTO'}
+          </p>
+
+          <button onclick="editarConteudoTVFP('${v.id}')">
+            EDITAR
+          </button>
+
+          <button onclick="publicarConteudoTVFP('${v.id}',${v.publicado})">
+            ${v.publicado ? 'DESPUBLICAR' : 'PUBLICAR'}
+          </button>
+
+          <button onclick="excluirConteudoTVFP('${v.id}')">
+            EXCLUIR
+          </button>
+
+        </div>
+
+      `).join('');
+  }
+
+  window.editarConteudoTVFP = editarVideo;
+  window.excluirConteudoTVFP = excluirVideo;
+  window.publicarConteudoTVFP = alterarPublicacao;
+
+
+  function linkVideo(id) {
+
+    const url = new URL(location.href);
+
+    url.hash = '';
+    url.searchParams.set('video',id);
+
+    return url.href;
+  }
+
+
+  async function compartilhar(id) {
+
+    const v = videos.find(v => String(v.id) === String(id));
+
+    if (!v) return;
+
+    const dados = {
+
+      title:v.titulo,
+
+      text:`TVFP SPORTS | Futebol de Poeira\n${v.titulo}\n${v.campeonato || ''}`,
+
+      url:linkVideo(id)
+    };
+
+    try {
+
+      if (navigator.share) {
+        await navigator.share(dados);
+      } else {
+        await navigator.clipboard.writeText(dados.url);
+        alert('Link copiado!');
+      }
+
+    } catch (erro) {}
+  }
+
+
+  function renderizarCompartilhamento() {
+
+    $('listaCompartilharVideos').innerHTML =
+      videos.filter(v => v.publicado).map(v => `
+
+        <div class="tvfp-card-video">
+
+          <strong>${escapeHTML(v.titulo)}</strong>
+
+          <button onclick="compartilharConteudoTVFP('${v.id}')">
+            COMPARTILHAR
+          </button>
+
+          <button onclick="arteStoryTVFP('${v.id}')">
+            GERAR STORY
+          </button>
+
+          <button onclick="copiarLinkTVFP('${v.id}')">
+            COPIAR LINK
+          </button>
+
+        </div>
+
+      `).join('');
+  }
+
+  window.compartilharConteudoTVFP = compartilhar;
+
+  window.copiarLinkTVFP = async id => {
+
+    await navigator.clipboard.writeText(linkVideo(id));
+
+    alert('Link copiado!');
+  };
+
+
+  window.arteStoryTVFP = id => {
+
+    const v = videos.find(v => String(v.id) === String(id));
+
+    if (!v) return;
+
+    const canvas = document.createElement('canvas');
+
+    canvas.width = 1080;
+    canvas.height = 1920;
+
+    const ctx = canvas.getContext('2d');
+
+    const fundo = ctx.createLinearGradient(0,0,1080,1920);
+
+    fundo.addColorStop(0,'#07162e');
+    fundo.addColorStop(.5,'#174579');
+    fundo.addColorStop(1,'#07162e');
+
+    ctx.fillStyle = fundo;
+    ctx.fillRect(0,0,1080,1920);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'white';
+
+    ctx.font = 'bold 90px Arial';
+    ctx.fillText('TVFP SPORTS',540,250);
+
+    ctx.font = '36px Arial';
+    ctx.fillText('FUTEBOL DE POEIRA',540,330);
+
+    ctx.fillStyle = '#ffcc42';
+    ctx.font = 'bold 65px Arial';
+
+    const titulo = v.titulo.match(/.{1,25}(\s|$)/g) || [v.titulo];
+
+    titulo.slice(0,5).forEach((linha,i) => {
+
+      ctx.fillText(linha.trim(),540,700+i*90);
+    });
+
+    ctx.fillStyle = 'white';
+    ctx.font = '42px Arial';
+
+    ctx.fillText(v.campeonato || '',540,1250);
+
+    ctx.fillText(v.equipes || '',540,1330);
+
+    ctx.fillStyle = '#24c879';
+    ctx.fillRect(140,1500,800,120);
+
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 48px Arial';
+
+    ctx.fillText('ASSISTA AO VÍDEO',540,1575);
+
+    ctx.font = '34px Arial';
+
+    ctx.fillText(
+      location.hostname,
+      540,
+      1780
+    );
+
+    const a = document.createElement('a');
+
+    a.download = `tvfp-story-${v.id}.png`;
+    a.href = canvas.toDataURL('image/png');
+
+    a.click();
+  };
+
+
+  function renderizarPublico() {
+
+    const lista = videos.filter(v =>
+      v.publicado &&
+      (!categoriaAtual || v.categoria === categoriaAtual)
+    );
+
+    let painel = $('tvfpListaPublica');
+
+    if (!painel) {
+
+      painel = document.createElement('div');
+      painel.id = 'tvfpListaPublica';
+
+      document.querySelector('#categorias')
+        .appendChild(painel);
+    }
+
+    painel.innerHTML = lista.length
+
+      ? lista.map(v => `
+
+        <div class="tvfp-card-video">
+
+          ${urlSegura(v.capa_url)
+
+            ? `<img src="${urlSegura(v.capa_url)}"
+                style="width:100%;max-width:350px;border-radius:8px">`
+
+            : ''}
+
+          <h3>${escapeHTML(v.titulo)}</h3>
+
+          <p>${escapeHTML(v.campeonato)}</p>
+
+          <p>${escapeHTML(v.equipes)}</p>
+
+          <button onclick="abrirConteudoTVFP('${v.id}')">
+            ▶ ASSISTIR
+          </button>
+
+          <button onclick="compartilharConteudoTVFP('${v.id}')">
+            📲 COMPARTILHAR
+          </button>
+
+        </div>
+
+      `).join('')
+
+      : '<p>Nenhum vídeo cadastrado nesta categoria.</p>';
+  }
+
+
+  document.querySelectorAll('[data-categoria]')
+    .forEach(botao => {
+
+      botao.addEventListener('click', () => {
+
+        categoriaAtual = botao.dataset.categoria;
+
+        renderizarPublico();
+
+        $('tvfpListaPublica').scrollIntoView({
+          behavior:'smooth'
+        });
+      });
+    });
+
+
+  function abrirVideo(id) {
+
+    const v = videos.find(v =>
+      String(v.id) === String(id) && v.publicado
+    );
+
+    if (!v) return;
+
+    const url = playerUrl(v.url_video);
+
+    if (!url) {
+      alert('Vídeo não incorporável.');
+      return;
+    }
+
+    videoAtual = v;
+
+    $('tituloVideoTVFP').textContent = v.titulo;
+
+    $('dadosVideoTVFP').textContent =
+      [v.campeonato,v.equipes].filter(Boolean).join(' | ');
+
+    $('descricaoVideoTVFP').textContent = v.descricao || '';
+
+    $('playerVideoTVFP').src = url;
+
+    $('tvfpVideoPublico').style.display = 'block';
+  }
+
+  window.abrirConteudoTVFP = abrirVideo;
+
+
+  $('fecharVideoTVFP').onclick = () => {
+
+    $('tvfpVideoPublico').style.display = 'none';
+
+    $('playerVideoTVFP').src = '';
+  };
+
+
+  $('compartilharVideoTVFP').onclick = () => {
+
+    if (videoAtual) compartilhar(videoAtual.id);
+  };
+
+
+  $('proximoVideoTVFP').onclick = () => {
+
+    if (!videoAtual) return;
+
+    const lista = videos.filter(v =>
+      v.publicado &&
+      v.categoria === videoAtual.categoria
+    );
+
+    const indice = lista.findIndex(v =>
+      v.id === videoAtual.id
+    );
+
+    if (lista.length > 1) {
+
+      abrirVideo(lista[(indice+1)%lista.length].id);
+    }
+  };
+
+
+  async function carregarSobre() {
+
+    const { data } = await banco
+      .from('tvfp_sobre')
+      .select('*')
+      .eq('id',1)
+      .maybeSingle();
+
+    if (!data) return;
+
+    $('sobrePublicoTexto').textContent = data.texto;
+
+    $('sobrePublicoCanal').href =
+      urlSegura(data.url_canal) || '#';
+
+    $('textoSobreTVFP').value = data.texto;
+
+    $('canalSobreTVFP').value = data.url_canal || '';
+  }
+
+
+  $('salvarSobreTVFP').onclick = async () => {
+
+    const { error } = await banco
+      .from('tvfp_sobre')
+      .upsert({
+
+        id:1,
+
+        texto:$('textoSobreTVFP').value,
+
+        url_canal:urlSegura($('canalSobreTVFP').value)
+
+      });
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    alert('Sobre a TVFP atualizado!');
+
+    carregarSobre();
+  };
+
+
+  carregarVideos();
+
+  carregarSobre();
 
 });
 </script>
