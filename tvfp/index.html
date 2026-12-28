@@ -16424,5 +16424,105 @@ body.tvfp-pagina-categoria #categorias {
 }
 
 </style>
+<style>
+/* OLHINHO EM TODOS OS CAMPOS DE SENHA */
+.tvfp-campo-olho {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.tvfp-campo-olho input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 48px !important;
+}
+
+.tvfp-botao-olho {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.tvfp-botao-olho:focus-visible {
+  outline: 2px solid #d4af37;
+  border-radius: 6px;
+}
+</style>
+
+<script>
+(function () {
+
+  function adicionarOlhinhos() {
+    document.querySelectorAll(
+      'input[type="password"]'
+    ).forEach(function (campo) {
+
+      if (campo.dataset.olhoAdicionado) return;
+
+      campo.dataset.olhoAdicionado = 'sim';
+
+      const container = document.createElement('div');
+      container.className = 'tvfp-campo-olho';
+
+      campo.parentNode.insertBefore(container, campo);
+      container.appendChild(campo);
+
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'tvfp-botao-olho';
+      botao.textContent = '👁️';
+      botao.setAttribute('aria-label', 'Mostrar senha');
+
+      botao.addEventListener('click', function () {
+
+        const mostrar = campo.type === 'password';
+
+        campo.type = mostrar ? 'text' : 'password';
+
+        botao.textContent = mostrar ? '🙈' : '👁️';
+
+        botao.setAttribute(
+          'aria-label',
+          mostrar ? 'Ocultar senha' : 'Mostrar senha'
+        );
+
+        botao.setAttribute('aria-pressed', mostrar);
+
+      });
+
+      container.appendChild(botao);
+
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener(
+      'DOMContentLoaded',
+      adicionarOlhinhos
+    );
+  } else {
+    adicionarOlhinhos();
+  }
+
+  new MutationObserver(adicionarOlhinhos).observe(
+    document.documentElement,
+    { childList: true, subtree: true }
+  );
+
+})();
+</script>
 </body>
 </html>
