@@ -7529,21 +7529,71 @@ display:block;
   <input id="golEscudo" type="file" accept="image/*"
     style="width:100%;margin:8px 0 15px">
 
-  <button type="button" class="btn" id="btnGerarGolTVFP">
+  <style>
+  #tvfpBotoesGol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+    width: 100%;
+  }
+
+  #tvfpBotoesGol button {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px;
+    border: 1px solid #d7b96c;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: normal;
+  }
+
+  #tvfpBotoesGol .gerar {
+    background: #e4e7ec;
+    color: #151515;
+  }
+
+  #tvfpBotoesGol .exibir {
+    background: #16833d;
+    color: white;
+  }
+
+  #tvfpBotoesGol .ocultar {
+    background: #a92525;
+    color: white;
+  }
+
+  #tvfpBotoesGol .baixar {
+    background: #173d75;
+    color: white;
+    grid-column: 1 / -1;
+  }
+</style>
+
+<div id="tvfpBotoesGol">
+
+  <button type="button" class="btn gerar"
+    id="btnGerarGolTVFP">
     ⚽ GERAR ARTE DO GOL
   </button>
 
-  <button type="button" class="btn" id="btnExibirGolTVFP">
-    ▶ EXIBIR GOL
+  <button type="button" class="btn exibir"
+    id="btnExibirGolTVFP">
+    ▶ APRESENTAR NO OBS
   </button>
 
-  <button type="button" class="btn" id="btnOcultarGolTVFP">
+  <button type="button" class="btn ocultar"
+    id="btnOcultarGolTVFP">
     ✖ OCULTAR GOL
   </button>
 
-  <button type="button" class="btn" id="btnBaixarGolTVFP">
+  <button type="button" class="btn baixar"
+    id="btnBaixarGolTVFP">
     ⬇ SALVAR PNG TRANSPARENTE
   </button>
+
+</div>
 
   <div id="golPreviewTVFP" style="
     display:none;
@@ -16570,5 +16620,141 @@ body.tvfp-pagina-categoria #categorias {
 
 })();
 </script>
+<!-- CENTRAL OBS ESTÚDIO TVFP -->
+<style>
+.tvfp-abrir-estudio {
+  width: 100%;
+  padding: 18px;
+  margin: 10px 0;
+  background: linear-gradient(90deg,#0077c8,#101a32);
+  border: 2px solid #d4af37;
+  border-radius: 12px;
+  color: #ffd65a;
+  font-weight: bold;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#tvfpEstudioOBS {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #07142b;
+  overflow-y: auto;
+  padding: 20px;
+  display: none;
+}
+
+#tvfpEstudioOBS.aberto {
+  display: block;
+}
+
+.tvfp-estudio-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffd65a;
+}
+
+.tvfp-estudio-fechar {
+  background: #a52222;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+.tvfp-estudio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.tvfp-estudio-grid button {
+  min-height: 70px;
+  background: #18263e;
+  color: #ffd65a;
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.tvfp-estudio-acao {
+  width: 100%;
+  padding: 16px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+
+<section id="tvfpEstudioOBS">
+  <div class="tvfp-estudio-topo">
+    <h2>📺 OBS ESTÚDIO</h2>
+    <button class="tvfp-estudio-fechar"
+      onclick="document.getElementById('tvfpEstudioOBS').classList.remove('aberto')">
+      FECHAR
+    </button>
+  </div>
+
+  <p>TVFP SPORTS — CENTRAL DE TRANSMISSÃO</p>
+
+  <div class="tvfp-estudio-grid">
+    <button data-obs-acao="placar">⚽ PLACAR</button>
+    <button data-obs-acao="gol">🥅 GOL</button>
+    <button data-obs-acao="cartao">🟨 CARTÕES</button>
+    <button data-obs-acao="substituicao">🔄 SUBSTITUIÇÕES</button>
+    <button data-obs-acao="entrevista">🎙️ ENTREVISTAS</button>
+    <button data-obs-acao="escalacao">👥 ESCALAÇÕES</button>
+    <button data-obs-acao="escudos">🛡️ ESCUDOS</button>
+    <button data-obs-acao="artes">🎨 ARTES PNG</button>
+  </div>
+
+  <button class="tvfp-estudio-acao"
+    style="background:#16763b"
+    data-obs-acao="posicionamento">
+    🎯 POSICIONAMENTO DAS ARTES
+  </button>
+
+  <button class="tvfp-estudio-acao"
+    style="background:#a52222"
+    data-obs-acao="ocultar">
+    OCULTAR TODAS AS ARTES
+  </button>
+</section>
+
+<script>
+(function(){
+  function instalarBotaoEstudio(){
+    const painel = document.getElementById('painelRecolhivelPlacar');
+
+    if(!painel || document.getElementById('tvfpAbrirEstudio')) return;
+
+    const botao = document.createElement('button');
+    botao.id = 'tvfpAbrirEstudio';
+    botao.className = 'tvfp-abrir-estudio';
+    botao.innerHTML = '📺 OBS ESTÚDIO — CENTRAL DE TRANSMISSÃO';
+
+    botao.onclick = function(){
+      document.getElementById('tvfpEstudioOBS').classList.add('aberto');
+    };
+
+    painel.before(botao);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', instalarBotaoEstudio);
+  }else{
+    instalarBotaoEstudio();
+  }
+})();
+</script>
+<!-- FIM CENTRAL OBS ESTÚDIO TVFP -->
 </body>
 </html>
