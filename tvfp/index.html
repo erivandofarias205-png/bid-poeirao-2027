@@ -15086,54 +15086,95 @@ if (painel) {
     });
 
 
-  function abrirVideo(id) {
+function abrirVideo(id) {
 
-    const v = videos.find(v =>
-      String(v.id) === String(id) && v.publicado
-    );
+  const v = videos.find(v =>
+    String(v.id) === String(id) && v.publicado
+  );
 
-    if (!v) return;
+  if (!v) return;
 
-    const url = playerUrl(v.url_video);
+  const url = playerUrl(v.url_video);
 
-    if (!url) {
-      alert('Vídeo não incorporável.');
-      return;
-    }
-
-    videoAtual = v;
-
-    $('tituloVideoTVFP').textContent = v.titulo;
-
-    $('dadosVideoTVFP').textContent =
-      [v.campeonato,v.equipes].filter(Boolean).join(' | ');
-
-    $('descricaoVideoTVFP').textContent = v.descricao || '';
-
-    $('playerVideoTVFP').src = url;
-
-   categoriaAtual = v.categoria;
-
-renderizarPublico();
-
-const painel = $('tvfpListaPublica');
-const player = $('tvfpVideoPublico');
-
-painel.prepend(player);
-
-player.style.display = 'block';
-player.style.position = 'static';
-player.style.inset = 'auto';
-player.style.background = '#102d50';
-player.style.borderRadius = '16px';
-player.style.marginTop = '15px';
-player.style.padding = '10px';
-
-player.scrollIntoView({
-  behavior:'smooth',
-  block:'start'
-});
+  if (!url) {
+    alert('Vídeo não disponível para reprodução.');
+    return;
   }
+
+  categoriaAtual = v.categoria;
+
+  renderizarPublico();
+
+  const painel = $('tvfpListaPublica');
+
+  if (!painel) return;
+
+  painel.querySelectorAll('.tvfp-player-inline')
+    .forEach(item => item.remove());
+
+  const player = document.createElement('div');
+
+  player.className = 'tvfp-card-video tvfp-player-inline';
+
+  player.style.cssText = `
+    margin:15px 0;
+    padding:15px;
+    background:#102d50;
+    border-radius:15px;
+    text-align:center;
+  `;
+
+  player.innerHTML = `
+    <h2 style="color:#fff">TVFP SPORTS</h2>
+
+    <small>FUTEBOL DE POEIRA</small>
+
+    <h3>${escapeHTML(v.titulo)}</h3>
+
+    <p>${escapeHTML(v.campeonato)}</p>
+
+    <p>${escapeHTML(v.equipes)}</p>
+
+    <iframe
+      src="${url}"
+      style="width:100%;height:65vh;max-height:650px;border:0;border-radius:12px;background:#000"
+      allow="autoplay; encrypted-media; fullscreen"
+      allowfullscreen>
+    </iframe>
+
+    <p>${escapeHTML(v.descricao)}</p>
+
+    <button type="button" class="fechar-inline">
+      ✖ FECHAR VÍDEO
+    </button>
+
+    <button type="button" class="compartilhar-inline">
+      📲 COMPARTILHAR
+    </button>
+  `;
+
+  painel.prepend(player);
+
+  player.querySelector('.fechar-inline').onclick = () => {
+
+    player.remove();
+
+    painel.scrollIntoView({
+      behavior:'smooth',
+      block:'start'
+    });
+  };
+
+  player.querySelector('.compartilhar-inline').onclick = () => {
+
+    compartilhar(v.id);
+  };
+
+  player.scrollIntoView({
+    behavior:'smooth',
+    block:'start'
+  });
+}
 
   window.abrirConteudoTVFP = abrirVideo;
 
