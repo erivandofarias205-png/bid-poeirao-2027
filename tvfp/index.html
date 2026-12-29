@@ -5391,11 +5391,7 @@ background: linear-gradient(135deg, #087bce, #062653) !important;
 <div id="painelEstudioTVFP">
 
 <div class="tvfp-admin-conteudo">
-    <p>
-      Ambiente de criação, edição e operação de elementos
-      gráficos para as transmissões da TVFP SPORTS.
-    </p>
-
+  
   <div id="estudioTVFPStatus" style="display:none;"></div>
    <div id="estudioTVFPConteudo">
 
@@ -17161,7 +17157,24 @@ const tituloControle = [
     font-size: 16px !important;
   }
 }
+/* REMOVER MOLDURAS EXTERNAS DOS PAINÉIS */
+#painelTransmissoesAdminTVFP,
+#painelGerenciarPatrocinadoresTVFP,
+#painelReportagensAdminTVFP,
+#painelGerenciarOperadoresTVFP {
 
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* REMOVER LINHA ACIMA DO OBS */
+#painelEstudioTVFP > .tvfp-admin-conteudo {
+
+  border: none !important;
+  background: transparent !important;
+  padding-top: 0 !important;
+}
 </style>
 </body>
 </html>
