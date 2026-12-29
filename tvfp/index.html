@@ -17157,23 +17157,53 @@ const tituloControle = [
     font-size: 16px !important;
   }
 }
-/* REMOVER MOLDURAS EXTERNAS DOS PAINÉIS */
-#painelTransmissoesAdminTVFP,
-#painelGerenciarPatrocinadoresTVFP,
-#painelReportagensAdminTVFP,
-#painelGerenciarOperadoresTVFP {
-
+/* REMOVER MOLDURAS EXTERNAS DE TODOS OS PAINÉIS */
+#painelAdminTVFP > .tvfp-admin-painel {
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
+  overflow: visible !important;
 }
 
-/* REMOVER LINHA ACIMA DO OBS */
-#painelEstudioTVFP > .tvfp-admin-conteudo {
-
+/* REMOVER LINHAS EXTERNAS DOS CONTEÚDOS */
+#painelAdminTVFP > .tvfp-admin-painel > .tvfp-admin-conteudo {
   border: none !important;
-  background: transparent !important;
-  padding-top: 0 !important;
+}
+
+/* PADRONIZAR O MONITOR DO YOUTUBE */
+#painelAdminTVFP #tvfpMonitorYoutube > summary.tvfp-externo {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 100% !important;
+  min-height: 65px !important;
+  height: auto !important;
+
+  margin: 15px 0 !important;
+  padding: 18px !important;
+
+  background: linear-gradient(90deg,#0077c8,#101a32) !important;
+  border: 2px solid #d4af37 !important;
+  border-radius: 12px !important;
+
+  color: #ffd65a !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+/* PADRÃO NO CELULAR */
+@media (max-width: 600px) {
+  #painelAdminTVFP #tvfpMonitorYoutube > summary.tvfp-externo {
+    min-height: 55px !important;
+    padding: 14px !important;
+    margin: 10px 0 !important;
+    font-size: 16px !important;
+  }
 }
 </style>
 </body>
