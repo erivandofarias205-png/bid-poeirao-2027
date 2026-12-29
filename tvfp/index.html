@@ -17205,32 +17205,35 @@ const tituloControle = [
     font-size: 16px !important;
   }
 }
+/* PADRONIZAÇÃO DEFINITIVA DO ADMIN TVFP */
 
-  /* =========================================
-   PADRÃO ÚNICO DOS BOTÕES ADMINISTRATIVOS
-   ========================================= */
+/* Remove as molduras externas */
+#painelAdminTVFP > details.tvfp-admin-painel,
+#painelAdminTVFP > #painelTransmissoesAdminTVFP,
+#painelAdminTVFP > #painelGerenciarPatrocinadoresTVFP,
+#painelAdminTVFP > #painelReportagensAdminTVFP,
+#painelAdminTVFP > #painelGerenciarOperadoresTVFP,
+#painelAdminTVFP > #tvfpMonitorYoutube {
 
-/* REMOVER TODAS AS MOLDURAS EXTERNAS */
-#painelAdminTVFP details,
-#painelAdminTVFP .tvfp-admin-painel,
-#painelAdminTVFP .tvfp-admin-conteudo,
-#tvfpEstudioUnico details,
-#tvfpMonitorYoutube {
-  border: 0 !important;
-  outline: 0 !important;
+  border: none !important;
+  outline: none !important;
   background: transparent !important;
   box-shadow: none !important;
+  padding: 0 !important;
 }
 
-/* TODOS OS BOTÕES NO MESMO PADRÃO DO OBS */
-#painelAdminTVFP details > summary,
+/* Botões superiores e monitor */
+#painelAdminTVFP > details.tvfp-admin-painel > summary,
+#painelAdminTVFP > #painelTransmissoesAdminTVFP > summary,
+#painelAdminTVFP > #painelGerenciarPatrocinadoresTVFP > summary,
+#painelAdminTVFP > #painelReportagensAdminTVFP > summary,
+#painelAdminTVFP > #painelGerenciarOperadoresTVFP > summary,
+#painelAdminTVFP > #tvfpMonitorYoutube > summary,
+#painelAdminTVFP > #tvfpMonitorYoutube > summary.tvfp-externo,
 #tvfpCentralComandos .tvfp-comando,
 #tvfpMenuEstudio button,
 #tvfpEstudioUnico .tvfp-estudio-abrir,
-#tvfpEstudioUnico .tvfp-externo,
-#tvfpEstudioUnico details > summary,
-#tvfpMonitorYoutube > summary,
-#tvfpMonitorYoutube > summary.tvfp-externo {
+#tvfpEstudioUnico .tvfp-externo {
 
   display: flex !important;
   align-items: center !important;
@@ -17240,14 +17243,15 @@ const tituloControle = [
   width: 100% !important;
   height: 68px !important;
   min-height: 68px !important;
+  max-height: none !important;
 
   margin: 15px 0 !important;
   padding: 18px !important;
 
   background: linear-gradient(
     90deg,
-    #0077c8,
-    #101a32
+    #0077c8 0%,
+    #101a32 100%
   ) !important;
 
   border: 2px solid #d4af37 !important;
@@ -17256,51 +17260,44 @@ const tituloControle = [
   color: #ffd65a !important;
   font-size: 20px !important;
   font-weight: 800 !important;
+  line-height: 1.2 !important;
   text-align: center !important;
 
   box-shadow: none !important;
   outline: none !important;
-  cursor: pointer !important;
 }
 
-/* REMOVER SETAS E LINHAS ADICIONAIS */
-#painelAdminTVFP summary::before,
-#painelAdminTVFP summary::after,
-#tvfpEstudioUnico summary::before,
-#tvfpEstudioUnico summary::after,
-#tvfpMonitorYoutube summary::before,
-#tvfpMonitorYoutube summary::after {
+/* Remove linhas e símbolos externos */
+#painelAdminTVFP > details.tvfp-admin-painel > summary::before,
+#painelAdminTVFP > details.tvfp-admin-painel > summary::after,
+#painelAdminTVFP > #tvfpMonitorYoutube > summary::before,
+#painelAdminTVFP > #tvfpMonitorYoutube > summary::after {
+
   display: none !important;
   content: none !important;
+  border: none !important;
 }
 
-/* EFEITO AO PASSAR O MOUSE */
-#painelAdminTVFP summary:hover,
-#tvfpCentralComandos .tvfp-comando:hover,
-#tvfpMenuEstudio button:hover,
-#tvfpEstudioUnico .tvfp-estudio-abrir:hover,
-#tvfpEstudioUnico .tvfp-externo:hover,
-#tvfpMonitorYoutube > summary:hover {
-  filter: brightness(1.15) !important;
-  transform: none !important;
-}
+/* Celular e tablet */
+@media (max-width: 900px) {
 
-/* PADRÃO PARA CELULAR */
-@media (max-width: 600px) {
-
-  #painelAdminTVFP details > summary,
+  #painelAdminTVFP > details.tvfp-admin-painel > summary,
+  #painelAdminTVFP > #painelTransmissoesAdminTVFP > summary,
+  #painelAdminTVFP > #painelGerenciarPatrocinadoresTVFP > summary,
+  #painelAdminTVFP > #painelReportagensAdminTVFP > summary,
+  #painelAdminTVFP > #painelGerenciarOperadoresTVFP > summary,
+  #painelAdminTVFP > #tvfpMonitorYoutube > summary,
+  #painelAdminTVFP > #tvfpMonitorYoutube > summary.tvfp-externo,
   #tvfpCentralComandos .tvfp-comando,
   #tvfpMenuEstudio button,
   #tvfpEstudioUnico .tvfp-estudio-abrir,
-  #tvfpEstudioUnico .tvfp-externo,
-  #tvfpEstudioUnico details > summary,
-  #tvfpMonitorYoutube > summary {
+  #tvfpEstudioUnico .tvfp-externo {
 
-    height: auto !important;
-    min-height: 55px !important;
-    padding: 14px !important;
-    margin: 10px 0 !important;
-    font-size: 16px !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    margin: 12px 0 !important;
+    padding: 12px !important;
+    font-size: 17px !important;
   }
 }
 </style>
