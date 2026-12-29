@@ -17300,46 +17300,67 @@ const tituloControle = [
     font-size: 17px !important;
   }
 }
-  /* TODOS OS BOTÕES DO ADMIN NO MESMO TAMANHO */
+  /* TAMANHO ÚNICO DOS BOTÕES ADMIN TVFP */
 
-#painelAdminTVFP summary,
+#painelAdminTVFP details > summary,
 #painelAdminTVFP .tvfp-comando,
-#painelAdminTVFP #tvfpMenuEstudio button,
 #painelAdminTVFP .tvfp-estudio-abrir,
 #painelAdminTVFP .tvfp-externo {
-
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
 
   width: 100% !important;
   min-width: 100% !important;
   max-width: 100% !important;
 
-  height: 64px !important;
-  min-height: 64px !important;
-  max-height: 64px !important;
+  height: 55px !important;
+  min-height: 55px !important;
+  max-height: 55px !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 
   box-sizing: border-box !important;
+  margin: 10px 0 !important;
+  padding: 10px !important;
 
-  margin: 12px 0 !important;
-  padding: 12px !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+
+  color: #ffd65a !important;
+  border: 2px solid #d4af37 !important;
+  border-radius: 12px !important;
 
   background: linear-gradient(
     90deg,
     #0077c8,
     #101a32
   ) !important;
+}
 
-  border: 2px solid #d4af37 !important;
-  border-radius: 12px !important;
+/* REPORTAGENS E MONITOR */
+#painelAdminTVFP #painelReportagensAdminTVFP > summary,
+#painelAdminTVFP #tvfpMonitorYoutube > summary,
+#painelAdminTVFP #tvfpMonitorYoutube > summary.tvfp-externo {
 
-  color: #ffd65a !important;
-  font-size: 18px !important;
+  height: 55px !important;
+  min-height: 55px !important;
+  max-height: 55px !important;
+
+  font-size: 16px !important;
   font-weight: 800 !important;
-  text-align: center !important;
+}
 
+/* REMOVE AS BORDAS DOS QUADROS EXTERNOS */
+
+#painelAdminTVFP > details,
+#painelAdminTVFP > #tvfpMonitorYoutube {
+
+  border: 0 !important;
+  outline: 0 !important;
   box-shadow: none !important;
+  background: transparent !important;
+  padding: 0 !important;
 }
 </style>
 </body>
