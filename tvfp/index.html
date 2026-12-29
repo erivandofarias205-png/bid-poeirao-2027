@@ -17088,5 +17088,80 @@ const tituloControle = [
 </script>
 
 <!-- FIM CENTRAL DEFINITIVA TVFP -->
+<!-- PADRONIZAÇÃO DOS BOTÕES DA TVFP -->
+<style>
+
+/* Botões principais do painel */
+#painelAdminTVFP > .tvfp-admin-painel > summary,
+#tvfpCentralComandos .tvfp-comando,
+#tvfpMenuEstudio button,
+#tvfpEstudioUnico .tvfp-estudio-abrir,
+#tvfpEstudioUnico .tvfp-externo {
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 100% !important;
+  min-height: 65px !important;
+  height: auto !important;
+
+  margin: 15px 0 !important;
+  padding: 18px !important;
+
+  background: linear-gradient(
+    90deg,
+    #0077c8,
+    #101a32
+  ) !important;
+
+  border: 2px solid #d4af37 !important;
+  border-radius: 12px !important;
+
+  color: #ffd65a !important;
+
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+/* Remover setas e símbolos duplicados */
+#painelAdminTVFP > .tvfp-admin-painel > summary::before,
+#painelAdminTVFP > .tvfp-admin-painel > summary::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Efeito ao passar o mouse */
+#painelAdminTVFP > .tvfp-admin-painel > summary:hover,
+#tvfpCentralComandos .tvfp-comando:hover,
+#tvfpMenuEstudio button:hover,
+#tvfpEstudioUnico .tvfp-estudio-abrir:hover,
+#tvfpEstudioUnico .tvfp-externo:hover {
+
+  filter: brightness(1.15) !important;
+  transform: none !important;
+}
+
+/* Ajuste para celular */
+@media (max-width: 600px) {
+
+  #painelAdminTVFP > .tvfp-admin-painel > summary,
+  #tvfpCentralComandos .tvfp-comando,
+  #tvfpMenuEstudio button,
+  #tvfpEstudioUnico .tvfp-estudio-abrir,
+  #tvfpEstudioUnico .tvfp-externo {
+
+    min-height: 55px !important;
+    padding: 14px !important;
+    margin: 10px 0 !important;
+    font-size: 16px !important;
+  }
+}
+
+</style>
 </body>
 </html>
