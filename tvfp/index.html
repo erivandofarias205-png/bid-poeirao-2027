@@ -17205,6 +17205,104 @@ const tituloControle = [
     font-size: 16px !important;
   }
 }
+
+  /* =========================================
+   PADRÃO ÚNICO DOS BOTÕES ADMINISTRATIVOS
+   ========================================= */
+
+/* REMOVER TODAS AS MOLDURAS EXTERNAS */
+#painelAdminTVFP details,
+#painelAdminTVFP .tvfp-admin-painel,
+#painelAdminTVFP .tvfp-admin-conteudo,
+#tvfpEstudioUnico details,
+#tvfpMonitorYoutube {
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* TODOS OS BOTÕES NO MESMO PADRÃO DO OBS */
+#painelAdminTVFP details > summary,
+#tvfpCentralComandos .tvfp-comando,
+#tvfpMenuEstudio button,
+#tvfpEstudioUnico .tvfp-estudio-abrir,
+#tvfpEstudioUnico .tvfp-externo,
+#tvfpEstudioUnico details > summary,
+#tvfpMonitorYoutube > summary,
+#tvfpMonitorYoutube > summary.tvfp-externo {
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 68px !important;
+  min-height: 68px !important;
+
+  margin: 15px 0 !important;
+  padding: 18px !important;
+
+  background: linear-gradient(
+    90deg,
+    #0077c8,
+    #101a32
+  ) !important;
+
+  border: 2px solid #d4af37 !important;
+  border-radius: 12px !important;
+
+  color: #ffd65a !important;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer !important;
+}
+
+/* REMOVER SETAS E LINHAS ADICIONAIS */
+#painelAdminTVFP summary::before,
+#painelAdminTVFP summary::after,
+#tvfpEstudioUnico summary::before,
+#tvfpEstudioUnico summary::after,
+#tvfpMonitorYoutube summary::before,
+#tvfpMonitorYoutube summary::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* EFEITO AO PASSAR O MOUSE */
+#painelAdminTVFP summary:hover,
+#tvfpCentralComandos .tvfp-comando:hover,
+#tvfpMenuEstudio button:hover,
+#tvfpEstudioUnico .tvfp-estudio-abrir:hover,
+#tvfpEstudioUnico .tvfp-externo:hover,
+#tvfpMonitorYoutube > summary:hover {
+  filter: brightness(1.15) !important;
+  transform: none !important;
+}
+
+/* PADRÃO PARA CELULAR */
+@media (max-width: 600px) {
+
+  #painelAdminTVFP details > summary,
+  #tvfpCentralComandos .tvfp-comando,
+  #tvfpMenuEstudio button,
+  #tvfpEstudioUnico .tvfp-estudio-abrir,
+  #tvfpEstudioUnico .tvfp-externo,
+  #tvfpEstudioUnico details > summary,
+  #tvfpMonitorYoutube > summary {
+
+    height: auto !important;
+    min-height: 55px !important;
+    padding: 14px !important;
+    margin: 10px 0 !important;
+    font-size: 16px !important;
+  }
+}
 </style>
 </body>
 </html>
