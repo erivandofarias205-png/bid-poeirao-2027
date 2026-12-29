@@ -7232,10 +7232,17 @@ display:block;
   <button type="button" id="tvfpGerarCartao" class="btn">
     GERAR ARTE DO CARTÃO
   </button>
+<button type="button" id="tvfpExibirCartao" class="btn">
+  EXIBIR NA TRANSMISSÃO
+</button>
 
-  <button type="button" id="tvfpBaixarCartao" class="btn">
-    SALVAR PNG TRANSPARENTE
-  </button>
+<button type="button" id="tvfpOcultarCartao" class="btn">
+  OCULTAR DA TRANSMISSÃO
+</button>
+
+<button type="button" id="tvfpBaixarCartao" class="btn">
+  SALVAR PNG TRANSPARENTE
+</button>
 
   <div id="tvfpCartaoPreview" style="
     display:none;
@@ -8335,7 +8342,7 @@ status.textContent =
   </button>
 
   <button type="button" id="tvfpSubApresentar">
-    📺 APRESENTAR NO OBS
+    EXIBIR NA TRANSMISSÃO
   </button>
 
   <button type="button" id="tvfpSubBaixar"
@@ -8346,7 +8353,7 @@ status.textContent =
 </div>
   <button type="button" id="tvfpSubOcultar"
     style="width:100%;margin-top:8px">
-    OCULTAR PRÉVIA
+OCULTAR DA TRANSMISSÃO
   </button>
 
 <div id="tvfpSubPreview" class="tvfp-sub-arte" data-modelo="horizontal">
@@ -8420,11 +8427,22 @@ status.textContent =
     <option value="minimalista">MINIMALISTA</option>
   </select>
 
-  <button type="button" id="tvfpEntGerar">GERAR TARJA</button>
-  <button type="button" id="tvfpEntExibir">EXIBIR ENTREVISTA</button>
-  <button type="button" id="tvfpEntOcultar">OCULTAR</button>
-  <button type="button" id="tvfpEntBaixar">SALVAR PNG TRANSPARENTE</button>
+<button type="button" id="tvfpEntGerar">
+  GERAR ARTE
+</button>
 
+<button type="button" id="tvfpEntExibir">
+  EXIBIR NA TRANSMISSÃO
+</button>
+
+<button type="button" id="tvfpEntOcultar">
+  OCULTAR DA TRANSMISSÃO
+</button>
+
+<button type="button" id="tvfpEntBaixar">
+  SALVAR PNG TRANSPARENTE
+</button>
+    
   <div id="tvfpEntPreview" style="
     display:none;align-items:center;gap:18px;
     margin-top:20px;padding:15px;
@@ -8708,8 +8726,12 @@ status.textContent =
     </div>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
-      <button type="button" id="tvfpArteAtualizar">ATUALIZAR ARTE</button>
-      <button type="button" id="tvfpArteBaixar">⬇ BAIXAR PNG</button>
+<button type="button" id="tvfpArteAtualizar">
+  GERAR ARTE
+</button>
+<button type="button" id="tvfpArteBaixar">
+  SALVAR PNG TRANSPARENTE
+</button>
       <button type="button" id="tvfpArteLimpar">LIMPAR</button>
     </div>
 
@@ -11867,6 +11889,28 @@ escudoPrevia.style.display = 'none';
     mensagem.textContent = 'Arte do cartão pronta.';
   });
 
+  $('tvfpExibirCartao').addEventListener('click', function () {
+
+  if (!preview.dataset.obsVisivel &&
+      preview.style.display === 'none') {
+
+    mensagem.textContent = 'Gere a arte primeiro.';
+    return;
+  }
+
+  preview.style.display = 'flex';
+  preview.dataset.obsVisivel = 'true';
+
+  mensagem.textContent = 'Cartão exibido.';
+});
+
+$('tvfpOcultarCartao').addEventListener('click', function () {
+
+  preview.dataset.obsVisivel = 'false';
+
+  mensagem.textContent = 'Cartão ocultado.';
+});
+  
   $('tvfpBaixarCartao').addEventListener('click', function () {
     if (preview.style.display === 'none') {
       mensagem.textContent = 'Gere a arte antes de salvar.';
@@ -16971,44 +17015,33 @@ const tituloControle = [
 
     /* REMOVER BOTÕES DUPLICADOS DO ADMIN */
 
+const manterNaAdministracao = [
+  'tvfpBtnMetricas',
+  'tvfpCadastroVideos',
+  'tvfpGerenciarVideos',
+  'tvfpCompartilharVideos',
+  'tvfpEditarSobre'
+];
+
 comandos.querySelectorAll('.tvfp-comando')
   .forEach(botao => {
+
+    const id = botao.id;
+    const alvo = botao.dataset.alvo;
+
+    if (
+      manterNaAdministracao.includes(id) ||
+      manterNaAdministracao.includes(alvo)
+    ) {
+      return;
+    }
+
     botao.style.setProperty(
       'display',
       'none',
       'important'
     );
   });
-
-/* ADICIONAR FERRAMENTAS AO MENU DO OBS */
-
-const ferramentasExtras = [
-  ['🎬 CADASTRAR VÍDEOS', 'tvfpCadastroVideos'],
-  ['📋 GERENCIAR VÍDEOS', 'tvfpGerenciarVideos'],
-  ['📲 COMPARTILHAR E STORIES', 'tvfpCompartilharVideos'],
-  ['📝 EDITAR SOBRE A TVFP', 'tvfpEditarSobre'],
-  ['📡 MONITOR DE TRANSMISSÃO — YOUTUBE', 'tvfpMonitorYoutube']
-];
-
-ferramentasExtras.forEach(([titulo, id]) => {
-  criarModulo(
-    titulo,
-    document.getElementById(id)
-  );
-});
-
-/* MÉTRICAS DO SITE */
-
-const metricas = document.createElement('button');
-
-metricas.type = 'button';
-metricas.textContent = '📊 MÉTRICAS DO SITE';
-
-metricas.onclick = function () {
-  document.getElementById('tvfpBtnMetricas')?.click();
-};
-
-menu.appendChild(metricas);
     
     /* BOTÃO ÚNICO EXTERNO */
     const abrir = document.createElement('button');
