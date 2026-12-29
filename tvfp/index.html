@@ -17286,8 +17286,9 @@ comandos.querySelectorAll('.tvfp-comando')
 }
 
   </style>
-  <style>
-/* MOSTRAR OS BOTÕES ADMINISTRATIVOS */
+<style>
+
+/* MOSTRAR A CENTRAL DE COMANDOS */
 
 #painelAdminTVFP #tvfpCentralComandos {
   display: block !important;
@@ -17299,14 +17300,24 @@ comandos.querySelectorAll('.tvfp-comando')
   gap: 0 !important;
 }
 
+/* ESCONDER TODOS OS BOTÕES */
+
+#painelAdminTVFP #tvfpCentralComandos .tvfp-comando {
+  display: none !important;
+}
+
+/* MOSTRAR SOMENTE OS CINCO BOTÕES ADMINISTRATIVOS */
+
 #painelAdminTVFP #tvfpCentralComandos #tvfpBtnMetricas,
-#painelAdminTVFP #tvfpCentralComandos .tvfp-comando[data-alvo="tvfpCadastroVideos"],
-#painelAdminTVFP #tvfpCentralComandos .tvfp-comando[data-alvo="tvfpGerenciarVideos"],
-#painelAdminTVFP #tvfpCentralComandos .tvfp-comando[data-alvo="tvfpCompartilharVideos"],
-#painelAdminTVFP #tvfpCentralComandos .tvfp-comando[data-alvo="tvfpEditarSobre"] {
+#painelAdminTVFP #tvfpCentralComandos [data-alvo="tvfpCadastroVideos"],
+#painelAdminTVFP #tvfpCentralComandos [data-alvo="tvfpGerenciarVideos"],
+#painelAdminTVFP #tvfpCentralComandos [data-alvo="tvfpCompartilharVideos"],
+#painelAdminTVFP #tvfpCentralComandos [data-alvo="tvfpEditarSobre"] {
   display: flex !important;
   width: 100% !important;
 }
+
+/* PAINÉIS INTERNOS */
 
 #tvfpCadastroVideos,
 #tvfpGerenciarVideos,
@@ -17315,6 +17326,6 @@ comandos.querySelectorAll('.tvfp-comando')
   grid-column: 1 / -1 !important;
 }
 
-  </style>
+</style>
 </body>
 </html>
