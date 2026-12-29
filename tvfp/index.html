@@ -16969,6 +16969,47 @@ const tituloControle = [
       );
     }
 
+    /* REMOVER BOTÕES DUPLICADOS DO ADMIN */
+
+comandos.querySelectorAll('.tvfp-comando')
+  .forEach(botao => {
+    botao.style.setProperty(
+      'display',
+      'none',
+      'important'
+    );
+  });
+
+/* ADICIONAR FERRAMENTAS AO MENU DO OBS */
+
+const ferramentasExtras = [
+  ['🎬 CADASTRAR VÍDEOS', 'tvfpCadastroVideos'],
+  ['📋 GERENCIAR VÍDEOS', 'tvfpGerenciarVideos'],
+  ['📲 COMPARTILHAR E STORIES', 'tvfpCompartilharVideos'],
+  ['📝 EDITAR SOBRE A TVFP', 'tvfpEditarSobre'],
+  ['📡 MONITOR DE TRANSMISSÃO — YOUTUBE', 'tvfpMonitorYoutube']
+];
+
+ferramentasExtras.forEach(([titulo, id]) => {
+  criarModulo(
+    titulo,
+    document.getElementById(id)
+  );
+});
+
+/* MÉTRICAS DO SITE */
+
+const metricas = document.createElement('button');
+
+metricas.type = 'button';
+metricas.textContent = '📊 MÉTRICAS DO SITE';
+
+metricas.onclick = function () {
+  document.getElementById('tvfpBtnMetricas')?.click();
+};
+
+menu.appendChild(metricas);
+    
     /* BOTÃO ÚNICO EXTERNO */
     const abrir = document.createElement('button');
 
@@ -17192,5 +17233,25 @@ const tituloControle = [
   margin: 10px 0 !important;
 }
 </style>
+  <style>
+
+/* ESCONDER DUPLICADOS DO PAINEL ADMIN */
+
+#painelAdminTVFP
+#tvfpCentralComandos
+.tvfp-comando {
+
+  display: none !important;
+
+}
+
+#painelAdminTVFP
+#tvfpCentralComandos {
+
+  display: none !important;
+
+}
+
+  </style>
 </body>
 </html>
