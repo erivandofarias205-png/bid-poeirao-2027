@@ -17084,169 +17084,47 @@ const tituloControle = [
 </script>
 
 <!-- FIM CENTRAL DEFINITIVA TVFP -->
-<!-- PADRONIZAÇÃO DOS BOTÕES DA TVFP -->
+<!-- PADRONIZAÇÃO DEFINITIVA DOS BOTÕES TVFP -->
 <style>
 
-/* Botões principais do painel */
-#painelAdminTVFP > .tvfp-admin-painel > summary,
-#tvfpCentralComandos .tvfp-comando,
-#tvfpMenuEstudio button,
-#tvfpEstudioUnico .tvfp-estudio-abrir,
-#tvfpEstudioUnico .tvfp-externo {
+/* LARGURA IGUAL PARA OS CONTAINERS */
 
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+#painelAdminTVFP #painelEstudioTVFP,
+#painelAdminTVFP #painelEstudioTVFP > .tvfp-admin-conteudo,
+#painelAdminTVFP #estudioTVFPConteudo,
+#painelAdminTVFP #tvfpCentralComandos,
+#painelAdminTVFP #tvfpCentralComandos > div {
 
   width: 100% !important;
-  min-height: 65px !important;
-  height: auto !important;
-
-  margin: 15px 0 !important;
-  padding: 18px !important;
-
-  background: linear-gradient(
-    90deg,
-    #0077c8,
-    #101a32
-  ) !important;
-
-  border: 2px solid #d4af37 !important;
-  border-radius: 12px !important;
-
-  color: #ffd65a !important;
-
-  font-size: 20px !important;
-  font-weight: 800 !important;
-  text-align: center !important;
-
-  box-shadow: none !important;
-  cursor: pointer !important;
-}
-
-/* Remover setas e símbolos duplicados */
-#painelAdminTVFP > .tvfp-admin-painel > summary::before,
-#painelAdminTVFP > .tvfp-admin-painel > summary::after {
-  display: none !important;
-  content: none !important;
-}
-
-/* Efeito ao passar o mouse */
-#painelAdminTVFP > .tvfp-admin-painel > summary:hover,
-#tvfpCentralComandos .tvfp-comando:hover,
-#tvfpMenuEstudio button:hover,
-#tvfpEstudioUnico .tvfp-estudio-abrir:hover,
-#tvfpEstudioUnico .tvfp-externo:hover {
-
-  filter: brightness(1.15) !important;
-  transform: none !important;
-}
-
-/* Ajuste para celular */
-@media (max-width: 600px) {
-
-  #painelAdminTVFP > .tvfp-admin-painel > summary,
-  #tvfpCentralComandos .tvfp-comando,
-  #tvfpMenuEstudio button,
-  #tvfpEstudioUnico .tvfp-estudio-abrir,
-  #tvfpEstudioUnico .tvfp-externo {
-
-    min-height: 55px !important;
-    padding: 14px !important;
-    margin: 10px 0 !important;
-    font-size: 16px !important;
-  }
-}
-/* REMOVER MOLDURAS EXTERNAS DE TODOS OS PAINÉIS */
-#painelAdminTVFP > .tvfp-admin-painel {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-}
-
-/* REMOVER LINHAS EXTERNAS DOS CONTEÚDOS */
-#painelAdminTVFP > .tvfp-admin-painel > .tvfp-admin-conteudo {
-  border: none !important;
-}
-
-/* PADRONIZAR O MONITOR DO YOUTUBE */
-#painelAdminTVFP #tvfpMonitorYoutube > summary.tvfp-externo {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-
-  width: 100% !important;
-  min-height: 65px !important;
-  height: auto !important;
-
-  margin: 15px 0 !important;
-  padding: 18px !important;
-
-  background: linear-gradient(90deg,#0077c8,#101a32) !important;
-  border: 2px solid #d4af37 !important;
-  border-radius: 12px !important;
-
-  color: #ffd65a !important;
-  font-size: 20px !important;
-  font-weight: 800 !important;
-  text-align: center !important;
-
-  box-shadow: none !important;
-  cursor: pointer !important;
-}
-
-/* PADRÃO NO CELULAR */
-@media (max-width: 600px) {
-  #painelAdminTVFP #tvfpMonitorYoutube > summary.tvfp-externo {
-    min-height: 55px !important;
-    padding: 14px !important;
-    margin: 10px 0 !important;
-    font-size: 16px !important;
-  }
-}
-/* PADRONIZAÇÃO DEFINITIVA DO ADMIN TVFP */
-
-/* Remove as molduras externas */
-#painelAdminTVFP > details.tvfp-admin-painel,
-#painelAdminTVFP > #painelTransmissoesAdminTVFP,
-#painelAdminTVFP > #painelGerenciarPatrocinadoresTVFP,
-#painelAdminTVFP > #painelReportagensAdminTVFP,
-#painelAdminTVFP > #painelGerenciarOperadoresTVFP,
-#painelAdminTVFP > #tvfpMonitorYoutube {
-
-  border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
   padding: 0 !important;
 }
 
-/* Botões superiores e monitor */
-#painelAdminTVFP > details.tvfp-admin-painel > summary,
-#painelAdminTVFP > #painelTransmissoesAdminTVFP > summary,
-#painelAdminTVFP > #painelGerenciarPatrocinadoresTVFP > summary,
-#painelAdminTVFP > #painelReportagensAdminTVFP > summary,
-#painelAdminTVFP > #painelGerenciarOperadoresTVFP > summary,
-#painelAdminTVFP > #tvfpMonitorYoutube > summary,
-#painelAdminTVFP > #tvfpMonitorYoutube > summary.tvfp-externo,
-#tvfpCentralComandos .tvfp-comando,
-#tvfpMenuEstudio button,
-#tvfpEstudioUnico .tvfp-estudio-abrir,
-#tvfpEstudioUnico .tvfp-externo {
+/* BOTÕES EXATAMENTE IGUAIS */
 
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP :is(
+#painelTransmissoesAdminTVFP > summary,
+#painelGerenciarPatrocinadoresTVFP > summary,
+#painelReportagensAdminTVFP > summary,
+#painelGerenciarOperadoresTVFP > summary,
+#tvfpMonitorYoutube > summary,
+.tvfp-estudio-abrir,
+.tvfp-comando
+) {
+
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+
+  height: 55px !important;
+  min-height: 55px !important;
+  max-height: 55px !important;
+
+  margin: 10px 0 !important;
+  padding: 10px 15px !important;
 
   box-sizing: border-box !important;
-  width: 100% !important;
-  height: 68px !important;
-  min-height: 68px !important;
-  max-height: none !important;
-
-  margin: 15px 0 !important;
-  padding: 18px !important;
 
   background: linear-gradient(
     90deg,
@@ -17258,109 +17136,60 @@ const tituloControle = [
   border-radius: 12px !important;
 
   color: #ffd65a !important;
-  font-size: 20px !important;
+
+  font-family: Arial, sans-serif !important;
+  font-size: 16px !important;
   font-weight: 800 !important;
   line-height: 1.2 !important;
+
   text-align: center !important;
+  text-transform: uppercase !important;
 
   box-shadow: none !important;
   outline: none !important;
 }
 
-/* Remove linhas e símbolos externos */
-#painelAdminTVFP > details.tvfp-admin-painel > summary::before,
-#painelAdminTVFP > details.tvfp-admin-painel > summary::after,
-#painelAdminTVFP > #tvfpMonitorYoutube > summary::before,
-#painelAdminTVFP > #tvfpMonitorYoutube > summary::after {
+/* CENTRALIZA O CONTEÚDO DOS BOTÕES VISÍVEIS */
 
-  display: none !important;
-  content: none !important;
-  border: none !important;
-}
-
-/* Celular e tablet */
-@media (max-width: 900px) {
-
-  #painelAdminTVFP > details.tvfp-admin-painel > summary,
-  #painelAdminTVFP > #painelTransmissoesAdminTVFP > summary,
-  #painelAdminTVFP > #painelGerenciarPatrocinadoresTVFP > summary,
-  #painelAdminTVFP > #painelReportagensAdminTVFP > summary,
-  #painelAdminTVFP > #painelGerenciarOperadoresTVFP > summary,
-  #painelAdminTVFP > #tvfpMonitorYoutube > summary,
-  #painelAdminTVFP > #tvfpMonitorYoutube > summary.tvfp-externo,
-  #tvfpCentralComandos .tvfp-comando,
-  #tvfpMenuEstudio button,
-  #tvfpEstudioUnico .tvfp-estudio-abrir,
-  #tvfpEstudioUnico .tvfp-externo {
-
-    height: 60px !important;
-    min-height: 60px !important;
-    margin: 12px 0 !important;
-    padding: 12px !important;
-    font-size: 17px !important;
-  }
-}
-  /* TAMANHO ÚNICO DOS BOTÕES ADMIN TVFP */
-
-#painelAdminTVFP details > summary,
-#painelAdminTVFP .tvfp-comando,
-#painelAdminTVFP .tvfp-estudio-abrir,
-#painelAdminTVFP .tvfp-externo {
-
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: 100% !important;
-
-  height: 55px !important;
-  min-height: 55px !important;
-  max-height: 55px !important;
+#painelAdminTVFP #tvfpCentralComandos .tvfp-comando:not([style*="display:none"]):not([style*="display: none"]),
+#painelAdminTVFP #painelEstudioTVFP .tvfp-estudio-abrir,
+#painelAdminTVFP #painelTransmissoesAdminTVFP > summary,
+#painelAdminTVFP #painelGerenciarPatrocinadoresTVFP > summary,
+#painelAdminTVFP #painelReportagensAdminTVFP > summary,
+#painelAdminTVFP #painelGerenciarOperadoresTVFP > summary,
+#painelAdminTVFP #tvfpMonitorYoutube > summary {
 
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-
-  box-sizing: border-box !important;
-  margin: 10px 0 !important;
-  padding: 10px !important;
-
-  font-size: 16px !important;
-  font-weight: 800 !important;
-  line-height: 1.2 !important;
-
-  color: #ffd65a !important;
-  border: 2px solid #d4af37 !important;
-  border-radius: 12px !important;
-
-  background: linear-gradient(
-    90deg,
-    #0077c8,
-    #101a32
-  ) !important;
 }
 
-/* REPORTAGENS E MONITOR */
-#painelAdminTVFP #painelReportagensAdminTVFP > summary,
-#painelAdminTVFP #tvfpMonitorYoutube > summary,
-#painelAdminTVFP #tvfpMonitorYoutube > summary.tvfp-externo {
+/* REMOVE SÍMBOLOS E BORDAS EXTRAS */
 
-  height: 55px !important;
-  min-height: 55px !important;
-  max-height: 55px !important;
+#painelAdminTVFP .tvfp-comando::before,
+#painelAdminTVFP .tvfp-comando::after,
+#painelAdminTVFP .tvfp-admin-painel > summary::before,
+#painelAdminTVFP .tvfp-admin-painel > summary::after {
 
-  font-size: 16px !important;
-  font-weight: 800 !important;
+  content: none !important;
+  display: none !important;
 }
 
-/* REMOVE AS BORDAS DOS QUADROS EXTERNOS */
+/* REMOVE OS QUADRADOS EXTERNOS */
 
-#painelAdminTVFP > details,
+#painelAdminTVFP > .tvfp-admin-painel,
 #painelAdminTVFP > #tvfpMonitorYoutube {
 
-  border: 0 !important;
-  outline: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+
+  border: none !important;
+  outline: none !important;
   box-shadow: none !important;
   background: transparent !important;
+
   padding: 0 !important;
+  margin: 10px 0 !important;
 }
 </style>
 </body>
