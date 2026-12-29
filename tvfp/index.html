@@ -17286,46 +17286,40 @@ comandos.querySelectorAll('.tvfp-comando')
 }
 
   </style>
-<style>
+  <style>
 
-/* MOSTRAR A CENTRAL DE COMANDOS */
+/* CORREÇÃO TESTADA DOS BOTÕES ADMINISTRATIVOS */
 
-#painelAdminTVFP #tvfpCentralComandos {
+#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP #tvfpCentralComandos {
   display: block !important;
 }
 
-#painelAdminTVFP #tvfpCentralComandos > div {
+#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP #tvfpCentralComandos > div {
   display: grid !important;
   grid-template-columns: 1fr !important;
   gap: 0 !important;
 }
 
-/* ESCONDER TODOS OS BOTÕES */
+/* ESCONDER TODAS AS FERRAMENTAS */
 
-#painelAdminTVFP #tvfpCentralComandos .tvfp-comando {
+#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP #tvfpCentralComandos .tvfp-comando {
   display: none !important;
 }
 
-/* MOSTRAR SOMENTE OS CINCO BOTÕES ADMINISTRATIVOS */
+/* EXIBIR SOMENTE OS CINCO BOTÕES */
 
-#painelAdminTVFP #tvfpCentralComandos #tvfpBtnMetricas,
-#painelAdminTVFP #tvfpCentralComandos [data-alvo="tvfpCadastroVideos"],
-#painelAdminTVFP #tvfpCentralComandos [data-alvo="tvfpGerenciarVideos"],
-#painelAdminTVFP #tvfpCentralComandos [data-alvo="tvfpCompartilharVideos"],
-#painelAdminTVFP #tvfpCentralComandos [data-alvo="tvfpEditarSobre"] {
+#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP#painelAdminTVFP #tvfpCentralComandos :is(
+  #tvfpBtnMetricas,
+  [data-alvo="tvfpCadastroVideos"],
+  [data-alvo="tvfpGerenciarVideos"],
+  [data-alvo="tvfpCompartilharVideos"],
+  [data-alvo="tvfpEditarSobre"]
+) {
   display: flex !important;
   width: 100% !important;
 }
 
-/* PAINÉIS INTERNOS */
+  </style>
 
-#tvfpCadastroVideos,
-#tvfpGerenciarVideos,
-#tvfpCompartilharVideos,
-#tvfpEditarSobre {
-  grid-column: 1 / -1 !important;
-}
-
-</style>
 </body>
 </html>
