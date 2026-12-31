@@ -20052,7 +20052,52 @@ if (competencia.configurada_pelo_operador === true) {
 
           <hr style="margin:25px 0;border-color:#c99b32;">
 
+${duplas.length > 0 ? `
 
+<div style="margin:20px 0;">
+
+  <button
+    type="button"
+    class="gold"
+    style="width:100%;padding:16px;font-size:16px;font-weight:bold;"
+    onclick="
+      document.getElementById('penEntrarCompeticao').style.display =
+      document.getElementById('penEntrarCompeticao').style.display === 'none'
+      ? 'block'
+      : 'none';
+    ">
+
+    ⚽ ENTRAR NA COMPETIÇÃO
+
+  </button>
+
+  <div
+    id="penEntrarCompeticao"
+    style="display:none;margin-top:12px;">
+
+    <h3 style="color:#e8c34d;">
+      ESCOLHA A VIDA DA COMPETIÇÃO
+    </h3>
+
+    ${(vidas || []).map(v => `
+
+      <button
+        type="button"
+        class="gold"
+        style="width:100%;margin-bottom:8px;padding:14px;"
+        onclick="penAbrirVida('${v.id}')">
+
+        ⚽ ENTRAR NA VIDA ${v.numero}
+
+      </button>
+
+    `).join('')}
+
+  </div>
+
+</div>
+
+` : ''}
 <h3 style="color:#c99b32;">3. SORTEIOS POR VIDA</h3>
 <!-- SORTEIO TRAZIDO DE FORA -->
 
