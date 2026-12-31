@@ -20054,7 +20054,63 @@ if (competencia.configurada_pelo_operador === true) {
 
 
 <h3 style="color:#c99b32;">3. SORTEIOS POR VIDA</h3>
+<!-- SORTEIO TRAZIDO DE FORA -->
+<div style="
+  padding:15px;
+  margin:12px 0;
+  border:1px solid #c99b32;
+  border-radius:10px;
+  background:#10213b;
+">
 
+  <button
+    type="button"
+    class="gold"
+    style="width:100%;"
+    onclick="penAbrirSorteioExterno()">
+    📥 TRAZER SORTEIO DE FORA
+  </button>
+
+  <div id="penAreaSorteioExterno"
+       style="display:none;margin-top:15px;">
+
+    <h3 style="color:#e8c34d;">
+      CADASTRAR DUPLA DO SORTEIO
+    </h3>
+
+    <p>
+      Digite o nome de uma dupla por vez.
+    </p>
+
+    <input
+      type="text"
+      id="penDuplaExternaNome"
+      placeholder="Nome da dupla"
+      style="
+        width:100%;
+        padding:12px;
+        box-sizing:border-box;
+        margin-bottom:10px;
+      ">
+
+    <button
+      type="button"
+      class="gold"
+      style="width:100%;"
+      onclick="penCadastrarDuplaExterna()">
+      ➕ CADASTRAR DUPLA
+    </button>
+
+    <p id="penDuplaExternaMensagem"
+       style="color:#65d68a;font-weight:bold;">
+    </p>
+
+    <div id="penDuplasExternasCadastradas"></div>
+
+  </div>
+
+</div>
+<!-- FIM SORTEIO TRAZIDO DE FORA -->
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;">
   ${(vidas || []).map(v => `
     <button type="button" class="gold"
@@ -20122,7 +20178,50 @@ ${(vidas || []).map(v => `
   `).join('')}
 
 </select>
+<div style="
+  border:1px solid #c99b32;
+  padding:15px;
+  border-radius:10px;
+  margin:15px 0;
+">
 
+  <h3 style="color:#e8c34d;">
+    📥 TRAZER SORTEIO DE FORA
+  </h3>
+
+  <textarea
+    id="penTextoSorteioExterno_${v.id}"
+    placeholder="Cole aqui o sorteio recebido pelo WhatsApp..."
+    style="
+      width:100%;
+      min-height:180px;
+      padding:10px;
+      box-sizing:border-box;
+    ">
+  </textarea>
+
+  <button
+    type="button"
+    class="gold"
+    style="width:100%;margin-top:10px;"
+    onclick="penProcessarSorteioExterno('${v.id}')">
+    📋 PROCESSAR SORTEIO
+  </button>
+
+  <div
+    id="penPreviewSorteioExterno_${v.id}"
+    style="margin-top:12px;">
+  </div>
+
+  <button
+    type="button"
+    class="gold"
+    style="width:100%;margin-top:10px;"
+    onclick="penSalvarSorteioExterno('${v.id}')">
+    💾 CONFIRMAR E SALVAR SORTEIO
+  </button>
+
+</div>
    <div id="penBotoesSorteio_${v.id}">
 
   <button type="button" class="gold"
@@ -22389,8 +22488,277 @@ requestAnimationFrame(() => {
 };
       
 // ===== ADICIONAR CONFRONTO MANUAL =====
+// ========================================
+// PENALTIS - TRAZER SORTEIO DE FORA
+// ========================================
 
-window.penAdicionarConfrontoManual = async function(vidaId) {
+window.penSorteiosExternos =
+  window.penSorteiosExternos || {};
+
+window.penProcessarSorteioExterno = function(vidaId) {
+
+  const campo = document.getElementById(
+    'penTextoSorteioExterno_' + vidaId
+  );
+
+  const preview = document.getElementById(
+    'penPreviewSorteioExterno_' + vidaId
+  );
+
+  const seletor = document.getElementById(
+    'penTraveEscolhida_' + vidaId
+  );
+
+  if (!campo || !preview) return;
+
+  const texto = campo.value.trim();
+
+  if (!texto) {
+    alert('Cole o sorteio recebido.');
+    return;
+  }
+
+  if (!seletor?.value) {
+    alert('Escolha a trave primeiro.');
+    return;
+  }
+
+  const regex =
+    /JOGO\s*(\d+)\s*[:.-]?\s*([\s\S]*?)(?=JOGO\s*\d+|$)/gi;
+
+  const jogos = [];
+  const numeros = new Set();
+  const duplas = new Set();
+
+  let resultado;
+
+  while ((resultado = regex.exec(texto)) !== null) {
+
+    const numero = Number(resultado[1]);
+
+    const confronto = resultado[2]
+      .trim()
+      .replace(/\s+/g, ' ');
+
+    const nomes = confronto.split(/\s*[×xX]\s*/);
+
+    if (nomes.length !== 2) {
+      alert(
+        'Erro no JOGO ' + numero +
+        '. Verifique os nomes das duplas.'
+      );
+      return;
+    }
+
+    const nomeA = nomes[0].trim();
+    const nomeB = nomes[1].trim();
+
+    if (!nomeA || !nomeB) {
+      alert('Faltam nomes no JOGO ' + numero);
+      return;
+    }
+
+    if (numeros.has(numero)) {
+      alert('Jogo ' + numero + ' repetido.');
+      return;
+    }
+
+    const chaveA = nomeA.toLowerCase();
+    const chaveB = nomeB.toLowerCase();
+
+    if (duplas.has(chaveA) || duplas.has(chaveB) ||
+        chaveA === chaveB) {
+      alert(
+        'Existe uma dupla repetida no sorteio:\n\n' +
+        nomeA + '\n' + nomeB
+      );
+      return;
+    }
+
+    numeros.add(numero);
+    duplas.add(chaveA);
+    duplas.add(chaveB);
+
+    jogos.push({
+      numero,
+      nomeA,
+      nomeB
+    });
+  }
+
+  if (!jogos.length) {
+    alert('Nenhum jogo identificado.');
+    return;
+  }
+
+  jogos.sort((a, b) => a.numero - b.numero);
+
+  for (let i = 0; i < jogos.length; i++) {
+    if (jogos[i].numero !== i + 1) {
+      alert(
+        'A numeração dos jogos precisa ser sequencial.'
+      );
+      return;
+    }
+  }
+
+  window.penSorteiosExternos[vidaId] = {
+    traveId: seletor.value,
+    jogos
+  };
+
+  preview.innerHTML = '';
+
+  const titulo = document.createElement('h3');
+
+  titulo.style.color = '#e8c34d';
+
+  titulo.textContent =
+    jogos.length + ' JOGOS — ' +
+    (jogos.length * 2) + ' DUPLAS';
+
+  preview.appendChild(titulo);
+
+  jogos.forEach(jogo => {
+
+    const item = document.createElement('div');
+
+    item.style.cssText = `
+      padding:12px;
+      margin:8px 0;
+      border:1px solid #c99b32;
+      border-radius:8px;
+      background:#10213b;
+    `;
+
+    item.textContent =
+      'JOGO ' + jogo.numero + '\n' +
+      jogo.nomeA + ' × ' + jogo.nomeB;
+
+    item.style.whiteSpace = 'pre-line';
+
+    preview.appendChild(item);
+  });
+
+  alert(
+    'Sorteio processado!\n\n' +
+    jogos.length + ' jogos encontrados.\n' +
+    (jogos.length * 2) + ' duplas identificadas.\n\n' +
+    'Confira os confrontos antes de salvar.'
+  );
+};
+
+
+// ========================================
+// SALVAR SORTEIO EXTERNO JOGO POR JOGO
+// ========================================
+
+window.penSalvarSorteioExterno = async function(vidaId) {
+
+  const sorteio = window.penSorteiosExternos[vidaId];
+
+  const preview = document.getElementById(
+    'penPreviewSorteioExterno_' + vidaId
+  );
+
+  const seletor = document.getElementById(
+    'penTraveEscolhida_' + vidaId
+  );
+
+  if (!sorteio || !sorteio.jogos.length) {
+    alert('Processe o sorteio primeiro.');
+    return;
+  }
+
+  if (seletor?.value !== sorteio.traveId) {
+    alert(
+      'A trave foi alterada. Processe novamente.'
+    );
+    return;
+  }
+
+  if (sorteio.salvando) return;
+
+  const nomeTrave =
+    seletor.options[seletor.selectedIndex].text;
+
+  if (!confirm(
+    'CONFIRMAR SORTEIO DE FORA?\n\n' +
+    nomeTrave + '\n' +
+    'Jogos: ' + sorteio.jogos.length + '\n' +
+    'Duplas: ' + sorteio.jogos.length * 2
+  )) return;
+
+  sorteio.salvando = true;
+
+  let salvos = 0;
+
+  try {
+
+    for (const jogo of sorteio.jogos) {
+
+      preview.insertAdjacentText(
+        'beforeend',
+        '\nSalvando JOGO ' + jogo.numero + '...'
+      );
+
+      const salvo =
+        await window.penAdicionarConfrontoManual(
+          vidaId,
+          jogo.nomeA,
+          jogo.nomeB,
+          true
+        );
+
+      if (!salvo) {
+        throw new Error(
+          'O JOGO ' + jogo.numero +
+          ' não foi salvo. Verifique se as duplas ' +
+          'já estão em outro confronto desta fase.'
+        );
+      }
+
+      salvos++;
+
+      preview.insertAdjacentText(
+        'beforeend',
+        '\n✓ JOGO ' + jogo.numero + ' cadastrado.'
+      );
+    }
+
+    delete window.penSorteiosExternos[vidaId];
+
+    alert(
+      'SORTEIO IMPORTADO COM SUCESSO!\n\n' +
+      'Jogos cadastrados: ' + salvos + '\n' +
+      'Duplas: ' + salvos * 2
+    );
+
+    await window.penAtualizarVidaAberta();
+
+  } catch (erro) {
+
+    alert(
+      'A importação parou.\n\n' +
+      'Jogos já salvos: ' + salvos + '\n' +
+      'Motivo: ' + erro.message + '\n\n' +
+      'Não repita a lista inteira sem verificar ' +
+      'os confrontos que já foram cadastrados.'
+    );
+
+    console.error('Sorteio externo:', erro);
+
+  } finally {
+
+    sorteio.salvando = false;
+  }
+};
+window.penAdicionarConfrontoManual = async function(
+  vidaId,
+  nomeExternoA = null,
+  nomeExternoB = null,
+  sorteioExterno = false
+) {
   try {
     // NÃO ALTERAR OS CONFRONTOS ENQUANTO
 // EXISTIR UM SORTEIO INDIVIDUAL PENDENTE.
@@ -22428,14 +22796,18 @@ if (
       return;
     }
 
-    const nomeA = prompt(
+const nomeA = sorteioExterno
+  ? nomeExternoA
+  : prompt(
       'ADICIONAR CONFRONTO\n\n' +
       'Digite o nome da PRIMEIRA dupla:'
     );
 
     if (!nomeA || !nomeA.trim()) return;
 
-    const nomeB = prompt(
+   const nomeB = sorteioExterno
+  ? nomeExternoB
+  : prompt(
       'ADICIONAR CONFRONTO\n\n' +
       'Digite o nome da SEGUNDA dupla:'
     );
@@ -22521,11 +22893,14 @@ const fasesAlvo = [fase];
       return;
     }
 
-    if (!confirm(
-      'CONFIRMAR NOVO CONFRONTO?\n\n' +
-      'JOGO ' + numeroJogo + '\n\n' +
-      duplaA.nome + ' X ' + duplaB.nome
-    )) return;
+   if (
+  !sorteioExterno &&
+  !confirm(
+    'CONFIRMAR NOVO CONFRONTO?\n\n' +
+    'JOGO ' + numeroJogo + '\n\n' +
+    duplaA.nome + ' X ' + duplaB.nome
+  )
+) return;
 
     const confrontos = fasesAlvo.map(f => ({
       competicao_id: competenciaId,
@@ -22566,16 +22941,23 @@ const fasesAlvo = [fase];
       });
 
     if (erroParticipacoes) throw erroParticipacoes;
+if (!sorteioExterno) {
+  alert(
+    'CONFRONTO ADICIONADO!\n\n' +
+    'JOGO ' + numeroJogo + '\n\n' +
+    duplaA.nome + ' X ' + duplaB.nome
+  );
 
-    alert(
-      'CONFRONTO ADICIONADO!\n\n' +
-      'JOGO ' + numeroJogo + '\n\n' +
-      duplaA.nome + ' X ' + duplaB.nome
-    );
+  await window.penAtualizarVidaAberta();
+}
 
-    await window.penAtualizarVidaAberta();
+return true;
 
-  } catch (erro) {
+} catch (erro) {
+
+  if (sorteioExterno) {
+    throw erro;
+  }
     console.error('ERRO AO ADICIONAR CONFRONTO:', erro);
 
     alert(
@@ -27232,7 +27614,120 @@ document.addEventListener('input', function(event) {
     contador.textContent = quantidade + ' duplas na lista';
   }
 });
-      
+   // ======================================
+// PENALTIS - SORTEIO TRAZIDO DE FORA
+// ======================================
+
+window.penAbrirSorteioExterno = function() {
+  const area = document.getElementById(
+    'penAreaSorteioExterno'
+  );
+
+  if (!area) return;
+
+  area.style.display =
+    area.style.display === 'none'
+      ? 'block'
+      : 'none';
+};
+
+
+window.penCadastrarDuplaExterna = async function() {
+
+  const campo = document.getElementById(
+    'penDuplaExternaNome'
+  );
+
+  const mensagem = document.getElementById(
+    'penDuplaExternaMensagem'
+  );
+
+  const lista = document.getElementById(
+    'penDuplasExternasCadastradas'
+  );
+
+  const nome = campo.value.trim();
+
+  if (!nome) {
+    mensagem.textContent =
+      'Digite o nome da dupla.';
+    campo.focus();
+    return;
+  }
+
+  try {
+
+    const competicaoId =
+      window.penCompeticaoAtualId;
+
+    if (!competicaoId) {
+      throw new Error(
+        'Nenhuma competição selecionada.'
+      );
+    }
+
+    mensagem.textContent =
+      'Cadastrando dupla...';
+
+    // VERIFICAR SE A DUPLA JÁ EXISTE
+    const { data: existente, error: erroBusca } =
+      await supabaseClient
+        .from('pen_participantes')
+        .select('id')
+        .eq('competicao_id', competicaoId)
+        .ilike('nome', nome)
+        .limit(1);
+
+    if (erroBusca) throw erroBusca;
+
+    if (existente && existente.length > 0) {
+      throw new Error(
+        'Esta dupla já está cadastrada.'
+      );
+    }
+
+    // CADASTRAR UMA DUPLA POR VEZ
+    const { error } = await supabaseClient
+      .from('pen_participantes')
+      .insert({
+        competicao_id: competicaoId,
+        nome: nome,
+        modalidade: 'dupla'
+      });
+
+    if (error) throw error;
+
+    mensagem.textContent =
+      '✓ DUPLA CADASTRADA COM SUCESSO!';
+
+    // MOSTRAR AS DUPLAS TRAZIDAS DE FORA
+    const item = document.createElement('div');
+
+    item.style.cssText = `
+      padding:10px;
+      margin-top:6px;
+      background:#163b2b;
+      color:#65d68a;
+      border-radius:8px;
+      font-weight:bold;
+    `;
+
+    item.textContent = '✓ ' + nome;
+
+    lista.appendChild(item);
+
+    campo.value = '';
+    campo.focus();
+
+  } catch (erro) {
+
+    mensagem.style.color = '#ff7777';
+
+    mensagem.textContent =
+      'Erro: ' + erro.message;
+
+  }
+};   
 window.penCadastrarDuplasEmLote = async function() {
   const campo = document.getElementById('penListaDuplasLote');
   const mensagem = document.getElementById('penOperadorDuplaMensagem');
