@@ -8705,15 +8705,17 @@ OCULTAR DA TRANSMISSÃO
     <label style="display:block;margin-top:12px;">TEXTO SECUNDÁRIO</label>
     <input id="tvfpArteSubtitulo" type="text" value="TVFP SPORTS">
 
-    <div style="display:flex;gap:15px;flex-wrap:wrap;margin-top:15px;">
-      <label>COR DE FUNDO
-        <input type="color" id="tvfpArteFundo" value="#111111">
-      </label>
+<div style="margin-top:15px">
+  <label>COR DOS TEXTOS</label>
 
-      <label>COR DOS TEXTOS
-        <input type="color" id="tvfpArteTexto" value="#d7b96c">
-      </label>
-    </div>
+  <input type="color"
+         id="tvfpArteTexto"
+         value="#d7b96c">
+
+  <p style="color:#d7b96c">
+    FUNDO TRANSPARENTE — SEM TARJA E SEM MOLDURA
+  </p>
+</div>
 
     <label style="display:block;margin-top:15px;">MODELO DA ARTE</label>
     <select id="tvfpArteModelo" style="padding:10px;width:100%;">
@@ -8722,8 +8724,8 @@ OCULTAR DA TRANSMISSÃO
       <option value="vertical">VERTICAL — 1080 × 1920</option>
     </select>
 
-    <div style="margin-top:20px;background:#222;padding:10px;text-align:center;">
-      <canvas id="tvfpArteCanvas"
+<div style="margin-top:20px;background:transparent;padding:10px;text-align:center;">
+  <canvas id="tvfpArteCanvas"
         width="1080" height="1080"
         style="width:100%;max-width:650px;height:auto;"></canvas>
     </div>
@@ -8768,17 +8770,12 @@ OCULTAR DA TRANSMISSÃO
 
     const w = canvas.width;
     const h = canvas.height;
-    const fundo = ids('tvfpArteFundo').value;
-    const cor = ids('tvfpArteTexto').value;
 
-    ctx.fillStyle = fundo;
-    ctx.fillRect(0,0,w,h);
+const cor = ids('tvfpArteTexto').value;
 
-    // Moldura da arte
-    ctx.strokeStyle = cor;
-    ctx.lineWidth = 12;
-    ctx.strokeRect(35,35,w-70,h-70);
-
+// PNG com transparência real
+ctx.clearRect(0, 0, w, h);
+    
     // Nome da equipe
     ctx.textAlign = 'center';
     ctx.fillStyle = cor;
