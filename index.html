@@ -20055,64 +20055,57 @@ if (competencia.configurada_pelo_operador === true) {
 
 <h3 style="color:#c99b32;">3. SORTEIOS POR VIDA</h3>
 <!-- SORTEIO TRAZIDO DE FORA -->
-<div style="
-  padding:15px;
-  margin:12px 0;
-  border:1px solid #c99b32;
-  border-radius:10px;
-  background:#10213b;
-">
 
-  <button
-    type="button"
-    class="gold"
-    style="width:100%;"
-    onclick="penAbrirSorteioExterno()">
-    📥 TRAZER SORTEIO DE FORA
-  </button>
+<button
+  type="button"
+  class="gold"
+  style="width:100%;margin:12px 0;padding:14px;"
+  onclick="
+    const area = document.getElementById('penEscolherVidaExterna');
 
-  <div id="penAreaSorteioExterno"
-       style="display:none;margin-top:15px;">
+    area.style.display =
+      area.style.display === 'none'
+        ? 'block'
+        : 'none';
+  ">
 
-    <h3 style="color:#e8c34d;">
-      CADASTRAR DUPLA DO SORTEIO
-    </h3>
+  📥 TRAZER SORTEIO DE FORA
 
-    <p>
-      Digite o nome de uma dupla por vez.
-    </p>
+</button>
 
-    <input
-      type="text"
-      id="penDuplaExternaNome"
-      placeholder="Nome da dupla"
-      style="
-        width:100%;
-        padding:12px;
-        box-sizing:border-box;
-        margin-bottom:10px;
-      ">
+<div
+  id="penEscolherVidaExterna"
+  style="display:none;margin:15px 0;">
 
-    <button
-      type="button"
-      class="gold"
-      style="width:100%;"
-      onclick="penCadastrarDuplaExterna()">
-      ➕ CADASTRAR DUPLA
-    </button>
+  <h3 style="color:#e8c34d;">
+    ESCOLHA A VIDA DO SORTEIO
+  </h3>
 
-    <p id="penDuplaExternaMensagem"
-       style="color:#65d68a;font-weight:bold;">
-    </p>
+  <div style="
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+    margin:12px 0;
+  ">
 
-    <div id="penDuplasExternasCadastradas"></div>
+    ${(vidas || []).map(v => `
+
+      <button
+        type="button"
+        class="gold"
+        style="margin:0;padding:13px 8px;"
+        onclick="penAbrirVida('${v.id}')">
+
+        VIDA ${v.numero}
+
+      </button>
+
+    `).join('')}
 
   </div>
 
 </div>
-<!-- FIM SORTEIO TRAZIDO DE FORA -->
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;">
-  ${(vidas || []).map(v => `
+${(vidas || []).map(v => `
     <button type="button" class="gold"
       style="margin:0;padding:13px 8px;"
       onclick="penAbrirVida('${v.id}')">
@@ -22734,7 +22727,18 @@ window.penSalvarSorteioExterno = async function(vidaId) {
       'Duplas: ' + salvos * 2
     );
 
-    await window.penAtualizarVidaAberta();
+    await window.penMostrarPainelOperador();
+
+const listaDuplas = document.getElementById(
+  'penListaDuplasOperador'
+);
+
+if (listaDuplas) {
+  listaDuplas.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center'
+  });
+}
 
   } catch (erro) {
 
