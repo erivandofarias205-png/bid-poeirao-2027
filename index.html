@@ -20127,57 +20127,7 @@ ${duplas.length > 0 ? `
 
 ` : ''}
 <h3 style="color:#c99b32;">3. SORTEIOS POR VIDA</h3>
-<!-- SORTEIO TRAZIDO DE FORA -->
 
-<button
-  type="button"
-  class="gold"
-  style="width:100%;margin:12px 0;padding:14px;"
-  onclick="
-    const area = document.getElementById('penEscolherVidaExterna');
-
-    area.style.display =
-      area.style.display === 'none'
-        ? 'block'
-        : 'none';
-  ">
-
-  📥 TRAZER SORTEIO DE FORA
-
-</button>
-
-<div
-  id="penEscolherVidaExterna"
-  style="display:none;margin:15px 0;">
-
-  <h3 style="color:#e8c34d;">
-    ESCOLHA A VIDA DO SORTEIO
-  </h3>
-
-  <div style="
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:8px;
-    margin:12px 0;
-  ">
-
-    ${(vidas || []).map(v => `
-
-      <button
-        type="button"
-        class="gold"
-        style="margin:0;padding:13px 8px;"
-        onclick="penAbrirVida('${v.id}')">
-
-        VIDA ${v.numero}
-
-      </button>
-
-    `).join('')}
-
-  </div>
-
-</div>
 ${(vidas || []).map(v => `
   <div id="penPainelVida_${v.id}" class="panel"
     style="display:none;padding:14px;margin-top:12px;border:1px solid #c99b32;">
@@ -23039,6 +22989,114 @@ return true;
     );
   }
 };
+      window.penEscolherTravesUnificacao = function(traves) {
+
+  return new Promise(resolve => {
+
+    const dialog = document.createElement('dialog');
+
+    dialog.style.cssText = `
+      width:90%;
+      max-width:450px;
+      background:#101b30;
+      color:#f5d365;
+      border:2px solid #c99b32;
+      border-radius:12px;
+      padding:20px;
+    `;
+
+    dialog.innerHTML = `
+
+      <h3>JUNTAR AS TRAVES</h3>
+
+      <p>Selecione quais traves deseja unificar:</p>
+
+      ${traves.map(t => `
+
+        <label style="
+          display:flex;
+          align-items:center;
+          gap:12px;
+          padding:12px;
+          border-bottom:1px solid #c99b32;
+          cursor:pointer;
+        ">
+
+          <input
+            type="checkbox"
+            value="${t.id}"
+            style="width:22px;height:22px;"
+          >
+
+          TRAVE ${t.numero}
+
+        </label>
+
+      `).join('')}
+
+      <p id="penErroSelecaoTraves"
+         style="color:#ff7777;">
+      </p>
+
+      <button
+        type="button"
+        class="gold"
+        id="penConfirmarTraves"
+        style="width:100%;margin-top:15px;">
+
+        CONFIRMAR UNIÃO
+
+      </button>
+
+      <button
+        type="button"
+        class="secondary"
+        id="penCancelarTraves"
+        style="width:100%;margin-top:8px;">
+
+        CANCELAR
+
+      </button>
+    `;
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+
+    function fechar(resultado) {
+      dialog.close();
+      dialog.remove();
+      resolve(resultado);
+    }
+
+    dialog.querySelector('#penCancelarTraves')
+      .onclick = () => fechar([]);
+
+    dialog.addEventListener('cancel', event => {
+      event.preventDefault();
+      fechar([]);
+    });
+
+    dialog.querySelector('#penConfirmarTraves')
+      .onclick = () => {
+
+        const selecionadas = Array.from(
+          dialog.querySelectorAll('input:checked')
+        ).map(input => input.value);
+
+        if (selecionadas.length < 2) {
+          dialog.querySelector('#penErroSelecaoTraves')
+            .textContent =
+            'Selecione pelo menos duas traves.';
+          return;
+        }
+
+        fechar(selecionadas);
+      };
+
+  });
+
+};
+      
    window.penJuntarTraves = async function(competenciaId) {
   try {
 
@@ -23066,14 +23124,25 @@ return true;
 
     if (erroVidas) throw erroVidas;
 
-    if ((vidas || []).length !== 2) {
-      alert('A unificação exige exatamente duas vidas.');
-      return;
-    }
+  if ((vidas || []).length < 2) {
+  alert('São necessárias pelo menos duas traves.');
+  return;
+}
+
+const travesSelecionadas =
+  await window.penEscolherTravesUnificacao(vidas);
+
+if (!travesSelecionadas.length) return;
+
+const vidasSelecionadas = vidas.filter(
+  vida => travesSelecionadas.includes(
+    String(vida.id)
+  )
+);
 
     const classificadas = [];
 
-    for (const vida of vidas) {
+   for (const vida of vidasSelecionadas) {
       const { data: fase, error: erroFase } =
         await supabaseClient
           .from('pen_fases')
@@ -23150,9 +23219,13 @@ return true;
 if (!confirmou) return;
 
 const { data: unificacaoId, error: erroUnificacao } =
-  await supabaseClient.rpc('pen_confirmar_unificacao', {
-    p_competicao_id: competenciaId
-  });
+  await supabaseClient.rpc(
+    'pen_confirmar_unificacao_selecionada',
+    {
+      p_competicao_id: competenciaId,
+      p_vidas_ids: travesSelecionadas
+    }
+  );
 
 if (erroUnificacao) throw erroUnificacao;
 
