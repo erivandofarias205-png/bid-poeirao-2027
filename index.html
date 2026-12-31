@@ -19886,7 +19886,35 @@ if (competencia.configurada_pelo_operador === true) {
 
     const escaparPen = valor => String(valor ?? '').replace(/[&<>"']/g, '');
 
+const fasesIniciais = (fases || []).filter(
+  f => Number(f.numero) === 1
+);
 
+let vidasComSorteio = [];
+
+if (fasesIniciais.length > 0) {
+
+  const { data: confrontosExistentes, error: erroConfrontos } =
+    await supabaseClient
+      .from('pen_confrontos')
+      .select('fase_id')
+      .in(
+        'fase_id',
+        fasesIniciais.map(f => f.id)
+      )
+      .limit(1000);
+
+  if (erroConfrontos) throw erroConfrontos;
+
+  vidasComSorteio = fasesIniciais
+    .filter(f =>
+      (confrontosExistentes || []).some(
+        c => c.fase_id === f.id
+      )
+    )
+    .map(f => f.vida_id);
+
+}
     const roteiroSorteios = (vidas || []).map((v) => {
       const vida = v.numero;
 
@@ -20208,6 +20236,7 @@ ${(vidas || []).map(v => `
   `).join('')}
 
 </select>
+${!vidasComSorteio.includes(v.id) ? `
 <div style="
   border:1px solid #c99b32;
   padding:15px;
@@ -20252,6 +20281,7 @@ ${(vidas || []).map(v => `
   </button>
 
 </div>
+` : ''}
    <div id="penBotoesSorteio_${v.id}">
 
   <button type="button" class="gold"
