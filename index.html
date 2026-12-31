@@ -22525,7 +22525,9 @@ window.penProcessarSorteioExterno = function(vidaId) {
       .trim()
       .replace(/\s+/g, ' ');
 
-    const nomes = confronto.split(/\s*[×xX]\s*/);
+   const nomes = confronto
+  .split(/\s*×\s*|\s+[xX]\s+/)
+  .map(nome => nome.trim());  
 
     if (nomes.length !== 2) {
       alert(
