@@ -969,6 +969,7 @@ try {
     });
   });
 
+  
   // APELIDOS DOS CLUBES NA COPINHA
   const aliasesEscudosCopinha = {
     'PAULISTANO FC': 'Paulistano-MT',
@@ -993,18 +994,18 @@ try {
     'AA PORTUGUESA': 'Portuguesa',
     'SPORT RECIFE': 'Sport',
     'CA JUVENTUS': 'Juventus-SP',
-'RIO BRANCO AC SAF': 'Rio Branco-ES',
-'PINHEIRO AC': 'Pinheiro-MA',
-'AD CENTRO OLÍMPICO': 'Centro Olímpico',
-'SAMPAIO CORRÊA FE': 'Sampaio Corrêa-RJ',
-'NACIONAL AC': 'Nacional-SP'
+    'RIO BRANCO AC SAF': 'Rio Branco-ES',
+    'PINHEIRO AC': 'Pinheiro-MA',
+    'AD CENTRO OLÍMPICO': 'Centro Olímpico',
+    'SAMPAIO CORRÊA FE': 'Sampaio Corrêa-RJ',
+    'NACIONAL AC': 'Nacional-SP'
   };
 
-  // LIGA OS NOMES DA COPINHA AOS NOMES DO GE
+  // CADASTRA APELIDOS NO MAPA
   Object.entries(aliasesEscudosCopinha).forEach(([nomeCopinha, nomeGE]) => {
     const clubeGE = clubesGE.get(normalizar(nomeGE));
 
-    if (clubeGE) {
+    if (clubeGE?.escudo) {
       clubesGE.set(normalizar(nomeCopinha), clubeGE);
     }
   });
