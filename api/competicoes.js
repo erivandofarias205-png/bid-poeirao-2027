@@ -1013,68 +1013,49 @@ try {
   // BUSCA O CLUBE PELO NOME OU APELIDO
   
   function buscarClubeGE(nome, numeroGrupo = null) {
-    const chave = normalizar(nome);
+  const chave = normalizar(nome);
 
-    if (!chave) return null;
+  if (!chave) return null;
 
-    // CLUBES COM NOMES REPETIDOS: IDENTIFICA PELO GRUPO
-    const clubesPorGrupo = {
-  2: {
-    america: 'America-RJ'
-  },
-  3: {
-    america: 'América-SP'
-  },
-  7: {
-    america: 'América-RN'
-  },
-  13: {
-    botafogosa: 'Botafogo'
-  },
-  22: {
-    america: 'América-MG',
-    itaquaquecetuba: 'IAC'
-  }
-};
-      2: {
-        'AMERICAFC': 'America-RJ'
-      },
-      3: {
-        'AMERICAFC': 'América-SP'
-      },
-      7: {
-        'AMERICAFCSAF': 'América-RN'
-      },
-      13: {
-        'BOTAFOGOSA': 'Botafogo'
-      },
-      22: {
-        'AMERICAFCSAF': 'América-MG',
-        'ITAQUAQUECETUBA AC': 'IAC'
-      }
-    };
-
-    const nomePorGrupo = clubesPorGrupo[numeroGrupo]?.[chave];
-
-    if (nomePorGrupo) {
-      return clubesGE.get(normalizar(nomePorGrupo)) || null;
+  const clubesPorGrupo = {
+    2: {
+      america: 'America-RJ'
+    },
+    3: {
+      america: 'América-SP'
+    },
+    7: {
+      america: 'América-RN'
+    },
+    14: {
+      botafogosa: 'Botafogo'
+    },
+    22: {
+      america: 'América-MG',
+      itaquaquecetuba: 'IAC'
     }
+  };
 
-    if (clubesGE.has(chave)) {
-      return clubesGE.get(chave);
-    }
+  const nomePorGrupo = clubesPorGrupo[numeroGrupo]?.[chave];
 
-    const nomeGE = aliasesEscudosCopinha[
-      String(nome || '').trim().toUpperCase()
-    ];
-
-    if (nomeGE) {
-      return clubesGE.get(normalizar(nomeGE)) || null;
-    }
-
-    return null;
+  if (nomePorGrupo) {
+    return clubesGE.get(normalizar(nomePorGrupo)) || null;
   }
 
+  if (clubesGE.has(chave)) {
+    return clubesGE.get(chave);
+  }
+
+  const nomeGE = aliasesEscudosCopinha[
+    String(nome || '').trim().toUpperCase()
+  ];
+
+  if (nomeGE) {
+    return clubesGE.get(normalizar(nomeGE)) || null;
+  }
+
+  return null;
+}
   // DIAGNÓSTICO DOS ESCUDOS
   let clubesEncontrados = 0;
   let clubesSemCorrespondencia = [];
