@@ -1110,19 +1110,26 @@ const dadosClube = buscarClubeGE(
       clube.gols_contra = stats['gols-contra'] ?? clube.gols_contra;
     });
 
-    // ESCUDOS DOS JOGOS JÁ CADASTRADOS
-    (grupo.jogos || []).forEach(jogo => {
-      const casa = buscarClubeGE(jogo.mandante?.nome);
-      const fora = buscarClubeGE(jogo.visitante?.nome);
+   // ESCUDOS DOS JOGOS JÁ CADASTRADOS
+(grupo.jogos || []).forEach(jogo => {
+  const casa = buscarClubeGE(
+    jogo.mandante?.nome,
+    numeroGrupo
+  );
 
-      if (casa?.escudo && jogo.mandante) {
-        jogo.mandante.escudo = casa.escudo;
-      }
+  const fora = buscarClubeGE(
+    jogo.visitante?.nome,
+    numeroGrupo
+  );
 
-      if (fora?.escudo && jogo.visitante) {
-        jogo.visitante.escudo = fora.escudo;
-      }
-    });
+  if (casa?.escudo && jogo.mandante) {
+    jogo.mandante.escudo = casa.escudo;
+  }
+
+  if (fora?.escudo && jogo.visitante) {
+    jogo.visitante.escudo = fora.escudo;
+  }
+});
   });
 
   // JOGOS DISPONIBILIZADOS PELO GE
