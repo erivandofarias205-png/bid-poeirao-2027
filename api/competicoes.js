@@ -922,117 +922,141 @@ try {
       .replace(/\b(saf|fc|ec|sc|ac|ca|se|af|f|clube|associacao|esporte|esporte clube|ltda)\b/g, '')
       .replace(/[^a-z0-9]/g, '');
 
+ 
   const clubesGE = new Map();
 
-  // CLUBES E ESCUDOS DOS 32 GRUPOS
+  // CADASTRA OS CLUBES E ESCUDOS RECEBIDOS DO GE
+  function registrarClubeGE(clube) {
+    if (!clube) return;
+
+    const dadosClube = {
+      nome: clube.popularName || clube.name || '',
+      escudo: clube.badge || '',
+      slug: clube.slug || '',
+      estatisticas: {}
+    };
+
+    const nomes = [
+      clube.popularName,
+      clube.name,
+      clube.slug,
+      clube.abbreviation
+    ];
+
+    nomes.forEach(nome => {
+      const chave = normalizar(nome);
+      if (chave) clubesGE.set(chave, dadosClube);
+    });
+
+    return dadosClube;
+  }
+
+  // CLUBES E ESCUDOS DA CLASSIFICAÇÃO DO GE
   (dadosClassificacao.multisportStandings || []).forEach(fase => {
     (fase.standing || []).forEach(grupoGE => {
       (grupoGE.ratings || []).forEach(item => {
         const clube = item.contestant?.contestantData;
-
         if (!clube) return;
 
-        const dadosClube = {
-          nome: clube.popularName || clube.name || '',
-          escudo: clube.badge || '',
-          slug: clube.slug || '',
-          estatisticas: {}
-        };
+        const dadosClube = registrarClubeGE(clube);
+        if (!dadosClube) return;
 
         (item.standingColumns || []).forEach(coluna => {
           dadosClube.estatisticas[coluna.slug] =
             Number(coluna.value) || 0;
         });
-
-        [
-          clube.popularName,
-          clube.name,
-          clube.slug,
-          clube.abbreviation
-        ].forEach(nome => {
-          const chave = normalizar(nome);
-          if (chave) clubesGE.set(chave, dadosClube);
-        });
       });
     });
   });
 
-  // CORRESPONDÊNCIAS DE NOMES DOS CLUBES DA COPINHA
-const aliasesEscudosCopinha = {
-  'PAULISTANO FC': 'Paulistano-MT',
-  'GRÊMIO FBPA': 'Grêmio',
-  'OLÍMPIA FC': 'Olímpia-SP',
-  'RED BULL BRAGANTINO': 'Bragantino',
-  'A CHAPECOENSE F': 'Chapecoense',
-  'SAF CFA TIROL': 'Tirol',
-  'SC CORINTHIANS PTA': 'Corinthians',
-  'AA PONTE PRETA': 'Ponte Preta',
-  'AA FRANCANA': 'Francana',
-  'GRÊMIO NOVORIZONTINO': 'Novorizontino',
-  'COMERCIAL FC (TIETÊ)': 'Comercial de Tietê',
-  'COMERCIAL FC RP': 'Comercial-SP',
-  'CE UNIÃO / ABC': 'União ABC',
-  'GRÊMIO SÃO-CARLENSE': 'São-Carlense',
-  'AA FLAMENGO': 'Flamengo-SP',
-  'UNIÃO MOGI DAS CRUZES FC': 'União Mogi',
-  'VASCO DA GAMA SAF': 'Vasco',
-  'GA SAMPAIO': 'GAS',
-  'SÃO PAULO FC DO AMAPÁ': 'São Paulo-AP',
-  'AA PORTUGUESA': 'Portuguesa',
-  'SPORT RECIFE': 'Sport',
-  'CA JUVENTUS': 'Juventus-SP'
-};
+  // APELIDOS DOS CLUBES NA COPINHA
+  const aliasesEscudosCopinha = {
+    'PAULISTANO FC': 'Paulistano-MT',
+    'GRÊMIO FBPA': 'Grêmio',
+    'OLÍMPIA FC': 'Olímpia-SP',
+    'RED BULL BRAGANTINO': 'Bragantino',
+    'A CHAPECOENSE F': 'Chapecoense',
+    'SAF CFA TIROL': 'Tirol',
+    'SC CORINTHIANS PTA': 'Corinthians',
+    'AA PONTE PRETA': 'Ponte Preta',
+    'AA FRANCANA': 'Francana',
+    'GRÊMIO NOVORIZONTINO': 'Novorizontino',
+    'COMERCIAL FC (TIETÊ)': 'Comercial de Tietê',
+    'COMERCIAL FC RP': 'Comercial-SP',
+    'CE UNIÃO / ABC': 'União ABC',
+    'GRÊMIO SÃO-CARLENSE': 'São-Carlense',
+    'AA FLAMENGO': 'Flamengo-SP',
+    'UNIÃO MOGI DAS CRUZES FC': 'União Mogi',
+    'VASCO DA GAMA SAF': 'Vasco',
+    'GA SAMPAIO': 'GAS',
+    'SÃO PAULO FC DO AMAPÁ': 'São Paulo-AP',
+    'AA PORTUGUESA': 'Portuguesa',
+    'SPORT RECIFE': 'Sport',
+    'CA JUVENTUS': 'Juventus-SP'
+  };
 
-const diagnosticoAliases = [];
+  // LIGA OS NOMES DA COPINHA AOS NOMES DO GE
+  Object.entries(aliasesEscudosCopinha).forEach(([nomeCopinha, nomeGE]) => {
+    const clubeGE = clubesGE.get(normalizar(nomeGE));
 
-Object.entries(aliasesEscudosCopinha).forEach(([nomeCopinha, nomeGE]) => {
-  const chaveGE = normalizar(nomeGE);
-  const clubeGE = clubesGE.get(chaveGE);
-
-  diagnosticoAliases.push({
-    copinha: nomeCopinha,
-    nomeGE,
-    encontrado: !!clubeGE,
-    temEscudo: !!clubeGE?.escudo
-  });
-
-  if (clubeGE?.escudo) {
-    clubesGE.set(normalizar(nomeCopinha), clubeGE);
-  }
-});
-
-console.log('[COPINHA GE] TESTE DOS APELIDOS:', diagnosticoAliases);
-  
-  // DIAGNÓSTICO DOS ESCUDOS DA COPINHA
-let clubesEncontrados = 0;
-let clubesSemCorrespondencia = [];
-
-grupos.forEach(grupo => {
-  (grupo.classificacao || []).forEach(clube => {
-    const chave = normalizar(clube.nome_popular || clube.nome);
-    const dadosClube = clubesGE.get(chave);
-
-    if (dadosClube?.escudo) {
-      clubesEncontrados++;
-    } else {
-      clubesSemCorrespondencia.push(
-        clube.nome_popular || clube.nome
-      );
+    if (clubeGE) {
+      clubesGE.set(normalizar(nomeCopinha), clubeGE);
     }
   });
-});
-  
+
+  // BUSCA O CLUBE PELO NOME OU APELIDO
+  function buscarClubeGE(nome) {
+    const chave = normalizar(nome);
+
+    if (!chave) return null;
+
+    if (clubesGE.has(chave)) {
+      return clubesGE.get(chave);
+    }
+
+    const nomeGE = aliasesEscudosCopinha[
+      String(nome || '').trim().toUpperCase()
+    ];
+
+    if (nomeGE) {
+      return clubesGE.get(normalizar(nomeGE)) || null;
+    }
+
+    return null;
+  }
+
+  // DIAGNÓSTICO DOS ESCUDOS
+  let clubesEncontrados = 0;
+  let clubesSemCorrespondencia = [];
+
+  grupos.forEach(grupo => {
+    (grupo.classificacao || []).forEach(clube => {
+      const dadosClube = buscarClubeGE(
+        clube.nome_popular || clube.nome
+      );
+
+      if (dadosClube?.escudo) {
+        clubesEncontrados++;
+      } else {
+        clubesSemCorrespondencia.push(
+          clube.nome_popular || clube.nome
+        );
+      }
+    });
+  });
+
   // ATUALIZA ESCUDOS E CLASSIFICAÇÃO
   grupos.forEach(grupo => {
     (grupo.classificacao || []).forEach(clube => {
-      const chave = normalizar(clube.nome_popular || clube.nome);
-      const dadosClube = clubesGE.get(chave);
+      const dadosClube = buscarClubeGE(
+        clube.nome_popular || clube.nome
+      );
 
       if (!dadosClube) return;
 
       if (dadosClube.escudo) {
-  clube.escudo = dadosClube.escudo;
-}
+        clube.escudo = dadosClube.escudo;
+      }
 
       const stats = dadosClube.estatisticas;
 
@@ -1046,13 +1070,18 @@ grupos.forEach(grupo => {
       clube.gols_contra = stats['gols-contra'] ?? clube.gols_contra;
     });
 
-    // ESCUDOS EM TODOS OS JOGOS JÁ CADASTRADOS
+    // ESCUDOS DOS JOGOS JÁ CADASTRADOS
     (grupo.jogos || []).forEach(jogo => {
-      const casa = clubesGE.get(normalizar(jogo.mandante?.nome));
-      const fora = clubesGE.get(normalizar(jogo.visitante?.nome));
+      const casa = buscarClubeGE(jogo.mandante?.nome);
+      const fora = buscarClubeGE(jogo.visitante?.nome);
 
-      if (casa?.escudo) jogo.mandante.escudo = casa.escudo;
-      if (fora?.escudo) jogo.visitante.escudo = fora.escudo;
+      if (casa?.escudo && jogo.mandante) {
+        jogo.mandante.escudo = casa.escudo;
+      }
+
+      if (fora?.escudo && jogo.visitante) {
+        jogo.visitante.escudo = fora.escudo;
+      }
     });
   });
 
