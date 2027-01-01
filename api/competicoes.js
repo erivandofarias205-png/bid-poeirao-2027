@@ -2661,11 +2661,27 @@ console.log(
     throw new Error(`Identificador da tabela de ${config.nome} não encontrado.`);
   }
 
-  const fasesNavegacao = dadosPagina.fases_navegacao || [];
-  const slugAtual = fasePagina.slug || '';
-  const slugSolicitado = fase && fase !== 'final'
-    ? fase
-    : slugAtual;
+const fasesNavegacao = dadosPagina.fases_navegacao || [];
+
+const faseAtiva = fasesNavegacao.find(item =>
+  item && (
+    item.ativa === true ||
+    item.selecionada === true ||
+    item.atual === true
+  )
+);
+
+const slugAtual =
+  fasePagina.slug ||
+  dadosPagina.fase?.slug ||
+  dadosPagina.fase_atual?.slug ||
+  faseAtiva?.slug ||
+  fasesNavegacao.find(item => item?.slug)?.slug ||
+  '';
+
+const slugSolicitado = fase && fase !== 'final'
+  ? fase
+  : slugAtual;
 
   if (!slugSolicitado) {
     throw new Error(`Fase de ${config.nome} não identificada.`);
