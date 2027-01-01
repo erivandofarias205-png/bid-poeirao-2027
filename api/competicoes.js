@@ -957,6 +957,40 @@ try {
     });
   });
 
+  // CORRESPONDÊNCIAS DE NOMES DOS CLUBES DA COPINHA
+const aliasesEscudosCopinha = {
+  'PAULISTANO FC': 'Paulistano-MT',
+  'GRÊMIO FBPA': 'Grêmio',
+  'OLÍMPIA FC': 'Olímpia-SP',
+  'RED BULL BRAGANTINO': 'Bragantino',
+  'A CHAPECOENSE F': 'Chapecoense',
+  'SAF CFA TIROL': 'Tirol',
+  'SC CORINTHIANS PTA': 'Corinthians',
+  'AA PONTE PRETA': 'Ponte Preta',
+  'AA FRANCANA': 'Francana',
+  'GRÊMIO NOVORIZONTINO': 'Novorizontino',
+  'COMERCIAL FC (TIETÊ)': 'Comercial de Tietê',
+  'COMERCIAL FC RP': 'Comercial-SP',
+  'CE UNIÃO / ABC': 'União ABC',
+  'GRÊMIO SÃO-CARLENSE': 'São-Carlense',
+  'AA FLAMENGO': 'Flamengo-SP',
+  'UNIÃO MOGI DAS CRUZES FC': 'União Mogi',
+  'VASCO DA GAMA SAF': 'Vasco',
+  'GA SAMPAIO': 'GAS',
+  'SÃO PAULO FC DO AMAPÁ': 'São Paulo-AP',
+  'AA PORTUGUESA': 'Portuguesa',
+  'SPORT RECIFE': 'Sport',
+  'CA JUVENTUS': 'Juventus-SP'
+};
+
+Object.entries(aliasesEscudosCopinha).forEach(([nomeCopinha, nomeGE]) => {
+  const clubeGE = clubesGE.get(normalizar(nomeGE));
+
+  if (clubeGE?.escudo) {
+    clubesGE.set(normalizar(nomeCopinha), clubeGE);
+  }
+});
+  
   // DIAGNÓSTICO DOS ESCUDOS DA COPINHA
 let clubesEncontrados = 0;
 let clubesSemCorrespondencia = [];
