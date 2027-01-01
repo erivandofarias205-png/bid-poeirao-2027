@@ -957,6 +957,25 @@ try {
     });
   });
 
+  // DIAGNÓSTICO DOS ESCUDOS DA COPINHA
+let clubesEncontrados = 0;
+let clubesSemCorrespondencia = [];
+
+grupos.forEach(grupo => {
+  (grupo.classificacao || []).forEach(clube => {
+    const chave = normalizar(clube.nome_popular || clube.nome);
+    const dadosClube = clubesGE.get(chave);
+
+    if (dadosClube?.escudo) {
+      clubesEncontrados++;
+    } else {
+      clubesSemCorrespondencia.push(
+        clube.nome_popular || clube.nome
+      );
+    }
+  });
+});
+  
   // ATUALIZA ESCUDOS E CLASSIFICAÇÃO
   grupos.forEach(grupo => {
     (grupo.classificacao || []).forEach(clube => {
@@ -1114,6 +1133,8 @@ grupos.forEach(grupo => {
 
 });
   console.log('[COPINHA GE] Integração concluída:', {
+    clubes_encontrados_na_classificacao: clubesEncontrados,
+clubes_sem_correspondencia: clubesSemCorrespondencia,
     edicao: dadosTabela.edicaoId,
     grupos: grupos.length,
     clubes_com_escudo: new Set(
