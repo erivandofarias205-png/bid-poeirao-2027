@@ -2610,7 +2610,7 @@ console.log(
 );
   
   function extrairJSONConmebol(variavel) {
-    const marcador = new RegExp(`\\bconst\\s+${variavel}\\s*=\\s*`);
+   const marcador = new RegExp(`\\b(?:const|let|var)\\s+${variavel}\\s*=\\s*`);
     const encontro = marcador.exec(script);
 
     if (!encontro) return null;
