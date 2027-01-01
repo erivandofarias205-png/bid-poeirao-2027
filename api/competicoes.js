@@ -2687,15 +2687,13 @@ let slugSolicitado = fase && fase !== 'final'
   ? fase
   : slugAtual;
 
-  if (!slugSolicitado) {
-    throw new Error(JSON.stringify({
-  mensagem: `Fase de ${config.nome} não identificada`,
-  resourceId,
-  fasePagina,
-  dadosPagina: Object.keys(dadosPagina || {}),
-  fasesEncontradas: fasesNavegacao
-}));
-  }
+  if (!slugSolicitado && chave === 'cearense') {
+  slugSolicitado = 'primeira-fase';
+}
+
+if (!slugSolicitado) {
+  throw new Error(`Fase de ${config.nome} não identificada.`);
+}
 
   const urlAPI =
     `https://api.globoesporte.globo.com/tabela/${resourceId}/fase/${encodeURIComponent(slugSolicitado)}/classificacao/`;
