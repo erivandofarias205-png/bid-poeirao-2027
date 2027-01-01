@@ -2575,10 +2575,8 @@ if (rodada) {
            
 
 else if (paginasConmebol[chave] || paginasEstaduais[chave]) {
-  // LIBERTADORES, SUL-AMERICANA, COPA DO MUNDO, COPINHA E ESTADUAIS (POR FASE)
   const config = paginasConmebol[chave] || paginasEstaduais[chave];
 
-  // Busca a página principal do GE para identificar a competição e suas fases
   const respostaPagina = await fetch(config.url, {
     headers: {
       'User-Agent': 'Mozilla/5.0',
@@ -2587,420 +2585,207 @@ else if (paginasConmebol[chave] || paginasEstaduais[chave]) {
   });
 
   if (!respostaPagina.ok) {
-    throw new Error(`GE respondeu com HTTP ${respostaPagina.status}.`);
+    throw new Error(`GE respondeu HTTP ${respostaPagina.status}: ${config.nome}.`);
   }
 
   const html = await respostaPagina.text();
 
-   const scriptsGE = [
-    ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)
-  ];
-
-  const scriptReact = scriptsGE.find(item =>
-    /\bid=["']scriptReact["']/.test(item[1])
+  const contextoGE = html.match(
+    /<script[^>]*id=["']tabela-context["'][^>]*>([\s\S]*?)<\/script>/i
   );
 
-  const script = scriptReact
-    ? scriptReact[2]
-    : scriptsGE.map(item => item[2]).join('\n');
-
-  if (!script.trim()) {
-    throw new Error(`Nenhum script encontrado na página de ${config.nome}.`);
-  }
-console.log(
-  'VARIÁVEIS DISPONÍVEIS NO GE:',
-  [...script.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*=/g)]
-    .map(item => item[1])
-);
-  
-  function extrairJSONConmebol(variavel) {
-   const marcador = new RegExp(`\\b(?:const|let|var)\\s+${variavel}\\s*=\\s*`);
-    const encontro = marcador.exec(script);
-
-    if (!encontro) return null;
-
-    const inicio = encontro.index + encontro[0].length;
-    const abertura = script[inicio];
-
-    if (abertura !== '{' && abertura !== '[') return null;
-
-    let nivel = 0;
-    let dentroString = false;
-    let escape = false;
-
-    for (let i = inicio; i < script.length; i++) {
-      const c = script[i];
-
-      if (dentroString) {
-        if (escape) escape = false;
-        else if (c === '\\') escape = true;
-        else if (c === '"') dentroString = false;
-        continue;
-      }
-
-      if (c === '"') {
-        dentroString = true;
-        continue;
-      }
-
-      if (c === '{' || c === '[') nivel++;
-      if (c === '}' || c === ']') nivel--;
-
-      if (nivel === 0) {
-        return JSON.parse(script.slice(inicio, i + 1));
-      }
-    }
-
-    throw new Error(`JSON incompleto em ${variavel} no GE.`);
+  if (!contextoGE) {
+    throw new Error(`Dados novos do GE não encontrados: ${config.nome}.`);
   }
 
-  const dadosPagina = extrairJSONConmebol('classificacao') || {};
-  const fasePagina = extrairJSONConmebol('fase') || {};
+  const contexto = JSON.parse(contextoGE[1]);
 
-  const resourceId =
-    script.match(/tUUID\s*:\s*["']([0-9a-f-]{36})["']/i)?.[1] ||
-    html.match(/RESOURCE_ID\s*:\s*["']([0-9a-f-]{36})["']/i)?.[1];
+  const tabelaGE = contexto.getStandingData?.body?.standings;
+  const partidasGE = contexto.getMatchListData?.body?.matches || [];
 
-  if (!resourceId) {
-    throw new Error(`Identificador da tabela de ${config.nome} não encontrado.`);
+  if (!tabelaGE) {
+    throw new Error(`Classificação não disponível: ${config.nome}.`);
   }
 
-const fasesNavegacao = dadosPagina.fases_navegacao || [];
+  const edicao = tabelaGE.championshipEdition || {};
+  const faseAtual = edicao.currentPhase || {};
 
-const faseAtiva = fasesNavegacao.find(item =>
-  item && (
-    item.ativa === true ||
-    item.selecionada === true ||
-    item.atual === true
-  )
-);
+  const slugSolicitado = fase && fase !== 'final'
+    ? fase
+    : faseAtual.slug || '';
 
-const slugAtual =
-  fasePagina.slug ||
-  dadosPagina.fase?.slug ||
-  dadosPagina.fase_atual?.slug ||
-  faseAtiva?.slug ||
-  fasesNavegacao.find(item => item?.slug)?.slug ||
-  '';
-
-let slugSolicitado = fase && fase !== 'final'
-  ? fase
-  : slugAtual;
-
-  if (!slugSolicitado && chave === 'cearense') {
- slugSolicitado = 'primeira-fase-cearense-2027';
-}
-
-if (!slugSolicitado) {
-  throw new Error(`Fase de ${config.nome} não identificada.`);
-}
-
-  const urlAPI =
-    `https://api.globoesporte.globo.com/tabela/${resourceId}/fase/${encodeURIComponent(slugSolicitado)}/classificacao/`;
-
-  const respostaGE = await fetch(urlAPI, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0',
-      'Accept': 'application/json'
-    }
-  });
-
-  if (!respostaGE.ok) {
-    throw new Error(`API GE respondeu HTTP ${respostaGE.status} na fase ${slugSolicitado}.`);
+  if (!slugSolicitado) {
+    throw new Error(`Fase não identificada: ${config.nome}.`);
   }
 
-  const dados = await respostaGE.json();
+  const fasesNavegacao = [{
+    nome: faseAtual.name || 'Fase atual',
+    slug: faseAtual.slug || '',
+    atual: true
+  }];
 
-  const gruposGE = Array.isArray(dados.grupos)
-    ? dados.grupos
-    : Object.values(dados.grupos || {});
-
-  grupos = gruposGE.map(grupo => ({
-    nome: grupo.nome_grupo || '',
-    classificacao: grupo.classificacao || [],
-    jogos: grupo.lista_jogos || [],
-    rodada: grupo.rodada || {}
-  }));
-
-  // Fases com tabela única (ex.: primeira fase do Paulista)
-  if (!grupos.length && Array.isArray(dados.classificacao) && dados.classificacao.length) {
-    grupos = [{
-      nome: 'CLASSIFICAÇÃO',
-      classificacao: dados.classificacao,
-      jogos: dados.lista_jogos || [],
-      rodada: dados.rodada || {}
-    }];
-  }
-
-  classificacao = grupos.flatMap(grupo =>
-    grupo.classificacao.map(equipe => ({
-      ...equipe,
-      grupo: grupo.nome
-    }))
-  );
-
-
-const jogosEncontrados = [];
-
-gruposGE.forEach(grupo => {
-  (grupo.lista_jogos || []).forEach(jogo => {
-    jogosEncontrados.push(jogo);
-  });
-});
-
-(dados.secao || []).forEach(secao => {
-  const chaves = Array.isArray(secao.chave)
-    ? secao.chave
-    : secao.chave ? [secao.chave] : [];
-
-  chaves.forEach(chaveGE => {
-    (chaveGE.jogos || []).forEach(jogo => {
-      jogosEncontrados.push(jogo);
-    });
-  });
-});
-
-(dados.lista_jogos || []).forEach(jogo => {
-  jogosEncontrados.push(jogo);
-});
-
-const infoRodada =
-  (dados.rodada && dados.rodada.ultima ? dados.rodada : null) ||
-  gruposGE.map(grupo => grupo.rodada).find(r => r && r.ultima) ||
-  null;
-
-const totalRodadas = Math.max(
-  Number(infoRodada?.ultima || infoRodada?.atual || 0),
-  ...gruposGE.map(grupo =>
-    Number(grupo.rodada?.ultima || grupo.rodada?.atual || 0)
-  )
-);
-
-let jogosComRodada = jogosEncontrados.map(jogo => ({
-  ...jogo,
-  rodada_numero: Number(
-    jogo.rodada_numero ||
-    jogo.rodada?.numero ||
-    jogo.rodada?.ordem ||
-    jogo.numero_rodada ||
-    0
-  )
-}));
-
-const rodadasConsultar = rodada
-  ? [Number(rodada)]
-  : Array.from(
-      { length: totalRodadas },
-      (_, indice) => indice + 1
-    );
-
-if (resourceId && rodadasConsultar.length) {
-  const consultasRodadas = await Promise.all(
-    rodadasConsultar.map(async numero => {
-      const urlRodada =
-        `https://api.globoesporte.globo.com/tabela/${resourceId}/fase/${encodeURIComponent(slugSolicitado)}/rodada/${String(numero).padStart(2, '0')}/jogos/`;
-
-      try {
-        const resposta = await fetch(urlRodada, {
-          headers: {
-            'User-Agent': 'Mozilla/5.0',
-            'Accept': 'application/json'
-          }
-        });
-
-        if (!resposta.ok) {
-          console.error(
-            `[GE ${config.nome}] Erro HTTP na rodada ${numero}:`,
-            resposta.status
-          );
-          return [];
-        }
-
-        const retorno = await resposta.json();
-
-        const lista = Array.isArray(retorno)
-          ? retorno
-          : retorno.jogos || [];
-
-        return lista.map(jogo => ({
-          ...jogo,
-          rodada_numero: numero
-        }));
-      } catch (erro) {
-        console.error(
-          `[GE ${config.nome}] Erro na rodada ${numero}:`,
-          erro.message
-        );
-        return [];
-      }
-    })
-  );
-
-  jogosComRodada = [
-    ...jogosComRodada,
-    ...consultasRodadas.flat()
-  ];
-}
-
-const mapaJogos = new Map();
-
-jogosComRodada.forEach((jogo, indice) => {
-  const id = String(
-    jogo.id ||
-    `${jogo.data_realizacao || ''}-${jogo.equipes?.mandante?.id || ''}-${jogo.equipes?.visitante?.id || ''}-${indice}`
-  );
-
-  const existente = mapaJogos.get(id);
-
-  if (!existente || jogo.rodada_numero) {
-    mapaJogos.set(id, jogo);
-  }
-});
-
-let listaJogosFinal = Array.from(mapaJogos.values());
-
-grupos = gruposGE.map(grupo => {
-  const equipesGrupo = new Set(
-    (grupo.classificacao || []).map(equipe =>
-      String(
-        equipe.equipe_id ||
-        equipe.equipe?.id ||
-        equipe.time?.id ||
-        equipe.id ||
-        ''
-      )
-    ).filter(Boolean)
-  );
-
-  const jogosGrupo = listaJogosFinal
-    .filter(jogo => {
-      const mandante = String(jogo.equipes?.mandante?.id || '');
-      const visitante = String(jogo.equipes?.visitante?.id || '');
-
-      return equipesGrupo.has(mandante) &&
-             equipesGrupo.has(visitante);
-    })
-    .map(jogo => ({
-      ...jogo,
-      nome_grupo: grupo.nome_grupo || grupo.nome || '',
-      grupo: grupo.nome_grupo || grupo.nome || ''
-    }))
-    .sort((a, b) => {
-      const rodadaA = Number(a.rodada_numero || 0);
-      const rodadaB = Number(b.rodada_numero || 0);
-
-      if (rodadaA !== rodadaB) return rodadaA - rodadaB;
-
-      return String(a.data_realizacao || '').localeCompare(
-        String(b.data_realizacao || '')
-      );
-    });
-
-  return {
-    nome: grupo.nome_grupo || grupo.nome || '',
-    classificacao: grupo.classificacao || [],
-    jogos: jogosGrupo,
-    rodada: grupo.rodada || {}
+  const extrairValor = (estatisticas, slug) => {
+    const item = (estatisticas || []).find(x => x.slug === slug);
+    return Number(item?.value || 0);
   };
-});
 
-listaJogosFinal = grupos.flatMap(grupo => grupo.jogos);
+  const estruturas = tabelaGE.multisportStandings || [];
 
-const infoRodadaFinal = infoRodada || {};
+  const linhas = estruturas.flatMap(estrutura =>
+    (estrutura.standing || []).flatMap(bloco =>
+      (bloco.standings || []).map(item => {
+        const time = item.contestant?.contestantData || {};
+        const stats = item.standingColumns || [];
 
-console.log(`[GE ${config.nome}] JOGOS DISTRIBUÍDOS POR GRUPO:`, {
-  grupos: grupos.length,
-  rodadas: rodadasConsultar,
-  totalJogos: listaJogosFinal.length,
-  jogosPorGrupo: grupos.map(grupo => ({
-    grupo: grupo.nome,
-    jogos: grupo.jogos.length
-  }))
-});
+        return {
+          ordem: item.order,
+          posicao: item.order,
+          equipe_id: time.id,
+          nome: time.name || '',
+          nome_popular: time.popularName || time.name || '',
+          sigla: time.abbreviation || '',
+          escudo: time.badge || '',
+          grupo: 'CLASSIFICAÇÃO',
+          pontos: extrairValor(stats, 'pontos'),
+          jogos: extrairValor(stats, 'jogos'),
+          vitorias: extrairValor(stats, 'vitorias'),
+          empates: extrairValor(stats, 'empates'),
+          derrotas: extrairValor(stats, 'derrotas'),
+          gols_pro: extrairValor(stats, 'gols-pro'),
+          gols_contra: extrairValor(stats, 'gols-contra'),
+          saldo_gols: extrairValor(stats, 'saldo-de-gols'),
+          aproveitamento: extrairValor(stats, 'aproveitamento')
+        };
+      })
+    )
+  );
 
+  classificacao = linhas;
 
-  jogos = listaJogosFinal.map(jogo => {
-    const mandante = jogo.equipes?.mandante || {};
-    const visitante = jogo.equipes?.visitante || {};
+  grupos = [{
+    nome: 'CLASSIFICAÇÃO',
+    classificacao: linhas,
+    jogos: [],
+    rodada: {
+      atual: Number(edicao.currentRound || 0),
+      ultima: Number(
+        estruturas.reduce(
+          (maior, item) => Math.max(maior, Number(item.totalRounds || 0)),
+          0
+        )
+      )
+    }
+  }];
+
+  const todosJogos = partidasGE.flatMap(bloco =>
+    (bloco.items || [])
+      .map(item => item.match)
+      .filter(Boolean)
+  );
+
+  const jogosUnicos = new Map();
+
+  todosJogos.forEach(jogo => {
+    const mandante = jogo.firstContestant || {};
+    const visitante = jogo.secondContestant || {};
+
+    const numeroRodada = Number(jogo.round || 0);
+
+    if (rodada && numeroRodada !== Number(rodada)) return;
+
+    const placarMandante = jogo.scoreboard?.home;
+    const placarVisitante = jogo.scoreboard?.away;
 
     const temPlacar =
-      jogo.placar_oficial_mandante != null &&
-      jogo.placar_oficial_visitante != null;
+      placarMandante !== null &&
+      placarMandante !== undefined &&
+      placarVisitante !== null &&
+      placarVisitante !== undefined;
 
     const temPenaltis =
-      jogo.placar_penaltis_mandante != null &&
-      jogo.placar_penaltis_visitante != null;
+      jogo.scoreboard?.penalty &&
+      typeof jogo.scoreboard.penalty === 'object';
 
-    return {
+    const inicio = new Date(
+      `${jogo.startDate || ''}T${jogo.startHour || '00:00:00'}`
+    ).getTime();
+
+    const encerrado =
+      jogo.moment === 'FINISHED' ||
+      jogo.moment === 'AFTER' ||
+      (temPlacar && inicio < Date.now() - 14400000);
+
+    const normalizado = {
       id: jogo.id,
-      data: jogo.data_realizacao || '',
-      hora: jogo.hora_realizacao || '',
-      estadio: jogo.sede?.nome_popular || '',
+      data: jogo.startDate || '',
+      hora: (jogo.startHour || '').slice(0, 5),
+      estadio: jogo.location?.popularName ||
+        jogo.location?.name || '',
 
-      status: jogo.transmissao?.broadcast?.id === 'ENCERRADA' ||
-        (temPlacar && Date.now() > Date.parse(jogo.data_realizacao || '') + 14400000)
+      status: encerrado
         ? 'ENCERRADA'
-        : jogo.jogo_ja_comecou
+        : jogo.moment === 'LIVE'
           ? 'EM_ANDAMENTO'
           : 'AGENDADA',
 
       mandante: {
         id: mandante.id || '',
-        nome: mandante.nome_popular || '',
-        sigla: mandante.sigla || '',
-        escudo: mandante.escudo || ''
+        nome: mandante.popularName || mandante.name || '',
+        sigla: mandante.abbreviation || '',
+        escudo: mandante.badge || ''
       },
 
       visitante: {
         id: visitante.id || '',
-        nome: visitante.nome_popular || '',
-        sigla: visitante.sigla || '',
-        escudo: visitante.escudo || ''
+        nome: visitante.popularName || visitante.name || '',
+        sigla: visitante.abbreviation || '',
+        escudo: visitante.badge || ''
       },
 
       placar: temPlacar ? {
-        mandante: Number(jogo.placar_oficial_mandante),
-        visitante: Number(jogo.placar_oficial_visitante)
+        mandante: Number(placarMandante),
+        visitante: Number(placarVisitante)
       } : null,
 
       penaltis: temPenaltis ? {
-        mandante: Number(jogo.placar_penaltis_mandante),
-        visitante: Number(jogo.placar_penaltis_visitante)
+        mandante: Number(jogo.scoreboard.penalty.home ?? 0),
+        visitante: Number(jogo.scoreboard.penalty.away ?? 0)
       } : null,
 
-      grupo: jogo.grupo || jogo.nome_grupo || ''
+      rodada_numero: numeroRodada,
+      grupo: jogo.phase?.name || faseAtual.name || ''
     };
+
+    jogosUnicos.set(String(jogo.id), normalizado);
   });
+
+  jogos = Array.from(jogosUnicos.values()).sort((a, b) =>
+    `${a.data} ${a.hora}`.localeCompare(`${b.data} ${b.hora}`)
+  );
+
+  grupos[0].jogos = jogos;
 
   fonte = 'GE Globo';
   nome = config.nome;
 
   rodadaFinal = rodada
     ? Number(rodada)
-    : Number(infoRodada?.atual || 0);
-dadosOriginais = {
-  ...dados,
-  rodada_info: infoRodada,
-  fase_selecionada: slugSolicitado,
-  fase_atual: slugAtual,
-  fases_navegacao: fasesNavegacao,
-  resource_id: resourceId,
-  url_api: urlAPI,
+    : Number(edicao.currentRound || 0);
 
-  rodadas_disponiveis: Array.from(
-    {
-      length: Number(
-        infoRodada?.ultima || infoRodada?.atual || 0
-      )
-    },
-    (_, indice) => indice + 1
-  )
-};
+  dadosOriginais = {
+    campeonato: edicao,
+    classificacao: linhas,
+    jogos,
+    fase_selecionada: slugSolicitado,
+    fase_atual: faseAtual.slug || '',
+    fases_navegacao: fasesNavegacao,
+    edition_id: edicao.id,
+    rodada_info: {
+      atual: Number(edicao.currentRound || 0),
+      ultima: Number(grupos[0].rodada.ultima || 0)
+    }
+  };
 }
-
-        
-
-
 
 else if (chave === 'copa-do-brasil') {
   const urlBase = 'https://ge.globo.com/futebol/copa-do-brasil/';
