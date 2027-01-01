@@ -1019,6 +1019,23 @@ try {
 
     // CLUBES COM NOMES REPETIDOS: IDENTIFICA PELO GRUPO
     const clubesPorGrupo = {
+  2: {
+    america: 'America-RJ'
+  },
+  3: {
+    america: 'América-SP'
+  },
+  7: {
+    america: 'América-RN'
+  },
+  13: {
+    botafogosa: 'Botafogo'
+  },
+  22: {
+    america: 'América-MG',
+    itaquaquecetuba: 'IAC'
+  }
+};
       2: {
         'AMERICAFC': 'America-RJ'
       },
