@@ -1135,6 +1135,9 @@ grupos.forEach(grupo => {
   console.log('[COPINHA GE] Integração concluída:', {
     clubes_encontrados_na_classificacao: clubesEncontrados,
 clubes_sem_correspondencia: clubesSemCorrespondencia,
+    nomes_clubes_ge: [...new Set(
+  [...clubesGE.values()].map(c => c.nome)
+)],
     edicao: dadosTabela.edicaoId,
     grupos: grupos.length,
     clubes_com_escudo: new Set(
