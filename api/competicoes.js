@@ -1081,57 +1081,59 @@ const dadosClube = buscarClubeGE(
     });
   });
 
-  // ATUALIZA ESCUDOS E CLASSIFICAÇÃO
-  grupos.forEach(grupo => {
-    (grupo.classificacao || []).forEach(clube => {
-      const numeroGrupo = Number(
-  String(grupo.nome || '').match(/\d+/)?.[0]
-);
-
-const dadosClube = buscarClubeGE(
-  clube.nome_popular || clube.nome,
-  numeroGrupo
-);
-      if (!dadosClube) return;
-
-      if (dadosClube.escudo) {
-        clube.escudo = dadosClube.escudo;
-      }
-
-      const stats = dadosClube.estatisticas;
-
-      clube.pontos = stats.pontos ?? clube.pontos;
-      clube.jogos = stats.jogos ?? clube.jogos;
-      clube.vitorias = stats.vitorias ?? clube.vitorias;
-      clube.empates = stats.empates ?? clube.empates;
-      clube.derrotas = stats.derrotas ?? clube.derrotas;
-      clube.saldo_gols = stats['saldo-de-gols'] ?? clube.saldo_gols;
-      clube.gols_pro = stats['gols-pro'] ?? clube.gols_pro;
-      clube.gols_contra = stats['gols-contra'] ?? clube.gols_contra;
-    });
-
-   // ESCUDOS DOS JOGOS JÁ CADASTRADOS
-(grupo.jogos || []).forEach(jogo => {
-  const casa = buscarClubeGE(
-    jogo.mandante?.nome,
-    numeroGrupo
+ // ATUALIZA ESCUDOS E CLASSIFICAÇÃO
+grupos.forEach(grupo => {
+  const numeroGrupo = Number(
+    String(grupo.nome || '').match(/\d+/)?.[0]
   );
 
-  const fora = buscarClubeGE(
-    jogo.visitante?.nome,
-    numeroGrupo
-  );
+  // ATUALIZA ESCUDOS E ESTATÍSTICAS DA CLASSIFICAÇÃO
+  (grupo.classificacao || []).forEach(clube => {
+    const dadosClube = buscarClubeGE(
+      clube.nome_popular || clube.nome,
+      numeroGrupo
+    );
 
-  if (casa?.escudo && jogo.mandante) {
-    jogo.mandante.escudo = casa.escudo;
-  }
+    if (!dadosClube) return;
 
-  if (fora?.escudo && jogo.visitante) {
-    jogo.visitante.escudo = fora.escudo;
-  }
-});
+    if (dadosClube.escudo) {
+      clube.escudo = dadosClube.escudo;
+    }
+
+    const stats = dadosClube.estatisticas;
+
+    clube.pontos = stats.pontos ?? clube.pontos;
+    clube.jogos = stats.jogos ?? clube.jogos;
+    clube.vitorias = stats.vitorias ?? clube.vitorias;
+    clube.empates = stats.empates ?? clube.empates;
+    clube.derrotas = stats.derrotas ?? clube.derrotas;
+    clube.saldo_gols = stats['saldo-de-gols'] ?? clube.saldo_gols;
+    clube.gols_pro = stats['gols-pro'] ?? clube.gols_pro;
+    clube.gols_contra = stats['gols-contra'] ?? clube.gols_contra;
   });
 
+  // ATUALIZA ESCUDOS DOS JOGOS
+  (grupo.jogos || []).forEach(jogo => {
+    const casa = buscarClubeGE(
+      jogo.mandante?.nome,
+      numeroGrupo
+    );
+
+    const fora = buscarClubeGE(
+      jogo.visitante?.nome,
+      numeroGrupo
+    );
+
+    if (casa?.escudo && jogo.mandante) {
+      jogo.mandante.escudo = casa.escudo;
+    }
+
+    if (fora?.escudo && jogo.visitante) {
+      jogo.visitante.escudo = fora.escudo;
+    }
+  });
+});
+  
   // JOGOS DISPONIBILIZADOS PELO GE
   const jogosGE = [];
 
