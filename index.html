@@ -7042,9 +7042,24 @@ const estaduaisGE = [
 ];
 
 if (estaduaisGE.includes(chaveGE) && areaJogos) {
+
   const jogosEstaduais = Array.isArray(dadosCompeticaoGE.jogos)
     ? dadosCompeticaoGE.jogos
     : [];
+
+  const rodadasDisponiveis = [
+    ...new Set(
+      jogosEstaduais
+        .map(j => Number(j.rodada_numero))
+        .filter(n => Number.isInteger(n) && n > 0)
+    )
+  ].sort((a, b) => a - b);
+
+  const rodadaInicial =
+    Number(dadosCompeticaoGE.rodada) ||
+    Number(dadosCompeticaoGE.dados_originais?.rodada_info?.atual) ||
+    rodadasDisponiveis[0] ||
+    1;
 
   function montarJogosEstaduais(jogos) {
     if (!jogos.length) {
@@ -7077,7 +7092,6 @@ if (estaduaisGE.includes(chaveGE) && areaJogos) {
           padding:13px;
           margin-bottom:10px;
         ">
-
           <div style="
             text-align:center;
             font-size:11px;
@@ -7096,13 +7110,11 @@ if (estaduaisGE.includes(chaveGE) && areaJogos) {
             gap:8px;
             text-align:center;
           ">
-
             <div>
               ${mandante.escudo ? `
                 <img src="${mandante.escudo}"
                   style="width:38px;height:38px;object-fit:contain">
               ` : ''}
-
               <div style="font-size:12px;font-weight:900">
                 ${mandante.nome || '-'}
               </div>
@@ -7122,12 +7134,10 @@ if (estaduaisGE.includes(chaveGE) && areaJogos) {
                 <img src="${visitante.escudo}"
                   style="width:38px;height:38px;object-fit:contain">
               ` : ''}
-
               <div style="font-size:12px;font-weight:900">
                 ${visitante.nome || '-'}
               </div>
             </div>
-
           </div>
 
           <div style="
@@ -7140,7 +7150,6 @@ if (estaduaisGE.includes(chaveGE) && areaJogos) {
             ${jogo.status || 'AGENDADA'}
             ${jogo.estadio ? ' · ' + jogo.estadio : ''}
           </div>
-
         </div>
       `;
     }).join('');
@@ -7150,12 +7159,90 @@ if (estaduaisGE.includes(chaveGE) && areaJogos) {
     <div>
       <h3 style="margin-bottom:12px">JOGOS E RESULTADOS</h3>
 
+      <label style="
+        display:block;
+        font-weight:900;
+        color:#b58920;
+        margin-bottom:7px;
+      ">ESCOLHA A RODADA</label>
+
+      <select id="seletorRodadaEstadual"
+        style="
+          width:100%;
+          padding:12px;
+          margin-bottom:15px;
+          border:1px solid #d4af37;
+          border-radius:8px;
+          background:#171717;
+          color:#fff;
+          font-weight:900;
+        ">
+        ${rodadasDisponiveis.length
+          ? rodadasDisponiveis.map(r => `
+              <option value="${r}" ${r === rodadaInicial ? 'selected' : ''}>
+                RODADA ${r}
+              </option>
+            `).join('')
+          : `<option value="${rodadaInicial}">RODADA ${rodadaInicial}</option>`
+        }
+      </select>
+
       <div id="listaJogosEstaduais">
-        ${montarJogosEstaduais(jogosEstaduais)}
+        ${montarJogosEstaduais(
+          jogosEstaduais.filter(j =>
+            !rodadasDisponiveis.length ||
+            Number(j.rodada_numero) === rodadaInicial
+          )
+        )}
       </div>
     </div>
   `;
+
+  const seletorRodadaEstadual =
+    document.getElementById('seletorRodadaEstadual');
+
+  seletorRodadaEstadual.addEventListener('change', async () => {
+    const rodadaEscolhida = Number(seletorRodadaEstadual.value);
+    const painel = document.getElementById('listaJogosEstaduais');
+
+    painel.innerHTML =
+      '<p style="text-align:center">Carregando jogos da rodada...</p>';
+
+    try {
+      const resposta = await fetch(
+        `/api/competicoes?competicao=${encodeURIComponent(chaveGE)}&rodada=${rodadaEscolhida}`
+      );
+
+      if (!resposta.ok) {
+        throw new Error('Erro ao consultar os jogos.');
+      }
+
+      const retorno = await resposta.json();
+
+      const dadosRodada = Array.isArray(retorno.competicoes)
+        ? retorno.competicoes.find(item => item.chave === chaveGE)
+        : retorno.chave === chaveGE
+          ? retorno
+          : null;
+
+      if (!dadosRodada || dadosRodada.sucesso === false) {
+        throw new Error('Não foi possível localizar esta rodada.');
+      }
+
+      painel.innerHTML = montarJogosEstaduais(
+        dadosRodada.jogos || []
+      );
+
+    } catch (erro) {
+      painel.innerHTML = `
+        <p style="color:red;text-align:center">
+          ${erro.message}
+        </p>
+      `;
+    }
+  });
 }
+
 
       if (ehLigaDasNacoes) {
   gruposGE.forEach((grupo, indice) => {
