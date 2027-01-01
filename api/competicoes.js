@@ -2441,7 +2441,15 @@ const slugSolicitado = typeof faseSelecionada === 'string'
   : faseSelecionada?.slug || '';
 
 if (!slugSolicitado) {
-  throw new Error(`Fase da Liga ${ligaNacoes} não encontrada no GE.`);
+  const diagnosticoFases = [
+    ...script.matchAll(/.{0,100}(?:slug|fase|classificacao|rodada).{0,180}/gi)
+  ].slice(0, 30).map(item => item[0]);
+
+  throw new Error(JSON.stringify({
+    mensagem: `Fase de ${config.nome} não identificada`,
+    resourceId,
+    diagnosticoFases
+  }));
 }
 
 const urlAPI =
