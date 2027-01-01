@@ -1011,10 +1011,37 @@ try {
   });
 
   // BUSCA O CLUBE PELO NOME OU APELIDO
-  function buscarClubeGE(nome) {
+  
+  function buscarClubeGE(nome, numeroGrupo = null) {
     const chave = normalizar(nome);
 
     if (!chave) return null;
+
+    // CLUBES COM NOMES REPETIDOS: IDENTIFICA PELO GRUPO
+    const clubesPorGrupo = {
+      2: {
+        'AMERICAFC': 'America-RJ'
+      },
+      3: {
+        'AMERICAFC': 'América-SP'
+      },
+      7: {
+        'AMERICAFCSAF': 'América-RN'
+      },
+      13: {
+        'BOTAFOGOSA': 'Botafogo'
+      },
+      22: {
+        'AMERICAFCSAF': 'América-MG',
+        'ITAQUAQUECETUBA AC': 'IAC'
+      }
+    };
+
+    const nomePorGrupo = clubesPorGrupo[numeroGrupo]?.[chave];
+
+    if (nomePorGrupo) {
+      return clubesGE.get(normalizar(nomePorGrupo)) || null;
+    }
 
     if (clubesGE.has(chave)) {
       return clubesGE.get(chave);
@@ -1037,9 +1064,14 @@ try {
 
   grupos.forEach(grupo => {
     (grupo.classificacao || []).forEach(clube => {
-      const dadosClube = buscarClubeGE(
-        clube.nome_popular || clube.nome
-      );
+     const numeroGrupo = Number(
+  String(grupo.nome || '').match(/\d+/)?.[0]
+);
+
+const dadosClube = buscarClubeGE(
+  clube.nome_popular || clube.nome,
+  numeroGrupo
+);
 
       if (dadosClube?.escudo) {
         clubesEncontrados++;
@@ -1054,10 +1086,14 @@ try {
   // ATUALIZA ESCUDOS E CLASSIFICAÇÃO
   grupos.forEach(grupo => {
     (grupo.classificacao || []).forEach(clube => {
-      const dadosClube = buscarClubeGE(
-        clube.nome_popular || clube.nome
-      );
+      const numeroGrupo = Number(
+  String(grupo.nome || '').match(/\d+/)?.[0]
+);
 
+const dadosClube = buscarClubeGE(
+  clube.nome_popular || clube.nome,
+  numeroGrupo
+);
       if (!dadosClube) return;
 
       if (dadosClube.escudo) {
