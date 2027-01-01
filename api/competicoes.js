@@ -2607,58 +2607,94 @@ else if (paginasConmebol[chave] || paginasEstaduais[chave]) {
     throw new Error(`Classificação não disponível: ${config.nome}.`);
   }
 
-  const edicao = tabelaGE.championshipEdition || {};
-  const faseAtual = edicao.currentPhase || {};
+ 
+const edicao = tabelaGE.championshipEdition || {};
+const estruturas = Array.isArray(tabelaGE.multisportStandings)
+  ? tabelaGE.multisportStandings
+  : [];
 
-  const slugSolicitado = fase && fase !== 'final'
-    ? fase
-    : faseAtual.slug || '';
+const faseDaEstrutura = estruturas
+  .map(item => item.phase)
+  .find(item => item && (item.slug || item.name));
 
-  if (!slugSolicitado) {
-    throw new Error(`Fase não identificada: ${config.nome}.`);
+const faseAtual = edicao.currentPhase || faseDaEstrutura || {};
+
+const slugSolicitado = fase && fase !== 'final'
+  ? fase
+  : faseAtual.slug || '';
+
+const fasesNavegacao = [{
+  nome: faseAtual.name || 'Fase atual',
+  slug: faseAtual.slug || '',
+  atual: true
+}];
+
+const extrairValor = (estatisticas, slug) => {
+  const item = (estatisticas || []).find(x => x.slug === slug);
+  return Number(item?.value || 0);
+};
+
+// Procura as linhas de classificação em diferentes estruturas do GE.
+const registrosGE = [];
+const objetosVisitados = new WeakSet();
+
+const percorrerTabela = (obj) => {
+  if (!obj || typeof obj !== 'object') return;
+
+  if (objetosVisitados.has(obj)) return;
+  objetosVisitados.add(obj);
+
+  if (Array.isArray(obj)) {
+    obj.forEach(percorrerTabela);
+    return;
   }
 
-  const fasesNavegacao = [{
-    nome: faseAtual.name || 'Fase atual',
-    slug: faseAtual.slug || '',
-    atual: true
-  }];
+  const time =
+    obj.contestant?.contestantData ||
+    obj.contestantData ||
+    obj.contestant ||
+    obj.team ||
+    obj.competitor;
 
-  const extrairValor = (estatisticas, slug) => {
-    const item = (estatisticas || []).find(x => x.slug === slug);
-    return Number(item?.value || 0);
-  };
+  const stats =
+    Array.isArray(obj.standingColumns) ? obj.standingColumns :
+    Array.isArray(obj.columns) ? obj.columns :
+    Array.isArray(obj.stats) ? obj.stats :
+    null;
 
-  const estruturas = tabelaGE.multisportStandings || [];
+  if (time && stats && (time.name || time.popularName)) {
+    registrosGE.push({
+      item: obj,
+      time,
+      stats
+    });
+  }
 
-  const linhas = estruturas.flatMap(estrutura =>
-    (estrutura.standing || []).flatMap(bloco =>
-      (bloco.standings || []).map(item => {
-        const time = item.contestant?.contestantData || {};
-        const stats = item.standingColumns || [];
+  Object.values(obj).forEach(percorrerTabela);
+};
 
-        return {
-          ordem: item.order,
-          posicao: item.order,
-          equipe_id: time.id,
-          nome: time.name || '',
-          nome_popular: time.popularName || time.name || '',
-          sigla: time.abbreviation || '',
-          escudo: time.badge || '',
-          grupo: 'CLASSIFICAÇÃO',
-          pontos: extrairValor(stats, 'pontos'),
-          jogos: extrairValor(stats, 'jogos'),
-          vitorias: extrairValor(stats, 'vitorias'),
-          empates: extrairValor(stats, 'empates'),
-          derrotas: extrairValor(stats, 'derrotas'),
-          gols_pro: extrairValor(stats, 'gols-pro'),
-          gols_contra: extrairValor(stats, 'gols-contra'),
-          saldo_gols: extrairValor(stats, 'saldo-de-gols'),
-          aproveitamento: extrairValor(stats, 'aproveitamento')
-        };
-      })
-    )
-  );
+percorrerTabela(tabelaGE.multisportStandings || tabelaGE);
+
+const linhas = registrosGE.map(({ item, time, stats }, indice) => ({
+  ordem: Number(item.order ?? item.position ?? item.rank ?? indice + 1),
+  posicao: Number(item.order ?? item.position ?? item.rank ?? indice + 1),
+  equipe_id: time.id || '',
+  nome: time.name || time.popularName || '',
+  nome_popular: time.popularName || time.name || '',
+  sigla: time.abbreviation || '',
+  escudo: time.badge || '',
+  grupo: item.group?.name || item.groupName || 'CLASSIFICAÇÃO',
+  pontos: extrairValor(stats, 'pontos'),
+  jogos: extrairValor(stats, 'jogos'),
+  vitorias: extrairValor(stats, 'vitorias'),
+  empates: extrairValor(stats, 'empates'),
+  derrotas: extrairValor(stats, 'derrotas'),
+  gols_pro: extrairValor(stats, 'gols-pro'),
+  gols_contra: extrairValor(stats, 'gols-contra'),
+  saldo_gols: extrairValor(stats, 'saldo-de-gols'),
+  aproveitamento: extrairValor(stats, 'aproveitamento')
+}));
+
 
   classificacao = linhas;
 
