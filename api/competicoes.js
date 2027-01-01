@@ -965,7 +965,9 @@ try {
 
       if (!dadosClube) return;
 
-      clube.escudo = dadosClube.escudo;
+      if (dadosClube.escudo) {
+  clube.escudo = dadosClube.escudo;
+}
 
       const stats = dadosClube.estatisticas;
 
