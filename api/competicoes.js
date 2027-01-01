@@ -983,13 +983,25 @@ const aliasesEscudosCopinha = {
   'CA JUVENTUS': 'Juventus-SP'
 };
 
+const diagnosticoAliases = [];
+
 Object.entries(aliasesEscudosCopinha).forEach(([nomeCopinha, nomeGE]) => {
-  const clubeGE = clubesGE.get(normalizar(nomeGE));
+  const chaveGE = normalizar(nomeGE);
+  const clubeGE = clubesGE.get(chaveGE);
+
+  diagnosticoAliases.push({
+    copinha: nomeCopinha,
+    nomeGE,
+    encontrado: !!clubeGE,
+    temEscudo: !!clubeGE?.escudo
+  });
 
   if (clubeGE?.escudo) {
     clubesGE.set(normalizar(nomeCopinha), clubeGE);
   }
 });
+
+console.log('[COPINHA GE] TESTE DOS APELIDOS:', diagnosticoAliases);
   
   // DIAGNÓSTICO DOS ESCUDOS DA COPINHA
 let clubesEncontrados = 0;
