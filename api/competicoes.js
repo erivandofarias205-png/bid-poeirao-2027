@@ -2684,7 +2684,13 @@ const slugSolicitado = fase && fase !== 'final'
   : slugAtual;
 
   if (!slugSolicitado) {
-    throw new Error(`Fase de ${config.nome} não identificada.`);
+    throw new Error(JSON.stringify({
+  mensagem: `Fase de ${config.nome} não identificada`,
+  resourceId,
+  fasePagina,
+  dadosPagina: Object.keys(dadosPagina || {}),
+  fasesEncontradas: fasesNavegacao
+}));
   }
 
   const urlAPI =
