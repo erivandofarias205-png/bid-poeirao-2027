@@ -2588,15 +2588,21 @@ else if (paginasConmebol[chave] || paginasEstaduais[chave]) {
 
   const html = await respostaPagina.text();
 
-  const scriptReact = [
+   const scriptsGE = [
     ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)
-  ].find(item => /\bid=["']scriptReact["']/.test(item[1]));
+  ];
 
-  if (!scriptReact) {
-    throw new Error(`Dados de ${config.nome} não encontrados no GE.`);
+  const scriptReact = scriptsGE.find(item =>
+    /\bid=["']scriptReact["']/.test(item[1])
+  );
+
+  const script = scriptReact
+    ? scriptReact[2]
+    : scriptsGE.map(item => item[2]).join('\n');
+
+  if (!script.trim()) {
+    throw new Error(`Nenhum script encontrado na página de ${config.nome}.`);
   }
-
-  const script = scriptReact[2];
 console.log(
   'VARIÁVEIS DISPONÍVEIS NO GE:',
   [...script.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*=/g)]
