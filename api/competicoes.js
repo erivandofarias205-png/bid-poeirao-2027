@@ -2440,16 +2440,12 @@ const slugSolicitado = typeof faseSelecionada === 'string'
   ? faseSelecionada
   : faseSelecionada?.slug || '';
 
-if (!slugSolicitado) {
-  const diagnosticoFases = [
-    ...script.matchAll(/.{0,100}(?:slug|fase|classificacao|rodada).{0,180}/gi)
-  ].slice(0, 30).map(item => item[0]);
+if (!slugSolicitado && chave === 'cearense') {
+  slugSolicitado = 'primeira-fase';
+}
 
-  throw new Error(JSON.stringify({
-    mensagem: `Fase de ${config.nome} não identificada`,
-    resourceId,
-    diagnosticoFases
-  }));
+if (!slugSolicitado) {
+  throw new Error(`Fase de ${config.nome} não identificada.`);
 }
 
 const urlAPI =
@@ -2687,7 +2683,7 @@ const slugAtual =
   fasesNavegacao.find(item => item?.slug)?.slug ||
   '';
 
-const slugSolicitado = fase && fase !== 'final'
+let slugSolicitado = fase && fase !== 'final'
   ? fase
   : slugAtual;
 
