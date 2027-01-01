@@ -1066,7 +1066,51 @@ try {
       jogo.status = 'EM ANDAMENTO';
     }
   });
+// COMPLETAR ESCUDOS DA CLASSIFICAÇÃO
+// USANDO OS ESCUDOS RECEBIDOS NOS JOGOS DO GE.
 
+const escudosPorClube = new Map();
+
+grupos.forEach(grupo => {
+
+  (grupo.jogos || []).forEach(jogo => {
+
+    const mandante = jogo.mandante || {};
+    const visitante = jogo.visitante || {};
+
+    if (mandante.escudo) {
+      escudosPorClube.set(
+        normalizar(mandante.nome),
+        mandante.escudo
+      );
+    }
+
+    if (visitante.escudo) {
+      escudosPorClube.set(
+        normalizar(visitante.nome),
+        visitante.escudo
+      );
+    }
+
+  });
+
+});
+
+grupos.forEach(grupo => {
+
+  (grupo.classificacao || []).forEach(equipe => {
+
+    const chave = normalizar(
+      equipe.nome_popular || equipe.nome
+    );
+
+    if (!equipe.escudo && escudosPorClube.has(chave)) {
+      equipe.escudo = escudosPorClube.get(chave);
+    }
+
+  });
+
+});
   console.log('[COPINHA GE] Integração concluída:', {
     edicao: dadosTabela.edicaoId,
     grupos: grupos.length,
