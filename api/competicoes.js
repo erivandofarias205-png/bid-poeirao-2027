@@ -2436,7 +2436,7 @@ const faseSelecionada = fasesNavegacao.find(item => {
   );
 });
 
-const slugSolicitado = typeof faseSelecionada === 'string'
+let slugSolicitado = typeof faseSelecionada === 'string'
   ? faseSelecionada
   : faseSelecionada?.slug || '';
 
