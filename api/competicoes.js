@@ -2688,7 +2688,7 @@ let slugSolicitado = fase && fase !== 'final'
   : slugAtual;
 
   if (!slugSolicitado && chave === 'cearense') {
-  slugSolicitado = 'primeira-fase';
+ slugSolicitado = 'primeira-fase-cearense-2027';
 }
 
 if (!slugSolicitado) {
