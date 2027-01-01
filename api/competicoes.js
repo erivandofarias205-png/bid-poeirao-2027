@@ -992,7 +992,12 @@ try {
     'SÃO PAULO FC DO AMAPÁ': 'São Paulo-AP',
     'AA PORTUGUESA': 'Portuguesa',
     'SPORT RECIFE': 'Sport',
-    'CA JUVENTUS': 'Juventus-SP'
+    'CA JUVENTUS': 'Juventus-SP',
+'RIO BRANCO AC SAF': 'Rio Branco-ES',
+'PINHEIRO AC': 'Pinheiro-MA',
+'AD CENTRO OLÍMPICO': 'Centro Olímpico',
+'SAMPAIO CORRÊA FE': 'Sampaio Corrêa-RJ',
+'NACIONAL AC': 'Nacional-SP'
   };
 
   // LIGA OS NOMES DA COPINHA AOS NOMES DO GE
