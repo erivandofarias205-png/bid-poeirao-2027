@@ -2604,43 +2604,23 @@ else if (paginasConmebol[chave] || paginasEstaduais[chave]) {
   const partidasGE = contexto.getMatchListData?.body?.matches || [];
 
   if (!tabelaGE) {
-    throw new Error(`Classificação não disponível: ${config.nome}.`);
-  }
+   const edicao = tabelaGE.championshipEdition || {};
 
- 
-const edicao = tabelaGE.championshipEdition || {};
 const estruturas = Array.isArray(tabelaGE.multisportStandings)
   ? tabelaGE.multisportStandings
   : [];
 
-const faseDaEstrutura = estruturas
-  .map(item => item.phase)
-  .find(item => item && (item.slug || item.name));
-
 const fasesEncontradas = [
   edicao.currentPhase,
-  faseDaEstrutura,
   ...estruturas.map(item => item.phase)
 ].filter(item => item && (item.slug || item.name));
 
-const faseAtual = fasesEncontradas[0] || {};
-
-const slugsPadraoEstaduais = {
-  cearense: 'primeira-fase-cearense-2027',
-  paulista: 'primeira-fase-paulista-2027',
-  carioca: 'taca-guanabara-carioca-2027',
-  mineiro: 'primeira-fase-mineiro-2027',
-  gaucho: 'primeira-fase-gaucho-2027',
-  pernambucano: 'primeira-fase-pernambucano-2027',
-  baiano: 'primeira-fase-baiano-2027'
-};
+const faseAtual = edicao.currentPhase || fasesEncontradas[0] || {};
 
 const slugSolicitado =
   (typeof fase === 'string' && fase.trim() && fase !== 'final')
     ? fase.trim()
-    : faseAtual.slug ||
-      slugsPadraoEstaduais[chave] ||
-      '';
+    : faseAtual.slug || '';
 
 const fasesNavegacao = fasesEncontradas.map((item, indice) => ({
   nome: item.name || `Fase ${indice + 1}`,
@@ -2648,14 +2628,9 @@ const fasesNavegacao = fasesEncontradas.map((item, indice) => ({
   atual: item.slug === faseAtual.slug
 }));
 
-const slugsPadraoEstaduais = {
-  cearense: 'primeira-fase-cearense-2027',
-  paulista: 'primeira-fase-paulista-2027',
-  carioca: 'taca-guanabara-carioca-2027',
-  mineiro: 'primeira-fase-mineiro-2027',
-  gaucho: 'primeira-fase-gaucho-2027',
-  pernambucano: 'primeira-fase-pernambucano-2027',
-  baiano: 'primeira-fase-baiano-2027'
+const extrairValor = (estatisticas, slug) => {
+  const item = (estatisticas || []).find(x => x.slug === slug);
+  return Number(item?.value || 0);
 };
 
 const slugSolicitado = fase && fase !== 'final'
