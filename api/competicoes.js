@@ -2713,11 +2713,91 @@ const linhas = registrosGE.map(({ item, time, stats }, indice) => ({
     }
   }];
 
-  const todosJogos = partidasGE.flatMap(bloco =>
-    (bloco.items || [])
-      .map(item => item.match)
-      .filter(Boolean)
-  );
+  
+  // Busca a rodada diretamente na API GraphQL atual do GE.
+  let jogosDaConsulta = [];
+
+  if (rodada && Number(rodada) > 0) {
+    const campeonatoSlug =
+      edicao.campeonato?.slug ||
+      edicao.championship?.slug ||
+      '';
+
+    const variaveisGE = {
+      multisportMatchesByPhaseFilter: {
+        phaseSlug: slugSolicitado,
+        championshipSlug: campeonatoSlug,
+        championshipEditionSlug: edicao.slug,
+        sportSlug: 'futebol',
+        modalitySlug: 'futebol_de_campo',
+        categorySlug: 'profissional',
+        round: Number(rodada)
+      }
+    };
+
+    const extensoesGE = {
+      clientLibrary: {
+        name: '@apollo/client',
+        version: '4.3.6'
+      },
+      persistedQuery: {
+        version: 1,
+        sha256Hash: '9a107fa3e8c94f0c9c71256ddd18ed6cd8c8060c9fb42667269d7c5333ce0cea'
+      }
+    };
+
+    const urlGraphQL = new URL('https://geql.globo.com/graphql');
+
+    urlGraphQL.searchParams.set(
+      'operationName',
+      'GetMultisportMatchesByPhase'
+    );
+
+    urlGraphQL.searchParams.set(
+      'variables',
+      JSON.stringify(variaveisGE)
+    );
+
+    urlGraphQL.searchParams.set(
+      'extensions',
+      JSON.stringify(extensoesGE)
+    );
+
+    const respostaRodada = await fetch(urlGraphQL.toString(), {
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'Mozilla/5.0',
+        'Origin': 'https://ge.globo.com',
+        'Referer': config.url
+      }
+    });
+
+    if (!respostaRodada.ok) {
+      throw new Error(
+        `Erro ao buscar rodada ${rodada} no GE: HTTP ${respostaRodada.status}`
+      );
+    }
+
+    const dadosRodadaGE = await respostaRodada.json();
+
+    jogosDaConsulta =
+      dadosRodadaGE.data?.multisportMatchesByPhase || [];
+
+    if (dadosRodadaGE.errors?.length) {
+      console.error('[ERRO GRAPHQL GE]', dadosRodadaGE.errors);
+    }
+
+  } else {
+    jogosDaConsulta = partidasGE.flatMap(bloco =>
+      (bloco.items || [])
+        .map(item => item.match)
+        .filter(Boolean)
+    );
+  }
+
+  const todosJogos = jogosDaConsulta
+    .map(item => item.match || item)
+    .filter(Boolean);
 
   const jogosUnicos = new Map();
 
