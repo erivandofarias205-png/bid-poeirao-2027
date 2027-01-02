@@ -2721,9 +2721,10 @@ const linhas = registrosGE.map(({ item, time, stats }, indice) => ({
 
   if (rodada && Number(rodada) > 0) {
     const campeonatoSlug =
-      edicao.campeonato?.slug ||
-      edicao.championship?.slug ||
-      '';
+  edicao.campeonato?.slug ||
+  edicao.championship?.slug ||
+  config.url.match(/\/futebol\/([^/?#]+)\/?$/)?.[1] ||
+  '';
 
     const variaveisGE = {
       multisportMatchesByPhaseFilter: {
