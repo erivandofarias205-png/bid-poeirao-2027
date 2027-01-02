@@ -2619,9 +2619,21 @@ const faseDaEstrutura = estruturas
 
 const faseAtual = edicao.currentPhase || faseDaEstrutura || {};
 
+const slugsPadraoEstaduais = {
+  cearense: 'primeira-fase-cearense-2027',
+  paulista: 'primeira-fase-paulista-2027',
+  carioca: 'taca-guanabara-carioca-2027',
+  mineiro: 'primeira-fase-mineiro-2027',
+  gaucho: 'primeira-fase-gaucho-2027',
+  pernambucano: 'primeira-fase-pernambucano-2027',
+  baiano: 'primeira-fase-baiano-2027'
+};
+
 const slugSolicitado = fase && fase !== 'final'
   ? fase
-  : faseAtual.slug || '';
+  : faseAtual.slug ||
+    slugsPadraoEstaduais[chave] ||
+    '';
 
 const fasesNavegacao = [{
   nome: faseAtual.name || 'Fase atual',
