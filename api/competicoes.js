@@ -2613,17 +2613,41 @@ const estruturas = Array.isArray(tabelaGE.multisportStandings)
   ? tabelaGE.multisportStandings
   : [];
 
+const fasesDosJogos = partidasGE.flatMap(bloco =>
+  (bloco.items || [])
+    .map(item => item.match?.phase)
+    .filter(item => item && (item.slug || item.name))
+);
+
 const fasesEncontradas = [
   edicao.currentPhase,
-  ...estruturas.map(item => item.phase)
-].filter(item => item && (item.slug || item.name));
+  ...estruturas.map(item => item.phase),
+  ...fasesDosJogos
+].filter((item, indice, lista) =>
+  item &&
+  (item.slug || item.name) &&
+  lista.findIndex(f =>
+    (f.slug || '') === (item.slug || '') &&
+    (f.name || '') === (item.name || '')
+  ) === indice
+);
 
-const faseAtual = edicao.currentPhase || fasesEncontradas[0] || {};
+const faseAtual =
+  edicao.currentPhase ||
+  fasesDosJogos[0] ||
+  fasesEncontradas[0] ||
+  {};
 
 const slugSolicitado =
   (typeof fase === 'string' && fase.trim() && fase !== 'final')
     ? fase.trim()
     : faseAtual.slug || '';
+
+if (!slugSolicitado) {
+  throw new Error(
+    `Fase não identificada no GE: ${config.nome}. Edição: ${edicao.slug || 'sem slug'}.`
+  );
+}
 
 const fasesNavegacao = fasesEncontradas.map((item, indice) => ({
   nome: item.name || `Fase ${indice + 1}`,
