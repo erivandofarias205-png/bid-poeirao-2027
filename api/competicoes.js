@@ -2790,8 +2790,56 @@ const linhas = registrosGE.map(({ item, time, stats }, indice) => ({
       console.error('[ERRO GRAPHQL GE]', dadosRodadaGE.errors);
     }
 
-  } else {
+ } else {
     jogosDaConsulta = partidasGE.flatMap(bloco =>
+      (bloco.items || [])
+        .map(item => item.match)
+        .filter(Boolean)
+    );
+
+    if (!jogosDaConsulta.length) {
+      const rodadaInicial = Number(edicao.currentRound || 1);
+
+      const variaveisGE = {
+        multisportMatchesByPhaseFilter: {
+          phaseSlug: slugSolicitado,
+          championshipSlug: campeonatoSlug,
+          championshipEditionSlug: edicao.slug,
+          sportSlug: 'futebol',
+          modalitySlug: 'futebol_de_campo',
+          categorySlug: 'profissional',
+          round: rodadaInicial
+        }
+      };
+
+      const urlInicial = new URL('https://geql.globo.com/graphql');
+
+      urlInicial.searchParams.set(
+        'operationName',
+        'GetMultisportMatchesByPhase'
+      );
+      urlInicial.searchParams.set('variables', JSON.stringify(variaveisGE));
+      urlInicial.searchParams.set('extensions', JSON.stringify(extensoesGE));
+
+      const respostaInicial = await fetch(urlInicial.toString(), {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'Mozilla/5.0',
+          'Origin': 'https://ge.globo.com',
+          'Referer': config.url
+        }
+      });
+
+      if (!respostaInicial.ok) {
+        throw new Error(`Erro ao carregar jogos: HTTP ${respostaInicial.status}`);
+      }
+
+      const dadosIniciais = await respostaInicial.json();
+
+      jogosDaConsulta =
+        dadosIniciais.data?.multisportMatchesByPhase || [];
+    }
+}
       (bloco.items || [])
         .map(item => item.match)
         .filter(Boolean)
