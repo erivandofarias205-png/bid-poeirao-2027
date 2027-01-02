@@ -2603,8 +2603,11 @@ else if (paginasConmebol[chave] || paginasEstaduais[chave]) {
   const tabelaGE = contexto.getStandingData?.body?.standings;
   const partidasGE = contexto.getMatchListData?.body?.matches || [];
 
-  if (!tabelaGE) {
-   const edicao = tabelaGE.championshipEdition || {};
+ if (!tabelaGE) {
+  throw new Error(`Classificação não disponível: ${config.nome}.`);
+}
+
+const edicao = tabelaGE.championshipEdition || {};
 
 const estruturas = Array.isArray(tabelaGE.multisportStandings)
   ? tabelaGE.multisportStandings
@@ -2632,24 +2635,7 @@ const extrairValor = (estatisticas, slug) => {
   const item = (estatisticas || []).find(x => x.slug === slug);
   return Number(item?.value || 0);
 };
-
-const slugSolicitado = fase && fase !== 'final'
-  ? fase
-  : faseAtual.slug ||
-    slugsPadraoEstaduais[chave] ||
-    '';
-
-const fasesNavegacao = [{
-  nome: faseAtual.name || 'Fase atual',
-  slug: faseAtual.slug || '',
-  atual: true
-}];
-
-const extrairValor = (estatisticas, slug) => {
-  const item = (estatisticas || []).find(x => x.slug === slug);
-  return Number(item?.value || 0);
-};
-
+  
 // Procura as linhas de classificação em diferentes estruturas do GE.
 const registrosGE = [];
 const objetosVisitados = new WeakSet();
