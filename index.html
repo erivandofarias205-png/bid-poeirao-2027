@@ -7047,13 +7047,16 @@ if (estaduaisGE.includes(chaveGE) && areaJogos) {
     ? dadosCompeticaoGE.jogos
     : [];
 
-  const rodadasDisponiveis = [
-    ...new Set(
-      jogosEstaduais
-        .map(j => Number(j.rodada_numero))
-        .filter(n => Number.isInteger(n) && n > 0)
-    )
-  ].sort((a, b) => a - b);
+const totalRodadas = Number(
+  dadosCompeticaoGE.grupos?.[0]?.rodada?.ultima ||
+  dadosCompeticaoGE.dados_originais?.rodada_info?.ultima ||
+  1
+);
+
+const rodadasDisponiveis = Array.from(
+  { length: totalRodadas },
+  (_, indice) => indice + 1
+);
 
   const rodadaInicial =
     Number(dadosCompeticaoGE.rodada) ||
@@ -7219,11 +7222,14 @@ if (estaduaisGE.includes(chaveGE) && areaJogos) {
 
       const retorno = await resposta.json();
 
-      const dadosRodada = Array.isArray(retorno.competicoes)
-        ? retorno.competicoes.find(item => item.chave === chaveGE)
-        : retorno.chave === chaveGE
-          ? retorno
-          : null;
+      const listaCompeticoes =
+  retorno.competicoes ||
+  retorno['competições'] ||
+  [];
+
+const dadosRodada = Array.isArray(listaCompeticoes)
+  ? listaCompeticoes.find(item => item.chave === chaveGE)
+  : null;
 
       if (!dadosRodada || dadosRodada.sucesso === false) {
         throw new Error('Não foi possível localizar esta rodada.');
